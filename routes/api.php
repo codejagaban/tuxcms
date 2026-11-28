@@ -48,70 +48,85 @@ Route::prefix('v1')->group(function () {
     // Authenticated management
     // ════════════════════════════════════════════════════════
     Route::middleware(['auth:sanctum'])->group(function () {
+        // Every signed-in account may read what the dashboard shows, except the
+        // inbox, which holds people's details. Every change needs its
+        // permission; see App\Support\Access for who holds which.
         Route::post('auth/logout', [AuthController::class, 'logout']);
         Route::get('auth/me', [AuthController::class, 'me']);
 
         // Pages
-        Route::post('pages', [PageController::class, 'store']);
-        Route::get('pages/{page}/revisions', [PageController::class, 'revisions']);
-        Route::get('pages/{page}/preview', [PageController::class, 'preview']);
-        Route::put('pages/{page}', [PageController::class, 'update']);
-        Route::delete('pages/{page}', [PageController::class, 'destroy']);
-
-        // The section types a page may hold, and their fields, for its template.
-        Route::get('section-types', [SectionTypeController::class, 'index']);
+        Route::middleware('can:edit pages')->group(function () {
+            Route::post('pages', [PageController::class, 'store']);
+            Route::get('pages/{page}/revisions', [PageController::class, 'revisions']);
+            Route::get('pages/{page}/preview', [PageController::class, 'preview']);
+            Route::put('pages/{page}', [PageController::class, 'update']);
+            Route::delete('pages/{page}', [PageController::class, 'destroy']);
+            Route::put('pages/{page}/seo', [SeoController::class, 'update']);
+            // The section types a page may hold, and their fields, for its template.
+            Route::get('section-types', [SectionTypeController::class, 'index']);
+        });
+        Route::get('pages/{page}/seo', [SeoController::class, 'show']);
 
         // Jobs
         Route::get('jobs', [JobPostController::class, 'index']);
         Route::get('jobs/{job}', [JobPostController::class, 'show']);
-        Route::post('jobs', [JobPostController::class, 'store']);
-        Route::put('jobs/{job}', [JobPostController::class, 'update']);
-        Route::delete('jobs/{job}', [JobPostController::class, 'destroy']);
-        Route::get('job-applications', [JobApplicationController::class, 'index']);
-        Route::get('job-applications/{application}/cv', [JobApplicationController::class, 'download']);
-        Route::get('enquiries', [EnquiryController::class, 'index']);
-        Route::get('enquiry-kinds', [EnquiryController::class, 'kinds']);
-        // Held by the spam filter by mistake: send it on.
-        Route::post('enquiries/{enquiry}/release', [EnquiryController::class, 'release']);
-        Route::post('job-applications/{application}/release', [JobApplicationController::class, 'release']);
+        Route::middleware('can:manage jobs')->group(function () {
+            Route::post('jobs', [JobPostController::class, 'store']);
+            Route::put('jobs/{job}', [JobPostController::class, 'update']);
+            Route::delete('jobs/{job}', [JobPostController::class, 'destroy']);
+        });
+
+        // The inbox: enquiries and job applications.
+        Route::middleware('can:read inbox')->group(function () {
+            Route::get('job-applications', [JobApplicationController::class, 'index']);
+            Route::get('job-applications/{application}/cv', [JobApplicationController::class, 'download']);
+            Route::get('enquiries', [EnquiryController::class, 'index']);
+            Route::get('enquiry-kinds', [EnquiryController::class, 'kinds']);
+            // Held by the spam filter by mistake: send it on.
+            Route::post('enquiries/{enquiry}/release', [EnquiryController::class, 'release']);
+            Route::post('job-applications/{application}/release', [JobApplicationController::class, 'release']);
+        });
 
         // Blog
         Route::get('posts', [PostController::class, 'index']);
         Route::get('post-tags', [PostController::class, 'tags']);
-        Route::put('post-tags/{slug}', [PostController::class, 'renameTag']);
-        Route::delete('post-tags/{slug}', [PostController::class, 'deleteTag']);
-        // The post as the site would show it, from the editor's unsaved form.
-        Route::post('posts/preview', [PostController::class, 'preview']);
         Route::get('posts/{post}', [PostController::class, 'show']);
         Route::get('posts/{post}/revisions', [PostController::class, 'revisions']);
-        Route::post('posts', [PostController::class, 'store']);
-        Route::put('posts/{post}', [PostController::class, 'update']);
-        Route::delete('posts/{post}', [PostController::class, 'destroy']);
-
-        // Per-page SEO
-        Route::get('pages/{page}/seo', [SeoController::class, 'show']);
-        Route::put('pages/{page}/seo', [SeoController::class, 'update']);
+        Route::middleware('can:edit blog')->group(function () {
+            Route::put('post-tags/{slug}', [PostController::class, 'renameTag']);
+            Route::delete('post-tags/{slug}', [PostController::class, 'deleteTag']);
+            // The post as the site would show it, from the editor's unsaved form.
+            Route::post('posts/preview', [PostController::class, 'preview']);
+            Route::post('posts', [PostController::class, 'store']);
+            Route::put('posts/{post}', [PostController::class, 'update']);
+            Route::delete('posts/{post}', [PostController::class, 'destroy']);
+        });
 
         // Settings
         Route::get('settings', [SettingController::class, 'index']);
         Route::get('settings/grouped', [SettingController::class, 'getGrouped']);
         Route::get('theme-settings', [SettingController::class, 'themeSettings']);
         Route::get('settings/{key}', [SettingController::class, 'show']);
-        Route::put('settings', [SettingController::class, 'updateMany']);
-        Route::post('settings', [SettingController::class, 'store']);
-        Route::put('settings/{key}', [SettingController::class, 'update']);
-        Route::delete('settings/{key}', [SettingController::class, 'destroy']);
+        Route::middleware('can:manage settings')->group(function () {
+            Route::put('settings', [SettingController::class, 'updateMany']);
+            Route::post('settings', [SettingController::class, 'store']);
+            Route::put('settings/{key}', [SettingController::class, 'update']);
+            Route::delete('settings/{key}', [SettingController::class, 'destroy']);
+        });
 
         // Media
         Route::get('media', [MediaController::class, 'index']);
         Route::get('media/{media}', [MediaController::class, 'show']);
-        Route::post('media', [MediaController::class, 'uploadToModel']);
-        Route::delete('media/{media}', [MediaController::class, 'destroy']);
+        Route::middleware('can:manage media')->group(function () {
+            Route::post('media', [MediaController::class, 'uploadToModel']);
+            Route::delete('media/{media}', [MediaController::class, 'destroy']);
+        });
 
         // Publishing — regenerates the static site
         Route::get('site/status', [SiteBuildController::class, 'status']);
         Route::post('site/publish', [SiteBuildController::class, 'store'])
-            ->middleware('throttle:10,1');
+            ->middleware(['can:publish site', 'throttle:10,1']);
+
         // The people who sign in, and their roles.
         Route::middleware('can:manage users')->group(function () {
             Route::get('users', [UserController::class, 'index']);
