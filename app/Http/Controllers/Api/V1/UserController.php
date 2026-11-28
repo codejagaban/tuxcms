@@ -1,0 +1,116 @@
+<?php
+
+namespace App\Http\Controllers\Api\V1;
+
+use App\Http\Controllers\Controller;
+use App\Http\Resources\UserResource;
+use App\Models\User;
+use App\Support\Access;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Validation\Rule;
+use Illuminate\Validation\Rules\Password;
+use Illuminate\Validation\ValidationException;
+
+/**
+ * The people who sign in to the dashboard, for whoever may manage users.
+ *
+ * There is still no public registration: an admin adds a person here with a
+ * starting password to pass on, or on the server with `user:create`. Nobody
+ * can change the overall admin's role or remove it, change their own role,
+ * remove themselves, or leave the site with no admin.
+ */
+class UserController extends Controller
+{
+    public function index(): JsonResponse
+    {
+        $users = User::with('roles')->orderBy('name')->get();
+
+        return response()->json([
+            'data' => UserResource::collection($users),
+            'roles' => collect(Access::ROLES)->map(fn ($permissions, $role) => [
+                'name' => $role,
+                'description' => Access::DESCRIPTIONS[$role],
+                'permissions' => $permissions,
+            ])->values(),
+            'permissions' => collect(Access::PERMISSIONS)->map(fn ($description, $name) => compact('name', 'description'))->values(),
+        ]);
+    }
+
+    public function store(Request $request): JsonResponse
+    {
+        $data = $request->validate([
+            'name' => ['required', 'string', 'max:255'],
+            'email' => ['required', 'email', 'max:255', Rule::unique('users', 'email')],
+            'password' => ['required', 'string', Password::min(8)],
+            'role' => ['required', Rule::in(Access::roles())],
+        ]);
+
+        $user = User::create([
+            'name' => $data['name'],
+            'email' => $data['email'],
+            'password' => Hash::make($data['password']),
+        ]);
+        $user->syncRoles([Access::isOwner($user) ? 'admin' : $data['role']]);
+
+        return response()->json(['data' => new UserResource($user->load('roles'))], 201);
+    }
+
+    public function update(Request $request, User $user): JsonResponse
+    {
+        $data = $request->validate([
+            'name' => ['sometimes', 'required', 'string', 'max:255'],
+            'role' => ['sometimes', 'required', Rule::in(Access::roles())],
+        ]);
+
+        if (array_key_exists('role', $data) && $data['role'] !== Access::roleOf($user)) {
+            $this->guardRoleChange($request->user(), $user, $data['role']);
+            $user->syncRoles([$data['role']]);
+        }
+
+        if (array_key_exists('name', $data)) {
+            $user->update(['name' => $data['name']]);
+        }
+
+        return response()->json(['data' => new UserResource($user->fresh('roles'))]);
+    }
+
+    public function destroy(Request $request, User $user): JsonResponse
+    {
+        if (Access::isOwner($user)) {
+            throw ValidationException::withMessages(['user' => 'The overall admin cannot be removed.']);
+        }
+        if ($user->is($request->user())) {
+            throw ValidationException::withMessages(['user' => 'You cannot remove yourself.']);
+        }
+        if (Access::roleOf($user) === 'admin' && $this->admins() <= 1) {
+            throw ValidationException::withMessages(['user' => 'The site needs at least one admin.']);
+        }
+
+        $user->tokens()->delete();
+        $user->delete();
+
+        return response()->json(['message' => 'Removed']);
+    }
+
+    private function guardRoleChange(User $actor, User $user, string $role): void
+    {
+        if (Access::isOwner($user)) {
+            throw ValidationException::withMessages(['role' => 'The overall admin is always an admin.']);
+        }
+        if ($user->is($actor)) {
+            throw ValidationException::withMessages(['role' => 'You cannot change your own role.']);
+        }
+        if (Access::roleOf($user) === 'admin' && $role !== 'admin' && $this->admins() <= 1) {
+            throw ValidationException::withMessages(['role' => 'The site needs at least one admin.']);
+        }
+    }
+
+    private function admins(): int
+    {
+        $owner = User::all()->first(fn (User $user) => Access::isOwner($user));
+
+        return User::role('admin')->when($owner, fn ($query) => $query->whereKeyNot($owner->getKey()))->count() + ($owner ? 1 : 0);
+    }
+}

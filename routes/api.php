@@ -12,6 +12,7 @@ use App\Http\Controllers\Api\V1\SectionTypeController;
 use App\Http\Controllers\Api\V1\SeoController;
 use App\Http\Controllers\Api\V1\SettingController;
 use App\Http\Controllers\Api\V1\SiteBuildController;
+use App\Http\Controllers\Api\V1\UserController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('v1')->group(function () {
@@ -111,5 +112,12 @@ Route::prefix('v1')->group(function () {
         Route::get('site/status', [SiteBuildController::class, 'status']);
         Route::post('site/publish', [SiteBuildController::class, 'store'])
             ->middleware('throttle:10,1');
+        // The people who sign in, and their roles.
+        Route::middleware('can:manage users')->group(function () {
+            Route::get('users', [UserController::class, 'index']);
+            Route::post('users', [UserController::class, 'store']);
+            Route::put('users/{user}', [UserController::class, 'update']);
+            Route::delete('users/{user}', [UserController::class, 'destroy']);
+        });
     });
 });
