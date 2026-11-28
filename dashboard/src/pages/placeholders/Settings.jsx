@@ -338,10 +338,10 @@ const Settings = () => {
         isSaving={savingGroups.Integrations}
       />
 
-      {/* Forms — submissions are handled by Web3Forms, not this CMS */}
+      {/* Forms: the CMS's own inbox, or Web3Forms once a key is set */}
       <SettingsGroup
         title="Forms"
-        description="Contact forms post directly to Web3Forms. Paste your access key here so every contact form on the site works."
+        description="Without a key, Shopfront's contact forms send to your Enquiries inbox. With a Web3Forms key, they go to Web3Forms instead and arrive by email, skipping the inbox and its spam filter. Themes with no inbox of their own need the key for their forms to work."
         fields={[
           { key: 'web3forms_access_key', label: 'Web3Forms Access Key', placeholder: 'xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx' },
         ]}
