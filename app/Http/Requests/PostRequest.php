@@ -2,6 +2,8 @@
 
 namespace App\Http\Requests;
 
+use App\Rules\PublishersSetStatus;
+
 use App\Models\Post;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -26,7 +28,7 @@ class PostRequest extends FormRequest
             'cover_image_alt' => ['nullable', 'string', 'max:255'],
             'tags' => ['sometimes', 'array', 'max:20'],
             'tags.*' => ['string', 'max:50', 'distinct:ignore_case'],
-            'status' => ['required', Rule::in(['draft', 'published'])],
+            'status' => ['required', Rule::in(['draft', 'published']), new PublishersSetStatus($post?->status)],
             'published_at' => ['nullable', 'date'],
             // Sent by the editor when it saves a draft on its own.
             'autosave' => ['sometimes', 'boolean'],

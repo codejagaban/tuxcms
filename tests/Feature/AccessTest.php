@@ -51,6 +51,20 @@ class AccessTest extends TestCase
         $this->postJson('/api/v1/jobs', [])->assertForbidden();
     }
 
+    public function test_only_a_publisher_decides_what_is_live(): void
+    {
+        $this->as('author');
+        $this->postJson('/api/v1/pages', ['title' => 'Draft', 'slug' => 'draft-one', 'status' => 'draft'])->assertCreated();
+        $this->postJson('/api/v1/pages', ['title' => 'Live', 'slug' => 'live-one', 'status' => 'published'])->assertJsonValidationErrors('status');
+
+        $live = Page::create(['title' => 'Live', 'slug' => 'live-two', 'status' => 'published', 'template' => 'default']);
+        $this->putJson("/api/v1/pages/{$live->id}", ['title' => 'Still live', 'status' => 'published'])->assertOk();
+        $this->putJson("/api/v1/pages/{$live->id}", ['status' => 'draft'])->assertJsonValidationErrors('status');
+
+        $this->as('editor');
+        $this->putJson("/api/v1/pages/{$live->id}", ['status' => 'draft'])->assertOk();
+    }
+
     public function test_an_editor_runs_the_site_but_not_its_settings_or_people(): void
     {
         $this->as('editor');

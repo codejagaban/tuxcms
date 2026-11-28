@@ -2,6 +2,8 @@
 
 namespace App\Http\Requests;
 
+use App\Rules\PublishersSetStatus;
+
 use App\Http\Requests\Concerns\ChecksReservedSlugs;
 use App\Http\Requests\Concerns\ValidatesSectionTypes;
 use Illuminate\Foundation\Http\FormRequest;
@@ -26,7 +28,7 @@ class StorePageRequest extends FormRequest
             'content' => 'nullable|string',
             'excerpt' => 'nullable|string|max:1000',
             'template' => ['nullable', 'string', Rule::in(\App\Support\Site::templates())],
-            'status' => 'nullable|string|in:draft,published,archived',
+            'status' => ['nullable', 'string', 'in:draft,published,archived', new PublishersSetStatus(null)],
             'parent_id' => 'nullable|integer|exists:pages,id',
             'order' => 'nullable|integer|min:0',
             'is_homepage' => 'nullable|boolean',
