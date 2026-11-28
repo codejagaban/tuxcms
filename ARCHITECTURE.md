@@ -415,9 +415,32 @@ the filesystem.
 ## Authentication
 
 Sanctum tokens, and nothing else. There is deliberately no public registration:
-this is one install per website with a small known set of editors, and accounts
-are made with `php artisan user:create`. Login is throttled to five attempts a
-minute.
+this is one install per website with a small known set of editors. Accounts are
+made with `php artisan user:create` or by an admin on the Users screen. Login is
+throttled to five attempts a minute.
+
+### Roles
+
+`App\Support\Access` is the one list of permissions (`edit pages`,
+`edit blog`, `manage jobs`, `read inbox`, `manage media`, `publish site`,
+`manage settings`, `manage users`) and of the four roles that hold them: admin
+(all), editor (all but settings and users), author (pages, blog and media) and
+viewer (none). Spatie's permission tables store them; `Access::sync()` writes
+them, from the `set_up_roles` migration and `RoleSeeder`.
+
+Every signed-in account may read what the dashboard shows, except the inbox.
+Every change goes through a `can:<permission>` route middleware, so the API
+refuses with a `403` whatever the dashboard shows. Only a role that may
+`publish site` sets a page's or a post's status (`App\Rules\PublishersSetStatus`):
+anyone else saves drafts, or edits a page in the status it has, for an editor to
+publish. `GET /auth/me` returns the role and its permissions, and the dashboard
+hides what a role cannot use.
+
+The overall admin is the account whose email is `config('tuxcms.owner_email')`
+(`TUXCMS_OWNER_EMAIL`, by default `admin@codurou.com`). A `Gate::before` lets it
+pass every check, `Access::sync()` keeps it an admin, and the users API refuses
+to change its role or remove it. Nobody may change their own role or remove
+themselves, and the last admin cannot be demoted or removed.
 
 Read endpoints for pages carry no auth middleware, so the static builder and
 the public site can work without a token. They still need to tell an editor

@@ -130,7 +130,7 @@ Re-run `config:cache` after any later `.env` edit, or the change is ignored.
 ```bash
 php artisan migrate --force
 php artisan storage:link          # media is served from public/storage
-php artisan user:create           # prompts for name, email, password
+php artisan user:create --role=admin   # prompts for name, email, password
 ```
 
 If `storage:link` is blocked, copy `storage/app/public` to `public/storage`
@@ -214,7 +214,9 @@ cPanel. To work around the rest:
   `migrate` will try to re-run everything.
 - **`storage:link`**: use layout (c) above and copy `storage/app/public` into
   `public_html/storage`.
-- **`user:create`**: create the row by hand in phpMyAdmin with a bcrypt hash.
+- **`user:create`**: create the row by hand in phpMyAdmin with a bcrypt hash,
+  then give it the admin role in `model_has_roles`. Using the overall admin's
+  email (`TUXCMS_OWNER_EMAIL`) makes it an admin on the next `migrate`.
 - **`site:build`**: this one you cannot avoid. Add it as a cron job set to run
   once, or use cPanel's "Terminal" if the plan includes it.
 

@@ -49,8 +49,16 @@ composer install
 npm install && npm --prefix dashboard install
 cp .env.example .env && php artisan key:generate
 php artisan migrate --seed
-php artisan user:create
+php artisan user:create --role=admin
 ```
+
+Every account has one of four roles: **admin** (everything, including settings
+and the people who sign in), **editor** (writes, publishes, reads the inbox and
+runs the vacancies), **author** (writes pages and posts for an editor to
+publish) and **viewer** (looks, changes nothing). Admins manage people on the
+dashboard's Users screen. The account named by `TUXCMS_OWNER_EMAIL` (by default
+`admin@codurou.com`) is the overall admin: it is always an admin and nobody can
+change its role or remove it.
 
 Three processes serve the three parts in development:
 

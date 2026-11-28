@@ -42,7 +42,11 @@ passed.
 ## Authentication
 
 There is no registration endpoint. Accounts are made on the server with
-`php artisan user:create`.
+`php artisan user:create --role=<role>`, or by an admin with `POST /users`.
+
+Every change below needs a permission, which the account's role grants (see
+*Users and roles*). Without it the API answers `403`. Reads need only a token,
+except the inbox (enquiries and job applications), which needs `read inbox`.
 
 ### POST /auth/login
 
@@ -61,6 +65,9 @@ Throttled to 5 a minute.
 ```
 
 Wrong credentials answer `401` with `{"message": "Invalid credentials"}`.
+
+`data` also carries `role` (`admin`, `editor`, `author` or `viewer`),
+`is_owner` (whether this is the overall admin) and `permissions`.
 
 ### POST /auth/logout *(token)*
 
@@ -583,3 +590,41 @@ A failed build leaves the live site as it was.
 
 `GET /health` answers `{"status": "ok", "version": "1.0.0"}`. Laravel's own
 check is at `/up`, outside `/api/v1`.
+
+## Users and roles
+
+| Role | Permissions |
+| --- | --- |
+| admin | all of them |
+| editor | `edit pages`, `edit blog`, `manage jobs`, `read inbox`, `manage media`, `publish site` |
+| author | `edit pages`, `edit blog`, `manage media` |
+| viewer | none |
+
+Without `publish site`, a new page or post may only be a draft, and an existing
+one keeps its status (`422` on `status` otherwise).
+
+The overall admin (`TUXCMS_OWNER_EMAIL`) passes every check, and its role
+cannot be changed nor the account removed.
+
+### GET /users *(manage users)*
+
+Everyone who can sign in, with `roles` (each with its `description` and
+`permissions`) and `permissions` (each with its `description`).
+
+### POST /users *(manage users)*
+
+```json
+{ "name": "Ada Okafor", "email": "ada@example.com", "password": "a-long-password", "role": "author" }
+```
+
+`201` with the new account. Pass the starting password on to them.
+
+### PUT /users/{id} *(manage users)*
+
+`{ "role": "editor" }` and/or `{ "name": "…" }`. `422` on `role` when it is the
+overall admin, your own account, or the last admin.
+
+### DELETE /users/{id} *(manage users)*
+
+Removes the account and signs it out. `422` on `user` when it is the overall
+admin, your own account, or the last admin.
