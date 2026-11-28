@@ -44,6 +44,8 @@ class DemoContentSeeder extends Seeder
             ['email' => 'admin@tuxcms.com'],
             ['name' => 'Site Admin', 'password' => Hash::make('password')]
         );
+        \App\Support\Access::sync();
+        $this->author->syncRoles(['admin']);
 
         $this->wipeExistingPages();
         $this->seedPhotographs();
@@ -305,7 +307,7 @@ class DemoContentSeeder extends Seeder
                         ['icon' => 'image', 'title' => 'A media library', 'description' => 'Upload a photograph once and use it anywhere, with its alt text beside it.', 'url' => '/features/media-library/', 'link_label' => 'Media library'],
                         ['icon' => 'search', 'title' => 'Search and SEO', 'description' => 'Titles, descriptions, social cards, structured data and a sitemap for every page.', 'url' => '/features/search-and-seo/', 'link_label' => 'Search and SEO'],
                         ['icon' => 'layers', 'title' => 'Themes and sections', 'description' => 'Pages built from sections, drawn by a theme editors cannot break.', 'url' => '/features/themes-and-sections/', 'link_label' => 'Themes and sections'],
-                        ['icon' => 'users', 'title' => 'Users and roles', 'description' => 'Invite your team, each with a role that decides what they may change.', 'url' => '/features/users-and-roles/', 'link_label' => 'Users and roles'],
+                        ['icon' => 'users', 'title' => 'Users and roles', 'description' => 'Add your team, each with a role that decides what they may change.', 'url' => '/features/users-and-roles/', 'link_label' => 'Users and roles'],
                         ['icon' => 'star', 'title' => 'Site settings', 'description' => 'Name, logo, contact details and legal pages, changed once for every page.', 'url' => '/features/site-settings/', 'link_label' => 'Site settings'],
                     ],
                 ],
@@ -768,11 +770,11 @@ class DemoContentSeeder extends Seeder
             'parent_id' => $features->id,
             'show_in_nav' => true,
             'order' => 7,
-            'excerpt' => 'Invite your team, each with a role that fits.',
+            'excerpt' => 'Add your team, each with a role that fits.',
         ], [
             [
                 'key' => 'hero', 'type' => 'hero', 'title' => 'The right access for each person',
-                'content' => 'Invite the people who edit, and give each a role that decides what they may change.',
+                'content' => 'Add the people who edit from the Users screen, and give each a role that decides what they may change.',
                 'data' => ['alignment' => 'left', 'primary_cta' => ['label' => 'Try it in the demo', 'url' => '/admin/']],
             ],
             [
@@ -781,7 +783,7 @@ class DemoContentSeeder extends Seeder
                 'data' => [
                     'columns' => 1,
                     'items' => [
-                        ['icon' => 'users', 'title' => 'Four roles, from admin to subscriber', 'description' => 'Admins run everything; editors publish; authors write for an editor to publish; subscribers only view.'],
+                        ['icon' => 'users', 'title' => 'Four roles, from admin to viewer', 'description' => 'Admins run everything, including the people who sign in; editors publish and read the inbox; authors write for an editor to publish; viewers only look.'],
                     ],
                 ],
             ],
@@ -801,7 +803,7 @@ class DemoContentSeeder extends Seeder
             ],
         ], [
             'meta_title' => 'Users and roles | TuxCMS',
-            'meta_description' => 'Invite your team to TuxCMS with roles that decide what each person may change.',
+            'meta_description' => 'Add your team to TuxCMS with roles that decide what each person may change.',
             'robots' => 'index, follow',
         ]);
 
