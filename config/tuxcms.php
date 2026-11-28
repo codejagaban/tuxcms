@@ -2,6 +2,11 @@
 
 return [
 
+    // The overall admin: this account always holds the admin role, passes
+    // every permission check, and no other account can change or remove it.
+    // See App\Support\Access.
+    'owner_email' => env('TUXCMS_OWNER_EMAIL', 'admin@codurou.com'),
+
     'pages' => [
         'per_page' => 15,
         // Built-in layouts. Installed themes are added automatically; see

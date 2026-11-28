@@ -10,17 +10,17 @@ class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
+        $this->call([
+            RoleSeeder::class,
+            SettingSeeder::class,
+        ]);
+
         User::firstOrCreate(
             ['email' => 'admin@tuxcms.com'],
             [
                 'name' => 'Site Admin',
                 'password' => Hash::make('password'),
             ]
-        );
-
-        $this->call([
-            RoleSeeder::class,
-            SettingSeeder::class,
-        ]);
+        )->syncRoles(['admin']);
     }
 }

@@ -4,6 +4,8 @@ namespace App\Providers;
 
 use App\Models\Page;
 use App\Observers\PageObserver;
+use App\Support\Access;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
 
@@ -17,6 +19,9 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         Page::observe(PageObserver::class);
+
+        // The overall admin passes every check, whatever happens to its role.
+        Gate::before(fn ($user) => Access::isOwner($user) ? true : null);
 
         // Pages bind by slug for pretty public URLs, but the management
         // endpoints (PUT/DELETE /pages/{page}) are called with a numeric id.

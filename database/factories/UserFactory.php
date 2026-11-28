@@ -34,6 +34,25 @@ class UserFactory extends Factory
     }
 
     /**
+     * Every account holds a role. A made-up account is an admin unless a test
+     * asks for another with role().
+     */
+    public function configure(): static
+    {
+        return $this->afterCreating(function (User $user) {
+            if ($user->roles()->doesntExist()) {
+                $user->assignRole('admin');
+            }
+        });
+    }
+
+    /** An account with this role: admin, editor, author or viewer. */
+    public function role(string $role): static
+    {
+        return $this->afterCreating(fn (User $user) => $user->syncRoles([$role]));
+    }
+
+    /**
      * Indicate that the model's email address should be unverified.
      */
     public function unverified(): static
