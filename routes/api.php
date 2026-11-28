@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Api\V1\AuthController;
+use App\Http\Controllers\Api\V1\DeploymentController;
 use App\Http\Controllers\Api\V1\EnquiryController;
 use App\Http\Controllers\Api\V1\FleetController;
 use App\Http\Controllers\Api\V1\JobPostController;
@@ -145,6 +146,18 @@ Route::prefix('v1')->group(function () {
             Route::post('users', [UserController::class, 'store']);
             Route::put('users/{user}', [UserController::class, 'update']);
             Route::delete('users/{user}', [UserController::class, 'destroy']);
+        });
+
+        // The control panel: every deployment of TuxCMS. Only on the install
+        // that is the panel, and only for its overall admin.
+        Route::middleware(\App\Http\Middleware\EnsureFleetPanel::class)->group(function () {
+            Route::get('deployments', [DeploymentController::class, 'index']);
+            Route::post('deployments', [DeploymentController::class, 'store']);
+            Route::post('deployments/check', [DeploymentController::class, 'checkAll']);
+            Route::put('deployments/{deployment}', [DeploymentController::class, 'update']);
+            Route::delete('deployments/{deployment}', [DeploymentController::class, 'destroy']);
+            Route::post('deployments/{deployment}/check', [DeploymentController::class, 'check']);
+            Route::post('deployments/{deployment}/enter', [DeploymentController::class, 'enter'])->middleware('throttle:20,1');
         });
     });
 });

@@ -1,0 +1,91 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\Deployment;
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\Client\Request;
+use Illuminate\Support\Facades\Http;
+use Laravel\Sanctum\Sanctum;
+use Tests\TestCase;
+
+class FleetPanelTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private User $owner;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        config(['tuxcms.fleet.panel' => true, 'tuxcms.owner_email' => 'owner@example.com']);
+        $this->owner = User::factory()->role('admin')->create(['email' => 'owner@example.com']);
+        Sanctum::actingAs($this->owner);
+    }
+
+    private function fakeSite(): void
+    {
+        Http::fake([
+            'crystal.test/api/v1/fleet/status' => Http::response(['data' => ['name' => 'Crystal', 'release' => 'abc123 2026-11-29', 'pages' => 7]]),
+            'crystal.test/api/v1/fleet/entry' => Http::response(['data' => ['url' => 'https://crystal.test/admin/enter#code=xyz', 'created_owner' => false]]),
+            'down.test/*' => Http::response('', 404),
+        ]);
+    }
+
+    private function add(string $url = 'https://crystal.test/'): \Illuminate\Testing\TestResponse
+    {
+        return $this->postJson('/api/v1/deployments', ['name' => 'Crystal', 'url' => $url, 'key' => 'tuxfleet_crystal']);
+    }
+
+    public function test_the_owner_adds_a_site_once_the_panel_can_reach_it(): void
+    {
+        $this->fakeSite();
+
+        $this->add()->assertCreated()
+            ->assertJsonPath('data.url', 'https://crystal.test')
+            ->assertJsonPath('data.status.pages', 7)
+            ->assertJsonMissingPath('data.key');
+
+        Http::assertSent(fn (Request $request) => $request->hasHeader('X-Tux-Signature') && $request->hasHeader('X-Tux-Timestamp'));
+        $this->assertSame('tuxfleet_crystal', Deployment::first()->key);
+        $this->assertNotSame('tuxfleet_crystal', Deployment::query()->toBase()->value('key'));
+
+        $this->add()->assertJsonValidationErrors('url');
+        $this->add('https://down.test')->assertJsonValidationErrors('url');
+    }
+
+    public function test_a_check_keeps_the_failure_and_the_last_good_status(): void
+    {
+        $this->fakeSite();
+        $this->add()->assertCreated();
+        $deployment = Deployment::first();
+        $deployment->update(['url' => 'https://down.test']);
+
+        $this->postJson("/api/v1/deployments/{$deployment->id}/check")->assertOk()
+            ->assertJsonPath('data.status.name', 'Crystal')
+            ->assertJsonPath('data.error', fn ($error) => str_contains($error, 'turned the panel away'));
+    }
+
+    public function test_enter_hands_back_the_sites_sign_in_link(): void
+    {
+        $this->fakeSite();
+        $this->add()->assertCreated();
+
+        $this->postJson('/api/v1/deployments/'.Deployment::first()->id.'/enter')->assertOk()
+            ->assertJsonPath('data.url', 'https://crystal.test/admin/enter#code=xyz');
+    }
+
+    public function test_only_the_overall_admin_of_the_panel_sees_deployments(): void
+    {
+        $this->getJson('/api/v1/auth/me')->assertJsonPath('data.manages_deployments', true);
+
+        Sanctum::actingAs(User::factory()->role('admin')->create());
+        $this->getJson('/api/v1/deployments')->assertForbidden();
+        $this->getJson('/api/v1/auth/me')->assertJsonPath('data.manages_deployments', false);
+
+        config(['tuxcms.fleet.panel' => false]);
+        Sanctum::actingAs($this->owner);
+        $this->getJson('/api/v1/deployments')->assertNotFound();
+    }
+}

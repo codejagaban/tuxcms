@@ -1,0 +1,115 @@
+<?php
+
+namespace App\Http\Controllers\Api\V1;
+
+use App\Http\Controllers\Controller;
+use App\Http\Resources\DeploymentResource;
+use App\Models\Deployment;
+use App\Services\Fleet\FleetClient;
+use App\Support\Fleet;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
+use RuntimeException;
+
+/**
+ * The control panel: every install of TuxCMS, how each is doing, and a way in
+ * to each one's dashboard. Reached only through EnsureFleetPanel.
+ */
+class DeploymentController extends Controller
+{
+    public function __construct(private FleetClient $client) {}
+
+    public function index(): JsonResponse
+    {
+        return response()->json([
+            'data' => DeploymentResource::collection(Deployment::orderBy('name')->get()),
+            'panel' => ['release' => Fleet::release()],
+        ]);
+    }
+
+    public function store(Request $request): JsonResponse
+    {
+        $data = $this->validated($request);
+        $deployment = new Deployment($data);
+        $deployment->fill(['last_status' => $this->probe($deployment), 'last_checked_at' => now()])->save();
+
+        return response()->json(['data' => new DeploymentResource($deployment)], 201);
+    }
+
+    public function update(Request $request, Deployment $deployment): JsonResponse
+    {
+        $data = $this->validated($request, $deployment);
+        $deployment->fill(array_filter($data, fn ($value) => filled($value)));
+
+        if ($deployment->isDirty(['url', 'key'])) {
+            $deployment->fill(['last_status' => $this->probe($deployment), 'last_error' => null, 'last_checked_at' => now()]);
+        }
+        $deployment->save();
+
+        return response()->json(['data' => new DeploymentResource($deployment)]);
+    }
+
+    public function destroy(Deployment $deployment): JsonResponse
+    {
+        $deployment->delete();
+
+        return response()->json(['message' => "{$deployment->name} is no longer managed here."]);
+    }
+
+    public function check(Deployment $deployment): JsonResponse
+    {
+        return response()->json(['data' => new DeploymentResource($this->client->check($deployment))]);
+    }
+
+    public function checkAll(): JsonResponse
+    {
+        $deployments = Deployment::orderBy('name')->get()->map(fn (Deployment $d) => $this->client->check($d));
+
+        return response()->json(['data' => DeploymentResource::collection($deployments)]);
+    }
+
+    /** A one-time link that opens the install's dashboard, signed in. */
+    public function enter(Deployment $deployment): JsonResponse
+    {
+        try {
+            $entry = $this->client->entry($deployment);
+        } catch (RuntimeException $e) {
+            return response()->json(['message' => $e->getMessage()], 502);
+        }
+
+        return response()->json(['data' => $entry]);
+    }
+
+    private function validated(Request $request, ?Deployment $deployment = null): array
+    {
+        $creating = $deployment === null;
+
+        $data = $request->validate([
+            'name' => [$creating ? 'required' : 'sometimes', 'string', 'max:120'],
+            'url' => [$creating ? 'required' : 'sometimes', 'url:http,https', 'max:255'],
+            'key' => [$creating ? 'required' : 'nullable', 'string', 'starts_with:tuxfleet_', 'max:200'],
+        ], [
+            'key.starts_with' => 'That is not a fleet key. Run php artisan fleet:key on the site and paste what it prints.',
+        ]);
+
+        if (isset($data['url'])) {
+            $data['url'] = rtrim($data['url'], '/');
+            $request->merge(['url' => $data['url']])->validate([
+                'url' => [Rule::unique('deployments', 'url')->ignore($deployment?->id)],
+            ], ['url.unique' => 'That site is already in the panel.']);
+        }
+
+        return $data;
+    }
+
+    private function probe(Deployment $deployment): array
+    {
+        try {
+            return $this->client->probe($deployment);
+        } catch (RuntimeException $e) {
+            throw ValidationException::withMessages(['url' => $e->getMessage()]);
+        }
+    }
+}
