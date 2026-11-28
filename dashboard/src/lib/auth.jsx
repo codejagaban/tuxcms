@@ -85,7 +85,10 @@ export const AuthProvider = ({ children }) => {
     }
   };
 
-  const value = { user, token, isLoading, isAuthenticated, login, logout };
+  // Whether the signed-in person's role allows something; the API checks too.
+  const can = (permission) => Boolean(user?.permissions?.includes(permission));
+
+  const value = { user, token, isLoading, isAuthenticated, login, logout, can };
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 };

@@ -15,25 +15,30 @@ import {
   IconBlog,
   IconApplications,
   IconEnquiries,
+  IconUsers,
 } from '../lib/icons';
 import { useAuth } from '../lib/auth';
 import { useAppearance } from '../lib/theme';
 import PublishButton from '../components/PublishButton';
 
+// An item with `need` shows only to roles that hold that permission; the
+// rest can be read by anyone who signs in.
 const navItems = [
   { path: '/dashboard', label: 'Overview', icon: IconOverview },
   { path: '/dashboard/pages', label: 'Pages', icon: IconPages },
   { path: '/dashboard/blog', label: 'Blog', icon: IconBlog },
   { path: '/dashboard/jobs', label: 'Jobs', icon: IconJobs },
-  { path: '/dashboard/enquiries', label: 'Enquiries', icon: IconEnquiries },
-  { path: '/dashboard/applications', label: 'Applications', icon: IconApplications },
+  { path: '/dashboard/enquiries', label: 'Enquiries', icon: IconEnquiries, need: 'read inbox' },
+  { path: '/dashboard/applications', label: 'Applications', icon: IconApplications, need: 'read inbox' },
   { path: '/dashboard/media', label: 'Media', icon: IconMedia },
   { path: '/dashboard/seo', label: 'Search', icon: IconSearch },
   { path: '/dashboard/settings', label: 'Settings', icon: IconSettings },
+  { path: '/dashboard/users', label: 'Users', icon: IconUsers, need: 'manage users' },
 ];
 
 const DashboardLayout = () => {
-  const { user, logout } = useAuth();
+  const { user, logout, can } = useAuth();
+  const visibleItems = navItems.filter((item) => !item.need || can(item.need));
   const location = useLocation();
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [userDropdownOpen, setUserDropdownOpen] = useState(false);
@@ -104,7 +109,7 @@ const DashboardLayout = () => {
         </div>
 
         <nav className="flex-1 px-3 py-2" aria-label="Dashboard navigation" onMouseLeave={() => setHoveredPath(null)}>
-          {navItems.map((item) => {
+          {visibleItems.map((item) => {
             const Icon = item.icon;
             const active = isActive(item.path);
             return (
@@ -148,7 +153,7 @@ const DashboardLayout = () => {
         </nav>
 
         <div className="mx-5 border-t border-[var(--color-rule-2)] py-4">
-          <div className="text-xs text-[var(--color-muted)]">Signed in</div>
+          <div className="text-xs text-[var(--color-muted)]">Signed in{user?.role ? ` as ${user.is_owner ? 'the overall admin' : user.role}` : ''}</div>
           <div className="mt-0.5 truncate text-[13px] font-medium text-[var(--color-ink)]">{user?.email}</div>
         </div>
       </aside>
@@ -173,7 +178,7 @@ const DashboardLayout = () => {
             </div>
 
             <div className="flex items-center gap-2 sm:gap-3">
-              <PublishButton />
+              {can('publish site') && <PublishButton />}
               <div className="relative" ref={accountMenuRef}>
                 <button
                   type="button"

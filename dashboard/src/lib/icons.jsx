@@ -245,6 +245,17 @@ export const IconSettings = drawn(
   </>
 );
 
+// The people who sign in: two figures, the nearer one with a key-shaped badge.
+export const IconUsers = drawn(
+  <>
+    <circle cx="9" cy="8" r="3.2" />
+    <path d="M3.5 19.5c.7-3.3 2.9-5.2 5.5-5.2 1.4 0 2.7.5 3.7 1.5" />
+    <circle cx="16.5" cy="9.5" r="2.4" />
+    <path d="M14.6 14.6c.6-.2 1.2-.3 1.9-.3 2.2 0 3.9 1.6 4.5 4.4" />
+    <path d="M15 19.5h5" />
+  </>
+);
+
 export const IconPublished = drawn(
   <>
     <circle cx="12" cy="12" r="8.5" />

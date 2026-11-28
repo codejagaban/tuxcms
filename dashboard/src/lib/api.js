@@ -15,6 +15,10 @@ export const apiErrorMessage = (error, fallback = 'Request failed') => {
     return 'Cannot reach the CMS server. Check that it is running and try again.';
   }
 
+  if (error.response.status === 403) {
+    return 'Your role cannot do that. Ask an admin if you need it.';
+  }
+
   const validationErrors = error.response.data?.errors;
   if (validationErrors) {
     const first = Object.values(validationErrors).flat()[0];
@@ -56,6 +60,14 @@ export const authAPI = {
   login: (email, password) => api.post('/auth/login', { email, password }),
   logout: () => api.post('/auth/logout'),
   getMe: () => api.get('/auth/me'),
+};
+
+// The people who sign in, and their roles (admins only).
+export const userAPI = {
+  list: () => api.get('/users'),
+  create: (data) => api.post('/users', data),
+  update: (id, data) => api.put(`/users/${id}`, data),
+  remove: (id) => api.delete(`/users/${id}`),
 };
 
 // Page endpoints
