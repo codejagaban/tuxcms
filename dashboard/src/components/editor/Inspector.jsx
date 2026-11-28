@@ -4,6 +4,7 @@ import {
   Plus, Trash, CaretUp, CaretDown, Eye, EyeSlash,
 } from '../../lib/icons';
 import Badge from '../ui/Badge';
+import { useAuth } from '../../lib/auth';
 import SchemaFields, { Field, inputCls } from './SchemaFields';
 import { getPath, setPath, shownInPanel } from '../../lib/editorSchema';
 
@@ -91,6 +92,8 @@ function PageTab({
   page, selected, updatePage, addSection, removeSection, moveSection,
   selectSection, updateSection, addOpen, setAddOpen, sectionTypes, labelOf,
 }) {
+  // Whether a page is live is for a role that may publish to decide.
+  const publisher = useAuth().can('publish site');
   return (
     <div className="space-y-5">
       <div className="space-y-3">
@@ -102,7 +105,7 @@ function PageTab({
         </Field>
         <div className="grid grid-cols-2 gap-3">
           <Field label="Status">
-            <select className={inputCls} value={page.status || 'draft'} onChange={(e) => updatePage({ status: e.target.value })}>
+            <select className={inputCls} value={page.status || 'draft'} disabled={!publisher} title={publisher ? undefined : 'An editor or admin decides what is live'} onChange={(e) => updatePage({ status: e.target.value })}>
               <option value="draft">Draft</option>
               <option value="published">Published</option>
               <option value="archived">Archived</option>

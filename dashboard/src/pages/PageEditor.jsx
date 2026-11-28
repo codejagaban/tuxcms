@@ -3,6 +3,7 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { ArrowLeft, Monitor, DeviceMobile, GlobeHemisphereWest, ClockCounterClockwise } from '../lib/icons';
 import toast from 'react-hot-toast';
 import { apiErrorMessage, pageAPI, sectionTypeAPI, siteAPI } from '../lib/api';
+import { useAuth } from '../lib/auth';
 import { makeUid, createSection, setPath } from '../lib/editorSchema';
 import Button from '../components/ui/Button';
 import Badge from '../components/ui/Badge';
@@ -38,6 +39,9 @@ const shapeOf = (sections = []) => sections
   .join('|');
 
 export default function PageEditor() {
+  // Only a role that may publish makes a page live; anyone else saves it for
+  // an editor or admin to publish.
+  const publisher = useAuth().can('publish site');
   const { id } = useParams();
   const navigate = useNavigate();
   const isNew = !id;
@@ -408,16 +412,18 @@ export default function PageEditor() {
           <Button
             variant="primary"
             size="sm"
-            onClick={() => save({ publish: true })}
+            onClick={() => save({ publish: publisher })}
             isLoading={saving || publishing}
             title={
-              page.status === 'published'
-                ? 'Save and update the live site'
-                : 'Save, publish this page, and update the live site'
+              !publisher
+                ? 'Save your changes for an editor or admin to publish'
+                : page.status === 'published'
+                  ? 'Save and update the live site'
+                  : 'Save, publish this page, and update the live site'
             }
           >
-            <GlobeHemisphereWest className="h-4 w-4" weight="bold" />
-            {publishing ? 'Publishing…' : saving ? 'Saving…' : 'Publish'}
+            {publisher && <GlobeHemisphereWest className="h-4 w-4" weight="bold" />}
+            {publishing ? 'Publishing…' : saving ? 'Saving…' : publisher ? 'Publish' : 'Save'}
           </Button>
         </div>
       </header>

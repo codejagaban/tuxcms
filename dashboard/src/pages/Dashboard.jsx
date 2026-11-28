@@ -10,7 +10,9 @@ import Badge from '../components/ui/Badge';
 import { Skeleton, ListSkeleton } from '../components/ui/Skeleton';
 
 const Dashboard = () => {
-  const { user } = useAuth();
+  const { user, can } = useAuth();
+  // The inbox holds people's details, so only roles that may read it see it.
+  const readsInbox = can('read inbox');
   const [stats, setStats] = useState({ totalPages: 0, publishedPages: 0, draftPages: 0, mediaFiles: 0 });
   const [recentPages, setRecentPages] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -50,7 +52,7 @@ const Dashboard = () => {
           console.error('Error fetching media:', error);
         }
 
-        try {
+        if (readsInbox) try {
           const [enquiries, applications] = await Promise.all([
             enquiryAPI.list({ per_page: 4 }),
             jobApplicationAPI.list({ per_page: 4 }),
@@ -97,7 +99,7 @@ const Dashboard = () => {
     };
 
     fetchData();
-  }, []);
+  }, [readsInbox]);
 
   if (isLoading) {
     return (
@@ -208,7 +210,7 @@ const Dashboard = () => {
       </section>
 
       <div className="grid gap-6 lg:grid-cols-2 xl:grid-cols-3">
-        <section>
+        {readsInbox && <section>
           <SectionHead level title="Inbox" deck="The latest messages and applications from the site." to="/dashboard/enquiries" />
           <Card className="overflow-hidden">
             {inbox.length === 0 ? (
@@ -230,7 +232,7 @@ const Dashboard = () => {
               </Link>
             ))}
           </Card>
-        </section>
+        </section>}
 
         <section>
           <SectionHead level title="Vacancies" deck="Roles on the careers pages, and those waiting." to="/dashboard/jobs" />

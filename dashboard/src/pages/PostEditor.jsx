@@ -3,6 +3,7 @@ import { useNavigate, useParams } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import { ArrowLeft, ArrowUpRight, ClockCounterClockwise, DeviceMobile, Eye, GlobeHemisphereWest, Image as ImageIcon, Monitor, PencilSimpleLine, Trash } from '../lib/icons';
 import { postAPI, postTagAPI, siteAPI, apiErrorMessage } from '../lib/api';
+import { useAuth } from '../lib/auth';
 import Button from '../components/ui/Button';
 import Badge from '../components/ui/Badge';
 import { FormSkeleton } from '../components/ui/Skeleton';
@@ -32,6 +33,9 @@ const fieldLabel = 'text-sm font-medium text-[var(--color-ink-2)]';
 const help = 'mt-1.5 text-[13px] leading-5 text-[var(--color-muted)]';
 
 export default function PostEditor() {
+  // Only a role that may publish makes a post live or takes it down; anyone
+  // else saves it as it stands, for an editor or admin to publish.
+  const publisher = useAuth().can('publish site');
   const { id } = useParams();
   const navigate = useNavigate();
   const isNew = !id;
@@ -125,7 +129,7 @@ export default function PostEditor() {
       const wasLive = live?.status === 'published';
       setForm(fromServer(post)); setSaved(fromServer(post)); setLive(post); setSlugEdited(true);
 
-      if (status === 'published' || wasLive) {
+      if (publisher && (status === 'published' || wasLive)) {
         try {
           await siteAPI.build();
           window.dispatchEvent(new Event('tuxcms:published'));
@@ -259,13 +263,21 @@ export default function PostEditor() {
               View post <ArrowUpRight className="h-4 w-4" />
             </a>
           )}
-          <Button variant="secondary" disabled={!!busy || loading} isLoading={busy === 'draft'} onClick={() => save('draft')}>
-            {live?.status === 'published' ? 'Unpublish' : 'Save draft'}
-          </Button>
-          <Button disabled={!!busy || loading} isLoading={busy === 'publish'} onClick={() => save('published')}>
-            {busy !== 'publish' && <GlobeHemisphereWest className="h-4 w-4" weight="bold" />}
-            {primaryLabel}
-          </Button>
+          {publisher ? (
+            <>
+              <Button variant="secondary" disabled={!!busy || loading} isLoading={busy === 'draft'} onClick={() => save('draft')}>
+                {live?.status === 'published' ? 'Unpublish' : 'Save draft'}
+              </Button>
+              <Button disabled={!!busy || loading} isLoading={busy === 'publish'} onClick={() => save('published')}>
+                {busy !== 'publish' && <GlobeHemisphereWest className="h-4 w-4" weight="bold" />}
+                {primaryLabel}
+              </Button>
+            </>
+          ) : (
+            <Button disabled={!!busy || loading} isLoading={!!busy} title="Save your changes for an editor or admin to publish" onClick={() => save(live?.status || 'draft')}>
+              Save
+            </Button>
+          )}
         </div>
       </header>
 
