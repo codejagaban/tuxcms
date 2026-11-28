@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\EnquiryController;
+use App\Http\Controllers\Api\V1\FleetController;
 use App\Http\Controllers\Api\V1\JobPostController;
 use App\Http\Controllers\Api\V1\PostController;
 use App\Http\Controllers\Api\V1\JobApplicationController;
@@ -24,6 +25,17 @@ Route::prefix('v1')->group(function () {
     // No public registration — accounts are made with `artisan user:create`.
     Route::post('auth/login', [AuthController::class, 'login'])
         ->middleware('throttle:5,1');
+    // The one-time code the control panel hands the overall admin.
+    Route::post('auth/enter', [FleetController::class, 'enter'])
+        ->middleware('throttle:10,1');
+
+    // ── Control panel ──────────────────────────────────────
+    // Only requests the panel signs with this install's fleet key get in;
+    // see App\Support\Fleet.
+    Route::middleware([\App\Http\Middleware\VerifyFleetSignature::class, 'throttle:30,1'])->group(function () {
+        Route::get('fleet/status', [FleetController::class, 'status']);
+        Route::post('fleet/entry', [FleetController::class, 'entry']);
+    });
 
     // ════════════════════════════════════════════════════════
     // Public reads

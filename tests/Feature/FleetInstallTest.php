@@ -1,0 +1,104 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\User;
+use App\Support\Access;
+use App\Support\Fleet;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
+
+class FleetInstallTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private const KEY = 'tuxfleet_test-key';
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        config(['tuxcms.fleet.key' => self::KEY, 'tuxcms.owner_email' => 'owner@example.com']);
+    }
+
+    // getJson and postJson send "[]" as the body, so that is what is signed.
+    private function signed(string $method, string $path, string $key = self::KEY, ?int $at = null): array
+    {
+        $at ??= time();
+
+        return ['X-Tux-Timestamp' => (string) $at, 'X-Tux-Signature' => Fleet::sign($key, $method, $path, '[]', $at)];
+    }
+
+    public function test_the_panel_reads_the_status_with_a_signed_request(): void
+    {
+        $this->getJson('/api/v1/fleet/status', $this->signed('GET', 'api/v1/fleet/status'))
+            ->assertOk()
+            ->assertJsonPath('data.owner', 'owner@example.com')
+            ->assertJsonPath('data.owner_signed_up', false)
+            ->assertJsonStructure(['data' => ['name', 'url', 'release', 'php', 'last_published_at', 'pages', 'posts', 'people']]);
+    }
+
+    public function test_an_unsigned_wrong_old_or_repeated_request_finds_nothing(): void
+    {
+        $this->getJson('/api/v1/fleet/status')->assertNotFound();
+        $this->getJson('/api/v1/fleet/status', $this->signed('GET', 'api/v1/fleet/status', 'tuxfleet_other'))->assertNotFound();
+        $this->getJson('/api/v1/fleet/status', $this->signed('GET', 'api/v1/fleet/status', at: time() - 3600))->assertNotFound();
+        $this->getJson('/api/v1/fleet/status', $this->signed('GET', 'api/v1/fleet/entry'))->assertNotFound();
+
+        $headers = $this->signed('GET', 'api/v1/fleet/status');
+        $this->getJson('/api/v1/fleet/status', $headers)->assertOk();
+        $this->getJson('/api/v1/fleet/status', $headers)->assertNotFound();
+    }
+
+    public function test_an_install_with_no_key_has_no_fleet_endpoints(): void
+    {
+        config(['tuxcms.fleet.key' => null]);
+
+        $this->getJson('/api/v1/fleet/status', $this->signed('GET', 'api/v1/fleet/status'))->assertNotFound();
+    }
+
+    public function test_entry_makes_the_overall_admin_and_signs_them_in_once(): void
+    {
+        $url = $this->postJson('/api/v1/fleet/entry', [], $this->signed('POST', 'api/v1/fleet/entry'))
+            ->assertOk()->assertJsonPath('data.created_owner', true)->json('data.url');
+
+        $owner = User::where('email', 'owner@example.com')->firstOrFail();
+        $this->assertSame('admin', Access::roleOf($owner));
+        $this->assertStringContainsString('/admin/enter#code=', $url);
+
+        $code = substr($url, strpos($url, '#code=') + 6);
+        $token = $this->postJson('/api/v1/auth/enter', ['code' => $code])
+            ->assertOk()->assertJsonPath('data.email', 'owner@example.com')->json('token');
+
+        $this->postJson('/api/v1/auth/enter', ['code' => $code])->assertUnauthorized();
+        $this->withToken($token)->getJson('/api/v1/users')->assertOk();
+    }
+
+    public function test_entry_reuses_an_existing_owner(): void
+    {
+        User::factory()->role('editor')->create(['email' => 'Owner@Example.com']);
+
+        $this->postJson('/api/v1/fleet/entry', [], $this->signed('POST', 'api/v1/fleet/entry'))
+            ->assertOk()->assertJsonPath('data.created_owner', false);
+        $this->assertSame(1, User::whereRaw('lower(email) = ?', ['owner@example.com'])->count());
+    }
+
+    public function test_fleet_key_writes_a_key_once(): void
+    {
+        $dir = sys_get_temp_dir().'/tuxfleet-'.uniqid();
+        mkdir($dir);
+        file_put_contents($dir.'/.env', "APP_NAME=Test\n");
+        $this->app->useEnvironmentPath($dir);
+        config(['tuxcms.fleet.key' => null]);
+
+        try {
+            $this->artisan('fleet:key')->assertSuccessful();
+            $this->assertMatchesRegularExpression('/^TUXCMS_FLEET_KEY=tuxfleet_[A-Za-z0-9_-]{40,}$/m', file_get_contents($dir.'/.env'));
+
+            config(['tuxcms.fleet.key' => 'tuxfleet_set']);
+            $this->artisan('fleet:key')->assertFailed();
+        } finally {
+            @unlink($dir.'/.env');
+            @rmdir($dir);
+        }
+    }
+}

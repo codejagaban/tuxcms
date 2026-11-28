@@ -7,6 +7,16 @@ return [
     // See App\Support\Access.
     'owner_email' => env('TUXCMS_OWNER_EMAIL', 'admin@codurou.com'),
 
+    // The control panel that manages every deployment. See App\Support\Fleet.
+    'fleet' => [
+        // This install's secret, made with `php artisan fleet:key`. The panel
+        // signs its requests with it; with none, the panel cannot reach it.
+        'key' => env('TUXCMS_FLEET_KEY'),
+        // Whether this install is the control panel itself. Only its overall
+        // admin sees the Deployments screen.
+        'panel' => (bool) env('TUXCMS_FLEET_PANEL', false),
+    ],
+
     'pages' => [
         'per_page' => 15,
         // Built-in layouts. Installed themes are added automatically; see

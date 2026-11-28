@@ -34,6 +34,9 @@ git ls-files -z \
 # Gitignored, but precisely what the server cannot build for itself.
 rsync -a public/build public/admin "$DEST/public/"
 
+# Which build this is, for the control panel's Deployments screen.
+echo "$(git rev-parse --short HEAD) $(date -u +%Y-%m-%d)" > "$DEST/RELEASE"
+
 # Writable directories Laravel expects to already exist.
 mkdir -p "$DEST"/storage/{app/public,framework/{cache/data,sessions,views},logs}
 mkdir -p "$DEST"/bootstrap/cache
