@@ -1,4 +1,5 @@
 import { forwardRef, useEffect, useRef } from 'react';
+import { createPortal } from 'react-dom';
 import { X } from '../../lib/icons';
 
 const Modal = forwardRef(
@@ -41,7 +42,9 @@ const Modal = forwardRef(
 
     if (!isOpen) return null;
 
-    return (
+    // On the body, so a transformed page around it cannot pin it to the top
+    // of the page under the top bar instead of the middle of the screen.
+    return createPortal(
       <div className="fixed inset-0 z-50 grid place-items-center p-4">
         <div
           className="glass-veil enter-fade fixed inset-0"
@@ -61,7 +64,8 @@ const Modal = forwardRef(
         >
           {children}
         </div>
-      </div>
+      </div>,
+      document.body
     );
   }
 );
