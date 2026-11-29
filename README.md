@@ -91,8 +91,7 @@ static site notices that a `published_at` has matured:
 * * * * * cd /path/to/tuxcms && php artisan schedule:run >> /dev/null 2>&1
 ```
 
-That runs a build every fifteen minutes, a nightly rebuild at 03:30, and prunes
-held spam at 03:10.
+That runs a build every fifteen minutes and prunes held spam at 03:10.
 
 Once a blog post is published the build also writes the blog: a paged listing
 at `/blog/`, a page per post, a page per tag at `/blog/tag/<tag>/` and an RSS

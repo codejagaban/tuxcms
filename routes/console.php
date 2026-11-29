@@ -18,12 +18,6 @@ Schedule::command('site:build --quiet-progress')
     ->withoutOverlapping()
     ->runInBackground();
 
-// A nightly rebuild is a safety net: it picks up anything the periodic run
-// missed and keeps `lastmod` in the sitemap honest.
-Schedule::command('site:build --quiet-progress')
-    ->dailyAt('03:30')
-    ->withoutOverlapping();
-
 // Spam the filter has held is cleared after 30 days so it does not pile up.
 Schedule::command('spam:prune')->dailyAt('03:10');
 

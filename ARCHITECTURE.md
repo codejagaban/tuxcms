@@ -68,8 +68,7 @@ moving the site to another domain does not break them.
 
 Nothing on a static site notices that a `published_at` has matured, because
 there is no request to notice it. `routes/console.php` therefore runs a build
-every fifteen minutes, a full rebuild nightly at 03:30, and prunes held spam at
-03:10. That needs one cron entry calling `schedule:run`; without it, scheduled
+every fifteen minutes and prunes held spam at 03:10. That needs one cron entry calling `schedule:run`; without it, scheduled
 content never goes live.
 
 ## Content

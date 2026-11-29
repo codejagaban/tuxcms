@@ -95,8 +95,8 @@ the CMS.
 | `media:import-theme` | Imports a theme's photographs into the library. `--hand-built` also gathers those in a theme's hand-built pages. |
 | `spam:prune` | Deletes held submissions older than 30 days. |
 
-`routes/console.php` schedules a build every fifteen minutes, a nightly rebuild
-at 03:30 and the spam prune at 03:10.
+`routes/console.php` schedules a build every fifteen minutes and the spam prune
+at 03:10.
 
 ## Tests
 

@@ -161,8 +161,8 @@ every minute:
 * * * * * cd /home/USER/tuxcms && php artisan schedule:run >> /dev/null 2>&1
 ```
 
-Laravel's scheduler decides what actually runs (a build every 15 minutes, plus a
-nightly one at 03:30). If Spaceship enforces a minimum interval, use their
+Laravel's scheduler decides what actually runs (a build every 15 minutes and the
+spam prune at 03:10). If Spaceship enforces a minimum interval, use their
 smallest — the schedule still works, it just checks less often.
 
 ---
