@@ -23,19 +23,19 @@
   font-display: swap;
 }
 
-/* tuxfont: Söhne Buch for light, regular and medium text where the private
-   tux-brand package serves it (tuxcms.com). Semibold and bold, and any site
-   without the package, use Uncut Sans, so no bold is ever faked. */
+/* tuxfont: Söhne Buch for everything up to semibold where the private
+   tux-brand package serves it (tuxcms.com). Bold, and any site without the
+   package, use Uncut Sans, so no bold is ever faked. */
 @font-face {
   font-family: "tuxfont";
   src: url("/fonts/tuxfont/tuxfont-buch.woff2") format("woff2");
-  font-weight: 300 500;
+  font-weight: 300 600;
   font-display: swap;
 }
 @font-face {
   font-family: "tuxfont";
   src: url("../fonts/UncutSans-Variable.woff2") format("woff2");
-  font-weight: 600 700;
+  font-weight: 700;
   font-display: swap;
 }
 
