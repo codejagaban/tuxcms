@@ -311,13 +311,27 @@ Throttled to 30 a minute, never cached.
 
 | Field | Rule |
 | --- | --- |
-| `type` | Required: `contact`, or a kind a theme the site uses declares under `enquiries` in its `theme.json` |
+| `type` | `contact` when left out, or a kind a theme the site uses declares under `enquiries` in its `theme.json` |
 | `name` | Required, up to 255 |
 | `email` | Required |
 | `organisation`, `phone` | Optional |
 | `message` | Optional, up to 10000 |
 | `consent` | Must be accepted |
 | `details` | Optional object of up to 20 extra answers: short values or flat lists |
+| `website`, `botcheck` | Honeypots: must be empty |
+| `form_token` | From `GET /form-token`; without it the message is held as spam |
+| `redirect` | Optional path on this site to send a plain form post to |
+
+Any form can post here. Common names for the inbox's own fields are read into
+them (`Name`, `Email Address`, `Phone Number`, `Company` and so on), and any
+other field is kept as a detail, so `Service` arrives as `details.service`.
+The fields a form written for Web3Forms carries (`access_key`, `subject`,
+`from_name`) are ignored.
+
+A request over fetch gets the JSON below. A plain HTML form post, with no
+`Accept: application/json`, is sent back with a 303 to its `redirect` path,
+or to the page it came from with `?sent=1` (`?sent=0` when a field was
+missing).
 
 ```json
 {

@@ -237,9 +237,17 @@ and `LlmsTxtGenerator`.
 ## Forms and spam
 
 The careers form and the contact forms post to `/api/v1/job-applications` and
-`/api/v1/enquiries`, both throttled to five requests a minute. Shopfront's
-contact form section uses the enquiries endpoint by default and hands over to
-Web3Forms only when an access key is set.
+`/api/v1/enquiries`, both throttled to five requests a minute. Every theme's
+contact form sends to the enquiries endpoint, so each message is filtered and
+kept in the dashboard's Enquiries inbox before anything is emailed. Web3Forms
+is an opt-in: the forms hand over to it only when "Send contact forms to
+Web3Forms instead" (`forms_use_web3forms`) is switched on in Settings and a
+key is set. A key alone changes nothing.
+
+The endpoint takes any form, the way a hosted form service does: fields it
+has no column for are kept as details, common names such as "Email Address"
+fill the matching column, and a plain HTML form post without JavaScript is
+redirected back to its page with `?sent=1`.
 
 Both forms carry a hidden `website` field that people never see; a request
 that fills it fails validation outright. Everything else goes to
