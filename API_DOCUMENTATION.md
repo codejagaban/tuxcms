@@ -98,7 +98,6 @@ the past.
   "excerpt": "Sites that load fast.",
   "template": "crystal",
   "status": "published",
-  "is_scheduled": false,
   "order": 2,
   "is_homepage": false,
   "show_in_nav": true,
@@ -110,7 +109,7 @@ the past.
 }
 ```
 
-`is_scheduled` is true for a published page dated in the future. `author`, `parent`, `children`,
+`author`, `parent`, `children`,
 `sections`, `seo`, `featured_image` and `gallery` appear when the endpoint
 loads them.
 
@@ -185,7 +184,7 @@ Only `title` is required. `201` on success.
 | `is_homepage`, `show_in_nav` | Boolean. Setting a homepage unsets the previous one |
 | `nav_label` | Up to 255 |
 | `custom_fields` | Object |
-| `published_at` | Date. A future date schedules the page |
+| `published_at` | Date, today or earlier |
 | `sections` | Array of section objects; `type` is required on each |
 | `seo` | Object, the same fields as [per-page SEO](#per-page-seo) |
 
@@ -396,7 +395,7 @@ through the API.
 ### GET /posts
 
 Newest first, by publish date, or by last edit for drafts. `search` matches the
-title or excerpt; `status` is `draft`, `published` or `scheduled`; `tag` is a
+title or excerpt; `status` is `draft` or `published`; `tag` is a
 tag's slug; `per_page` is 1 to 50, default 10.
 
 ### GET /posts/{id}
@@ -412,14 +411,13 @@ tag's slug; `per_page` is 1 to 50, default 10.
 | `excerpt` | Optional, up to 500 characters. A post published without one gets one written from the opening sentences of its body, headings and code left out |
 | `cover_image`, `cover_image_alt` | Optional image address and its description |
 | `tags` | Optional list of up to 20 names, each up to 50 characters, no two the same. Sent, it replaces the post's tags (an empty list clears them); left out, they are kept |
-| `published_at` | Optional. A day (`2026-12-05`): today means now, a later day the start of that day, and a post keeps its exact moment while its day is unchanged. A full date and time is used as it is. One in the future schedules the post |
+| `published_at` | Optional. A day (`2026-11-05`), today or earlier: today means now, an earlier day the start of that day, and a post keeps its exact moment while its day is unchanged. A full date and time is used as it is. A later day is refused (`422`) |
 | `autosave` | Optional boolean, sent by the editor when a draft saves itself. Such saves keep at most one earlier version every ten minutes |
 | `meta_title`, `meta_description` | Optional; what search engines are shown |
 
 Publishing a post with no `published_at` stamps it with the current time. A
-post is on the site once it is `published`, its date has passed and the site
-has been built. Create answers `201`. The answer includes `is_scheduled` and
-the post's public `path`, and `tags` as `{ name, slug }` pairs.
+post is on the site once it is `published` and the site has been built.
+Create answers `201`. The answer includes the post's public `path`, and `tags` as `{ name, slug }` pairs.
 
 ### DELETE /posts/{id}
 

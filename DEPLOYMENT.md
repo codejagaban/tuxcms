@@ -29,7 +29,7 @@ starts PHP. Only `/api/*` and `/up` reach Laravel. Anything else returns a real
 | **PHP 8.3+** | `spatie/laravel-permission` and `spatie/laravel-translatable` both require it. Set it in cPanel > MultiPHP Manager *before* uploading; the default is often older. |
 | MySQL database | content storage |
 | SSH access | running `composer`, `artisan`, and creating the media symlink |
-| Cron | scheduled publishing |
+| Cron | routine jobs: clearing held spam, updates |
 | Ability to set the domain's document root | pointing the domain at `public/` |
 
 Check the PHP version, SSH and document-root items before you start. The PHP
@@ -151,18 +151,18 @@ php artisan site:build
 This writes the HTML into `public/`. Load `https://yourdomain.com` — you should
 see the generated homepage, not Laravel.
 
-## 9. Cron for scheduled publishing
+## 9. Cron for routine jobs
 
-A static site has no request to trigger anything, so a page whose `published_at`
-matures in the future would never go live without this. In cPanel → Cron Jobs,
-every minute:
+A static site has no request to trigger anything, so the routine jobs run from
+cron. In cPanel → Cron Jobs, every minute:
 
 ```
 * * * * * cd /home/USER/tuxcms && php artisan schedule:run >> /dev/null 2>&1
 ```
 
-Laravel's scheduler decides what actually runs (a build every 15 minutes and the
-spam prune at 03:10). If Spaceship enforces a minimum interval, use their
+Laravel's scheduler decides what actually runs (the spam prune at 03:10, and
+any update the control panel has asked for). The site itself is built when
+something is published, never on a timer. If Spaceship enforces a minimum interval, use their
 smallest — the schedule still works, it just checks less often.
 
 ---

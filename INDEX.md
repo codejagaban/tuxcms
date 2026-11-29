@@ -14,7 +14,7 @@ server.
 | `PageSection` | One ordered block of a page, typed (`hero`, `features`, `faq` and the rest) with its own JSON data. |
 | `PageRevision` | A snapshot of a page, written as edits are saved so earlier states can be restored. |
 | `JobPost` | A vacancy on the careers pages. |
-| `Post` | A blog post: title, slug, cleaned HTML body, cover image, `blog` tags, status and publish date. A future date schedules it. Soft deletes. |
+| `Post` | A blog post: title, slug, cleaned HTML body, cover image, `blog` tags, status and publish date, never later than today. Soft deletes. |
 | `JobApplication` | An application against a vacancy, with the uploaded CV. |
 | `Enquiry` | A contact form submission. |
 | `MediaLibrary` | Site-wide uploads that belong to no single page. |
@@ -95,8 +95,8 @@ the CMS.
 | `media:import-theme` | Imports a theme's photographs into the library. `--hand-built` also gathers those in a theme's hand-built pages. |
 | `spam:prune` | Deletes held submissions older than 30 days. |
 
-`routes/console.php` schedules a build every fifteen minutes and the spam prune
-at 03:10.
+`routes/console.php` schedules the spam prune at 03:10 and the updates the
+control panel asks for. The site is built on publish, never on a timer.
 
 ## Tests
 

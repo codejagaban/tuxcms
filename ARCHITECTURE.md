@@ -34,7 +34,7 @@ publishing has to be cheap and safe. It is both.
 
 `App\Services\Site\SiteBuilder` renders the whole site. It is called from
 `php artisan site:build`, from `POST /api/v1/site/publish` behind the
-dashboard's Publish button, and from the scheduler.
+dashboard's Publish button. Nothing builds it on a timer.
 
 The build runs synchronously. A small business site renders in well under a
 second, and shared hosting rarely has a dependable queue worker, so waiting is
@@ -64,12 +64,14 @@ Absolute URLs come from `config('site.url')`, because the build runs on the
 command line where there is no request host. Asset URLs stay root relative, so
 moving the site to another domain does not break them.
 
-### Scheduled publishing
+### Publishing is immediate
 
-Nothing on a static site notices that a `published_at` has matured, because
-there is no request to notice it. `routes/console.php` therefore runs a build
-every fifteen minutes and prunes held spam at 03:10. That needs one cron entry calling `schedule:run`; without it, scheduled
-content never goes live.
+Pages, posts and vacancies are live the moment they are published, and a
+publish date can be today or earlier, never later. Nothing on a static site
+would notice a later date arriving, so rather than rebuild on a timer for it,
+TuxCMS does not offer one. `routes/console.php` keeps only the routine jobs:
+pruning held spam at 03:10 and carrying out updates the control panel asks
+for. They need one cron entry calling `schedule:run`.
 
 ## Content
 
@@ -104,9 +106,8 @@ unsaved stand-in page whose `seo` relation carries its title, description,
 canonical address, share image and structured data. That lets the shared
 `site.partials.head` draw their `<head>` like any other page's.
 
-A post dated in the future is scheduled. It goes live at the next build after
-that date, which the scheduled build takes care of (see Scheduled publishing).
-The editor picks a day, not a time: today means now and a later day its start.
+A post's date is today or an earlier day (see Publishing is immediate). The
+editor picks a day, not a time: today means now and an earlier day its start.
 
 Like pages, a post keeps its last 30 earlier states in `post_revisions`, each
 taken by `PostRevisionService` just before a save changed it, and the editor
@@ -114,8 +115,8 @@ restores one into the form to be saved again. Drafts save themselves a few
 seconds after the writing stops, and a new post does once it has a title.
 Those autosaves keep at most one state every ten minutes per person, so the
 history holds steps rather than every few words. A published post never saves
-itself: a saved change would go live at the next scheduled build, so it waits
-for Update.
+itself: a saved change would go live with the next build, so it waits for
+Update.
 
 ### The page tree and the path column
 
@@ -165,7 +166,7 @@ which are marked up like any theme. A new page has nothing to render until it
 is saved, so the editor asks for that first.
 
 The dashboard asks `GET /api/v1/pages/{page}/preview` for the page as the CMS
-renders it, which works for drafts and scheduled pages too, and shows that in
+renders it, which works for drafts too, and shows that in
 an iframe. If the request fails, the editor says so and offers to try again.
 `dashboard/src/components/editor/SitePreview.jsx` prepares it:
 

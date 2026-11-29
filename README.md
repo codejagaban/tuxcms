@@ -84,8 +84,9 @@ php artisan site:build
 ```
 
 The dashboard's Publish button calls the same build through
-`POST /api/v1/site/publish`. Scheduled pages need cron, because nothing on a
-static site notices that a `published_at` has matured:
+`POST /api/v1/site/publish`. Publishing takes effect at once; nothing is
+published for a later date. The routine jobs (clearing held spam, and updates
+the control panel asks for) need cron:
 
 ```bash
 * * * * * cd /path/to/tuxcms && php artisan schedule:run >> /dev/null 2>&1
@@ -145,7 +146,7 @@ bin/demo.sh
 It serves the site, the dashboard at `/admin` and the API on one port, 8090.
 The demo content is TuxCMS's own website and uses every part of the CMS: all
 the section types, nested feature pages, photographs in the media library, a
-draft and a scheduled page, vacancies in each status, and an inbox with
+draft page, vacancies in each status, and an inbox with
 messages the spam filter is holding. Its uploads go to a directory of their own as well.
 
 ### A theme's own section types
