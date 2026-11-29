@@ -27,7 +27,9 @@ class SettingSeeder extends Seeder
             ['key' => 'robots_extra', 'value' => '', 'group' => 'seo'],
             ['key' => 'site_noindex', 'value' => '', 'group' => 'seo'],
 
-            // Forms — Web3Forms handles submissions; this is the site-wide key.
+            // Forms send to the CMS's own inbox. Web3Forms is used instead
+            // only once it is switched on and given a key.
+            ['key' => 'forms_use_web3forms', 'value' => '', 'group' => 'forms'],
             ['key' => 'web3forms_access_key', 'value' => '', 'group' => 'forms'],
 
             // Social

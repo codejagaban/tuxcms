@@ -22,7 +22,7 @@ class ThemeSettings
     private const CORE = [
         'site_name', 'site_description', 'site_url', 'site_tagline', 'site_logo', 'meta_keywords', 'default_og_image',
         'schema_logo', 'google_analytics_id', 'google_site_verification', 'robots_extra', 'site_noindex',
-        'web3forms_access_key', 'social_facebook', 'social_twitter', 'social_instagram', 'social_linkedin',
+        'web3forms_access_key', 'forms_use_web3forms', 'social_facebook', 'social_twitter', 'social_instagram', 'social_linkedin',
         'social_tiktok', 'contact_email', 'hide_contact_email', 'contact_phone', 'contact_phone_2', 'contact_address',
         'company_number', 'whatsapp_number', 'whatsapp_message', 'enquiry_email', 'footer_intro',
         'footer_support_email', 'privacy_url', 'terms_url', 'cookie_url', 'google_reviews_url',

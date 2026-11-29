@@ -3,7 +3,6 @@
 namespace Tests\Feature;
 
 use App\Models\Page;
-use App\Models\Setting;
 use App\Services\Site\SiteBuilder;
 use App\Support\Preview;
 use App\Support\SectionTypes;
@@ -47,8 +46,6 @@ class ThemeMarkerContractTest extends TestCase
     public function test_every_theme_marks_every_field_it_shows(): void
     {
         $this->seedSiteSettings();
-        // A contact form shows its button only once it can send.
-        Setting::set('web3forms_access_key', 'contract-test-key', 'forms');
 
         $this->assertEqualsCanonicalizing(config('tuxcms.pages.section_types'), array_keys(SectionTypes::baseSchema()),
             'Every built-in section type needs defaults in resources/sections/base.json, and only those types.');
@@ -64,7 +61,6 @@ class ThemeMarkerContractTest extends TestCase
     public function test_a_themes_own_types_are_held_to_the_same_rule(): void
     {
         $this->seedSiteSettings();
-        Setting::set('web3forms_access_key', 'contract-test-key', 'forms');
         View::addLocation(base_path('tests/Fixtures/views'));
 
         $this->assertSame([], $this->unmarkedFields('schematest'));
@@ -73,7 +69,6 @@ class ThemeMarkerContractTest extends TestCase
     public function test_an_unmarked_field_of_a_theme_type_is_caught(): void
     {
         $this->seedSiteSettings();
-        Setting::set('web3forms_access_key', 'contract-test-key', 'forms');
 
         // The fixture theme, with the offer's price and photo left unmarked.
         $root = storage_path('framework/testing/views-'.uniqid());

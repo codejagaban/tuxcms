@@ -528,7 +528,7 @@
   },
   "contact_form": {
     "label": "Contact form",
-    "blurb": "A contact form powered by Web3Forms.",
+    "blurb": "A contact form. Messages arrive in your Enquiries inbox.",
     "fields": {
       "title": {
         "type": "text",
@@ -543,11 +543,11 @@
       "data.access_key": {
         "type": "text",
         "label": "Web3Forms access key",
-        "placeholder": "Leave blank to use the site default"
+        "placeholder": "Only used when Web3Forms is switched on in Settings"
       },
       "data.subject": {
         "type": "text",
-        "label": "Email subject",
+        "label": "Web3Forms email subject",
         "placeholder": "New enquiry"
       },
       "data.button_label": {

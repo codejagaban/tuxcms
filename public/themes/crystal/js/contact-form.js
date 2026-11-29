@@ -1,52 +1,68 @@
 /* ---------------------------------------------
  Contact form
+
+ Sends to the CMS's own inbox, where the spam filter checks each message
+ before it is emailed on. A form carrying an access_key field goes to
+ Web3Forms instead (switched on in the dashboard's Settings).
  --------------------------------------------- */
- function handleFormSubmit(e) {
-    e.preventDefault(); // Prevent the default form submission behavior
+function isWeb3Forms(form) {
+    return !!form.elements.access_key;
+}
 
-    // Create a FormData object from the form
-    var formData = new FormData(e.target);
-
-    // Convert FormData to JSON object
-    var formJSON = {};
-    formData.forEach(function(value, key){
-        formJSON[key] = value;
+// Proof the form page was opened, and when. The inbox holds back anything
+// sent without it.
+(function () {
+    var forms = Array.prototype.filter.call(document.querySelectorAll("form.contact-form"), function (form) {
+        return !isWeb3Forms(form) && form.elements.form_token;
     });
+    if (!forms.length) return;
 
-    $.ajax({
-        url: "https://api.web3forms.com/submit",
-        type: "POST",
-        contentType: "application/json",
-        dataType: "json",
-        data: JSON.stringify(formJSON),
-        success: function(response) {
-            // Get the success and error message elements by their IDs
-            var successMessage = $("#success-message");
-            var errorMessage = $("#error-message");
+    fetch("/api/v1/form-token", { headers: { Accept: "application/json" } })
+        .then(function (response) { return response.json(); })
+        .then(function (json) {
+            forms.forEach(function (form) { form.elements.form_token.value = json.token || ""; });
+        })
+        .catch(function () {});
+})();
 
-            // If the status is 200, show success message and reset the form
-            if (response.status === 200) {
-                successMessage.text("Thank you for your message. We will reply to you shortly!");
-                successMessage.removeClass("d-none"); // Show success message
-                errorMessage.addClass("d-none"); // Hide error message
-                $("#service-form")[0].reset(); // Reset the form
-            } else {
-                // Log the error response and show an error message
-                console.log(response);
-                errorMessage.text("Something went wrong! Please try again.");
-                errorMessage.removeClass("d-none"); // Show error message
-                successMessage.addClass("d-none"); // Hide success message
-            }
-        },
-        error: function(error) {
-            // Catch and log any errors during form submission
-            console.log(error);
+function handleFormSubmit(e) {
+    e.preventDefault();
 
-            var errorMessage = $("#error-message");
-            errorMessage.text("An error occurred while submitting the form.");
-            errorMessage.removeClass("d-none"); // Show error message
-        }
-    });
+    var form = e.target;
+    var web3forms = isWeb3Forms(form);
+    var successMessage = $(form).find("#success-message");
+    var errorMessage = $(form).find("#error-message");
+    var button = form.querySelector("button");
+
+    var show = function (ok, text) {
+        (ok ? successMessage : errorMessage).text(text).removeClass("d-none");
+        (ok ? errorMessage : successMessage).addClass("d-none");
+    };
+
+    if (button) button.disabled = true;
+
+    fetch(web3forms ? "https://api.web3forms.com/submit" : "/api/v1/enquiries", {
+        method: "POST",
+        headers: { Accept: "application/json" },
+        body: new FormData(form)
+    })
+        .then(function (response) {
+            return response.json().then(function (json) {
+                if (web3forms ? json.success : response.ok) {
+                    show(true, "Thank you for your message. We will reply to you shortly!");
+                    form.reset();
+                    return;
+                }
+                var first = Object.values(json.errors || {}).flat()[0];
+                show(false, first || json.message || "Something went wrong! Please try again.");
+            });
+        })
+        .catch(function () {
+            show(false, "An error occurred while submitting the form.");
+        })
+        .finally(function () {
+            if (button) button.disabled = false;
+        });
 }
 
 /* ---------------------------------------------

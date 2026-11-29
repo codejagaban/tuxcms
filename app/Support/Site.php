@@ -158,9 +158,19 @@ class Site
         return self::absolute(Setting::getString('default_og_image'));
     }
 
-    public static function web3formsKey(): ?string
+    /**
+     * The Web3Forms key the site's contact forms send to, or null when they
+     * send to the CMS's own inbox. The inbox is the default: forms go to
+     * Web3Forms only once it is switched on in Settings and a key is set,
+     * the section's own key before the site-wide one.
+     */
+    public static function web3formsKey(?string $sectionKey = null): ?string
     {
-        return Setting::getString('web3forms_access_key');
+        if (! Setting::getString('forms_use_web3forms')) {
+            return null;
+        }
+
+        return $sectionKey ?: Setting::getString('web3forms_access_key');
     }
 
     /**

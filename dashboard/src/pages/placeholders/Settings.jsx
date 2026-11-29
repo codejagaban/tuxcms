@@ -33,6 +33,7 @@ const Settings = () => {
     contact_address: '',
     site_tagline: '',
     site_logo: '',
+    forms_use_web3forms: '',
     web3forms_access_key: '',
     default_og_image: '',
     schema_logo: '',
@@ -97,6 +98,7 @@ const Settings = () => {
         contact_address: data.contact_address || '',
         site_tagline: data.site_tagline || '',
         site_logo: data.site_logo || '',
+        forms_use_web3forms: data.forms_use_web3forms || '',
         web3forms_access_key: data.web3forms_access_key || '',
         default_og_image: data.default_og_image || '',
         schema_logo: data.schema_logo || '',
@@ -338,16 +340,22 @@ const Settings = () => {
         isSaving={savingGroups.Integrations}
       />
 
-      {/* Forms: the CMS's own inbox, or Web3Forms once a key is set */}
+      {/* Forms: the CMS's own inbox, or Web3Forms if switched on */}
       <SettingsGroup
         title="Forms"
-        description="Without a key, Shopfront's contact forms send to your Enquiries inbox. With a Web3Forms key, they go to Web3Forms instead and arrive by email, skipping the inbox and its spam filter. Themes with no inbox of their own need the key for their forms to work."
+        description="Every contact form on the site sends to your Enquiries inbox, where the spam filter checks it first. Clean messages are also emailed to the enquiry address under Contact."
         fields={[
+          {
+            key: 'forms_use_web3forms',
+            type: 'checkbox',
+            label: 'Send contact forms to Web3Forms instead',
+            help: 'Messages then skip the inbox and its spam filter, and arrive only by email. Needs a Web3Forms key.',
+          },
           { key: 'web3forms_access_key', label: 'Web3Forms Access Key', placeholder: 'xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx' },
         ]}
         settings={settings}
         onChange={handleInputChange}
-        onSave={() => saveGroup('Forms', ['web3forms_access_key'])}
+        onSave={() => saveGroup('Forms', ['forms_use_web3forms', 'web3forms_access_key'])}
         isSaving={savingGroups.Forms}
       />
 

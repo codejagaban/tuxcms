@@ -863,8 +863,7 @@
                     <!-- Contact Form -->
                     <form class="form contact-form" id="contact_form" onsubmit="handleFormSubmit(event)">
                       <div class="row">
-                        <input type="hidden" name="access_key" value="65e32145-fc60-4ad1-86a7-6398381cfc30" />
-                        <input type="hidden" name="subject" value="-- New Service Request Form --" />
+                        @include('site.themes.crystal.partials.form-inbox')
                         <div class="mb-3">
                           <div id="success-message" class="d-none"></div>
                           <div id="error-message" class="d-none"></div>
@@ -951,6 +950,8 @@
                         <textarea name="message" id="message" class="input-lg round form-control" style="height: 130px"
                           placeholder="Enter your message"></textarea>
                       </div>
+
+                      @include('site.themes.crystal.partials.form-consent')
 
                       <div class="row">
                         <div class="col-md-6 col-xl-5">

@@ -1,10 +1,10 @@
 @php
     use App\Support\Site;
 
-    // With a Web3Forms key, on the section or site-wide, the form goes there.
-    // Without one it goes to the CMS's own inbox, where it shows up under
-    // Enquiries in the dashboard and is emailed on from there.
-    $accessKey = data_get($d, 'access_key') ?: Site::web3formsKey();
+    // The form goes to the CMS's own inbox, where it shows up under
+    // Enquiries in the dashboard and is emailed on from there, unless
+    // Web3Forms is switched on in Settings.
+    $accessKey = Site::web3formsKey(data_get($d, 'access_key'));
     $ownInbox = blank($accessKey);
     $fields = data_get($d, 'fields', []);
     $formId = 'form-' . $section->id;

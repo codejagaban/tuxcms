@@ -168,7 +168,7 @@ class ShopfrontThemeTest extends TestCase
         $this->assertStringContainsString('name="form_token"', $this->contents('careers/bench-joiner/index.html'));
     }
 
-    public function test_the_contact_form_goes_to_the_cms_inbox_unless_web3forms_is_set(): void
+    public function test_the_contact_form_goes_to_the_cms_inbox_unless_web3forms_is_switched_on(): void
     {
         $this->homepageWithEverySection();
 
@@ -180,7 +180,13 @@ class ShopfrontThemeTest extends TestCase
         $this->assertStringContainsString('name="consent"', $html);
         $this->assertStringNotContainsString('web3forms.com', $html);
 
+        // A key alone changes nothing: the inbox stays the default.
         \App\Models\Setting::set('web3forms_access_key', 'demo-key', 'forms');
+
+        app(SiteBuilder::class)->build();
+        $this->assertStringContainsString('action="/api/v1/enquiries"', $this->contents('index.html'));
+
+        \App\Models\Setting::set('forms_use_web3forms', '1', 'forms');
 
         app(SiteBuilder::class)->build();
         $html = $this->contents('index.html');

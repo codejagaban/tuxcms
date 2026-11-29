@@ -62,7 +62,7 @@ class CrystalThemeTest extends TestCase
         $this->assertStringContainsString('Crystal Services Limited', $home);
 
         $contact = File::get($this->output.'/contact/index.html');
-        $this->assertStringContainsString('name="access_key"', $contact);
+        $this->assertStringContainsString('name="form_token"', $contact);
         $this->assertStringContainsString('id="contact_form"', $contact);
         $this->assertStringContainsString('56 Northfield Street', $contact);
     }
@@ -146,6 +146,27 @@ class CrystalThemeTest extends TestCase
         $this->assertStringContainsString('10 Test Street, Worcester', $html);
         $this->assertStringContainsString('https://instagram.com/crystal-test', $html);
         $this->assertStringNotContainsString('href="#" rel="noopener nofollow"', $html);
+    }
+
+    public function test_crystal_contact_forms_send_to_the_inbox_unless_web3forms_is_switched_on(): void
+    {
+        // The seeder keeps the site's old Web3Forms key; on its own it changes nothing.
+        app(SiteBuilder::class)->build();
+
+        foreach (['index.html', 'contact/index.html'] as $file) {
+            $html = File::get($this->output.'/'.$file);
+            $this->assertStringContainsString('name="form_token"', $html, $file);
+            $this->assertStringContainsString('name="consent"', $html, $file);
+            $this->assertStringNotContainsString('name="access_key"', $html, $file);
+        }
+
+        Setting::set('forms_use_web3forms', '1', 'forms');
+        app(SiteBuilder::class)->build();
+
+        $html = File::get($this->output.'/contact/index.html');
+        $this->assertStringContainsString('name="access_key" value="65e32145', $html);
+        $this->assertStringNotContainsString('name="form_token"', $html);
+        $this->assertStringNotContainsString('name="consent"', $html);
     }
 
     public function test_crystal_footer_hides_social_directory_when_no_profiles_are_configured(): void
