@@ -128,9 +128,9 @@ function Control({ field, value, onChange, name, compact }) {
 }
 
 /** A field with its label, or a whole list. */
-function FieldRow({ field, value, onChange, name, compact }) {
+function FieldRow({ field, value, onChange, name, compact, context }) {
   if (field.type === 'list') {
-    return <ListField field={field} value={value} onChange={onChange} name={name} nested={compact} />;
+    return <ListField field={field} value={value} onChange={onChange} name={name} nested={compact} context={context} />;
   }
   if (field.type === 'boolean') {
     return (
@@ -161,7 +161,7 @@ function FieldRow({ field, value, onChange, name, compact }) {
  * An item with fields of its own folds away to a single row, so a long list
  * reads as a list: open the one being edited, and a new item opens at once.
  */
-function ListField({ field, value, onChange, name, nested }) {
+function ListField({ field, value, onChange, name, nested, context }) {
   const items = Array.isArray(value) ? value : [];
   const scalar = typeof field.item === 'string';
   const itemFields = scalar ? [] : Object.entries(field.item).filter(([, child]) => shownInPanel(child));
@@ -227,9 +227,17 @@ function ListField({ field, value, onChange, name, nested }) {
           return (
             <li
               key={index}
-              className={`min-w-0 rounded-lg border border-[var(--color-rule-2)] ${nested ? 'bg-[var(--color-paper-2)]' : 'bg-[var(--color-paper)]'}`}
+              className={`min-w-0 rounded-lg border ${isOpen ? 'border-[var(--color-rule)]' : 'border-[var(--color-rule-2)]'} ${nested ? 'bg-[var(--color-paper-2)]' : 'bg-[var(--color-paper)]'}`}
             >
-              <div className="flex items-center gap-1 px-2.5 py-1">
+              {/* While the item is open its row stays in view, so the fields
+                  below always say whose they are; a nested row sits under
+                  its group's. The offsets take back the panel's 1rem top
+                  padding, so nothing scrolls past above the row. */}
+              <div
+                className={`flex items-center gap-1 rounded-t-lg px-2.5 py-1 ${isOpen && folds
+                  ? `sticky z-10 border-b border-[var(--color-rule-2)] bg-[var(--color-paper-3)] ${nested ? 'top-[2.25rem]' : '-top-4'}`
+                  : 'rounded-b-lg'}`}
+              >
                 {scalar ? (
                   <>
                     <span className="w-5 shrink-0 text-xs text-[var(--color-muted)]">{index + 1}</span>
@@ -253,6 +261,7 @@ function ListField({ field, value, onChange, name, nested }) {
                     />
                     <span className="w-5 shrink-0 text-xs text-[var(--color-muted)]">{index + 1}</span>
                     <span className={`min-w-0 flex-1 truncate text-sm ${isOpen ? 'font-medium text-[var(--color-ink)]' : 'text-[var(--color-ink-2)]'}`}>
+                      {isOpen && context && <span className="font-normal text-[var(--color-muted)]">{context} › </span>}
                       {summaryOf(item, field.label, index)}
                     </span>
                   </button>
@@ -271,7 +280,7 @@ function ListField({ field, value, onChange, name, nested }) {
                 // One column, never wider than the item: a column sized to
                 // its content grows to a nested list's longest one-line row
                 // and pushes the whole panel sideways.
-                <div id={bodyId} className="grid grid-cols-[minmax(0,1fr)] gap-3 border-t border-[var(--color-rule-2)] px-2.5 pb-3 pt-3">
+                <div id={bodyId} className="grid grid-cols-[minmax(0,1fr)] gap-3 px-2.5 pb-2 pt-3">
                   {itemFields.map(([key, child]) => (
                     <FieldRow
                       key={key}
@@ -280,8 +289,18 @@ function ListField({ field, value, onChange, name, nested }) {
                       name={`${itemName} ${child.label}`}
                       onChange={(next) => setItem(index, { ...(item || {}), [key]: next })}
                       compact
+                      context={summaryOf(item, field.label, index)}
                     />
                   ))}
+                  {/* Where this item ends and the next begins. */}
+                  <button
+                    type="button"
+                    onClick={() => toggle(index)}
+                    className="flex min-h-9 items-center gap-1.5 justify-self-start text-xs text-[var(--color-muted)] hover:text-[var(--color-ink)]"
+                  >
+                    <CaretUp className="h-3.5 w-3.5" weight="bold" />
+                    <span className="max-w-[16rem] truncate">Close {summaryOf(item, field.label, index)}</span>
+                  </button>
                 </div>
               )}
             </li>
