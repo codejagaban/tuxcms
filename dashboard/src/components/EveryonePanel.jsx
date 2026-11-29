@@ -1,0 +1,251 @@
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import toast from 'react-hot-toast';
+import { Plus, Trash } from '../lib/icons';
+import { apiErrorMessage, deploymentAPI, userAPI } from '../lib/api';
+import Badge from './ui/Badge';
+import Button from './ui/Button';
+import Input from './ui/Input';
+import { Card } from './ui/Card';
+import { ListSkeleton } from './ui/Skeleton';
+import { Modal, ModalContent, ModalFooter, ModalHeader, ModalTitle } from './ui/Modal';
+import { Table, TableBody, TableCell, TableHeadCell, TableHeader, TableRow } from './ui/Table';
+
+const label = (role) => role.charAt(0).toUpperCase() + role.slice(1);
+const host = (url) => url.replace(/^https?:\/\//, '');
+const blank = { site: '', name: '', email: '', password: '', role: 'editor' };
+const ALL = 'all';
+
+// The API for one site's people: this panel's own, or a managed site's.
+const apiFor = (siteId) => (siteId == null ? userAPI : deploymentAPI.people(siteId));
+const keyOf = (person) => `${person.site_id ?? 'panel'}:${person.id}`;
+
+/**
+ * Everyone who signs in, on the control panel and on every site it manages,
+ * for the panel's overall admin. Each person carries the site they belong to,
+ * and every change goes to that site, under its own rules.
+ */
+export default function EveryonePanel({ meId }) {
+  const [people, setPeople] = useState([]);
+  const [sites, setSites] = useState([]);
+  const [roles, setRoles] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [filter, setFilter] = useState(ALL);
+  const [saving, setSaving] = useState(null);
+  const [adding, setAdding] = useState(false);
+  const [form, setForm] = useState(blank);
+  const [errors, setErrors] = useState({});
+  const [submitting, setSubmitting] = useState(false);
+
+  const load = useCallback(async () => {
+    try {
+      const response = await deploymentAPI.everyone();
+      setPeople(response.data.data || []);
+      setSites(response.data.sites || []);
+      setRoles(response.data.roles || []);
+    } catch (error) {
+      toast.error(apiErrorMessage(error, 'Could not load the people on your sites'));
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => { load(); }, [load]);
+
+  const siteOf = useCallback((id) => sites.find((site) => (site.id ?? null) === (id ?? null)), [sites]);
+  const shown = useMemo(
+    () => (filter === ALL ? people : people.filter((person) => String(person.site_id ?? 'panel') === filter)),
+    [people, filter],
+  );
+  const unreachable = sites.filter((site) => site.error);
+
+  const changeRole = async (person, role) => {
+    setSaving(keyOf(person));
+    try {
+      const response = await apiFor(person.site_id).update(person.id, { role });
+      setPeople((all) => all.map((p) => (keyOf(p) === keyOf(person) ? { ...response.data.data, site_id: person.site_id } : p)));
+      toast.success(`${person.name} is now ${role === 'admin' ? 'an' : 'a'} ${role} on ${siteOf(person.site_id)?.name}`);
+    } catch (error) {
+      toast.error(apiErrorMessage(error, 'Could not change that role'));
+    } finally {
+      setSaving(null);
+    }
+  };
+
+  const remove = async (person) => {
+    const site = siteOf(person.site_id)?.name;
+    if (!window.confirm(`Remove ${person.name} from ${site}? They will be signed out there and can no longer sign in.`)) return;
+    setSaving(keyOf(person));
+    try {
+      await apiFor(person.site_id).remove(person.id);
+      setPeople((all) => all.filter((p) => keyOf(p) !== keyOf(person)));
+      toast.success(`Removed ${person.name} from ${site}`);
+    } catch (error) {
+      toast.error(apiErrorMessage(error, 'Could not remove them'));
+    } finally {
+      setSaving(null);
+    }
+  };
+
+  const openAdd = () => {
+    setErrors({});
+    setForm({ ...blank, site: filter === ALL ? 'panel' : filter });
+    setAdding(true);
+  };
+
+  const add = async (event) => {
+    event.preventDefault();
+    setSubmitting(true);
+    setErrors({});
+    const siteId = form.site === 'panel' ? null : Number(form.site);
+    const { site: _site, ...person } = form;
+    try {
+      const response = await apiFor(siteId).create(person);
+      setPeople((all) => [...all, { ...response.data.data, site_id: siteId }]);
+      toast.success(`Added ${person.name} to ${siteOf(siteId)?.name}. Pass on their password; they can sign in now.`);
+      setAdding(false);
+    } catch (error) {
+      setErrors(Object.fromEntries(Object.entries(error.response?.data?.errors || {}).map(([key, value]) => [key, value[0]])));
+      if (!error.response?.data?.errors) toast.error(apiErrorMessage(error, 'Could not add them'));
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const count = (site) => people.filter((p) => (p.site_id ?? null) === (site.id ?? null)).length;
+
+  return (
+    <div className="space-y-6">
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <h1 className="page-heading">Users</h1>
+          <p className="page-deck">Everyone who signs in, here and on every site you manage.</p>
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <select
+            className="field-control max-w-64"
+            aria-label="Show people on"
+            value={filter}
+            onChange={(event) => setFilter(event.target.value)}
+          >
+            <option value={ALL}>All sites ({people.length})</option>
+            {sites.map((site) => (
+              <option key={site.id ?? 'panel'} value={String(site.id ?? 'panel')} disabled={Boolean(site.error)}>
+                {site.name} ({site.error ? 'unreachable' : count(site)})
+              </option>
+            ))}
+          </select>
+          <Button onClick={openAdd}>
+            <Plus className="h-4 w-4" weight="bold" />
+            Add person
+          </Button>
+        </div>
+      </div>
+
+      {unreachable.length > 0 && (
+        <p className="text-sm text-[var(--color-warn-ink)]">
+          {unreachable.map((site) => `${site.name}: ${site.error}`).join(' ')}
+        </p>
+      )}
+
+      {loading ? (
+        <ListSkeleton rows={5} />
+      ) : (
+        <Card>
+          <Table>
+            <TableHeader><TableRow>
+              <TableHeadCell>Person</TableHeadCell>
+              <TableHeadCell>Site</TableHeadCell>
+              <TableHeadCell>Role</TableHeadCell>
+              <TableHeadCell className="text-right"><span className="sr-only">Remove</span></TableHeadCell>
+            </TableRow></TableHeader>
+            <TableBody>{shown.map((person) => {
+              const site = siteOf(person.site_id);
+              const isMe = person.site_id == null && person.id === meId;
+              const locked = person.is_owner || isMe;
+              const busy = saving === keyOf(person);
+              return (
+                <TableRow key={keyOf(person)}>
+                  <TableCell className="min-w-56">
+                    <div className="flex items-center gap-2 font-semibold text-[var(--color-ink)]">
+                      {person.name}
+                      {person.is_owner && <Badge variant="primary">Overall admin</Badge>}
+                      {isMe && !person.is_owner && <Badge>You</Badge>}
+                    </div>
+                    <div className="mt-1 text-xs text-[var(--color-muted)]">{person.email}</div>
+                  </TableCell>
+                  <TableCell className="min-w-40">
+                    <div className="text-sm text-[var(--color-ink-2)]">{site?.name}</div>
+                    {site && <div className="mt-1 text-xs text-[var(--color-muted)]">{host(site.url)}</div>}
+                  </TableCell>
+                  <TableCell className="min-w-40">
+                    {locked ? (
+                      <span className="text-sm text-[var(--color-ink-2)]">{label(person.role)}</span>
+                    ) : (
+                      <select
+                        className="field-control max-w-40"
+                        value={person.role}
+                        disabled={busy}
+                        aria-label={`Role for ${person.name} on ${site?.name}`}
+                        onChange={(event) => changeRole(person, event.target.value)}
+                      >
+                        {roles.map((role) => <option key={role.name} value={role.name}>{label(role.name)}</option>)}
+                      </select>
+                    )}
+                  </TableCell>
+                  <TableCell className="text-right">
+                    {!locked && (
+                      <Button variant="iconDanger" size="icon" aria-label={`Remove ${person.name} from ${site?.name}`} isLoading={busy} onClick={() => remove(person)}>
+                        {!busy && <Trash className="h-4 w-4" />}
+                      </Button>
+                    )}
+                  </TableCell>
+                </TableRow>
+              );
+            })}</TableBody>
+          </Table>
+        </Card>
+      )}
+
+      {roles.length > 0 && (
+        <dl className="grid gap-x-8 gap-y-4 sm:grid-cols-2">
+          {roles.map((role) => (
+            <div key={role.name}>
+              <dt className="text-sm font-semibold text-[var(--color-ink)]">{label(role.name)}</dt>
+              <dd className="mt-1 text-sm leading-5 text-[var(--color-muted)]">{role.description}</dd>
+            </div>
+          ))}
+        </dl>
+      )}
+
+      <Modal isOpen={adding} onClose={() => setAdding(false)} aria-label="Add a person">
+        <form onSubmit={add}>
+          <ModalHeader onClose={() => setAdding(false)}><ModalTitle>Add a person</ModalTitle></ModalHeader>
+          <ModalContent className="space-y-4">
+            <div className="flex flex-col">
+              <label htmlFor="new-site" className="mb-1.5 text-sm font-medium text-[var(--color-ink-2)]">Site</label>
+              <select id="new-site" className="field-control" value={form.site} onChange={(e) => setForm({ ...form, site: e.target.value })}>
+                {sites.filter((site) => !site.error).map((site) => (
+                  <option key={site.id ?? 'panel'} value={String(site.id ?? 'panel')}>{site.name} ({host(site.url)})</option>
+                ))}
+              </select>
+            </div>
+            <Input label="Name" value={form.name} error={errors.name} required onChange={(e) => setForm({ ...form, name: e.target.value })} />
+            <Input label="Email" type="email" value={form.email} error={errors.email} required onChange={(e) => setForm({ ...form, email: e.target.value })} />
+            <Input label="Starting password" type="password" autoComplete="new-password" value={form.password} error={errors.password} required minLength={8} onChange={(e) => setForm({ ...form, password: e.target.value })} />
+            <div className="flex flex-col">
+              <label htmlFor="new-person-role" className="mb-1.5 text-sm font-medium text-[var(--color-ink-2)]">Role</label>
+              <select id="new-person-role" className="field-control" value={form.role} onChange={(e) => setForm({ ...form, role: e.target.value })}>
+                {roles.map((role) => <option key={role.name} value={role.name}>{label(role.name)}</option>)}
+              </select>
+              <p className="mt-1.5 text-xs text-[var(--color-muted)]">{roles.find((role) => role.name === form.role)?.description}</p>
+            </div>
+          </ModalContent>
+          <ModalFooter>
+            <Button type="button" variant="secondary" onClick={() => setAdding(false)}>Cancel</Button>
+            <Button type="submit" isLoading={submitting}>Add person</Button>
+          </ModalFooter>
+        </form>
+      </Modal>
+    </div>
+  );
+}

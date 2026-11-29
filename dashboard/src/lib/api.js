@@ -72,6 +72,8 @@ export const deploymentAPI = {
   remove: (id) => api.delete(`/deployments/${id}`),
   check: (id) => api.post(`/deployments/${id}/check`),
   checkAll: () => api.post('/deployments/check'),
+  // Everyone who signs in, on the panel and every site it manages.
+  everyone: () => api.get('/deployments/people'),
   enter: (id) => api.post(`/deployments/${id}/enter`),
   // The people who sign in to one site, in the shape PeopleManager uses.
   people: (id) => ({
