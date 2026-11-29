@@ -213,17 +213,20 @@ into that site's dashboard as its overall admin, with no password.
 TUXCMS_FLEET_PANEL=true
 ```
 
-**On each site**, make its fleet key. It is written to `.env`, and printed
-once for you to paste into the panel:
+**To add a site**, choose Add site in the panel. It shows a one-line command
+with a one-time code; run it in the site's folder on its server:
 
 ```bash
-php artisan fleet:key
-php artisan config:cache
+php artisan fleet:join https://tuxcms.com join_…
 ```
 
-Then in the panel, choose Add site and give it the site's name, its address
-(`https://example.com`) and that key. The panel checks it can reach the site
-before saving.
+The site makes its fleet key (written to `.env`), hands the panel its address,
+name and key, and appears on the Deployments screen once the panel has reached
+it. The code works once and lasts a day. The site's `APP_URL` must be its public
+address first.
+
+Without a code, run `php artisan fleet:key` on the site, then choose Add site →
+Enter a key instead, and paste the key it prints.
 
 How the link is kept safe:
 - The panel signs every request with the site's key. A site answers only a
@@ -240,7 +243,55 @@ To cut a site off from the panel, run `php artisan fleet:key --force` there (or
 remove `TUXCMS_FLEET_KEY` from its `.env`) and run `config:cache` again.
 
 Each release made by `bin/build-release.sh` carries a `RELEASE` file with its
-commit and date. The Deployments screen shows each site's build and marks
+commit and date.
+
+### Client themes as packages
+
+Every site runs the same TuxCMS. A client's own design lives in its own
+repository as a theme package (like `horeb-theme` or `fine-flow-theme`): its
+files sit at the paths they take inside TuxCMS (`resources/views/site/themes/<name>`,
+`public/themes/<name>`, any helper under `app/`, seeders under `database/`).
+Install one on a site with:
+
+```bash
+php artisan theme:install /path/to/package --name=<name>
+```
+
+The site keeps a copy under `storage/app/theme-packages/<name>` and puts it
+back after every update. Run it again with a newer checkout to update the
+theme; files the new version no longer has are removed.
+
+### Releases and updates
+
+Publish a release from a clean, pushed `main`:
+
+```bash
+bin/publish-release.sh
+```
+
+It builds the app and puts `tuxcms-<commit>.zip` and its SHA-256 on a GitHub
+release tagged `release-<commit>`, marked latest. The Deployments screen then
+shows which sites are behind, with an Update button for each and one for the
+panel itself.
+
+Update only queues the work. The site's own cron (the `schedule:run` entry)
+runs `php artisan tuxcms:update --queued` every minute, so the update starts
+within one cron run:
+
+1. download the latest release and check its SHA-256;
+2. unpack it beside the app as `<app>.next`;
+3. copy over `.env` and `storage/app` (uploads and theme packages), and put the
+   theme packages back in;
+4. check it boots, then swap: the app becomes `<app>.previous`;
+5. migrate, cache and rebuild the site.
+
+If anything after the swap fails, the old code is swapped back (a migration
+that already ran is kept). The site's status on the Deployments screen shows
+how the last update went. `php artisan tuxcms:update` runs one by hand, and
+`--check` says which release a site runs and which is the latest.
+
+The web root must point at `<app>/public` by path (or a symlink to it), so the
+swap needs no change to the domain. The Deployments screen shows each site's build and marks
 those that differ from the panel's.
 
 ---

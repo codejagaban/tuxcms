@@ -30,6 +30,7 @@ server.
 - `Site/SiteBuilder` writes the static site and prunes files it previously wrote.
 - `Site/NavigationBuilder` builds the site navigation from pages and settings.
 - `Fleet/FleetClient` makes the control panel's signed requests to each site.
+- `Fleet/Updater` updates a site to the latest release, from its own cron.
 - `Seo/SitemapGenerator`, `RobotsGenerator`, `SchemaGenerator`, `LlmsTxtGenerator` produce `sitemap.xml`, `robots.txt`, JSON-LD and `llms.txt`.
 - `Content/PageRevisionService` records and restores page revisions.
 - `Media/ThemeMediaImporter` pulls a theme's photographs into the library.
@@ -88,6 +89,9 @@ the CMS.
 | `site:build` | Regenerates the static site. `--quiet-progress` for cron. |
 | `user:create` | Makes an account. `--role` picks its role. |
 | `fleet:key` | Makes the key the control panel uses to manage this site. `--show` prints it. |
+| `fleet:join` | Adds this site to a control panel with a one-time join code. |
+| `theme:install` | Installs a client theme package, kept across updates. `--list` shows them. |
+| `tuxcms:update` | Updates this site to the latest release. `--queued` only if the panel asked; `--check` compares. |
 | `media:import-theme` | Imports a theme's photographs into the library. `--hand-built` also gathers those in a theme's hand-built pages. |
 | `spam:prune` | Deletes held submissions older than 30 days. |
 

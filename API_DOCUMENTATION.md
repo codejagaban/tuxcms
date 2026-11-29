@@ -696,6 +696,17 @@ repeated request gets `404`, as does every request to a site with no key.
 `{ "data": { "url": "https://crystal.example/admin/enter#code=…", "created_owner": false } }`.
 The code works once, for a minute. `409` when the site has no overall admin set.
 
+#### POST /fleet/update
+
+Queues an update to the latest release; the site's cron carries it out. `202`
+with the update state. The status's `update` field shows how it went.
+
+### POST /fleet/join
+
+On the panel, no sign-in. `{ "code", "url", "name", "key" }` from
+`php artisan fleet:join`. `201` once the panel has reached the site with that
+key; `422` if the code is spent or expired, or the site cannot be reached.
+
 ### POST /auth/enter
 
 `{ "code": "…" }` from an entry link. It returns the same response as
@@ -715,9 +726,12 @@ These routes exist only where `TUXCMS_FLEET_PANEL=true`; elsewhere they return
 | DELETE | /deployments/{id} | Forgets the site; the site itself is untouched |
 | POST | /deployments/{id}/check | Asks the site again and keeps the answer, or the error |
 | POST | /deployments/check | Checks every site |
+| POST | /deployments/join-code | `201` with a one-time `code` and the `command` to run on the new site |
+| POST | /deployments/{id}/upgrade | Asks that site to update to the latest release (`202`) |
+| POST | /deployments/self-update | Asks this panel to update itself (`202`) |
 | GET | /deployments/people | Everyone who signs in, on the panel and every site, each with `site_id` (`null` for the panel); `sites` lists each with its `error` if it did not answer |
 | POST | /deployments/{id}/enter | `{ "data": { "url", "created_owner" } }`; `502` when the site does not answer |
 
-A deployment comes back as `{ id, name, url, status, same_release, error, checked_at }`.
+A deployment comes back as `{ id, name, url, status, same_release, behind, error, checked_at }`. `GET /deployments` also gives `panel.latest` (the latest release) and `panel.update`.
 `status` is the site's last good answer and `error` the latest failure.
 The key is never returned.

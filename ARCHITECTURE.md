@@ -359,6 +359,11 @@ a view deliberately leaves to the panel is listed in the test with its reason.
 
 ### Section types and theme.json
 
+A theme.json may also list, under `"unshown"`, fields its views never show for a
+section type (for instance a form with fixed fields never prints the stored
+labels). The marker contract test leaves those out; everything else a theme
+shows must carry its `@field` marker.
+
 A page may hold the built-in section types (`config/tuxcms.pages.section_types`)
 plus the ones declared by the theme that renders it: the page's template theme
 when it has a `page.blade.php`, else `SITE_THEME`, else none
@@ -476,6 +481,21 @@ A site offers two signed endpoints:
 
 The Deployments screen and its API (`EnsureFleetPanel`) exist only on the panel,
 for its overall admin; `GET /auth/me` says so in `manages_deployments`.
+
+A new site joins with a one-time code: the panel's owner asks for one
+(`POST deployments/join-code`), and `php artisan fleet:join <panel> <code>` on
+the site makes its key and posts it to the panel's public `POST fleet/join`.
+The panel keeps the site, and spends the code, only once it can reach the site
+with that key.
+
+Updates are pulled, never pushed: `POST fleet/update` only sets a setting, and
+the site's own scheduler runs `tuxcms:update --queued`
+(`App\Services\Fleet\Updater`), which downloads the latest GitHub release
+from `bin/publish-release.sh`, checks its SHA-256, unpacks it beside the app,
+carries over `.env`, `storage/app` and the theme packages
+(`App\Support\ThemePackages`), swaps the folders and migrates, swapping back
+if a step after the swap fails. The site's status carries the last update's
+state for the panel to show.
 
 Read endpoints for pages carry no auth middleware, so the static builder and
 the public site can work without a token. They still need to tell an editor
