@@ -3,6 +3,7 @@
 namespace App\Console\Commands;
 
 use App\Services\Site\SiteBuilder;
+use App\Support\PublishState;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Cache;
 
@@ -24,6 +25,7 @@ class BuildSite extends Command
         }
 
         $started = microtime(true);
+        $buildStarted = now();
 
         try {
             $result = $builder->build(function (string $title, string $path) {
@@ -38,6 +40,10 @@ class BuildSite extends Command
         } finally {
             $lock->release();
         }
+
+        // A build from here (an update, an install, a deploy) puts every saved
+        // change live, just as the dashboard's Publish button does.
+        PublishState::markPublished($buildStarted);
 
         $seconds = round(microtime(true) - $started, 2);
 

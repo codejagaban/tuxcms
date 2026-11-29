@@ -48,6 +48,17 @@ class PublishTest extends TestCase
         $this->assertFileExists($this->output.'/index.html');
     }
 
+    public function test_a_build_from_the_command_line_counts_as_a_publish(): void
+    {
+        Page::factory()->homepage()->create(['title' => 'Welcome']);
+        $this->assertTrue(\App\Support\PublishState::hasPendingChanges());
+
+        $this->artisan('site:build', ['--quiet-progress' => true])->assertSuccessful();
+
+        $this->assertNotNull(\App\Support\PublishState::lastPublishedAt());
+        $this->assertFalse(\App\Support\PublishState::hasPendingChanges());
+    }
+
     public function test_status_reports_pending_changes_before_the_first_publish(): void
     {
         Sanctum::actingAs($this->editor());
