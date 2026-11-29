@@ -25,13 +25,16 @@ class PostTest extends TestCase
     {
         $user = User::factory()->create();
         Sanctum::actingAs($user);
+        $author = \App\Models\Author::create(['name' => 'Ada Writer']);
 
-        $id = $this->postJson('/api/v1/posts', $this->payload())->assertCreated()
+        $id = $this->postJson('/api/v1/posts', [...$this->payload(), 'author_id' => $author->id])->assertCreated()
             ->assertJsonPath('data.status', 'draft')
-            ->assertJsonPath('data.author', $user->name)
+            ->assertJsonPath('data.author', 'Ada Writer')
+            ->assertJsonPath('data.author_id', $author->id)
             ->assertJsonPath('data.path', '/blog/a-first-post/')
             ->json('data.id');
         $this->assertNull(Post::find($id)->published_at);
+        $this->assertSame($user->id, Post::find($id)->created_by);
 
         $this->putJson('/api/v1/posts/'.$id, [...$this->payload(), 'status' => 'published'])
             ->assertOk()->assertJsonPath('data.status', 'published');

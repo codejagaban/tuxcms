@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api\V1;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\PostRequest;
 use App\Http\Resources\PostResource;
+use App\Models\Author;
 use App\Models\Post;
 use App\Models\PostRevision;
 use App\Services\Content\PostRevisionService;
@@ -60,7 +61,7 @@ class PostController extends Controller
     public function store(PostRequest $request): JsonResponse
     {
         $data = $request->validated();
-        $data['author_id'] = $request->user()->id;
+        $data['created_by'] = $request->user()->id;
         $data['published_at'] = $this->publishMoment($data['published_at'] ?? null, null, $data['status']);
         $post = Post::create(Arr::except($data, ['tags', 'autosave']));
         $this->syncTags($post, $data);
@@ -101,6 +102,7 @@ class PostController extends Controller
             'body' => ['nullable', 'string'],
             'cover_image' => ['nullable', 'string', 'max:2048'],
             'cover_image_alt' => ['nullable', 'string', 'max:255'],
+            'author_id' => ['nullable', 'integer'],
             'tags' => ['nullable', 'array', 'max:20'],
             'tags.*' => ['string', 'max:50'],
             'published_at' => ['nullable', 'date'],
@@ -120,7 +122,7 @@ class PostController extends Controller
         $post->body = app(RichText::class)->clean($data['body'] ?? null);
         $post->published_at = $this->publishMoment($data['published_at'] ?? null, $saved?->published_at, 'published');
         $post->updated_at = now();
-        $post->setRelation('author', $saved?->author ?? $request->user());
+        $post->setRelation('author', isset($data['author_id']) ? Author::find($data['author_id']) : null);
         $post->setRelation('tags', collect($data['tags'] ?? [])->map(fn (string $name) => tap(new Tag, function (Tag $tag) use ($name) {
             $tag->type = Post::TAG_TYPE;
             $tag->setTranslation('name', app()->getLocale(), trim($name));

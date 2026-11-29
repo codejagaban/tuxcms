@@ -45,7 +45,7 @@ class BlogBuildTest extends TestCase
     public function test_publishing_builds_the_listing_the_post_and_its_tags(): void
     {
         Page::factory()->homepage()->create();
-        $author = User::factory()->create(['name' => 'Ada Writer']);
+        $author = \App\Models\Author::create(['name' => 'Ada Writer']);
         $shop = Post::create([
             'title' => 'Opening the new shop', 'slug' => 'opening-the-new-shop', 'status' => 'published',
             'published_at' => now()->subDay(), 'excerpt' => 'We have moved.', 'author_id' => $author->id,

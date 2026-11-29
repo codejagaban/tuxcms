@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Models\Author;
 use App\Models\Enquiry;
 use App\Models\JobApplication;
 use App\Models\JobPost;
@@ -1103,10 +1104,13 @@ class DemoContentSeeder extends Seeder
             ],
         ];
 
-        return array_map(function (array $post) {
+        // The posts are written under a name, which is not an account.
+        $writer = Author::firstOrCreate(['name' => $this->author->name]);
+
+        return array_map(function (array $post) use ($writer) {
             $saved = Post::updateOrCreate(
                 ['slug' => $post['slug']],
-                [...Arr::except($post, 'tags'), 'author_id' => $this->author->id],
+                [...Arr::except($post, 'tags'), 'author_id' => $writer->id, 'created_by' => $this->author->id],
             );
             $saved->syncTagsWithType($post['tags'], Post::TAG_TYPE);
 

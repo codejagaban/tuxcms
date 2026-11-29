@@ -27,6 +27,7 @@ class PostRevisionService
         return [
             'title' => $post->title,
             'slug' => $post->slug,
+            'author_id' => $post->author_id,
             'excerpt' => $post->excerpt ?? '',
             'body' => $post->body ?? '',
             'cover_image' => $post->cover_image ?? '',

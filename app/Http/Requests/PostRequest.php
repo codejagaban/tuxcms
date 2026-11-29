@@ -26,6 +26,7 @@ class PostRequest extends FormRequest
             'body' => ['nullable', 'string'],
             'cover_image' => ['nullable', 'string', 'max:2048'],
             'cover_image_alt' => ['nullable', 'string', 'max:255'],
+            'author_id' => ['nullable', 'integer', 'exists:authors,id'],
             'tags' => ['sometimes', 'array', 'max:20'],
             'tags.*' => ['string', 'max:50', 'distinct:ignore_case'],
             'status' => ['required', Rule::in(['draft', 'published']), new PublishersSetStatus($post?->status)],

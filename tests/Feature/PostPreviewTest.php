@@ -29,8 +29,11 @@ class PostPreviewTest extends TestCase
         Sanctum::actingAs(User::factory()->create(['name' => 'Ada Writer']));
         config(['site.theme' => 'shopfront']);
 
+        $author = \App\Models\Author::create(['name' => 'Ada Writer']);
+
         $html = $this->post('/api/v1/posts/preview', [
             'title' => 'Not saved yet',
+            'author_id' => $author->id,
             'excerpt' => 'Still being written.',
             'body' => '<h2>First part</h2><p>Words.</p><script>alert(1)</script><img src="x" onerror="steal()">',
             'tags' => ['Studio notes'],
@@ -46,14 +49,14 @@ class PostPreviewTest extends TestCase
         }
     }
 
-    public function test_a_saved_post_keeps_its_author_and_shows_its_neighbours(): void
+    public function test_a_saved_post_shows_the_author_chosen_in_the_editor_and_its_neighbours(): void
     {
-        $author = User::factory()->create(['name' => 'First Author']);
+        $author = \App\Models\Author::create(['name' => 'First Author']);
         Sanctum::actingAs(User::factory()->create(['name' => 'Someone Else']));
         Post::create(['title' => 'An older one', 'slug' => 'older', 'status' => 'published', 'published_at' => now()->subWeek()]);
         $draft = Post::create(['title' => 'Draft', 'slug' => 'draft', 'status' => 'draft', 'author_id' => $author->id]);
 
-        $html = $this->post('/api/v1/posts/preview', ['id' => $draft->id, 'title' => 'Draft, edited'], ['Accept' => 'text/html'])
+        $html = $this->post('/api/v1/posts/preview', ['id' => $draft->id, 'title' => 'Draft, edited', 'author_id' => $author->id], ['Accept' => 'text/html'])
             ->assertOk()->getContent();
 
         $this->assertStringContainsString('Draft, edited', $html);

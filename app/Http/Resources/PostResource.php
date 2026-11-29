@@ -20,6 +20,7 @@ class PostResource extends JsonResource
             'cover_image_alt' => $this->cover_image_alt,
             'tags' => $this->whenLoaded('tags', fn () => $this->tags->where('type', Post::TAG_TYPE)
                 ->map(fn ($tag) => ['name' => $tag->name, 'slug' => $tag->slug])->values()->all()),
+            'author_id' => $this->author_id,
             'author' => $this->whenLoaded('author', fn () => $this->author?->name),
             'status' => $this->status,
             'is_scheduled' => $this->isScheduled(),

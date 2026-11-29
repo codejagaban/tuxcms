@@ -27,7 +27,7 @@ class Post extends Model
 
     protected $fillable = [
         'title', 'slug', 'excerpt', 'body', 'cover_image', 'cover_image_alt',
-        'author_id', 'status', 'published_at',
+        'author_id', 'created_by', 'status', 'published_at',
         'meta_title', 'meta_description',
     ];
 
@@ -129,9 +129,16 @@ class Post extends Model
         return $this->hasMany(PostRevision::class);
     }
 
+    /** The name the post is written under, chosen in the editor. */
     public function author(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'author_id');
+        return $this->belongsTo(Author::class);
+    }
+
+    /** The account that created the post. */
+    public function creator(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'created_by');
     }
 
     /** The post's tags, by name. */

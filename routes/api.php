@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Api\V1\AuthController;
+use App\Http\Controllers\Api\V1\AuthorController;
 use App\Http\Controllers\Api\V1\DeploymentController;
 use App\Http\Controllers\Api\V1\EnquiryController;
 use App\Http\Controllers\Api\V1\FleetController;
@@ -109,9 +110,13 @@ Route::prefix('v1')->group(function () {
         // Blog
         Route::get('posts', [PostController::class, 'index']);
         Route::get('post-tags', [PostController::class, 'tags']);
+        Route::get('post-authors', [AuthorController::class, 'index']);
         Route::get('posts/{post}', [PostController::class, 'show']);
         Route::get('posts/{post}/revisions', [PostController::class, 'revisions']);
         Route::middleware('can:edit blog')->group(function () {
+            Route::post('post-authors', [AuthorController::class, 'store']);
+            Route::put('post-authors/{author}', [AuthorController::class, 'update']);
+            Route::delete('post-authors/{author}', [AuthorController::class, 'destroy']);
             Route::put('post-tags/{slug}', [PostController::class, 'renameTag']);
             Route::delete('post-tags/{slug}', [PostController::class, 'deleteTag']);
             // The post as the site would show it, from the editor's unsaved form.
