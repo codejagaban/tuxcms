@@ -73,6 +73,13 @@ export const deploymentAPI = {
   check: (id) => api.post(`/deployments/${id}/check`),
   checkAll: () => api.post('/deployments/check'),
   enter: (id) => api.post(`/deployments/${id}/enter`),
+  // The people who sign in to one site, in the shape PeopleManager uses.
+  people: (id) => ({
+    list: () => api.get(`/deployments/${id}/users`),
+    create: (data) => api.post(`/deployments/${id}/users`, data),
+    update: (person, data) => api.put(`/deployments/${id}/users/${person}`, data),
+    remove: (person) => api.delete(`/deployments/${id}/users/${person}`),
+  }),
 };
 
 // The people who sign in, and their roles (admins only).

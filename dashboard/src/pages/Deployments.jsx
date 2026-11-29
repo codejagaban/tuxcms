@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
-import { ArrowClockwise, ArrowUpRight, PencilSimpleLine, Plus, Trash } from '../lib/icons';
+import { Link } from 'react-router-dom';
+import { ArrowClockwise, ArrowUpRight, IconUsers, PencilSimpleLine, Plus, Trash } from '../lib/icons';
 import { apiErrorMessage, deploymentAPI } from '../lib/api';
 import Badge from '../components/ui/Badge';
 import Button from '../components/ui/Button';
@@ -137,7 +138,7 @@ export default function Deployments() {
       if (editing === 'new') {
         const response = await deploymentAPI.create(form);
         setSites((all) => [...all, response.data.data].sort((a, b) => a.name.localeCompare(b.name)));
-        toast.success(`${form.name} is in the panel`);
+        toast.success(`${form.name} is in the panel. Use People to add who signs in there.`);
       } else {
         const response = await deploymentAPI.update(editing.id, form);
         replace(response.data.data);
@@ -242,6 +243,14 @@ export default function Deployments() {
                         Open
                         {busy !== `open-${site.id}` && <ArrowUpRight className="h-3.5 w-3.5" />}
                       </Button>
+                      <Link
+                        to={`/dashboard/deployments/${site.id}/people`}
+                        aria-label={`People on ${site.name}`}
+                        title="People"
+                        className="inline-flex h-8 w-8 items-center justify-center rounded-full text-[var(--color-muted)] transition-colors duration-150 hover:bg-[var(--color-paper-3)] hover:text-[var(--color-ink)]"
+                      >
+                        <IconUsers className="h-4 w-4" />
+                      </Link>
                       <Button variant="icon" size="icon" aria-label={`Check ${site.name}`} isLoading={busy === `check-${site.id}`} onClick={() => check(site)}>
                         {busy !== `check-${site.id}` && <ArrowClockwise className="h-4 w-4" />}
                       </Button>
