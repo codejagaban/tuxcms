@@ -215,4 +215,69 @@ class EnquiryTest extends TestCase
 
         $this->assertSame(['Recent spam', 'Old genuine'], Enquiry::orderBy('id')->pluck('name')->all());
     }
+
+    public function test_a_form_can_send_any_fields_and_they_are_kept_as_details(): void
+    {
+        Mail::fake();
+
+        $this->postJson('/api/v1/enquiries', [
+            'name' => 'Sam', 'email' => 'sam@example.com', 'consent' => '1',
+            'form_token' => \App\Support\SpamFilter::issueToken(time() - 40),
+            'message' => 'Do you cover Leeds?',
+            'Phone Number' => '07700 900000',
+            'Service' => 'Night cover',
+            'how-did-you-hear' => 'A friend',
+        ])->assertCreated();
+
+        $enquiry = Enquiry::sole();
+        $this->assertSame('contact', $enquiry->type);
+        $this->assertSame(
+            ['phone_number' => '07700 900000', 'service' => 'Night cover', 'how_did_you_hear' => 'A friend'],
+            $enquiry->details
+        );
+    }
+
+    public function test_a_form_written_for_web3forms_leaves_its_own_fields_out(): void
+    {
+        Mail::fake();
+
+        $this->postJson('/api/v1/enquiries', [
+            'name' => 'Sam', 'email' => 'sam@example.com', 'consent' => '1',
+            'access_key' => 'abc', 'subject' => 'New enquiry', 'from_name' => 'Site', 'botcheck' => '',
+        ])->assertCreated();
+
+        $this->assertSame([], Enquiry::sole()->details);
+    }
+
+    public function test_a_plain_form_post_goes_back_to_its_page_marked_sent(): void
+    {
+        Mail::fake();
+
+        $this->post('/api/v1/enquiries', $this->payload(), ['Referer' => 'http://localhost/contact/?ref=ad#form'])
+            ->assertStatus(303)
+            ->assertRedirect('/contact/?sent=1&ref=ad#form');
+
+        $this->assertSame(1, Enquiry::count());
+    }
+
+    public function test_a_plain_form_post_can_go_to_a_thank_you_page_on_this_site_only(): void
+    {
+        Mail::fake();
+
+        $this->post('/api/v1/enquiries', $this->payload(['redirect' => '/thank-you/']))
+            ->assertRedirect('/thank-you/');
+
+        foreach (['https://evil.example/', '//evil.example/', '/\evil.example/'] as $away) {
+            $this->post('/api/v1/enquiries', $this->payload(['redirect' => $away]), ['Referer' => 'https://evil.example/page'])
+                ->assertRedirect('/?sent=1');
+        }
+    }
+
+    public function test_a_plain_form_post_with_something_missing_goes_back_marked_not_sent(): void
+    {
+        $this->post('/api/v1/enquiries', $this->payload(['email' => '']), ['Referer' => 'http://localhost/contact/'])
+            ->assertRedirect('/contact/?sent=0');
+
+        $this->assertSame(0, Enquiry::count());
+    }
 }

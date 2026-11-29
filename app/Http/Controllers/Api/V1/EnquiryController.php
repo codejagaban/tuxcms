@@ -9,16 +9,43 @@ use App\Models\Setting;
 use App\Support\EnquiryKinds;
 use App\Support\SpamFilter;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
 
 class EnquiryController extends Controller
 {
-    public function store(Request $request): JsonResponse
+    /** Form fields the inbox reads itself; every other field is kept as a detail. */
+    private const OWN_FIELDS = [
+        'type', 'name', 'organisation', 'company', 'email', 'phone', 'message', 'consent', 'details',
+        'website', 'form_token', 'redirect',
+        // What a form written for Web3Forms carries besides its fields.
+        'access_key', 'subject', 'from_name', 'botcheck', 'replyto', 'redirect_url',
+    ];
+
+    /**
+     * Take a message from any of the site's forms into the inbox.
+     *
+     * A form may ask whatever it likes: name, email and message have their
+     * own columns, and any other field is kept with the message as a detail,
+     * so a form needs no change here to add a question. It may post over
+     * fetch, for a JSON answer, or as a plain HTML form, which is sent back
+     * to the page it came from (or to its `redirect` path) with `?sent=1`.
+     */
+    public function store(Request $request): JsonResponse|RedirectResponse
     {
-        $validated = $request->validate([
+        $request->merge([
+            'type' => $request->input('type') ?: 'contact',
+            'organisation' => $request->input('organisation') ?: $request->input('company'),
+            'details' => array_merge($this->otherFields($request), (array) $request->input('details', [])),
+        ]);
+
+        $plain = (bool) $request->attributes->get('plain_form');
+
+        $validator = Validator::make($request->all(), [
             'type' => ['required', Rule::in(array_keys(EnquiryKinds::declared()))],
             'name' => ['required', 'string', 'max:255'],
             'organisation' => ['nullable', 'string', 'max:255'],
@@ -29,14 +56,26 @@ class EnquiryController extends Controller
             // Free-form but bounded: short scalar values or flat lists.
             'details' => ['nullable', 'array', 'max:20'],
             'details.*' => ['nullable'],
-            // Honeypot — people never see it, bots fill it.
+            // Honeypots: people never see them, bots fill them in.
             'website' => ['nullable', 'max:0'],
+            'botcheck' => ['nullable', 'max:0'],
             // Signed proof of when the form page was opened.
             'form_token' => ['nullable'],
+            'redirect' => ['nullable', 'string', 'max:500'],
         ]);
 
+        // A plain form with something missing goes back to its page; the
+        // browser's own checks catch nearly all of that first.
+        if ($plain && $validator->fails()) {
+            return redirect()->to($this->backTo($request, null, sent: 0), 303);
+        }
+
+        $validated = $validator->validate();
+
+        $details = $this->cleanDetails($validated['details'] ?? []);
+
         $check = SpamFilter::judge(
-            [$validated['message'] ?? null, $validated['organisation'] ?? null, $validated['name']],
+            [$validated['message'] ?? null, $validated['organisation'] ?? null, $validated['name'], ...$this->detailText($details)],
             $validated['form_token'] ?? null
         );
 
@@ -47,7 +86,7 @@ class EnquiryController extends Controller
             'email' => $validated['email'],
             'phone' => $validated['phone'] ?? null,
             'message' => $validated['message'] ?? null,
-            'details' => $this->cleanDetails($validated['details'] ?? []),
+            'details' => $details,
         ]);
 
         // The same long message arriving again is a mass mailing, not a person.
@@ -67,13 +106,55 @@ class EnquiryController extends Controller
         // Uncertain cases carry on and are emailed as normal.
         if ($check['verdict'] === SpamFilter::SPAM) {
             $enquiry->update(['delivery_status' => 'spam']);
-
-            return $this->thanks($enquiry);
+        } else {
+            $this->deliver($enquiry);
         }
 
-        $this->deliver($enquiry);
+        return $plain
+            ? redirect()->to($this->backTo($request, $validated['redirect'] ?? null), 303)
+            : $this->thanks($enquiry);
+    }
 
-        return $this->thanks($enquiry);
+    /**
+     * The fields a form sent that the inbox has no column for: plain values
+     * and flat lists, not files.
+     *
+     * @return array<string, mixed>
+     */
+    private function otherFields(Request $request): array
+    {
+        return collect($request->except(self::OWN_FIELDS))
+            ->filter(fn ($value) => is_scalar($value) || is_array($value))
+            ->all();
+    }
+
+    /** @return array<int, string> */
+    private function detailText(array $details): array
+    {
+        return collect($details)->flatten()->map(fn ($value) => (string) $value)->all();
+    }
+
+    /**
+     * Where a plain form post goes once it is in: the form's own `redirect`
+     * path, else the page it was sent from, marked as sent. Only ever this
+     * site, so the form cannot be used to send people elsewhere. `sent=0`
+     * says it did not go.
+     */
+    private function backTo(Request $request, ?string $redirect, int $sent = 1): string
+    {
+        if ($sent && $redirect && preg_match('#^/(?![/\\\\])#', $redirect)) {
+            return $redirect;
+        }
+
+        $page = parse_url((string) $request->headers->get('referer')) ?: [];
+        if (($page['host'] ?? null) !== $request->getHost()) {
+            return '/?sent='.$sent;
+        }
+
+        parse_str($page['query'] ?? '', $query);
+
+        return ($page['path'] ?? '/').'?'.http_build_query(['sent' => $sent] + $query)
+            .(isset($page['fragment']) ? '#'.$page['fragment'] : '');
     }
 
     /** Send a held enquiry on to the business after all. */
@@ -167,7 +248,9 @@ class EnquiryController extends Controller
         $clean = [];
 
         foreach ($details as $key => $value) {
-            $key = substr(preg_replace('/[^a-z0-9_]/', '', strtolower((string) $key)), 0, 40);
+            // "Phone Number" and "phone-number" both become phone_number.
+            $key = preg_replace('/[\s-]+/', '_', strtolower(trim((string) $key)));
+            $key = substr(trim(preg_replace('/[^a-z0-9_]/', '', $key), '_'), 0, 40);
 
             if ($key === '') {
                 continue;
