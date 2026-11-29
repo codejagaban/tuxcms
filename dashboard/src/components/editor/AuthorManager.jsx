@@ -1,0 +1,114 @@
+import { useEffect, useState } from 'react';
+import toast from 'react-hot-toast';
+import { PencilSimple, Trash } from '../../lib/icons';
+import { postAuthorAPI, apiErrorMessage } from '../../lib/api';
+import Button from '../ui/Button';
+import Modal, { ModalContent, ModalFooter, ModalHeader, ModalTitle } from '../ui/Modal';
+import { ListSkeleton } from '../ui/Skeleton';
+
+/**
+ * The names blog posts are written under, to rename or remove. Renaming
+ * changes the name on every post; removing one leaves its posts without an
+ * author. `onChanged` is told after every change.
+ */
+export default function AuthorManager({ isOpen, onClose, onChanged }) {
+  const [authors, setAuthors] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [renaming, setRenaming] = useState(null);
+  const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    if (!isOpen) return undefined;
+    let active = true;
+    postAuthorAPI.list()
+      .then((response) => { if (active) setAuthors(response.data.data || []); })
+      .catch((error) => toast.error(apiErrorMessage(error, 'Could not load the authors')))
+      .finally(() => { if (active) setLoading(false); });
+    return () => { active = false; };
+  }, [isOpen]);
+
+  const attempt = async (work, failure) => {
+    setBusy(true);
+    try {
+      await work();
+      setAuthors((await postAuthorAPI.list()).data.data || []);
+      onChanged?.();
+      return true;
+    } catch (error) {
+      toast.error(apiErrorMessage(error, failure));
+      return false;
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const rename = async (event) => {
+    event.preventDefault();
+    const name = renaming.name.trim().replace(/\s+/g, ' ');
+    const author = authors.find((item) => item.id === renaming.id);
+    if (!name || name === author?.name) { setRenaming(null); return; }
+
+    if (await attempt(() => postAuthorAPI.rename(renaming.id, name), 'Could not rename the author')) {
+      setRenaming(null);
+      toast.success('Author renamed');
+    }
+  };
+
+  const remove = async (author) => {
+    const posts = author.posts_count === 0 ? ''
+      : author.posts_count === 1 ? ' Their post stays, with no author.'
+        : ` Their ${author.posts_count} posts stay, with no author.`;
+    if (!window.confirm(`Remove “${author.name}” from the authors?${posts}`)) return;
+    if (await attempt(() => postAuthorAPI.delete(author.id), 'Could not remove the author')) toast.success('Author removed');
+  };
+
+  return (
+    <Modal isOpen={isOpen} onClose={onClose} className="w-full max-w-lg" aria-label="Authors">
+      <ModalHeader onClose={onClose}>
+        <div>
+          <ModalTitle>Authors</ModalTitle>
+          <p className="mt-1 text-sm text-[var(--color-muted)]">Rename an author to change the name on all their posts.</p>
+        </div>
+      </ModalHeader>
+      <ModalContent>
+        {loading ? <ListSkeleton rows={4} /> : authors.length === 0 ? (
+          <p className="py-6 text-center text-sm text-[var(--color-muted)]">No authors yet. Add one from a post as you write it.</p>
+        ) : (
+          <ul className="divide-y divide-[var(--color-rule-2)]" aria-label="Authors">
+            {authors.map((author) => (
+              <li key={author.id} className="flex min-h-14 items-center gap-2 py-2">
+                {renaming?.id === author.id ? (
+                  <form onSubmit={rename} className="flex flex-1 items-center gap-2">
+                    <input
+                      autoFocus
+                      value={renaming.name}
+                      maxLength={100}
+                      onChange={(event) => setRenaming({ ...renaming, name: event.target.value })}
+                      onKeyDown={(event) => { if (event.key === 'Escape') { event.stopPropagation(); setRenaming(null); } }}
+                      aria-label={`New name for ${author.name}`}
+                      className="field-control min-h-9 flex-1"
+                    />
+                    <Button type="submit" size="sm" disabled={busy}>Save</Button>
+                    <Button type="button" size="sm" variant="secondary" onClick={() => setRenaming(null)}>Cancel</Button>
+                  </form>
+                ) : (
+                  <>
+                    <span className="min-w-0 flex-1 truncate text-sm font-medium text-[var(--color-ink)]">{author.name}</span>
+                    <span className="shrink-0 text-[13px] text-[var(--color-muted)]">{author.posts_count} {author.posts_count === 1 ? 'post' : 'posts'}</span>
+                    <Button variant="icon" size="icon" aria-label={`Rename ${author.name}`} title="Rename" disabled={busy} onClick={() => setRenaming({ id: author.id, name: author.name })}>
+                      <PencilSimple className="h-4 w-4" />
+                    </Button>
+                    <Button variant="iconDanger" size="icon" aria-label={`Remove ${author.name}`} title="Remove" disabled={busy} onClick={() => remove(author)}>
+                      <Trash className="h-4 w-4" />
+                    </Button>
+                  </>
+                )}
+              </li>
+            ))}
+          </ul>
+        )}
+      </ModalContent>
+      <ModalFooter><Button type="button" variant="secondary" onClick={onClose}>Done</Button></ModalFooter>
+    </Modal>
+  );
+}

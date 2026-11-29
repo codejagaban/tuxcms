@@ -132,6 +132,13 @@ export const postTagAPI = {
   delete: (slug) => api.delete(`/post-tags/${slug}`),
 };
 
+export const postAuthorAPI = {
+  list: () => api.get('/post-authors'),
+  create: (name) => api.post('/post-authors', { name }),
+  rename: (id, name) => api.put(`/post-authors/${id}`, { name }),
+  delete: (id) => api.delete(`/post-authors/${id}`),
+};
+
 export const jobApplicationAPI = {
   list: (params = {}) => api.get('/job-applications', { params }),
   downloadCV: (id) => api.get(`/job-applications/${id}/cv`, { responseType: 'blob' }),

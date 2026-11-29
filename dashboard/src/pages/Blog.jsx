@@ -11,6 +11,7 @@ import { Card } from '../components/ui/Card';
 import { Table, TableBody, TableCell, TableHeadCell, TableHeader, TableRow } from '../components/ui/Table';
 import ViewSwitch from '../components/ui/ViewSwitch';
 import TagManager from '../components/editor/TagManager';
+import AuthorManager from '../components/editor/AuthorManager';
 import { useSavedView } from '../lib/useSavedView';
 
 const FILTERS = [
@@ -41,6 +42,7 @@ export default function Blog() {
   const [tags, setTags] = useState([]);
   const [view, chooseView] = useSavedView('tux_blog_view');
   const [managingTags, setManagingTags] = useState(false);
+  const [managingAuthors, setManagingAuthors] = useState(false);
 
   const load = useCallback(async () => {
     try {
@@ -88,6 +90,7 @@ export default function Blog() {
           <p className="page-deck">Write posts, keep them as drafts, then publish them to the blog on your website.</p>
         </div>
         <div className="flex flex-wrap gap-2">
+          <Button variant="secondary" onClick={() => setManagingAuthors(true)}>Authors</Button>
           <Button variant="secondary" onClick={() => setManagingTags(true)}>Tags</Button>
           <Button onClick={() => navigate('/dashboard/blog/create')}><Plus className="h-4 w-4" weight="bold" />New post</Button>
         </div>
@@ -229,6 +232,8 @@ export default function Blog() {
           <Button variant="danger" onClick={remove}>Delete post</Button>
         </ModalFooter>
       </Modal>
+
+      <AuthorManager isOpen={managingAuthors} onClose={() => setManagingAuthors(false)} onChanged={load} />
 
       <TagManager
         isOpen={managingTags}

@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import { ArrowLeft, ArrowUpRight, ClockCounterClockwise, DeviceMobile, Eye, GlobeHemisphereWest, Image as ImageIcon, Monitor, PencilSimpleLine, Trash } from '../lib/icons';
-import { postAPI, postTagAPI, siteAPI, apiErrorMessage } from '../lib/api';
+import { postAPI, postAuthorAPI, postTagAPI, siteAPI, apiErrorMessage } from '../lib/api';
 import { useAuth } from '../lib/auth';
 import Button from '../components/ui/Button';
 import Badge from '../components/ui/Badge';
@@ -10,13 +10,14 @@ import { FormSkeleton } from '../components/ui/Skeleton';
 import RichTextEditor from '../components/editor/RichTextEditor';
 import MediaPicker from '../components/editor/MediaPicker';
 import TagInput from '../components/editor/TagInput';
+import AuthorPicker from '../components/editor/AuthorPicker';
 import RevisionHistory from '../components/editor/RevisionHistory';
 import ViewSwitch from '../components/ui/ViewSwitch';
 import DatePicker from '../components/ui/DatePicker';
 import { dayOf, today } from '../lib/days';
 
 const emptyPost = {
-  title: '', slug: '', excerpt: '', body: '', cover_image: '', cover_image_alt: '',
+  title: '', slug: '', author_id: '', excerpt: '', body: '', cover_image: '', cover_image_alt: '',
   tags: [], status: 'draft', published_at: '', meta_title: '', meta_description: '',
 };
 
@@ -48,6 +49,7 @@ export default function PostEditor() {
   const [errors, setErrors] = useState({});
   const [slugEdited, setSlugEdited] = useState(!isNew);
   const [knownTags, setKnownTags] = useState([]);
+  const [authors, setAuthors] = useState([]);
   const [pickingCover, setPickingCover] = useState(false);
   const [mode, setMode] = useState('write');
   const [historyOpen, setHistoryOpen] = useState(false);
@@ -65,7 +67,24 @@ export default function PostEditor() {
     postTagAPI.list()
       .then((response) => setKnownTags(response.data.data || []))
       .catch(() => { /* the post can still be tagged by hand */ });
+    postAuthorAPI.list()
+      .then((response) => setAuthors(response.data.data || []))
+      .catch(() => { /* a new author can still be added */ });
   }, []);
+
+  /** Add a name to the authors, for the picker to choose it. */
+  const addAuthor = async (name) => {
+    try {
+      const author = (await postAuthorAPI.create(name)).data.data;
+      setAuthors((current) => (current.some((item) => item.id === author.id)
+        ? current
+        : [...current, author].sort((a, b) => a.name.localeCompare(b.name))));
+      return author;
+    } catch (failure) {
+      toast.error(apiErrorMessage(failure, 'Could not add the author'));
+      return null;
+    }
+  };
 
   useEffect(() => {
     // A post this editor has just created is already in the form; loading it
@@ -364,6 +383,15 @@ export default function PostEditor() {
                   ? <p className="mt-1.5 text-sm font-medium text-[var(--color-danger)]">{error('slug')}</p>
                   : !slugEdited && <p className={help}>Made from the title. If another post has it, a number is added.</p>}
               </label>
+            </section>
+
+            <section className="work-surface space-y-4 p-5">
+              <h2 className="text-base font-semibold">Author</h2>
+              <div>
+                <AuthorPicker value={form.author_id} onChange={(authorId) => set('author_id', authorId)} authors={authors} onCreate={addAuthor} />
+                <p className={help}>Shown on the post as the person who wrote it.</p>
+                {error('author_id') && <p className="mt-1.5 text-sm font-medium text-[var(--color-danger)]">{error('author_id')}</p>}
+              </div>
             </section>
 
             <section className="work-surface space-y-4 p-5">
