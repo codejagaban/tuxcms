@@ -125,4 +125,32 @@ class FleetPanelTest extends TestCase
         $this->assertSame([null, Deployment::where('name', 'Crystal')->value('id')], array_column($response->json('data'), 'site_id'));
         $this->assertNotNull(collect($response->json('sites'))->firstWhere('name', 'Down')['error']);
     }
+
+    public function test_a_site_joins_with_a_one_time_code(): void
+    {
+        $this->fakeSite();
+        $code = $this->postJson('/api/v1/deployments/join-code')->assertCreated()
+            ->assertJsonPath('data.command', fn ($command) => str_starts_with($command, 'php artisan fleet:join '))
+            ->json('data.code');
+        Sanctum::actingAs(User::factory()->role('viewer')->create());
+
+        $this->postJson('/api/v1/fleet/join', ['code' => 'join_wrong', 'url' => 'https://crystal.test', 'name' => 'Crystal', 'key' => 'tuxfleet_c'])
+            ->assertUnprocessable();
+        $this->postJson('/api/v1/fleet/join', ['code' => $code, 'url' => 'https://down.test', 'name' => 'Down', 'key' => 'tuxfleet_d'])
+            ->assertUnprocessable()->assertJsonPath('message', fn ($m) => str_contains($m, 'could not reach'));
+        $this->assertDatabaseMissing('deployments', ['url' => 'https://down.test']);
+
+        $this->postJson('/api/v1/fleet/join', ['code' => $code, 'url' => 'https://crystal.test/', 'name' => 'Crystal', 'key' => 'tuxfleet_c'])
+            ->assertCreated()->assertJsonPath('data.url', 'https://crystal.test');
+        $this->assertSame('tuxfleet_c', Deployment::where('url', 'https://crystal.test')->first()->key);
+
+        $this->postJson('/api/v1/fleet/join', ['code' => $code, 'url' => 'https://crystal.test', 'name' => 'Again', 'key' => 'tuxfleet_c'])
+            ->assertUnprocessable();
+    }
+
+    public function test_only_the_panels_owner_gets_join_codes(): void
+    {
+        Sanctum::actingAs(User::factory()->role('admin')->create());
+        $this->postJson('/api/v1/deployments/join-code')->assertForbidden();
+    }
 }

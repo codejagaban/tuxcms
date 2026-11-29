@@ -31,6 +31,9 @@ Route::prefix('v1')->group(function () {
     Route::post('auth/enter', [FleetController::class, 'enter'])
         ->middleware('throttle:10,1');
 
+    // A new site adding itself to this panel with a one-time join code.
+    Route::post('fleet/join', [DeploymentController::class, 'join'])->middleware('throttle:10,1');
+
     // ── Control panel ──────────────────────────────────────
     // Only requests the panel signs with this install's fleet key get in;
     // see App\Support\Fleet.
@@ -165,6 +168,7 @@ Route::prefix('v1')->group(function () {
             Route::get('deployments', [DeploymentController::class, 'index']);
             Route::post('deployments', [DeploymentController::class, 'store']);
             Route::post('deployments/check', [DeploymentController::class, 'checkAll']);
+            Route::post('deployments/join-code', [DeploymentController::class, 'joinCode']);
             // Everyone who signs in, on this panel and on every site.
             Route::get('deployments/people', [DeploymentController::class, 'everyone']);
             Route::put('deployments/{deployment}', [DeploymentController::class, 'update']);

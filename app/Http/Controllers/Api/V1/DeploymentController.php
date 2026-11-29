@@ -74,6 +74,55 @@ class DeploymentController extends Controller
         return response()->json(['data' => DeploymentResource::collection($deployments)]);
     }
 
+    /** A one-time code a new site uses to add itself: `php artisan fleet:join`. */
+    public function joinCode(): JsonResponse
+    {
+        $code = Fleet::issueJoinCode();
+        $panel = rtrim(config('app.url'), '/');
+
+        return response()->json(['data' => [
+            'code' => $code,
+            'command' => "php artisan fleet:join {$panel} {$code}",
+            'expires_at' => now()->addSeconds(Fleet::JOIN_TTL)->toAtomString(),
+        ]], 201);
+    }
+
+    /**
+     * A site adding itself with a join code (no sign-in: the code is the
+     * proof). The panel keeps the site only once it can reach it with the key
+     * it sent, and the code is spent only then, so a mistake can be retried.
+     */
+    public function join(Request $request): JsonResponse
+    {
+        abort_unless(config('tuxcms.fleet.panel'), 404);
+
+        $data = $request->validate([
+            'code' => ['required', 'string', 'max:100'],
+            'url' => ['required', 'url:http,https', 'max:255'],
+            'name' => ['required', 'string', 'max:120'],
+            'key' => ['required', 'string', 'starts_with:tuxfleet_', 'max:200'],
+        ]);
+
+        if (! Fleet::joinCodeValid($data['code'])) {
+            return response()->json(['message' => 'That join code is not valid any more. Get a new one from the panel.'], 422);
+        }
+
+        $url = rtrim($data['url'], '/');
+        $deployment = Deployment::firstOrNew(['url' => $url]);
+        $deployment->fill(['name' => $deployment->exists ? $deployment->name : $data['name'], 'key' => $data['key']]);
+
+        try {
+            $status = $this->client->probe($deployment);
+        } catch (RuntimeException $e) {
+            return response()->json(['message' => 'The panel could not reach this site at '.$url.': '.$e->getMessage()], 422);
+        }
+
+        $deployment->fill(['last_status' => $status, 'last_error' => null, 'last_checked_at' => now()])->save();
+        Fleet::spendJoinCode($data['code']);
+
+        return response()->json(['data' => ['name' => $deployment->name, 'url' => $deployment->url]], 201);
+    }
+
     /** A one-time link that opens the install's dashboard, signed in. */
     public function enter(Deployment $deployment): JsonResponse
     {

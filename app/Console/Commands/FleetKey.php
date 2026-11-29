@@ -38,26 +38,18 @@ class FleetKey extends Command
         }
 
         $key = Fleet::newKey();
-        $env = app()->environmentFilePath();
 
-        if (! is_file($env) || ! is_writable($env)) {
+        if (! Fleet::writeKey($key)) {
             $this->warn('.env is not writable here. Add this line to it yourself:');
             $this->line("TUXCMS_FLEET_KEY={$key}");
 
             return self::SUCCESS;
         }
 
-        $contents = (string) file_get_contents($env);
-        $line = "TUXCMS_FLEET_KEY={$key}";
-        $contents = preg_match('/^TUXCMS_FLEET_KEY=.*$/m', $contents)
-            ? preg_replace('/^TUXCMS_FLEET_KEY=.*$/m', $line, $contents)
-            : rtrim($contents)."\n{$line}\n";
-        file_put_contents($env, $contents);
-
         $this->info('Fleet key written to .env. Paste it into the control panel when you add this site:');
         $this->line($key);
         $this->newLine();
-        $this->line('If the config is cached, run php artisan config:cache again.');
+        $this->line('Or skip the pasting: get a join code from the panel and run php artisan fleet:join.');
 
         return self::SUCCESS;
     }

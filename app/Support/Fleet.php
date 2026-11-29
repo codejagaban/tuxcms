@@ -38,6 +38,65 @@ class Fleet
         return 'tuxfleet_'.rtrim(strtr(base64_encode(random_bytes(36)), '+/', '-_'), '=');
     }
 
+    /** How long a join code from the panel lasts, in seconds. */
+    public const JOIN_TTL = 86400;
+
+    /**
+     * Writes a key to .env as TUXCMS_FLEET_KEY, replacing any there, and puts
+     * it into the running config. Re-caches the config when it was cached, so
+     * the web server uses the key straight away. False when .env cannot be
+     * written.
+     */
+    public static function writeKey(string $key): bool
+    {
+        $env = app()->environmentFilePath();
+
+        if (! is_file($env) || ! is_writable($env)) {
+            return false;
+        }
+
+        $contents = (string) file_get_contents($env);
+        $line = "TUXCMS_FLEET_KEY={$key}";
+        $contents = preg_match('/^TUXCMS_FLEET_KEY=.*$/m', $contents)
+            ? preg_replace('/^TUXCMS_FLEET_KEY=.*$/m', $line, $contents)
+            : rtrim($contents)."\n{$line}\n";
+        file_put_contents($env, $contents);
+        config(['tuxcms.fleet.key' => $key]);
+
+        if (app()->configurationIsCached()) {
+            \Illuminate\Support\Facades\Artisan::call('config:cache');
+        }
+
+        return true;
+    }
+
+    /**
+     * A one-time code the panel hands out, which lets one site add itself to
+     * the panel with `php artisan fleet:join`. Lasts a day.
+     */
+    public static function issueJoinCode(): string
+    {
+        $code = 'join_'.Str::random(32);
+        Cache::put(self::joinKey($code), true, self::JOIN_TTL);
+
+        return $code;
+    }
+
+    public static function joinCodeValid(string $code): bool
+    {
+        return Cache::has(self::joinKey($code));
+    }
+
+    public static function spendJoinCode(string $code): void
+    {
+        Cache::forget(self::joinKey($code));
+    }
+
+    private static function joinKey(string $code): string
+    {
+        return 'fleet:join:'.hash('sha256', $code);
+    }
+
     /**
      * The signature over one request: its time, a random nonce, its method,
      * its path below the site root (such as "api/v1/fleet/status") and a hash

@@ -139,4 +139,27 @@ class FleetInstallTest extends TestCase
 
         $this->postJson('/api/v1/fleet/users', ['name' => 'X'])->assertNotFound();
     }
+
+    public function test_fleet_join_makes_a_key_and_hands_it_to_the_panel(): void
+    {
+        $dir = sys_get_temp_dir().'/tuxjoin-'.uniqid();
+        mkdir($dir);
+        file_put_contents($dir.'/.env', "APP_NAME=Test\n");
+        $this->app->useEnvironmentPath($dir);
+        config(['tuxcms.fleet.key' => null, 'app.url' => 'https://site.example']);
+        \Illuminate\Support\Facades\Http::fake(['panel.example/api/v1/fleet/join' => \Illuminate\Support\Facades\Http::response(['data' => ['name' => 'Site', 'url' => 'https://site.example']], 201)]);
+
+        try {
+            $this->artisan('fleet:join', ['panel' => 'https://panel.example/', 'code' => 'join_abc'])->assertSuccessful();
+
+            $key = config('tuxcms.fleet.key');
+            $this->assertStringStartsWith('tuxfleet_', $key);
+            $this->assertStringContainsString("TUXCMS_FLEET_KEY={$key}", file_get_contents($dir.'/.env'));
+            \Illuminate\Support\Facades\Http::assertSent(fn ($request) => $request->url() === 'https://panel.example/api/v1/fleet/join'
+                && $request['code'] === 'join_abc' && $request['key'] === $key && $request['url'] === 'https://site.example');
+        } finally {
+            @unlink($dir.'/.env');
+            @rmdir($dir);
+        }
+    }
 }
