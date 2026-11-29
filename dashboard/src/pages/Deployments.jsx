@@ -593,7 +593,6 @@ export default function Deployments() {
             <Group title="Content">
               <Fact label="Pages">{s.pages ?? '—'}</Fact>
               <Fact label="Blog posts">{s.posts ?? '—'}</Fact>
-              <Fact label="People">{s.people ?? '—'}</Fact>
               <Fact label="Enquiries">{s.enquiries_this_month ?? 0} in the last 30 days</Fact>
             </Group>
 
