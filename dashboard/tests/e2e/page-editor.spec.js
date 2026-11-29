@@ -122,6 +122,11 @@ async function mockEditor(page) {
     2: pageRecord(2, 'About', 'about'),
     3: twinRecord(),
     4: { ...pageRecord(4, 'Prices', 'prices'), template: 'schematest', sections: [] },
+    5: (() => {
+      const record = pageRecord(5, 'Services', 'services');
+      record.sections[0].title = 'Business Plan Development & Review for Lenders and Investors';
+      return record;
+    })(),
   };
   const saves = [];
 
@@ -504,4 +509,26 @@ test('the media library shows the image in use first and can be searched', async
   await expect(dialog.getByRole('button', { name: /old\.jpg/ })).toHaveCount(0);
   await search.fill('nothing like this');
   await expect(dialog.getByText('No image matches')).toBeVisible();
+});
+
+test('a section row keeps its name clear of its actions, with each icon centred', async ({ page }) => {
+  await mockEditor(page);
+  await page.goto('/dashboard/pages/5/edit');
+  await page.getByRole('tab', { name: 'Page' }).click();
+
+  const row = page.locator('li', { hasText: 'Business Plan Development' }).first();
+  await row.hover();
+  const hide = row.getByRole('button', { name: 'Hide' });
+  await expect(hide).toBeVisible();
+
+  // The name ends before the first action instead of running under it.
+  const name = row.getByText(/^Business Plan Development/);
+  const nameBox = await name.boundingBox();
+  const hideBox = await hide.boundingBox();
+  expect(nameBox.x + nameBox.width).toBeLessThanOrEqual(hideBox.x);
+
+  // The icon sits in the middle of its button.
+  const icon = await hide.locator('svg').boundingBox();
+  expect(Math.abs((icon.x + icon.width / 2) - (hideBox.x + hideBox.width / 2))).toBeLessThan(1);
+  expect(Math.abs((icon.y + icon.height / 2) - (hideBox.y + hideBox.height / 2))).toBeLessThan(1);
 });

@@ -205,7 +205,9 @@ function PageTab({
                   className="flex min-h-11 min-w-0 flex-1 items-center gap-2 text-left"
                 >
                   <span className="w-5 shrink-0 text-center text-xs font-medium text-[var(--color-muted)]">{i + 1}</span>
-                  <div className="min-w-0 flex-1">
+                  {/* While the row's actions show, the name ends just short of
+                      them with an ellipsis instead of running underneath. */}
+                  <div className="min-w-0 flex-1 group-hover:pr-[9.5rem] group-focus-within:pr-[9.5rem]">
                     <div className="truncate text-sm font-medium text-[var(--color-ink)]" title={s.title || labelOf(s.type)}>
                       {s.title || labelOf(s.type)}
                     </div>
@@ -213,15 +215,12 @@ function PageTab({
                   </div>
                 </button>
                 {/* The row actions are hidden until the row is hovered or focused, so
-                    they are laid over its right edge rather than holding 182px of a
-                    340px panel open. The name then gets the whole row to itself. */}
+                    they are laid over its right edge rather than holding the panel
+                    open. The name then gets the whole row to itself. */}
                 <div
-                  className="pointer-events-none absolute inset-y-px right-px flex items-center gap-0.5 rounded-r-lg pl-8 pr-2 opacity-0 transition-opacity group-hover:pointer-events-auto group-hover:opacity-100 group-focus-within:pointer-events-auto group-focus-within:opacity-100"
-                  style={{
-                    backgroundImage: `linear-gradient(to right, transparent, ${
-                      isSel ? 'var(--color-paper-3)' : 'var(--color-paper)'
-                    } 2rem)`,
-                  }}
+                  className={`pointer-events-none absolute inset-y-px right-px flex items-center gap-0.5 rounded-r-lg pl-1 pr-2 opacity-0 transition-opacity motion-reduce:transition-none group-hover:pointer-events-auto group-hover:opacity-100 group-focus-within:pointer-events-auto group-focus-within:opacity-100 ${
+                    isSel ? 'bg-[var(--color-paper-3)]' : 'bg-[var(--color-paper)]'
+                  }`}
                 >
                   <IconBtn title={s.is_visible ? 'Hide' : 'Show'} onClick={(e) => { e.stopPropagation(); updateSection(s._uid, { is_visible: !s.is_visible }); }}>
                     {s.is_visible ? <Eye className="h-4 w-4" /> : <EyeSlash className="h-4 w-4 text-[var(--color-muted)]" />}
@@ -333,11 +332,12 @@ function SeoTab({ seo, updateSeo }) {
 function IconBtn({ children, onClick, title, disabled }) {
   return (
     <button
+      type="button"
       onClick={onClick}
       title={title}
       aria-label={title}
       disabled={disabled}
-      className="min-h-11 min-w-11 rounded hover:bg-[var(--color-paper)] text-[var(--color-muted)] disabled:opacity-30 disabled:hover:bg-transparent"
+      className="inline-flex min-h-11 min-w-9 items-center justify-center rounded-md text-[var(--color-muted)] hover:bg-[var(--color-rule-2)] hover:text-[var(--color-ink)] focus-visible:outline-offset-0 disabled:opacity-30 disabled:hover:bg-transparent"
     >
       {children}
     </button>
