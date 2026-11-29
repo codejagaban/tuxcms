@@ -1,15 +1,14 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import toast from 'react-hot-toast';
 import { Link } from 'react-router-dom';
-import { ArrowClockwise, ArrowUpRight, Copy, IconUsers, PencilSimpleLine, Plus, Trash } from '../lib/icons';
+import { ArrowClockwise, ArrowUpRight, CaretRight, Copy, IconUsers, PencilSimpleLine, Plus, Trash } from '../lib/icons';
 import { apiErrorMessage, deploymentAPI } from '../lib/api';
-import Badge from '../components/ui/Badge';
 import Button from '../components/ui/Button';
 import Input from '../components/ui/Input';
 import { Card } from '../components/ui/Card';
 import { ListSkeleton } from '../components/ui/Skeleton';
+import Sheet from '../components/ui/Sheet';
 import { Modal, ModalContent, ModalFooter, ModalHeader, ModalTitle } from '../components/ui/Modal';
-import { Table, TableBody, TableCell, TableHeadCell, TableHeader, TableRow } from '../components/ui/Table';
 
 const blank = { name: '', url: '', key: '' };
 
@@ -26,14 +25,47 @@ const ago = (iso) => {
 };
 
 const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
+const host = (url) => url.replace(/^https?:\/\//, '');
+const commitOf = (release) => (release || '').split(' ')[0];
 
 // An update the site is waiting on or working through.
 const updating = (update) => ['queued', 'running'].includes(update?.status);
 
+// A site's state in one word, and the tone it is set in.
+const condition = (site) => {
+  const update = site.status?.update;
+  if (site.error) return { word: 'Can’t reach', tone: 'text-[var(--color-danger)]' };
+  if (updating(update)) return { word: update.status === 'queued' ? 'Update queued' : 'Updating', tone: 'text-[var(--color-blue-ink)]' };
+  if (update?.status === 'failed') return { word: 'Update failed', tone: 'text-[var(--color-danger)]' };
+  if (site.behind) return { word: 'Update available', tone: 'text-[var(--color-warn-ink)]' };
+  return { word: 'Up', tone: 'text-[var(--color-success-ink)]' };
+};
+
+// How old a site's stored details may get before the screen asks again.
+const STALE_MS = 5 * 60 * 1000;
+// How often to ask while an update is on its way.
+const FOLLOW_MS = 15 * 1000;
+
+/** One label and its value in the side panel. */
+const Fact = ({ label, children }) => (
+  <div className="grid grid-cols-[8.5rem_1fr] gap-3 py-1.5 text-sm">
+    <dt className="text-[var(--color-muted)]">{label}</dt>
+    <dd className="min-w-0 text-[var(--color-ink-2)]">{children}</dd>
+  </div>
+);
+
+const Group = ({ title, children }) => (
+  <section className="py-4">
+    <h3 className="mb-1.5 text-[13px] font-semibold text-[var(--color-ink)]">{title}</h3>
+    <dl>{children}</dl>
+  </section>
+);
+
 /**
- * The control panel: every install of TuxCMS, how each one is doing, and a
- * way into each one's dashboard without a password. Only the overall admin of
- * the install that is the panel sees this screen; the API checks the same.
+ * The control panel: every install of TuxCMS as one compact line each. A line
+ * opens a side panel with that site's details and everything that can be done
+ * to it. Only the overall admin of the install that is the panel sees this
+ * screen; the API checks the same.
  */
 export default function Deployments() {
   const [sites, setSites] = useState([]);
@@ -41,11 +73,15 @@ export default function Deployments() {
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(null);
   const [checkingAll, setCheckingAll] = useState(false);
+  const [selectedId, setSelectedId] = useState(null);
   const [editing, setEditing] = useState(null); // null, 'new' or a site
   const [form, setForm] = useState(blank);
   const [errors, setErrors] = useState({});
   const [submitting, setSubmitting] = useState(false);
   const [joining, setJoining] = useState(null); // null, 'loading' or the code
+  const refreshedOnLoad = useRef(false);
+
+  const selected = useMemo(() => sites.find((site) => site.id === selectedId) || null, [sites, selectedId]);
 
   const load = useCallback(async () => {
     try {
@@ -60,6 +96,35 @@ export default function Deployments() {
   }, []);
 
   useEffect(() => { load(); }, [load]);
+
+  // Ask every site again without a word, for stale details or a running update.
+  const refresh = useCallback(async () => {
+    try {
+      const response = await deploymentAPI.checkAll();
+      setSites(response.data.data || []);
+      const list = await deploymentAPI.list();
+      setPanel(list.data.panel || null);
+    } catch {
+      // The next refresh, or Check all, tries again.
+    }
+  }, []);
+
+  // Details older than a few minutes are fetched afresh once the list is in.
+  useEffect(() => {
+    if (loading || refreshedOnLoad.current || sites.length === 0) return;
+    refreshedOnLoad.current = true;
+    if (sites.some((site) => !site.checked_at || Date.now() - new Date(site.checked_at).getTime() > STALE_MS)) {
+      refresh();
+    }
+  }, [loading, sites, refresh]);
+
+  // While an update is on its way, follow it until it finishes.
+  const following = sites.some((site) => updating(site.status?.update)) || updating(panel?.update);
+  useEffect(() => {
+    if (!following) return undefined;
+    const timer = setInterval(refresh, FOLLOW_MS);
+    return () => clearInterval(timer);
+  }, [following, refresh]);
 
   const replace = (site) => setSites((all) => all.map((s) => (s.id === site.id ? site : s)));
 
@@ -119,6 +184,7 @@ export default function Deployments() {
     setBusy(`remove-${site.id}`);
     try {
       await deploymentAPI.remove(site.id);
+      setSelectedId(null);
       setSites((all) => all.filter((s) => s.id !== site.id));
       toast.success(`${site.name} is no longer managed here`);
     } catch (error) {
@@ -158,7 +224,7 @@ export default function Deployments() {
   // The site carries the update out on its next scheduled run.
   const upgrade = async (site) => {
     const latest = panel?.latest?.commit;
-    if (!window.confirm(`Update ${site.name} to release ${latest}? It backs itself up first and switches back if anything fails.`)) return;
+    if (!window.confirm(`Update ${site.name} to release ${latest}? It keeps its current code beside the new one and switches back if anything fails.`)) return;
     setBusy(`upgrade-${site.id}`);
     try {
       const response = await deploymentAPI.upgrade(site.id);
@@ -172,7 +238,7 @@ export default function Deployments() {
   };
 
   const updatePanel = async () => {
-    if (!window.confirm(`Update this panel to release ${panel?.latest?.commit}? It backs itself up first and switches back if anything fails.`)) return;
+    if (!window.confirm(`Update this panel to release ${panel?.latest?.commit}? It keeps its current code beside the new one and switches back if anything fails.`)) return;
     setBusy('self-update');
     try {
       const response = await deploymentAPI.selfUpdate();
@@ -185,7 +251,8 @@ export default function Deployments() {
     }
   };
 
-  const panelBehind = Boolean(panel?.latest && panel?.release && panel.release.split(' ')[0] !== panel.latest.commit);
+  const panelCommit = commitOf(panel?.release);
+  const panelBehind = Boolean(panel?.latest && panelCommit && panelCommit !== panel.latest.commit);
 
   const startEditing = (site) => {
     setErrors({});
@@ -216,27 +283,32 @@ export default function Deployments() {
     }
   };
 
+  const s = selected?.status || {};
+  const selectedCondition = selected ? condition(selected) : null;
+
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="page-heading">Deployments</h1>
           <p className="page-deck">
-            Every TuxCMS site this panel manages.
-            {panel?.release && <> This panel runs <span className="font-mono text-[13px]">{panel.release.split(' ')[0]}</span>{panel?.latest && !panelBehind ? ', the latest release' : ''}.</>}
+            {sites.length > 0 ? `${plural(sites.length, 'site')} on TuxCMS.` : 'Every TuxCMS site this panel manages.'}
+            {panelCommit && (
+              <> This panel runs <span className="font-mono text-[13px]">{panelCommit}</span>{panel?.latest && !panelBehind ? ', the latest' : ''}.</>
+            )}
           </p>
           {panelBehind && (
-            <p className="mt-2 flex flex-wrap items-center gap-3 text-sm text-[var(--color-warn-ink)]">
+            <p className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-2 text-sm text-[var(--color-warn-ink)]">
               {updating(panel.update)
                 ? panel.update.message
-                : <>Release <span className="font-mono text-[13px]">{panel.latest.commit}</span> is out.</>}
+                : <span>Release <span className="font-mono text-[13px]">{panel.latest.commit}</span> is out.</span>}
               {!updating(panel.update) && (
                 <Button variant="secondary" size="sm" onClick={updatePanel} isLoading={busy === 'self-update'}>Update this panel</Button>
               )}
             </p>
           )}
-          {panel?.update?.status === 'failed' && !panelBehind && (
-            <p className="mt-2 text-sm text-[var(--color-danger)]">Last update failed: {panel.update.message}</p>
+          {panel?.update?.status === 'failed' && (
+            <p className="mt-2 max-w-2xl text-sm text-[var(--color-danger)]">This panel&rsquo;s last update failed: {panel.update.message}</p>
           )}
         </div>
         <div className="flex items-center gap-2">
@@ -263,96 +335,141 @@ export default function Deployments() {
           </p>
         </Card>
       ) : (
-        <Card>
-          <Table>
-            <TableHeader><TableRow>
-              <TableHeadCell>Site</TableHeadCell>
-              <TableHeadCell>Health</TableHeadCell>
-              <TableHeadCell>Published</TableHeadCell>
-              <TableHeadCell>Content</TableHeadCell>
-              <TableHeadCell className="text-right"><span className="sr-only">Actions</span></TableHeadCell>
-            </TableRow></TableHeader>
-            <TableBody>{sites.map((site) => {
-              const s = site.status || {};
-              const commit = (s.release || '').split(' ')[0];
+        <Card className="overflow-hidden">
+          <ul className="divide-y divide-[var(--color-rule-2)]">
+            {sites.map((site) => {
+              const { word, tone } = condition(site);
+              const status = site.status || {};
+              const active = site.id === selectedId;
               return (
-                <TableRow key={site.id}>
-                  <TableCell className="min-w-44">
-                    <div className="font-semibold text-[var(--color-ink)]">{site.name}</div>
-                    <a href={site.url} target="_blank" rel="noreferrer" className="mt-1 block text-xs text-[var(--color-muted)] hover:text-[var(--color-ink)]">
-                      {site.url.replace(/^https?:\/\//, '')}
-                    </a>
-                    {commit && (
-                      <div className={`mt-1 text-xs ${site.behind ? 'text-[var(--color-warn-ink)]' : 'text-[var(--color-muted)]'}`} title={s.release}>
-                        Release <span className="font-mono">{commit}</span>
-                        {site.behind === false && ', the latest'}
-                        {site.behind && panel?.latest && <>, behind <span className="font-mono">{panel.latest.commit}</span></>}
-                      </div>
-                    )}
-                    {s.update && (updating(s.update) || s.update.status === 'failed' || (s.update.status === 'done' && !site.behind)) && (
-                      <div className={`mt-1 max-w-64 text-xs ${s.update.status === 'failed' ? 'text-[var(--color-danger)]' : 'text-[var(--color-muted)]'}`}>
-                        {s.update.message}
-                      </div>
-                    )}
-                  </TableCell>
-                  <TableCell>
-                    {site.error ? (
-                      <Badge variant="danger" title={site.error}>Can&rsquo;t reach</Badge>
-                    ) : (
-                      <Badge variant="success">Up</Badge>
-                    )}
-                    <div className="mt-1.5 max-w-48 text-xs text-[var(--color-muted)]">
-                      {site.error ? site.error : `Checked ${ago(site.checked_at) || 'never'}`}
-                    </div>
-                  </TableCell>
-                  <TableCell>
-                    <div className="text-sm text-[var(--color-ink-2)]">{s.last_published_at ? ago(s.last_published_at) : 'Never published'}</div>
-                    {s.unpublished_changes && <div className="mt-1 text-xs text-[var(--color-warn-ink)]">Unpublished changes</div>}
-                  </TableCell>
-                  <TableCell>
-                    {site.status ? (
-                      <>
-                        <div className="text-sm text-[var(--color-ink-2)]">{plural(s.pages ?? 0, 'page')}, {plural(s.posts ?? 0, 'post')}</div>
-                        <div className="mt-1 text-xs text-[var(--color-muted)]">
-                          {s.enquiries_this_month === 1 ? '1 enquiry' : `${s.enquiries_this_month ?? 0} enquiries`} in 30 days
-                        </div>
-                      </>
-                    ) : <span className="text-sm text-[var(--color-muted)]">Not checked yet</span>}
-                  </TableCell>
-                  <TableCell className="text-right">
-                    <div className="flex items-center justify-end gap-1">
-                      {site.behind && !updating(s.update) && !site.error && (
-                        <Button variant="secondary" size="sm" onClick={() => upgrade(site)} isLoading={busy === `upgrade-${site.id}`}>Update</Button>
-                      )}
-                      <Button variant="secondary" size="sm" onClick={() => open(site)} isLoading={busy === `open-${site.id}`} title={s.owner_signed_up === false ? `Opening makes the ${s.owner} account there` : undefined}>
-                        Open
-                        {busy !== `open-${site.id}` && <ArrowUpRight className="h-3.5 w-3.5" />}
-                      </Button>
-                      <Link
-                        to={`/dashboard/deployments/${site.id}/people`}
-                        aria-label={`People on ${site.name}`}
-                        title="People"
-                        className="inline-flex h-8 w-8 items-center justify-center rounded-full text-[var(--color-muted)] transition-colors duration-150 hover:bg-[var(--color-paper-3)] hover:text-[var(--color-ink)]"
-                      >
-                        <IconUsers className="h-4 w-4" />
-                      </Link>
-                      <Button variant="icon" size="icon" aria-label={`Check ${site.name}`} isLoading={busy === `check-${site.id}`} onClick={() => check(site)}>
-                        {busy !== `check-${site.id}` && <ArrowClockwise className="h-4 w-4" />}
-                      </Button>
-                      <Button variant="icon" size="icon" aria-label={`Edit ${site.name}`} onClick={() => startEditing(site)}>
-                        <PencilSimpleLine className="h-4 w-4" />
-                      </Button>
-                      <Button variant="iconDanger" size="icon" aria-label={`Stop managing ${site.name}`} isLoading={busy === `remove-${site.id}`} onClick={() => remove(site)}>
-                        {busy !== `remove-${site.id}` && <Trash className="h-4 w-4" />}
-                      </Button>
-                    </div>
-                  </TableCell>
-                </TableRow>
+                <li key={site.id}>
+                  <button
+                    type="button"
+                    onClick={() => setSelectedId(site.id)}
+                    aria-haspopup="dialog"
+                    className={`grid w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-x-6 gap-y-1 px-5 py-3.5 text-left transition-colors duration-150 sm:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)_auto] ${active ? 'bg-[var(--color-paper-3)]' : 'hover:bg-[var(--color-paper-2)]'}`}
+                  >
+                    <span className="min-w-0">
+                      <span className="block truncate text-sm font-semibold text-[var(--color-ink)]">{site.name}</span>
+                      <span className="block truncate text-xs text-[var(--color-muted)]">{host(site.url)}</span>
+                    </span>
+                    <span className={`text-sm font-medium ${tone}`}>{word}</span>
+                    <span className="hidden truncate font-mono text-[13px] text-[var(--color-ink-2)] sm:block">{commitOf(status.release) || '—'}</span>
+                    <span className="hidden truncate text-sm text-[var(--color-ink-2)] sm:block">
+                      {status.last_published_at ? `Published ${ago(status.last_published_at)}` : 'Never published'}
+                    </span>
+                    <CaretRight className="hidden h-4 w-4 text-[var(--color-muted)] sm:block" />
+                  </button>
+                </li>
               );
-            })}</TableBody>
-          </Table>
+            })}
+          </ul>
         </Card>
       )}
+
+      <Sheet
+        isOpen={Boolean(selected)}
+        onClose={() => setSelectedId(null)}
+        title={selected?.name}
+        subtitle={selected && (
+          <a href={selected.url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 hover:text-[var(--color-ink)]">
+            {host(selected.url)} <ArrowUpRight className="h-3 w-3" />
+          </a>
+        )}
+        footer={selected && (
+          <div className="flex items-center gap-2">
+            <Button onClick={() => open(selected)} isLoading={busy === `open-${selected.id}`}>
+              Open dashboard
+              {busy !== `open-${selected.id}` && <ArrowUpRight className="h-3.5 w-3.5" />}
+            </Button>
+            <Link
+              to={`/dashboard/deployments/${selected.id}/people`}
+              aria-label={`People on ${selected.name}`}
+              className="inline-flex min-h-9 items-center gap-2 rounded-full px-3 text-sm font-medium text-[var(--color-ink-2)] transition-colors hover:bg-[var(--color-paper-3)] hover:text-[var(--color-ink)]"
+            >
+              <IconUsers className="h-4 w-4" />
+              <span className="hidden sm:inline">People</span>
+            </Link>
+            <span className="ml-auto flex items-center gap-1">
+              <Button variant="icon" size="icon" aria-label={`Edit ${selected.name}`} title="Edit" onClick={() => startEditing(selected)}>
+                <PencilSimpleLine className="h-4 w-4" />
+              </Button>
+              <Button variant="iconDanger" size="icon" aria-label={`Stop managing ${selected.name}`} title="Stop managing" isLoading={busy === `remove-${selected.id}`} onClick={() => remove(selected)}>
+                {busy !== `remove-${selected.id}` && <Trash className="h-4 w-4" />}
+              </Button>
+            </span>
+          </div>
+        )}
+      >
+        {selected && (
+          <div className="divide-y divide-[var(--color-rule-2)]">
+            <section className="pb-4">
+              <div className="flex items-center justify-between gap-3">
+                <div>
+                  <p className={`text-base font-semibold ${selectedCondition.tone}`}>{selectedCondition.word}</p>
+                  <p className="mt-0.5 text-xs text-[var(--color-muted)]">
+                    {selected.error ? selected.error : `Checked ${ago(selected.checked_at) || 'never'}`}
+                  </p>
+                </div>
+                <Button variant="icon" size="sm" className="px-3" onClick={() => check(selected)} isLoading={busy === `check-${selected.id}`}>
+                  {busy !== `check-${selected.id}` && <ArrowClockwise className="h-4 w-4" />}
+                  Check now
+                </Button>
+              </div>
+            </section>
+
+            <Group title="Release">
+              <Fact label="Running">
+                <span className="font-mono text-[13px]">{commitOf(s.release) || 'Unknown'}</span>
+                {selected.behind === false && <span className="text-[var(--color-muted)]"> (the latest)</span>}
+              </Fact>
+              {selected.behind && panel?.latest && (
+                <Fact label="Latest">
+                  <div className="flex flex-wrap items-center gap-3">
+                    <span className="font-mono text-[13px]">{panel.latest.commit}</span>
+                    {!updating(s.update) && !selected.error && (
+                      <Button variant="secondary" size="sm" onClick={() => upgrade(selected)} isLoading={busy === `upgrade-${selected.id}`}>Update</Button>
+                    )}
+                  </div>
+                </Fact>
+              )}
+              {s.update && (
+                <Fact label="Last update">
+                  <span className={s.update.status === 'failed' ? 'text-[var(--color-danger)]' : ''}>{s.update.message}</span>
+                  {s.update.at && <span className="block text-xs text-[var(--color-muted)]">{ago(s.update.at)}</span>}
+                </Fact>
+              )}
+            </Group>
+
+            <Group title="Publishing">
+              <Fact label="Last published">{s.last_published_at ? ago(s.last_published_at) : 'Never'}</Fact>
+              <Fact label="Changes">
+                {s.unpublished_changes
+                  ? <span className="text-[var(--color-warn-ink)]">Not yet published</span>
+                  : 'All published'}
+              </Fact>
+            </Group>
+
+            <Group title="Content">
+              <Fact label="Pages">{s.pages ?? '—'}</Fact>
+              <Fact label="Blog posts">{s.posts ?? '—'}</Fact>
+              <Fact label="People">{s.people ?? '—'}</Fact>
+              <Fact label="Enquiries">{s.enquiries_this_month ?? 0} in the last 30 days</Fact>
+            </Group>
+
+            <Group title="Site">
+              <Fact label="Theme">{s.theme || 'Default'}</Fact>
+              <Fact label="Overall admin">
+                {s.owner || '—'}
+                {s.owner && s.owner_signed_up === false && (
+                  <span className="block text-xs text-[var(--color-muted)]">Made the first time you open the dashboard</span>
+                )}
+              </Fact>
+              <Fact label="PHP / Laravel">{s.php ? `${s.php} / ${s.laravel}` : '—'}</Fact>
+            </Group>
+          </div>
+        )}
+      </Sheet>
 
       <Modal isOpen={Boolean(joining && joining !== 'loading')} onClose={() => setJoining(null)} aria-label="Add a site">
         <ModalHeader onClose={() => setJoining(null)}><ModalTitle>Add a site</ModalTitle></ModalHeader>
