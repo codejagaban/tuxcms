@@ -47,7 +47,7 @@ export default function Inspector({
   );
 
   return (
-    <aside className="flex h-full w-[340px] shrink-0 flex-col border-l border-[var(--color-rule-2)] bg-[var(--color-paper)] max-[767px]:fixed max-[767px]:inset-x-0 max-[767px]:bottom-0 max-[767px]:z-30 max-[767px]:h-[46dvh] max-[767px]:w-full max-[767px]:border-l-0 max-[767px]:border-t">
+    <aside className="flex h-full w-[clamp(22rem,30vw,28rem)] shrink-0 flex-col border-l border-[var(--color-rule-2)] bg-[var(--color-paper)] max-[767px]:fixed max-[767px]:inset-x-0 max-[767px]:bottom-0 max-[767px]:z-30 max-[767px]:h-[46dvh] max-[767px]:w-full max-[767px]:border-l-0 max-[767px]:border-t">
       <div className="flex border-b border-[var(--color-rule-2)]" role="tablist" aria-label="Editor controls">
         {tabBtn('page', 'Page')}
         {tabBtn('section', 'Section')}
