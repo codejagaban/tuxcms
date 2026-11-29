@@ -543,3 +543,34 @@ test('a page opens on its first section, and an empty page on its sections list'
   await page.goto('/dashboard/pages/4/edit');
   await expect(page.getByRole('tab', { name: 'Page' })).toHaveAttribute('aria-selected', 'true');
 });
+
+test('the side panel is dragged wider, remembered, and reset', async ({ page }) => {
+  await page.setViewportSize({ width: 1400, height: 900 });
+  await mockEditor(page);
+  await page.goto('/dashboard/pages/1/edit');
+
+  const panel = page.locator('aside').filter({ has: page.getByRole('tablist', { name: 'Editor controls' }) });
+  const handle = page.getByRole('separator', { name: 'Resize the side panel' });
+  const before = (await panel.boundingBox()).width;
+
+  const grip = await handle.boundingBox();
+  await page.mouse.move(grip.x + grip.width / 2, grip.y + grip.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(grip.x - 150, grip.y + grip.height / 2, { steps: 6 });
+  await page.mouse.up();
+  const dragged = (await panel.boundingBox()).width;
+  expect(dragged).toBeGreaterThan(before + 140);
+
+  // Kept after a reload.
+  await page.reload();
+  await expect.poll(async () => Math.round((await panel.boundingBox()).width)).toBe(Math.round(dragged));
+
+  // A double click goes back to the width that follows the screen.
+  await handle.dblclick();
+  await expect.poll(async () => Math.round((await panel.boundingBox()).width)).toBe(Math.round(before));
+
+  // And the keyboard moves it too.
+  await handle.focus();
+  await page.keyboard.press('ArrowLeft');
+  await expect.poll(async () => Math.round((await panel.boundingBox()).width)).toBe(Math.round(before) + 16);
+});

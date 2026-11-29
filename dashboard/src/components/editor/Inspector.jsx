@@ -6,6 +6,8 @@ import {
 import Badge from '../ui/Badge';
 import { useAuth } from '../../lib/auth';
 import SchemaFields, { Field, inputCls } from './SchemaFields';
+import ResizeHandle from './ResizeHandle';
+import { usePanelWidth } from '../../lib/usePanelWidth';
 import { getPath, setPath, shownInPanel } from '../../lib/editorSchema';
 
 /**
@@ -23,6 +25,7 @@ export default function Inspector({
   // a page with no sections yet opens where they are added.
   const [tab, setTab] = useState(() => (page.sections?.length ? 'section' : 'page'));
   const [addOpen, setAddOpen] = useState(false);
+  const [panelWidth, setPanelWidth] = usePanelWidth();
   // The types this page may hold, from the server: null until they arrive.
   const types = useMemo(() => new Map((sectionTypes || []).map((type) => [type.type, type])), [sectionTypes]);
   const labelOf = (type) => types.get(type)?.label || type;
@@ -49,7 +52,10 @@ export default function Inspector({
   );
 
   return (
-    <aside className="flex h-full w-[clamp(22rem,30vw,28rem)] shrink-0 flex-col border-l border-[var(--color-rule-2)] bg-[var(--color-paper)] max-[767px]:fixed max-[767px]:inset-x-0 max-[767px]:bottom-0 max-[767px]:z-30 max-[767px]:h-[46dvh] max-[767px]:w-full max-[767px]:border-l-0 max-[767px]:border-t">
+    <aside
+      style={panelWidth ? { '--panel-w': `${panelWidth}px` } : undefined}
+      className="relative flex h-full w-[var(--panel-w,clamp(22rem,30vw,28rem))] shrink-0 flex-col border-l border-[var(--color-rule-2)] bg-[var(--color-paper)] max-[767px]:fixed max-[767px]:inset-x-0 max-[767px]:bottom-0 max-[767px]:z-30 max-[767px]:h-[46dvh] max-[767px]:w-full max-[767px]:border-l-0 max-[767px]:border-t">
+      <ResizeHandle width={panelWidth} onResize={setPanelWidth} />
       <div className="flex border-b border-[var(--color-rule-2)]" role="tablist" aria-label="Editor controls">
         {tabBtn('page', 'Page')}
         {tabBtn('section', 'Section')}
