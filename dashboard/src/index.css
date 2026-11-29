@@ -35,11 +35,24 @@
 @layer components {
   .page-heading { font-family: var(--font-display); font-size: 1.5rem; font-weight: 600; line-height: 1.2; letter-spacing: -0.03em; }
   .page-deck { margin-top: .25rem; max-width: 62ch; color: var(--color-muted); font-size: .875rem; line-height: 1.55; }
-  .field-control { min-height: var(--control-height); width: 100%; border: 1px solid var(--color-rule-2); border-radius: var(--radius-m); outline: 2px solid transparent; outline-offset: 1px; background: var(--color-paper); color: var(--color-ink); padding: .5rem .75rem; font-size: .875rem; transition: background-color 120ms ease, border-color 120ms ease; }
+  .field-control { min-height: var(--control-height); width: 100%; border: 1px solid var(--color-rule-2); border-radius: var(--radius-m); outline: 2px solid transparent; outline-offset: 1px; background-color: var(--color-paper); color: var(--color-ink); padding: .5rem .75rem; font-size: .875rem; transition: background-color 120ms ease, border-color 120ms ease; }
   .field-control::placeholder { color: var(--color-muted); }
   .field-control:focus-visible { border-color: var(--color-ink-2); outline-color: var(--color-focus); }
   .field-control:disabled { cursor: not-allowed; opacity: .55; }
   textarea.field-control { min-height: 6rem; resize: vertical; }
+  /* Dropdowns draw the dashboard's own arrow, with room to breathe, instead
+     of the browser's, which sits hard against the edge and differs by browser. */
+  select.field-control {
+    appearance: none;
+    padding-right: 2.5rem;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none'%3E%3Cpath d='M4 6l4 4 4-4' stroke='%23858585' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right .875rem center;
+    background-size: 1rem;
+    text-overflow: ellipsis;
+    cursor: pointer;
+  }
+  select.field-control:disabled { cursor: not-allowed; }
   .icon-button { display: inline-grid; min-width: 2.75rem; min-height: 2.75rem; place-items: center; border-radius: var(--radius-m); color: var(--color-neutral); }
   .icon-button:disabled { cursor: not-allowed; opacity: .35; }
   .work-surface { background: var(--surface-fill); border: 1px solid var(--surface-edge); border-radius: var(--radius-l); box-shadow: var(--surface-shadow); }
@@ -122,7 +135,7 @@
 @media (hover: hover) and (pointer: fine) {
   .rich-text-button:not(:disabled):hover { background: var(--color-paper-3); color: var(--color-ink); }
   .rich-text-link-action:hover { text-decoration: underline; text-underline-offset: .2em; }
-  .field-control:hover { background: var(--color-paper-2); }
+  .field-control:hover { background-color: var(--color-paper-2); }
   .icon-button:hover { background: var(--color-paper-3); color: var(--color-ink); }
   .tux-editable:hover { box-shadow: 0 0 0 1px var(--color-rule); }
 }

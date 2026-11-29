@@ -383,7 +383,7 @@ const SEO = () => {
                       onChange={(e) =>
                         setSeoData({ ...seoData, twitter_card: e.target.value })
                       }
-                      className="w-full px-4 py-2 border border-[var(--color-rule)] rounded-lg focus:outline-none focus:ring-2 focus:ring-[var(--color-ink)]"
+                      className="field-control"
                     >
                       <option value="summary">Summary</option>
                       <option value="summary_large_image">
