@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import toast from 'react-hot-toast';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { ArrowClockwise, ArrowUpRight, CaretRight, Copy, IconUsers, PencilSimpleLine, Plus, Trash } from '../lib/icons';
 import { apiErrorMessage, deploymentAPI } from '../lib/api';
 import { useConfirm } from '../lib/confirm';
@@ -75,7 +75,10 @@ export default function Deployments() {
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(null);
   const [checkingAll, setCheckingAll] = useState(false);
-  const [selectedId, setSelectedId] = useState(null);
+  // ?site=<id>, from the Overview, opens that site's details: the sheet shows
+  // as soon as the site is in the list.
+  const [searchParams, setSearchParams] = useSearchParams();
+  const [selectedId, setSelectedId] = useState(() => Number(searchParams.get('site')) || null);
   const [editing, setEditing] = useState(null); // null, 'new' or a site
   const [form, setForm] = useState(blank);
   const [errors, setErrors] = useState({});
@@ -84,6 +87,54 @@ export default function Deployments() {
   const refreshedOnLoad = useRef(false);
 
   const selected = useMemo(() => sites.find((site) => site.id === selectedId) || null, [sites, selectedId]);
+
+  // The people who sign in to the open site, fetched when it opens.
+  const [people, setPeople] = useState({ siteId: null, list: [], roles: [], loading: false, error: null });
+  useEffect(() => {
+    if (!selectedId) return undefined;
+    let active = true;
+    deploymentAPI.people(selectedId).list()
+      .then((response) => {
+        if (active) setPeople({ siteId: selectedId, list: response.data.data || [], roles: response.data.roles || [], loading: false, error: null });
+      })
+      .catch((error) => {
+        if (active) setPeople({ siteId: selectedId, list: [], roles: [], loading: false, error: apiErrorMessage(error, 'Could not load the people on this site') });
+      });
+    return () => { active = false; };
+  }, [selectedId]);
+  const peopleReady = people.siteId === selectedId;
+
+  const changeRole = async (person, role) => {
+    setBusy(`person-${person.id}`);
+    try {
+      const response = await deploymentAPI.people(selectedId).update(person.id, { role });
+      setPeople((current) => ({ ...current, list: current.list.map((p) => (p.id === person.id ? response.data.data : p)) }));
+      toast.success(`${person.name} is now ${role === 'admin' ? 'an' : 'a'} ${role}`);
+    } catch (error) {
+      toast.error(apiErrorMessage(error, 'Could not change that role'));
+    } finally {
+      setBusy(null);
+    }
+  };
+
+  const removePerson = async (person) => {
+    if (!(await confirm({
+      title: `Remove ${person.name}?`,
+      message: `They will be signed out of ${selected?.name} and can no longer sign in there.`,
+      confirmLabel: 'Remove',
+      danger: true,
+    }))) return;
+    setBusy(`person-${person.id}`);
+    try {
+      await deploymentAPI.people(selectedId).remove(person.id);
+      setPeople((current) => ({ ...current, list: current.list.filter((p) => p.id !== person.id) }));
+      toast.success(`Removed ${person.name}`);
+    } catch (error) {
+      toast.error(apiErrorMessage(error, 'Could not remove them'));
+    } finally {
+      setBusy(null);
+    }
+  };
 
   const load = useCallback(async () => {
     try {
@@ -415,7 +466,7 @@ export default function Deployments() {
 
       <Sheet
         isOpen={Boolean(selected)}
-        onClose={() => setSelectedId(null)}
+        onClose={() => { setSelectedId(null); if (searchParams.has('site')) setSearchParams({}, { replace: true }); }}
         title={selected?.name}
         subtitle={selected && (
           <a href={selected.url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 hover:text-[var(--color-ink)]">
@@ -428,14 +479,7 @@ export default function Deployments() {
               Open dashboard
               {busy !== `open-${selected.id}` && <ArrowUpRight className="h-3.5 w-3.5" />}
             </Button>
-            <Link
-              to={`/dashboard/deployments/${selected.id}/people`}
-              aria-label={`People on ${selected.name}`}
-              className="inline-flex min-h-9 items-center gap-2 rounded-full px-3 text-sm font-medium text-[var(--color-ink-2)] transition-colors hover:bg-[var(--color-paper-3)] hover:text-[var(--color-ink)]"
-            >
-              <IconUsers className="h-4 w-4" />
-              <span className="hidden sm:inline">People</span>
-            </Link>
+
             <span className="ml-auto flex items-center gap-1">
               <Button variant="icon" size="icon" aria-label={`Edit ${selected.name}`} title="Edit" onClick={() => startEditing(selected)}>
                 <PencilSimpleLine className="h-4 w-4" />
@@ -486,6 +530,56 @@ export default function Deployments() {
                 </Fact>
               )}
             </Group>
+
+            <section className="py-4">
+              <div className="mb-1.5 flex items-baseline justify-between gap-3">
+                <h3 className="text-[13px] font-semibold text-[var(--color-ink)]">People</h3>
+                {peopleReady && !people.error && (
+                  <span className="text-xs text-[var(--color-muted)]">{people.list.length === 1 ? '1 person signs in' : `${people.list.length} people sign in`}</span>
+                )}
+              </div>
+              {!peopleReady ? (
+                <div className="space-y-2 py-1"><div className="skeleton h-9 rounded-md" /><div className="skeleton h-9 rounded-md" /></div>
+              ) : people.error ? (
+                <p className="text-sm text-[var(--color-danger)]">{people.error}</p>
+              ) : people.list.length === 0 ? (
+                <p className="text-sm text-[var(--color-muted)]">Nobody signs in here yet. Open the dashboard to make the overall admin.</p>
+              ) : (
+                <ul className="divide-y divide-[var(--color-rule)]">
+                  {people.list.map((person) => (
+                    <li key={person.id} className="flex items-center gap-3 py-2.5">
+                      <span className="min-w-0 flex-1">
+                        <span className="block truncate text-sm font-medium text-[var(--color-ink)]">{person.name}</span>
+                        <span className="block truncate text-xs text-[var(--color-muted)]">{person.email}</span>
+                      </span>
+                      {person.is_owner ? (
+                        <span className="shrink-0 text-xs text-[var(--color-muted)]">Overall admin</span>
+                      ) : (
+                        <>
+                          <select
+                            className="field-control !min-h-8 w-28 shrink-0 !py-1 text-[13px]"
+                            value={person.role}
+                            disabled={busy === `person-${person.id}`}
+                            aria-label={`Role for ${person.name}`}
+                            onChange={(event) => changeRole(person, event.target.value)}
+                          >
+                            {people.roles.map((role) => (
+                              <option key={role.name} value={role.name}>{role.name.charAt(0).toUpperCase() + role.name.slice(1)}</option>
+                            ))}
+                          </select>
+                          <Button variant="iconDanger" size="icon" aria-label={`Remove ${person.name}`} isLoading={busy === `person-${person.id}`} onClick={() => removePerson(person)}>
+                            {busy !== `person-${person.id}` && <Trash className="h-4 w-4" />}
+                          </Button>
+                        </>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              )}
+              <Link to={`/dashboard/deployments/${selected.id}/people`} className="mt-2 inline-flex items-center gap-1.5 text-xs font-medium text-[var(--color-blue-ink)] hover:underline">
+                <Plus className="h-3.5 w-3.5" /> Add a person
+              </Link>
+            </section>
 
             <Group title="Publishing">
               <Fact label="Last published">{s.last_published_at ? ago(s.last_published_at) : 'Never'}</Fact>
