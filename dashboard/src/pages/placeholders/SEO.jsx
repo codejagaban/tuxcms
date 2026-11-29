@@ -460,7 +460,7 @@ const SEO = () => {
                       onChange={(e) =>
                         setSeoData({ ...seoData, schema_markup: e.target.value })
                       }
-                      className="w-full px-4 py-2 border border-[var(--color-rule)] rounded-lg focus:outline-none focus:ring-2 focus:ring-[var(--color-ink)] font-mono text-sm"
+                      className="w-full px-4 py-2 border border-[var(--color-rule)] rounded-lg focus:outline-none focus:ring-2 focus:ring-[var(--color-ink)] font-mono text-[13px]"
                       rows="6"
                     />
                   </div>

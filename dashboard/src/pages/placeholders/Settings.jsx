@@ -478,7 +478,7 @@ const SettingsGroup = ({ title, description, fields, settings, onChange, onSave,
                   placeholder={field.placeholder}
                   value={value}
                   onChange={onChange}
-                  className="field-control font-mono text-sm"
+                  className="field-control font-mono text-[13px]"
                 />
                 {field.help && <p className="mt-1 text-xs text-[var(--color-muted)]">{field.help}</p>}
               </div>

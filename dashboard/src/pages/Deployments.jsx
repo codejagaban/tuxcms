@@ -362,14 +362,14 @@ export default function Deployments() {
           <p className="page-deck">
             {sites.length > 0 ? `${plural(sites.length, 'site')} on TuxCMS.` : 'Every TuxCMS site this panel manages.'}
             {panelCommit && (
-              <> This panel runs <span className="font-mono text-[13px]">{panelCommit}</span>{panel?.latest && !panelBehind ? ', the latest' : ''}.</>
+              <> This panel runs <span className="font-mono text-xs">{panelCommit}</span>{panel?.latest && !panelBehind ? ', the latest' : ''}.</>
             )}
           </p>
           {panelBehind && (
             <p className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-2 text-sm text-[var(--color-warn-ink)]">
               {updating(panel.update)
                 ? panel.update.message
-                : <span>Release <span className="font-mono text-[13px]">{panel.latest.commit}</span> is out.</span>}
+                : <span>Release <span className="font-mono text-xs">{panel.latest.commit}</span> is out.</span>}
               {!updating(panel.update) && (
                 <Button variant="go" size="sm" onClick={updatePanel} isLoading={busy === 'self-update'}>Update this panel</Button>
               )}
@@ -438,7 +438,7 @@ export default function Deployments() {
                       </span>
                     </span>
                     <span className="hidden min-w-0 sm:block">
-                      <span className="block truncate font-mono text-[13px] text-[var(--color-ink-2)]">{commit || 'Unknown'}</span>
+                      <span className="block truncate font-mono text-xs text-[var(--color-ink-2)]">{commit || 'Unknown'}</span>
                       <span className={`block truncate text-xs ${site.behind ? 'text-[var(--color-warn-ink)]' : 'text-[var(--color-muted)]'}`}>
                         {updating(status.update)
                           ? 'Updating now'
@@ -510,13 +510,13 @@ export default function Deployments() {
 
             <Group title="Release">
               <Fact label="Running">
-                <span className="font-mono text-[13px]">{commitOf(s.release) || 'Unknown'}</span>
+                <span className="font-mono text-xs">{commitOf(s.release) || 'Unknown'}</span>
                 {selected.behind === false && <span className="text-[var(--color-muted)]"> (the latest)</span>}
               </Fact>
               {selected.behind && panel?.latest && (
                 <Fact label="Latest">
                   <div className="flex flex-wrap items-center gap-3">
-                    <span className="font-mono text-[13px]">{panel.latest.commit}</span>
+                    <span className="font-mono text-xs">{panel.latest.commit}</span>
                     {!updating(s.update) && !selected.error && (
                       <Button variant="go" size="sm" onClick={() => upgrade(selected)} isLoading={busy === `upgrade-${selected.id}`}>Update</Button>
                     )}
@@ -617,7 +617,7 @@ export default function Deployments() {
             On the new site&rsquo;s server, in its folder, run:
           </p>
           <div className="flex items-start gap-2">
-            <code className="block min-w-0 flex-1 break-all rounded-md bg-[var(--color-paper-3)] px-3 py-2.5 font-mono text-[13px] leading-5 text-[var(--color-ink)]">
+            <code className="block min-w-0 flex-1 break-all rounded-md bg-[var(--color-paper-3)] px-3 py-2.5 font-mono text-xs leading-5 text-[var(--color-ink)]">
               {joining?.command}
             </code>
             <Button variant="icon" size="icon" aria-label="Copy the command" onClick={copyCommand}>

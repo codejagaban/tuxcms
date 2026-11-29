@@ -107,7 +107,7 @@
 .rich-text img { display: block; max-width: 100%; height: auto; border-radius: var(--radius-m); }
 .rich-text img.ProseMirror-selectednode { outline: 2px solid var(--color-focus); outline-offset: 2px; }
 .rich-text hr { border: 0; height: 1px; margin-block: 1.75em; background: var(--color-rule); }
-.rich-text code { padding: .1em .35em; border-radius: var(--radius-s); background: var(--color-paper-3); font: .9em var(--font-mono); }
+.rich-text code { padding: .1em .35em; border-radius: var(--radius-s); background: var(--color-paper-3); font: .85em var(--font-mono); }
 .rich-text pre { overflow-x: auto; padding: 1rem; border-radius: var(--radius-m); background: var(--color-paper-3); }
 .rich-text pre code { padding: 0; background: none; }
 .rich-text p.is-editor-empty:first-child::before { content: attr(data-placeholder); float: left; height: 0; color: var(--color-muted); pointer-events: none; }
@@ -170,6 +170,6 @@
 
 @layer utilities {
   .tabular-nums { font-variant-numeric: tabular-nums; }
-  .font-data { font-family: var(--font-mono); font-size: .8125rem; letter-spacing: -0.01em; }
+  .font-data { font-family: var(--font-mono); font-size: .75rem; letter-spacing: -0.01em; }
   .dashboard-grain { background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 160 160' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.88' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.018'/%3E%3C/svg%3E"); }
 }
