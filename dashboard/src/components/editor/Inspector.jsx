@@ -21,9 +21,9 @@ export default function Inspector({
   updatePage, updateSeo, updateSection, updateData,
   addSection, removeSection, moveSection, selectSection,
 }) {
-  // A page opens on its first section's options, where most editing happens;
-  // a page with no sections yet opens where they are added.
-  const [tab, setTab] = useState(() => (page.sections?.length ? 'section' : 'page'));
+  // A page opens on its Page tab: its settings and its list of sections,
+  // where most pages are worked on. A section's own options are one click on.
+  const [tab, setTab] = useState('page');
   const [addOpen, setAddOpen] = useState(false);
   const [panelWidth, setPanelWidth] = usePanelWidth();
   // The types this page may hold, from the server: null until they arrive.
