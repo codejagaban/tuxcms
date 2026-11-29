@@ -12,6 +12,7 @@ import Inspector from '../components/editor/Inspector';
 import SitePreview from '../components/editor/SitePreview';
 import MediaPicker from '../components/editor/MediaPicker';
 import RevisionHistory from '../components/editor/RevisionHistory';
+import { useConfirm } from '../lib/confirm';
 
 // Give every section a stable client-side id for React keys + selection,
 // independent of the database id (new sections don't have one yet).
@@ -39,6 +40,7 @@ const shapeOf = (sections = []) => sections
   .join('|');
 
 export default function PageEditor() {
+  const confirm = useConfirm();
   // Only a role that may publish makes a page live; anyone else saves it for
   // an editor or admin to publish.
   const publisher = useAuth().can('publish site');
@@ -349,8 +351,8 @@ export default function PageEditor() {
       {/* Top bar */}
       <header className="flex min-h-16 shrink-0 items-center gap-3 border-b border-[var(--color-rule-2)] bg-[var(--color-paper)] px-3 sm:px-4">
         <button
-          onClick={() => {
-            if (dirty && !window.confirm('Discard unsaved changes?')) return;
+          onClick={async () => {
+            if (dirty && !(await confirm({ title: 'Discard your changes?', message: 'Some changes are not saved yet. Leaving now loses them.', confirmLabel: 'Discard', cancelLabel: 'Keep editing', danger: true }))) return;
             navigate('/dashboard/pages');
           }}
           className="icon-button"
@@ -463,9 +465,9 @@ export default function PageEditor() {
                     onEdit={updatePreviewField}
                     onSelect={setSelectedUid}
                     onImageEdit={(target, element) => setImageEdit({ target, element })}
-                    onPageNavigate={(pageId) => {
+                    onPageNavigate={async (pageId) => {
                       if (String(pageId) === String(id)) return;
-                      if (dirty && !window.confirm('Discard unsaved changes?')) return;
+                      if (dirty && !(await confirm({ title: 'Discard your changes?', message: 'Some changes are not saved yet. Leaving now loses them.', confirmLabel: 'Discard', cancelLabel: 'Keep editing', danger: true }))) return;
                       navigate(`/dashboard/pages/${pageId}/edit`);
                     }}
                   />}

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import toast from 'react-hot-toast';
 import { Plus, Trash } from '../lib/icons';
 import { apiErrorMessage, deploymentAPI, userAPI } from '../lib/api';
+import { useConfirm } from '../lib/confirm';
 import Badge from './ui/Badge';
 import Button from './ui/Button';
 import Input from './ui/Input';
@@ -25,6 +26,7 @@ const keyOf = (person) => `${person.site_id ?? 'panel'}:${person.id}`;
  * and every change goes to that site, under its own rules.
  */
 export default function EveryonePanel({ meId }) {
+  const confirm = useConfirm();
   const [people, setPeople] = useState([]);
   const [sites, setSites] = useState([]);
   const [roles, setRoles] = useState([]);
@@ -73,7 +75,12 @@ export default function EveryonePanel({ meId }) {
 
   const remove = async (person) => {
     const site = siteOf(person.site_id)?.name;
-    if (!window.confirm(`Remove ${person.name} from ${site}? They will be signed out there and can no longer sign in.`)) return;
+    if (!(await confirm({
+      title: `Remove ${person.name}?`,
+      message: `They will be signed out of ${site} and can no longer sign in there.`,
+      confirmLabel: 'Remove',
+      danger: true,
+    }))) return;
     setSaving(keyOf(person));
     try {
       await apiFor(person.site_id).remove(person.id);

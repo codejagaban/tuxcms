@@ -4,6 +4,7 @@ import { BrowserRouter } from 'react-router-dom'
 import { Toaster } from 'react-hot-toast'
 import { MotionConfig } from 'motion/react'
 import { AuthProvider } from './lib/auth'
+import ConfirmProvider from './components/ConfirmProvider'
 import './index.css'
 import './lib/theme'
 import App from './App.jsx'
@@ -19,7 +20,9 @@ createRoot(document.getElementById('root')).render(
       <AuthProvider>
         {/* Movement stands down for anyone who asks their device for less. */}
         <MotionConfig reducedMotion="user">
-          <App />
+          <ConfirmProvider>
+            <App />
+          </ConfirmProvider>
         </MotionConfig>
         <Toaster
           position="top-right"

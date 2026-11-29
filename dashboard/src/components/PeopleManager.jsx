@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
 import { Plus, Trash } from '../lib/icons';
 import { apiErrorMessage } from '../lib/api';
+import { useConfirm } from '../lib/confirm';
 import Badge from './ui/Badge';
 import Button from './ui/Button';
 import Input from './ui/Input';
@@ -23,6 +24,7 @@ const blank = { name: '', email: '', password: '', role: 'editor' };
  * always keeps someone who can run it. The API checks the same.
  */
 export default function PeopleManager({ api, meId = null, heading, deck }) {
+  const confirm = useConfirm();
   const [people, setPeople] = useState([]);
   const [roles, setRoles] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -60,7 +62,12 @@ export default function PeopleManager({ api, meId = null, heading, deck }) {
   };
 
   const remove = async (person) => {
-    if (!window.confirm(`Remove ${person.name}? They will be signed out and can no longer sign in.`)) return;
+    if (!(await confirm({
+      title: `Remove ${person.name}?`,
+      message: 'They will be signed out and can no longer sign in.',
+      confirmLabel: 'Remove',
+      danger: true,
+    }))) return;
     setSaving(person.id);
     try {
       await api.remove(person.id);

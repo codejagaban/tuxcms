@@ -5,6 +5,7 @@ import { postAuthorAPI, apiErrorMessage } from '../../lib/api';
 import Button from '../ui/Button';
 import Modal, { ModalContent, ModalFooter, ModalHeader, ModalTitle } from '../ui/Modal';
 import { ListSkeleton } from '../ui/Skeleton';
+import { useConfirm } from '../../lib/confirm';
 
 /**
  * The names blog posts are written under, to rename or remove. Renaming
@@ -12,6 +13,7 @@ import { ListSkeleton } from '../ui/Skeleton';
  * author. `onChanged` is told after every change.
  */
 export default function AuthorManager({ isOpen, onClose, onChanged }) {
+  const confirm = useConfirm();
   const [authors, setAuthors] = useState([]);
   const [loading, setLoading] = useState(true);
   const [renaming, setRenaming] = useState(null);
@@ -55,10 +57,10 @@ export default function AuthorManager({ isOpen, onClose, onChanged }) {
   };
 
   const remove = async (author) => {
-    const posts = author.posts_count === 0 ? ''
-      : author.posts_count === 1 ? ' Their post stays, with no author.'
-        : ` Their ${author.posts_count} posts stay, with no author.`;
-    if (!window.confirm(`Remove “${author.name}” from the authors?${posts}`)) return;
+    const posts = author.posts_count === 0 ? 'No posts carry their name.'
+      : author.posts_count === 1 ? 'Their post stays, with no author.'
+        : `Their ${author.posts_count} posts stay, with no author.`;
+    if (!(await confirm({ title: `Remove “${author.name}” from the authors?`, message: posts, confirmLabel: 'Remove', danger: true }))) return;
     if (await attempt(() => postAuthorAPI.delete(author.id), 'Could not remove the author')) toast.success('Author removed');
   };
 

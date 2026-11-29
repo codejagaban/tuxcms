@@ -3,6 +3,7 @@ import toast from 'react-hot-toast';
 import { Link } from 'react-router-dom';
 import { ArrowClockwise, ArrowUpRight, CaretRight, Copy, IconUsers, PencilSimpleLine, Plus, Trash } from '../lib/icons';
 import { apiErrorMessage, deploymentAPI } from '../lib/api';
+import { useConfirm } from '../lib/confirm';
 import Button from '../components/ui/Button';
 import Input from '../components/ui/Input';
 import { Card } from '../components/ui/Card';
@@ -68,6 +69,7 @@ const Group = ({ title, children }) => (
  * screen; the API checks the same.
  */
 export default function Deployments() {
+  const confirm = useConfirm();
   const [sites, setSites] = useState([]);
   const [panel, setPanel] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -180,7 +182,12 @@ export default function Deployments() {
   };
 
   const remove = async (site) => {
-    if (!window.confirm(`Stop managing ${site.name} here? The site keeps running; the panel just forgets it.`)) return;
+    if (!(await confirm({
+      title: `Stop managing ${site.name}?`,
+      message: 'The site keeps running. The panel just forgets it; you can add it again with a join code.',
+      confirmLabel: 'Stop managing',
+      danger: true,
+    }))) return;
     setBusy(`remove-${site.id}`);
     try {
       await deploymentAPI.remove(site.id);
@@ -224,7 +231,11 @@ export default function Deployments() {
   // The site carries the update out on its next scheduled run.
   const upgrade = async (site) => {
     const latest = panel?.latest?.commit;
-    if (!window.confirm(`Update ${site.name} to release ${latest}? It keeps its current code beside the new one and switches back if anything fails.`)) return;
+    if (!(await confirm({
+      title: `Update ${site.name}?`,
+      message: `It moves to release ${latest} on its next scheduled run, within five minutes. Its current code is kept beside the new one, and it switches back if anything fails.`,
+      confirmLabel: 'Update',
+    }))) return;
     setBusy(`upgrade-${site.id}`);
     try {
       const response = await deploymentAPI.upgrade(site.id);
@@ -238,7 +249,11 @@ export default function Deployments() {
   };
 
   const updatePanel = async () => {
-    if (!window.confirm(`Update this panel to release ${panel?.latest?.commit}? It keeps its current code beside the new one and switches back if anything fails.`)) return;
+    if (!(await confirm({
+      title: 'Update this panel?',
+      message: `It moves to release ${panel?.latest?.commit} on its next scheduled run, within five minutes. Its current code is kept beside the new one, and it switches back if anything fails.`,
+      confirmLabel: 'Update',
+    }))) return;
     setBusy('self-update');
     try {
       const response = await deploymentAPI.selfUpdate();

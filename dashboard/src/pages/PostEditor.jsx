@@ -15,6 +15,7 @@ import RevisionHistory from '../components/editor/RevisionHistory';
 import ViewSwitch from '../components/ui/ViewSwitch';
 import DatePicker from '../components/ui/DatePicker';
 import { dayOf } from '../lib/days';
+import { useConfirm } from '../lib/confirm';
 
 const emptyPost = {
   title: '', slug: '', author_id: '', excerpt: '', body: '', cover_image: '', cover_image_alt: '',
@@ -34,6 +35,7 @@ const fieldLabel = 'text-sm font-medium text-[var(--color-ink-2)]';
 const help = 'mt-1.5 text-[13px] leading-5 text-[var(--color-muted)]';
 
 export default function PostEditor() {
+  const confirm = useConfirm();
   // Only a role that may publish makes a post live or takes it down; anyone
   // else saves it as it stands, for an editor or admin to publish.
   const publisher = useAuth().can('publish site');
@@ -223,8 +225,8 @@ export default function PostEditor() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [mode]);
 
-  const leave = () => {
-    if (dirty && !window.confirm('Discard unsaved changes?')) return;
+  const leave = async () => {
+    if (dirty && !(await confirm({ title: 'Discard your changes?', message: 'Some changes are not saved yet. Leaving now loses them.', confirmLabel: 'Discard', cancelLabel: 'Keep editing', danger: true }))) return;
     navigate('/dashboard/blog');
   };
 

@@ -5,6 +5,7 @@ import { postTagAPI, apiErrorMessage } from '../../lib/api';
 import Button from '../ui/Button';
 import Modal, { ModalContent, ModalFooter, ModalHeader, ModalTitle } from '../ui/Modal';
 import { ListSkeleton } from '../ui/Skeleton';
+import { useConfirm } from '../../lib/confirm';
 
 /**
  * The blog's tags, to rename or delete. Renaming one to the name of another
@@ -12,6 +13,7 @@ import { ListSkeleton } from '../ui/Skeleton';
  * `onChanged` is told after every change, so the list behind can refresh.
  */
 export default function TagManager({ isOpen, onClose, onChanged }) {
+  const confirm = useConfirm();
   const [tags, setTags] = useState([]);
   const [loading, setLoading] = useState(true);
   const [renaming, setRenaming] = useState(null);
@@ -49,7 +51,11 @@ export default function TagManager({ isOpen, onClose, onChanged }) {
     if (!name || name === tag?.name) { setRenaming(null); return; }
 
     const other = tags.find((item) => item.slug !== renaming.slug && item.name.toLowerCase() === name.toLowerCase());
-    if (other && !window.confirm(`“${other.name}” already exists. Move the posts tagged “${tag.name}” to it?`)) return;
+    if (other && !(await confirm({
+      title: `Merge into “${other.name}”?`,
+      message: `“${other.name}” already exists. The posts tagged “${tag.name}” move to it.`,
+      confirmLabel: 'Merge',
+    }))) return;
 
     if (await attempt(() => postTagAPI.rename(renaming.slug, name), 'Could not rename the tag')) {
       setRenaming(null);
@@ -59,7 +65,7 @@ export default function TagManager({ isOpen, onClose, onChanged }) {
 
   const remove = async (tag) => {
     const posts = tag.posts_count === 1 ? 'Its post stays' : `Its ${tag.posts_count} posts stay`;
-    if (!window.confirm(`Delete the tag “${tag.name}”? ${posts}, without it.`)) return;
+    if (!(await confirm({ title: `Delete the tag “${tag.name}”?`, message: `${posts}, without it.`, confirmLabel: 'Delete', danger: true }))) return;
     if (await attempt(() => postTagAPI.delete(tag.slug), 'Could not delete the tag')) toast.success('Tag deleted');
   };
 
