@@ -4,6 +4,7 @@ namespace App\Support;
 
 use App\Models\Page;
 use App\Models\Setting;
+use Illuminate\Mail\Mailables\Address;
 use Illuminate\Support\Facades\View;
 
 /**
@@ -126,6 +127,26 @@ class Site
     public static function name(): string
     {
         return Setting::getString('site_name', config('app.name')) ?? 'Website';
+    }
+
+    /**
+     * The address the site's own emails come from: website@ the site's
+     * domain, without "www.", so Crystal's arrive from
+     * website@crystalservicesltd.co.uk. MAIL_FROM_ADDRESS, when it is set,
+     * is used instead. A site with no real domain yet (localhost, an IP)
+     * falls back to the mailer's own address.
+     */
+    public static function mailFrom(): Address
+    {
+        $chosen = config('tuxcms.mail_from');
+        if ($chosen && $chosen !== 'hello@example.com') {
+            return new Address($chosen, self::name());
+        }
+
+        $host = preg_replace('/^www\./', '', (string) parse_url(self::url(), PHP_URL_HOST));
+        $real = str_contains($host, '.') && ! filter_var($host, FILTER_VALIDATE_IP);
+
+        return new Address($real ? 'website@'.$host : config('mail.from.address'), self::name());
     }
 
     public static function tagline(): ?string

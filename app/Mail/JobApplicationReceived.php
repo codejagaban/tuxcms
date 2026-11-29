@@ -3,6 +3,7 @@
 namespace App\Mail;
 
 use App\Models\JobApplication;
+use App\Support\Site;
 use Illuminate\Bus\Queueable;
 use Illuminate\Mail\Mailable;
 use Illuminate\Mail\Mailables\Attachment;
@@ -21,6 +22,7 @@ class JobApplicationReceived extends Mailable
     public function envelope(): Envelope
     {
         return new Envelope(
+            from: Site::mailFrom(),
             replyTo: [$this->application->email],
             subject: 'Application: '.$this->application->jobPost->title.' - '.$this->application->name,
         );

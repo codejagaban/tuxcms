@@ -3,6 +3,7 @@
 namespace App\Mail;
 
 use App\Models\Enquiry;
+use App\Support\Site;
 use Illuminate\Bus\Queueable;
 use Illuminate\Mail\Mailable;
 use Illuminate\Mail\Mailables\Content;
@@ -22,6 +23,7 @@ class EnquiryReceived extends Mailable
         $from = $this->enquiry->organisation ?: $this->enquiry->name;
 
         return new Envelope(
+            from: Site::mailFrom(),
             replyTo: [$this->enquiry->email],
             subject: $this->enquiry->typeLabel().': '.$from,
         );

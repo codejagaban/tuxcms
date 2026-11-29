@@ -7,6 +7,11 @@ return [
     // See App\Support\Access.
     'owner_email' => env('TUXCMS_OWNER_EMAIL', 'admin@codurou.com'),
 
+    // Who the site's own emails (new enquiries, job applications) come from.
+    // Left unset, it is website@ the site's domain, so each site sends as
+    // itself. See App\Support\Site::mailFrom().
+    'mail_from' => env('MAIL_FROM_ADDRESS'),
+
     // The control panel that manages every deployment. See App\Support\Fleet.
     'fleet' => [
         // This install's secret, made with `php artisan fleet:key`. The panel

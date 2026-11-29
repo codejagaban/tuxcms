@@ -249,6 +249,10 @@ has no column for are kept as details, common names such as "Email Address"
 fill the matching column, and a plain HTML form post without JavaScript is
 redirected back to its page with `?sent=1`.
 
+The emails telling the business a message arrived come from website@ the
+site's own domain (`Site::mailFrom()`), with the visitor as the reply-to, so
+replying answers them directly. `MAIL_FROM_ADDRESS` overrides it.
+
 Both forms carry a hidden `website` field that people never see; a request
 that fills it fails validation outright. Everything else goes to
 `App\Support\SpamFilter`, which returns one of three verdicts. It weighs the

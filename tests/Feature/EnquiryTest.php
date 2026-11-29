@@ -291,4 +291,23 @@ class EnquiryTest extends TestCase
 
         $this->assertSame(0, Enquiry::count());
     }
+
+    public function test_the_email_comes_from_website_at_the_sites_own_domain(): void
+    {
+        config(['site.url' => 'https://www.crystalservicesltd.co.uk', 'tuxcms.mail_from' => null]);
+        $this->assertSame('website@crystalservicesltd.co.uk', \App\Support\Site::mailFrom()->address);
+
+        Mail::fake();
+        Setting::updateOrCreate(['key' => 'contact_email'], ['value' => 'office@example.com', 'group' => 'contact']);
+        $this->postJson('/api/v1/enquiries', $this->payload())->assertCreated();
+        Mail::assertSent(EnquiryReceived::class, fn ($mail) => $mail->hasFrom('website@crystalservicesltd.co.uk'));
+
+        // A server that names its own sender keeps it.
+        config(['tuxcms.mail_from' => 'notices@agency.test']);
+        $this->assertSame('notices@agency.test', \App\Support\Site::mailFrom()->address);
+
+        // No real domain yet: the mailer's own address.
+        config(['site.url' => 'http://127.0.0.1:8090', 'tuxcms.mail_from' => null, 'mail.from.address' => 'fallback@example.com']);
+        $this->assertSame('fallback@example.com', \App\Support\Site::mailFrom()->address);
+    }
 }
