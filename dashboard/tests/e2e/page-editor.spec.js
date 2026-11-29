@@ -144,7 +144,8 @@ async function mockEditor(page) {
       return route.fulfill({ json: { data: { theme: template, types: [...BASE_TYPES, ...(THEME_TYPES[template] || [])] } } });
     }
     if (path.endsWith('/auth/me')) {
-      return route.fulfill({ json: { data: { id: 1, name: 'Editor', email: 'editor@example.com' } } });
+      // An editor: may edit and publish pages, as the roles give them.
+      return route.fulfill({ json: { data: { id: 1, name: 'Editor', email: 'editor@example.com', role: 'editor', permissions: ['edit pages', 'edit blog', 'manage jobs', 'read inbox', 'manage media', 'publish site'] } } });
     }
     if (path.endsWith('/pages') && request.method() === 'GET') {
       return route.fulfill({ json: { data: Object.values(records) } });
