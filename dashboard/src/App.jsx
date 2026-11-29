@@ -3,6 +3,7 @@ import { Routes, Route, Navigate } from 'react-router-dom';
 import { ProtectedRoute } from './lib/auth';
 import DashboardLayout from './layouts/DashboardLayout';
 import Login from './pages/Login';
+import Enter from './pages/Enter';
 import { Skeleton, ListSkeleton } from './components/ui/Skeleton';
 
 const Dashboard = lazy(() => import('./pages/Dashboard'));
@@ -30,6 +31,8 @@ function App() {
       <Routes>
         {/* Public Routes — there is no public registration */}
         <Route path="/login" element={<Login />} />
+        {/* Where the control panel sends its overall admin, with a one-time code */}
+        <Route path="/enter" element={<Enter />} />
 
         {/* Redirect root to dashboard */}
         <Route path="/" element={<Navigate to="/dashboard" replace />} />

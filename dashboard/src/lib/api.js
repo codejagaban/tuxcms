@@ -60,6 +60,8 @@ export const authAPI = {
   login: (email, password) => api.post('/auth/login', { email, password }),
   logout: () => api.post('/auth/logout'),
   getMe: () => api.get('/auth/me'),
+  // Spends the one-time code the control panel opens this dashboard with.
+  enter: (code) => api.post('/auth/enter', { code }),
 };
 
 // The people who sign in, and their roles (admins only).

@@ -47,17 +47,19 @@ export const AuthProvider = ({ children }) => {
     return () => { active = false; };
   }, []);
 
+  const adopt = (newToken, userData) => {
+    setToken(newToken);
+    setUser(userData);
+    setIsAuthenticated(true);
+
+    localStorage.setItem('auth_token', newToken);
+    localStorage.setItem('user', JSON.stringify(userData));
+  };
+
   const login = async (email, password) => {
     try {
       const response = await authAPI.login(email, password);
-      const { token: newToken, data: userData } = response.data;
-
-      setToken(newToken);
-      setUser(userData);
-      setIsAuthenticated(true);
-
-      localStorage.setItem('auth_token', newToken);
-      localStorage.setItem('user', JSON.stringify(userData));
+      adopt(response.data.token, response.data.data);
 
       return response.data;
     } catch (error) {
@@ -88,7 +90,14 @@ export const AuthProvider = ({ children }) => {
   // Whether the signed-in person's role allows something; the API checks too.
   const can = (permission) => Boolean(user?.permissions?.includes(permission));
 
-  const value = { user, token, isLoading, isAuthenticated, login, logout, can };
+  // Signs in with the one-time code from the control panel.
+  const enter = async (code) => {
+    const response = await authAPI.enter(code);
+    adopt(response.data.token, response.data.data);
+    return response.data;
+  };
+
+  const value = { user, token, isLoading, isAuthenticated, login, enter, logout, can };
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 };
