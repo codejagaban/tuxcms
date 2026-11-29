@@ -33,6 +33,8 @@ class DeploymentController extends Controller
         return response()->json([
             'data' => DeploymentResource::collection(Deployment::orderBy('name')->get()),
             'panel' => [
+                // This install's own figures, the same as each site reports.
+                'status' => Fleet::status(),
                 'release' => Fleet::release(),
                 'latest' => $updater->latest(),
                 'update' => $updater->state(),

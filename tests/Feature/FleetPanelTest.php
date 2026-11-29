@@ -167,4 +167,12 @@ class FleetPanelTest extends TestCase
         $this->postJson('/api/v1/deployments/self-update')->assertStatus(202)->assertJsonPath('data.status', 'queued');
         $this->assertTrue(app(\App\Services\Fleet\Updater::class)->requested());
     }
+
+    public function test_the_list_carries_the_panels_own_figures(): void
+    {
+        $this->getJson('/api/v1/deployments')->assertOk()
+            ->assertJsonPath('panel.status.people', 1)
+            ->assertJsonPath('panel.status.owner', 'owner@example.com')
+            ->assertJsonStructure(['panel' => ['status' => ['name', 'url', 'pages', 'posts', 'enquiries_this_month', 'unpublished_changes']]]);
+    }
 }
