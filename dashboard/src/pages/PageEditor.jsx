@@ -50,6 +50,14 @@ export default function PageEditor() {
 
   const [page, setPage] = useState(null);
   const [selectedUid, setSelectedUid] = useState(null);
+  // A section picked in the panel, for the preview to scroll to. Kept apart
+  // from the selection, which also changes on its own (a page opening, a
+  // section removed) without the preview having to move.
+  const [scrollTarget, setScrollTarget] = useState(null);
+  const pickSection = (uid) => {
+    setSelectedUid(uid);
+    setScrollTarget({ uid, at: Date.now() });
+  };
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [dirty, setDirty] = useState(false);
@@ -463,6 +471,7 @@ export default function PageEditor() {
                     sections={page.sections}
                     pages={editablePages}
                     onEdit={updatePreviewField}
+                    scrollTarget={scrollTarget}
                     onSelect={setSelectedUid}
                     onImageEdit={(target, element) => setImageEdit({ target, element })}
                     onPageNavigate={async (pageId) => {
@@ -486,7 +495,7 @@ export default function PageEditor() {
           addSection={addSection}
           removeSection={removeSection}
           moveSection={moveSection}
-          selectSection={setSelectedUid}
+          selectSection={pickSection}
         />
       </div>
 

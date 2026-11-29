@@ -106,7 +106,7 @@ const previewBody = (record) => {
   }
   if (record.twins) {
     return `<!doctype html><html data-tuxcms-preview><head></head><body><main>${[...record.sections].reverse()
-      .map((section) => `<section data-tuxcms-section="${section.id}"><h2 data-tuxcms-field="${section.id}:title">${section.title}</h2><p data-tuxcms-field="${section.id}:data.note">${section.data.note ?? 'A note'}</p></section>`)
+      .map((section) => `<section data-tuxcms-section="${section.id}" style="min-height: 1400px"><h2 data-tuxcms-field="${section.id}:title">${section.title}</h2><p data-tuxcms-field="${section.id}:data.note">${section.data.note ?? 'A note'}</p></section>`)
       .join('')}</main></body></html>`;
   }
   // The heading is split a letter at a time, as an animated theme leaves it,
@@ -575,3 +575,22 @@ test('the side panel is dragged wider, remembered, and reset', async ({ page }) 
   await page.keyboard.press('ArrowLeft');
   await expect.poll(async () => Math.round((await panel.boundingBox()).width)).toBe(Math.round(before) + 16);
 });
+
+test('picking a section in the panel scrolls the preview to it', async ({ page }) => {
+  await mockEditor(page);
+  await page.goto('/dashboard/pages/3/edit');
+  const frame = page.locator('iframe[title="Website preview"]');
+  await expect(page.frameLocator('iframe[title="Website preview"]').locator('[data-tuxcms-section="31"]')).toBeVisible();
+  const topOf = (id) => frame.evaluate((element, sectionId) => element.contentDocument
+    .querySelector(`[data-tuxcms-section="${sectionId}"]`).getBoundingClientRect().top, id);
+
+  // The preview shows the sections in the opposite order to the list, so the
+  // first in the list sits below the fold until it is picked.
+  expect(await topOf(31)).toBeGreaterThan(1000);
+  await page.getByRole('button', { name: /^1\b/ }).first().click();
+  await expect.poll(() => topOf(31)).toBeLessThan(2);
+
+  await page.getByRole('button', { name: /^2\b/ }).first().click();
+  await expect.poll(() => topOf(32)).toBeLessThan(2);
+});
+

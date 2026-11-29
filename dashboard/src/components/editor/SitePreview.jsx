@@ -36,12 +36,39 @@ const isMultiline = (element, value) => (typeof value === 'string' && value.incl
   || [...element.children].some((child) => child.matches('p, div, ul, ol, blockquote'));
 
 /** Show the real generated page and make it editable, so the editor cannot drift from the site. */
-export default function SitePreview({ revision = 0, html, mobile = false, sections = [], pages = [], onEdit, onSelect, onImageEdit, onPageNavigate }) {
+export default function SitePreview({ revision = 0, html, mobile = false, sections = [], pages = [], scrollTarget = null, onEdit, onSelect, onImageEdit, onPageNavigate }) {
   const frameRef = useRef(null);
   // Markers name a section by its saved id.
   const sectionsById = useMemo(() => new Map(sections
     .filter((section) => section.id != null)
     .map((section) => [String(section.id), section])), [sections]);
+
+  // The latest scroll request and sections, for code that runs after a render
+  // (the preview's load).
+  const targetRef = useRef(scrollTarget);
+  const sectionsRef = useRef(sections);
+  useEffect(() => {
+    targetRef.current = scrollTarget;
+    sectionsRef.current = sections;
+  });
+
+  // Scrolls the preview so the section starts at the top of it. A section
+  // not saved yet has no marker on the page, so there is nothing to find.
+  const scrollToSection = (uid, smooth = true) => {
+    const view = frameRef.current?.contentWindow;
+    const section = sectionsRef.current.find((item) => item._uid === uid);
+    if (!view || section?.id == null) return;
+    const element = view.document.querySelector(`[data-tuxcms-section="${section.id}"]`);
+    if (!element) return;
+    const top = element.getBoundingClientRect().top + view.scrollY;
+    view.scrollTo({ top: Math.max(0, top), behavior: smooth ? 'smooth' : 'auto' });
+  };
+
+  // A section picked in the panel is brought to the top of the preview.
+  useEffect(() => {
+    if (scrollTarget) scrollToSection(scrollTarget.uid);
+    // Only a new pick moves the preview; edits to the sections do not.
+  }, [scrollTarget]);
 
   // Keep the exact preview in sync when data changes outside the iframe, such
   // as restoring a revision or editing through the inspector.
@@ -320,6 +347,9 @@ export default function SitePreview({ revision = 0, html, mobile = false, sectio
         settle();
         const view = frame.contentWindow;
         view?.requestAnimationFrame(() => view.requestAnimationFrame(settle));
+        // A preview drawn again (a section added or moved) opens where the
+        // last section picked in the panel is, not back at the top.
+        if (targetRef.current) view?.requestAnimationFrame(() => scrollToSection(targetRef.current.uid, false));
       }
     } catch {
       // A custom cross-origin preview still works, without the editor override.
