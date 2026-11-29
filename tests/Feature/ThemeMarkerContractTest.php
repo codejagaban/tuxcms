@@ -43,6 +43,21 @@ class ThemeMarkerContractTest extends TestCase
     /** Settings, links and choices: data a section holds but never shows as text. */
     private const NOT_TEXT = '/(^|\.)(url|href|icon|alignment|columns|access_key|subject|success_message|type|name|required|options|placeholder|query|image|image_url|background_image|src|[a-z_]+_alt|alt)$/';
 
+    /**
+     * Fields a theme's view never shows for a section type, from the
+     * `"unshown"` object in its theme.json, such as a form whose fields are
+     * fixed and so never prints the stored labels. Nothing to mark there.
+     *
+     * @return array<int, string>
+     */
+    private function unshown(?string $theme, string $type): array
+    {
+        $path = $theme ? \App\Support\ThemeManifest::path($theme) : null;
+        $manifest = $path ? json_decode((string) file_get_contents($path), true) : [];
+
+        return (array) ($manifest['unshown'][$type] ?? []);
+    }
+
     public function test_every_theme_marks_every_field_it_shows(): void
     {
         $this->seedSiteSettings();
@@ -129,7 +144,7 @@ class ThemeMarkerContractTest extends TestCase
             $view = collect($rendered)->last(fn ($name) => str_ends_with($name, '.sections.'.str_replace('_', '-', $section->type)))
                 ?? 'no view of its own';
             $allowed = array_map(fn ($path) => '/^'.str_replace('\*', '\d+', preg_quote($path, '/')).'$/',
-                self::SHOWN_BUT_UNMARKED[$view] ?? []);
+                [...self::SHOWN_BUT_UNMARKED[$view] ?? [], ...$this->unshown($theme, $section->type)]);
 
             if (isset($declared[$section->type])) {
                 foreach ($this->schemaFields($section, $declared[$section->type]['fields']) as [$path, $kind]) {
