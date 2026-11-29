@@ -44,12 +44,14 @@
   /* A see-through tint for hover on glass, and the hairline under the bar. */
   --color-wash: oklch(0% 0 0 / .05);
   --color-hairline: oklch(0% 0 0 / .06);
-  /* Panels: a lit edge and a tight shadow instead of a drawn border. */
-  --surface-fill: var(--color-paper);
+  /* Panels: the same glass as dark mode, in light. A sheen bright at the
+     top left that falls away towards the grey of the page, inside an edge
+     that fades the same way. No shadow: the edge and the sheen lift it. */
+  --surface-fill: linear-gradient(140deg, oklch(100% 0 0) 0%, oklch(99.2% 0 0) 42%, oklch(97.9% 0 0) 100%) padding-box, linear-gradient(140deg, oklch(0% 0 0 / .1) 0%, oklch(0% 0 0 / .065) 55%, oklch(0% 0 0 / .05) 100%) border-box;
   /* The header band of a table. */
-  --surface-head: var(--color-paper-2);
-  --surface-edge: oklch(100% 0 0);
-  --surface-shadow: 0 0 0 1px oklch(0% 0 0 / .05), 0 1px 2px oklch(0% 0 0 / .04);
+  --surface-head: oklch(0% 0 0 / .022);
+  --surface-edge: transparent;
+  --surface-shadow: none;
   --glass-bar: oklch(97% 0 0 / .58);
   /* Menus that float over the page. */
   --glass-panel: oklch(100% 0 0 / .8);
