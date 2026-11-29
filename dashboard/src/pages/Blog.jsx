@@ -45,7 +45,7 @@ export default function Blog() {
   const load = useCallback(async () => {
     try {
       setLoading(true);
-      const response = await postAPI.list({ status: status || undefined, tag: tag || undefined, search: search.trim() || undefined, page, per_page: 15 });
+      const response = await postAPI.list({ status: status || undefined, tag: tag || undefined, search: search.trim() || undefined, page, per_page: 12 });
       setPosts(response.data.data || []);
       setMeta(response.data.meta || { current_page: 1, last_page: 1, total: 0 });
     } catch (error) {
@@ -140,7 +140,7 @@ export default function Blog() {
           </p>
         </Card>
       ) : view === 'gallery' ? (
-        <ul className="grid gap-5 [grid-template-columns:repeat(auto-fill,minmax(17rem,1fr))]">
+        <ul className="grid gap-5 [grid-template-columns:repeat(auto-fill,minmax(max(17rem,calc((100%-3.75rem)/4)),1fr))]">
           {posts.map((post) => {
             const state = statusOf(post);
             const edit = `/dashboard/blog/${post.id}/edit`;

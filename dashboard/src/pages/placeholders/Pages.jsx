@@ -29,7 +29,8 @@ const Pages = () => {
     ? <Badge variant="pending">Scheduled</Badge>
     : <Badge variant={getStatusBadge(page.status)}>{page.status || 'draft'}</Badge>);
 
-  const itemsPerPage = 10;
+  // 12 fills whole rows at every width: the gallery is 1 to 4 across.
+  const itemsPerPage = 12;
 
   useEffect(() => {
       fetchPages();
@@ -176,7 +177,7 @@ const Pages = () => {
       {/* Gallery: each page as a small picture of itself */}
       {!isLoading && pages.length > 0 && view === 'gallery' && (
         <>
-          <ul className="grid gap-5 [grid-template-columns:repeat(auto-fill,minmax(17rem,1fr))]">
+          <ul className="grid gap-5 [grid-template-columns:repeat(auto-fill,minmax(max(17rem,calc((100%-3.75rem)/4)),1fr))]">
             {pages.map((page) => (
               <li key={page.id} className="work-surface group overflow-hidden">
                 <Link to={`/dashboard/pages/${page.id}/edit`} aria-label={`Edit ${page.title}`} className="block">
