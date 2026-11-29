@@ -87,7 +87,11 @@ function Control({ field, value, onChange, name, compact }) {
       );
     case 'image':
       return (
-        <div className="flex gap-2">
+        <div className="flex items-center gap-2">
+          {value && (
+            // What the address points at, so a path is never the only clue.
+            <img src={value} alt="" className="h-10 w-10 shrink-0 rounded-md object-cover" />
+          )}
           <input
             className={`${inputCls} min-w-0 flex-1`}
             value={value ?? ''}
