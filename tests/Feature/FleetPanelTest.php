@@ -88,4 +88,23 @@ class FleetPanelTest extends TestCase
         Sanctum::actingAs($this->owner);
         $this->getJson('/api/v1/deployments')->assertNotFound();
     }
+
+    public function test_the_people_of_a_site_are_managed_through_the_panel(): void
+    {
+        $this->fakeSite();
+        $this->add()->assertCreated();
+        $id = Deployment::first()->id;
+
+        Http::fake([
+            'crystal.test/api/v1/fleet/users' => Http::response(['data' => [['id' => 9, 'name' => 'Ada', 'role' => 'author']], 'roles' => []]),
+            'crystal.test/api/v1/fleet/users/1' => Http::response(['message' => 'The overall admin is always an admin.', 'errors' => ['role' => ['The overall admin is always an admin.']]], 422),
+        ]);
+
+        $this->getJson("/api/v1/deployments/{$id}/users")->assertOk()->assertJsonPath('data.0.name', 'Ada');
+        $this->putJson("/api/v1/deployments/{$id}/users/1", ['role' => 'viewer', 'ignored' => 'x'])->assertJsonValidationErrors('role');
+
+        Http::assertSent(fn (Request $request) => $request->method() === 'PUT'
+            && $request->body() === '{"role":"viewer"}'
+            && $request->hasHeader('X-Tux-Signature'));
+    }
 }

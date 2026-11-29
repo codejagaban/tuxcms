@@ -82,6 +82,26 @@ class DeploymentController extends Controller
         return response()->json(['data' => $entry]);
     }
 
+    /**
+     * The people who sign in to a site, and changes to them, passed on to
+     * the site, which applies the same rules as its own Users screen.
+     */
+    public function people(Request $request, Deployment $deployment, ?int $person = null): JsonResponse
+    {
+        $path = 'api/v1/fleet/users'.($person ? "/{$person}" : '');
+        $data = $request->isMethod('GET') || $request->isMethod('DELETE')
+            ? null
+            : $request->only(['name', 'email', 'password', 'role']);
+
+        try {
+            [$status, $body] = $this->client->forward($deployment, $request->method(), $path, $data);
+        } catch (RuntimeException $e) {
+            return response()->json(['message' => $e->getMessage()], 502);
+        }
+
+        return response()->json($body, $status);
+    }
+
     private function validated(Request $request, ?Deployment $deployment = null): array
     {
         $creating = $deployment === null;

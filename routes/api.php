@@ -164,6 +164,11 @@ Route::prefix('v1')->group(function () {
             Route::delete('deployments/{deployment}', [DeploymentController::class, 'destroy']);
             Route::post('deployments/{deployment}/check', [DeploymentController::class, 'check']);
             Route::post('deployments/{deployment}/enter', [DeploymentController::class, 'enter'])->middleware('throttle:20,1');
+            // The people who sign in to that site.
+            Route::get('deployments/{deployment}/users', [DeploymentController::class, 'people']);
+            Route::post('deployments/{deployment}/users', [DeploymentController::class, 'people']);
+            Route::put('deployments/{deployment}/users/{person}', [DeploymentController::class, 'people'])->whereNumber('person');
+            Route::delete('deployments/{deployment}/users/{person}', [DeploymentController::class, 'people'])->whereNumber('person');
         });
     });
 });
