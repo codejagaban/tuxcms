@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { Plus, CaretUp, CaretDown, X, ImageSquare } from '../../lib/icons';
+import { useId, useState } from 'react';
+import { Plus, CaretUp, CaretDown, CaretRight, X, ImageSquare } from '../../lib/icons';
 import MediaPicker from './MediaPicker';
 import { newValue, shownInPanel } from '../../lib/editorSchema';
 
@@ -157,11 +157,24 @@ function FieldRow({ field, value, onChange, name, compact }) {
  * A repeatable list: add, remove and reorder its items, and edit each. Its
  * `name` is the list's label, qualified by the item it sits in when nested
  * ("Offer 1 Included"), so every control has a name of its own.
+ *
+ * An item with fields of its own folds away to a single row, so a long list
+ * reads as a list: open the one being edited, and a new item opens at once.
  */
 function ListField({ field, value, onChange, name, nested }) {
   const items = Array.isArray(value) ? value : [];
   const scalar = typeof field.item === 'string';
   const itemFields = scalar ? [] : Object.entries(field.item).filter(([, child]) => shownInPanel(child));
+  const folds = itemFields.length > 0;
+  const baseId = useId();
+
+  // Which items are open, by position; moved and removed with their items.
+  const [open, setOpen] = useState(() => new Set());
+  const toggle = (index) => setOpen((now) => {
+    const next = new Set(now);
+    if (next.has(index)) next.delete(index); else next.add(index);
+    return next;
+  });
 
   const set = (next) => onChange(next);
   const move = (from, to) => {
@@ -169,6 +182,23 @@ function ListField({ field, value, onChange, name, nested }) {
     const next = [...items];
     [next[from], next[to]] = [next[to], next[from]];
     set(next);
+    setOpen((now) => {
+      const swapped = new Set();
+      now.forEach((i) => swapped.add(i === from ? to : i === to ? from : i));
+      return swapped;
+    });
+  };
+  const remove = (index) => {
+    set(items.filter((_, i) => i !== index));
+    setOpen((now) => {
+      const kept = new Set();
+      now.forEach((i) => { if (i < index) kept.add(i); else if (i > index) kept.add(i - 1); });
+      return kept;
+    });
+  };
+  const add = () => {
+    set([...items, newValue(scalar ? { type: field.item, label: field.label } : field)]);
+    setOpen((now) => new Set(now).add(items.length));
   };
   const setItem = (index, next) => set(items.map((item, i) => (i === index ? next : item)));
 
@@ -182,7 +212,7 @@ function ListField({ field, value, onChange, name, nested }) {
         </Heading>
         <button
           type="button"
-          onClick={() => set([...items, newValue(scalar ? { type: field.item, label: field.label } : field)])}
+          onClick={add}
           aria-label={`Add ${name}`}
           className="inline-flex min-h-11 shrink-0 items-center gap-1 text-sm font-medium text-[var(--color-ink)]"
         >
@@ -192,16 +222,40 @@ function ListField({ field, value, onChange, name, nested }) {
       <ul className="space-y-1.5">
         {items.map((item, index) => {
           const itemName = `${name} ${index + 1}`;
+          const isOpen = open.has(index);
+          const bodyId = `${baseId}-${index}`;
           return (
-            <li key={index} className="min-w-0 rounded-lg border border-[var(--color-rule-2)] px-2.5 py-2">
-              <div className="flex items-center gap-1">
-                <span className="w-5 shrink-0 text-xs text-[var(--color-muted)]">{index + 1}</span>
+            <li
+              key={index}
+              className={`min-w-0 rounded-lg border border-[var(--color-rule-2)] ${nested ? 'bg-[var(--color-paper-2)]' : 'bg-[var(--color-paper)]'}`}
+            >
+              <div className="flex items-center gap-1 px-2.5 py-1">
                 {scalar ? (
-                  <div className="min-w-0 flex-1">
-                    <Control field={{ type: field.item, label: field.label }} value={item} onChange={(next) => setItem(index, next)} name={itemName} compact />
-                  </div>
+                  <>
+                    <span className="w-5 shrink-0 text-xs text-[var(--color-muted)]">{index + 1}</span>
+                    <div className="min-w-0 flex-1 py-1">
+                      <Control field={{ type: field.item, label: field.label }} value={item} onChange={(next) => setItem(index, next)} name={itemName} compact />
+                    </div>
+                  </>
                 ) : (
-                  <span className="min-w-0 flex-1 truncate text-sm text-[var(--color-ink-2)]">{summaryOf(item, field.label, index)}</span>
+                  // The whole row opens and closes the item.
+                  <button
+                    type="button"
+                    onClick={() => toggle(index)}
+                    aria-expanded={isOpen}
+                    aria-controls={bodyId}
+                    aria-label={`${itemName}: ${summaryOf(item, field.label, index)}`}
+                    className="flex min-h-11 min-w-0 flex-1 items-center gap-1.5 text-left"
+                  >
+                    <CaretRight
+                      className={`h-3.5 w-3.5 shrink-0 text-[var(--color-muted)] transition-transform duration-150 motion-reduce:transition-none ${isOpen ? 'rotate-90' : ''}`}
+                      weight="bold"
+                    />
+                    <span className="w-5 shrink-0 text-xs text-[var(--color-muted)]">{index + 1}</span>
+                    <span className={`min-w-0 flex-1 truncate text-sm ${isOpen ? 'font-medium text-[var(--color-ink)]' : 'text-[var(--color-ink-2)]'}`}>
+                      {summaryOf(item, field.label, index)}
+                    </span>
+                  </button>
                 )}
                 <RowButton title={`Move ${itemName} up`} disabled={index === 0} onClick={() => move(index, index - 1)}>
                   <CaretUp className="h-4 w-4" weight="bold" />
@@ -209,15 +263,15 @@ function ListField({ field, value, onChange, name, nested }) {
                 <RowButton title={`Move ${itemName} down`} disabled={index === items.length - 1} onClick={() => move(index, index + 1)}>
                   <CaretDown className="h-4 w-4" weight="bold" />
                 </RowButton>
-                <RowButton title={`Remove ${itemName}`} onClick={() => set(items.filter((_, i) => i !== index))}>
+                <RowButton title={`Remove ${itemName}`} onClick={() => remove(index)}>
                   <X className="h-4 w-4" />
                 </RowButton>
               </div>
-              {itemFields.length > 0 && (
+              {folds && isOpen && (
                 // One column, never wider than the item: a column sized to
                 // its content grows to a nested list's longest one-line row
                 // and pushes the whole panel sideways.
-                <div className="mt-2 grid grid-cols-[minmax(0,1fr)] gap-2">
+                <div id={bodyId} className="grid grid-cols-[minmax(0,1fr)] gap-3 border-t border-[var(--color-rule-2)] px-2.5 pb-3 pt-3">
                   {itemFields.map(([key, child]) => (
                     <FieldRow
                       key={key}

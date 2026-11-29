@@ -438,6 +438,13 @@ test('a section type the theme declares is added, edited in the panel and on the
   await page.reload();
   await expect(preview.locator('[data-tuxcms-field="400:data.items.0.price"]')).toHaveText('£40');
   await page.getByRole('tab', { name: 'Section' }).click();
+  // Saved items come back folded to a row that names them; opening one
+  // shows its fields.
+  const offer = page.getByRole('button', { name: 'Offer 1: Starter' });
+  await expect(offer).toHaveAttribute('aria-expanded', 'false');
+  await expect(page.getByLabel('Offer 1 Name', { exact: true })).toHaveCount(0);
+  await offer.click();
+  await expect(offer).toHaveAttribute('aria-expanded', 'true');
   await expect(page.getByLabel('Offer 1 Name', { exact: true })).toHaveValue('Starter');
   await expect(page.getByLabel('Offer 1 Included 1', { exact: true })).toHaveValue('One call');
 });
@@ -468,4 +475,11 @@ test('long text in a nested list stays inside the side panel', async ({ page }) 
   const input = await page.getByLabel('Group 1 Links 1 Link', { exact: true }).boundingBox();
   expect(input.x).toBeGreaterThanOrEqual(panelBox.x);
   expect(input.x + input.width).toBeLessThanOrEqual(panelBox.x + panelBox.width);
+
+  // Closing the group folds its links away with it, and reopening keeps them.
+  const group = page.getByRole('button', { name: 'Group 1: Events' });
+  await group.click();
+  await expect(page.getByLabel('Group 1 Links 1 Label', { exact: true })).toHaveCount(0);
+  await group.click();
+  await expect(page.getByRole('button', { name: /^Group 1 Links 1: HOW TO START/ })).toBeVisible();
 });
