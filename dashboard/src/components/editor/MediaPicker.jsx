@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState } from 'react';
-import { ImageSquare, UploadSimple } from '../../lib/icons';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { ImageSquare, MagnifyingGlass, UploadSimple } from '../../lib/icons';
 import toast from 'react-hot-toast';
 import { apiErrorMessage, mediaAPI } from '../../lib/api';
 import Button from '../ui/Button';
@@ -17,19 +17,39 @@ const pathOf = (url) => {
 };
 const sameImage = (a, b) => Boolean(a && b) && pathOf(a) === pathOf(b);
 
+// The words an image can be found by: its file name, its name and its alt text.
+const searchText = (image) => [image.file_name, image.name, image.custom_properties?.alt_text]
+  .filter(Boolean).join(' ').toLowerCase();
+
+// The library a page at a time, newest first, so nothing past the first
+// hundred is out of reach.
+const MAX_PAGES = 20;
+async function loadLibrary() {
+  const all = [];
+  for (let page = 1; page <= MAX_PAGES; page++) {
+    const response = await mediaAPI.list({ per_page: 100, page });
+    all.push(...(response.data.data || []));
+    if (page >= (response.data.meta?.last_page ?? 1)) break;
+  }
+  return all
+    .filter((item) => item.mime_type?.startsWith('image/'))
+    .sort((a, b) => (Number(b.id) || 0) - (Number(a.id) || 0));
+}
+
 export default function MediaPicker({ isOpen, currentUrl = '', currentAlt = '', onClose, onSelect }) {
   const [images, setImages] = useState([]);
   const [loading, setLoading] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [selected, setSelected] = useState(null);
   const [altText, setAltText] = useState(currentAlt);
+  const [query, setQuery] = useState('');
   const inputRef = useRef(null);
+  const currentRef = useRef(null);
 
   const loadImages = async () => {
     setLoading(true);
     try {
-      const response = await mediaAPI.list({ per_page: 100 });
-      setImages((response.data.data || []).filter((item) => item.mime_type?.startsWith('image/')));
+      setImages(await loadLibrary());
     } catch (error) {
       toast.error(apiErrorMessage(error, 'Could not load the media library'));
     } finally {
@@ -41,6 +61,7 @@ export default function MediaPicker({ isOpen, currentUrl = '', currentAlt = '', 
     if (!isOpen) return;
     setSelected(currentUrl ? { url: currentUrl, file_name: 'Current image' } : null);
     setAltText(currentAlt || '');
+    setQuery('');
     loadImages();
   }, [isOpen, currentUrl, currentAlt]);
 
@@ -64,9 +85,22 @@ export default function MediaPicker({ isOpen, currentUrl = '', currentAlt = '', 
     }
   };
 
-  const availableImages = currentUrl && !images.some((image) => sameImage(image.url, currentUrl))
-    ? [{ id: `current:${currentUrl}`, url: currentUrl, file_name: 'Current image', name: currentAlt }, ...images]
-    : images;
+  // The image in use comes first, found in the library when it is there,
+  // so it is never lost among the rest.
+  const current = useMemo(() => (currentUrl
+    ? images.find((image) => sameImage(image.url, currentUrl)) || { id: `current:${currentUrl}`, url: currentUrl, file_name: currentUrl.split('/').pop() || 'Current image', name: currentAlt }
+    : null), [images, currentUrl, currentAlt]);
+  const availableImages = useMemo(() => {
+    const rest = images.filter((image) => !current || !sameImage(image.url, current.url));
+    const ordered = current ? [current, ...rest] : rest;
+    const words = query.trim().toLowerCase();
+    return words ? ordered.filter((image) => searchText(image).includes(words)) : ordered;
+  }, [images, current, query]);
+
+  // Opened on an image in use, the grid starts there.
+  useEffect(() => {
+    if (isOpen && !loading) currentRef.current?.scrollIntoView({ block: 'nearest' });
+  }, [isOpen, loading]);
 
   return (
     <Modal isOpen={isOpen} onClose={onClose} className="w-full max-w-4xl">
@@ -78,6 +112,16 @@ export default function MediaPicker({ isOpen, currentUrl = '', currentAlt = '', 
       </ModalHeader>
 
       <ModalContent className="space-y-5">
+        {current && (
+          <div className="flex items-center gap-3">
+            <img src={current.url} alt="" className="h-14 w-20 shrink-0 rounded-md object-cover" />
+            <div className="min-w-0">
+              <p className="text-xs font-medium text-[var(--color-muted)]">In use now</p>
+              <p className="truncate text-sm text-[var(--color-ink)]">{current.file_name}</p>
+            </div>
+          </div>
+        )}
+
         <div className="flex flex-wrap items-end gap-3">
           <label className="min-w-0 flex-1">
             <span className="mb-1 block text-xs font-medium text-[var(--color-muted)]">Alternative text</span>
@@ -95,15 +139,31 @@ export default function MediaPicker({ isOpen, currentUrl = '', currentAlt = '', 
           </Button>
         </div>
 
+        <label className="relative block">
+          <span className="sr-only">Search the library</span>
+          <MagnifyingGlass className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--color-muted)]" />
+          <input
+            type="search"
+            className="field-control pl-9 text-sm"
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+            placeholder={`Search ${images.length} ${images.length === 1 ? 'image' : 'images'} by name`}
+          />
+        </label>
+
         {loading ? (
           <div className="flex min-h-48 items-center justify-center"><Spinner /></div>
+        ) : query.trim() && !availableImages.length ? (
+          <p className="py-10 text-center text-sm text-[var(--color-muted)]">No image matches “{query.trim()}”.</p>
         ) : availableImages.length ? (
           <div className="grid max-h-[52dvh] grid-cols-2 gap-3 overflow-y-auto p-1 sm:grid-cols-3 md:grid-cols-4">
             {availableImages.map((image) => {
               const active = sameImage(selected?.url, image.url);
+              const inUse = current && sameImage(current.url, image.url);
               return (
                 <button
                   key={image.id}
+                  ref={inUse ? currentRef : undefined}
                   type="button"
                   onClick={() => {
                     setSelected(image);
@@ -113,7 +173,10 @@ export default function MediaPicker({ isOpen, currentUrl = '', currentAlt = '', 
                   aria-pressed={active}
                 >
                   <img src={image.url} alt="" className="aspect-[4/3] w-full object-cover" />
-                  <span className="block truncate px-2.5 py-2 text-xs text-[var(--color-ink)]">{image.file_name}</span>
+                  <span className="block truncate px-2.5 pt-2 text-xs text-[var(--color-ink)]">{image.file_name}</span>
+                  <span className={`block px-2.5 pb-2 text-xs ${inUse ? 'font-medium text-[var(--color-ink-2)]' : 'text-transparent'}`} aria-hidden={!inUse}>
+                    {inUse ? 'In use' : '·'}
+                  </span>
                 </button>
               );
             })}
