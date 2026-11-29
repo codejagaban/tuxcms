@@ -24,6 +24,10 @@
   --color-success: oklch(64% 0.17 150);
   --color-success-soft: oklch(95.5% 0.05 152);
   --color-success-ink: oklch(42% 0.12 152);
+  /* A green call to act, such as Update: white type on a deep green. */
+  --color-go: oklch(47% 0.14 150);
+  --color-go-strong: oklch(41% 0.13 150);
+  --color-go-ink: oklch(100% 0 0);
   --color-warn-soft: oklch(95.5% 0.06 88);
   --color-warn-ink: oklch(46% 0.1 65);
   --color-danger-ink: oklch(48% 0.18 27);
@@ -101,6 +105,9 @@
   --color-success: oklch(72% 0.17 150);
   --color-success-soft: oklch(27% 0.055 152);
   --color-success-ink: oklch(84% 0.13 152);
+  --color-go: oklch(76% 0.17 150);
+  --color-go-strong: oklch(82% 0.15 150);
+  --color-go-ink: oklch(17% 0.03 150);
   --color-warn-soft: oklch(28% 0.055 80);
   --color-warn-ink: oklch(85% 0.12 82);
   --color-blue-soft: oklch(25% 0.05 240);

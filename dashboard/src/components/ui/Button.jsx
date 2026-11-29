@@ -23,6 +23,8 @@ const Button = forwardRef(
       secondary:
         'bg-[var(--color-paper)] text-[var(--color-ink)] border border-[var(--color-rule-2)] hover:bg-[var(--color-paper-3)]',
       danger: 'bg-[var(--color-danger)] text-[var(--color-paper)] hover:brightness-90',
+      // A green call to act, kept for moving a site forward, such as Update.
+      go: 'bg-[var(--color-go)] text-[var(--color-go-ink)] hover:bg-[var(--color-go-strong)]',
       icon:
         'bg-transparent text-[var(--color-muted)] hover:bg-[var(--color-paper-3)] hover:text-[var(--color-ink)]',
       iconDanger:
