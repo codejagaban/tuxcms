@@ -36,9 +36,15 @@ class SitemapGenerator
             $lines[] = '  </url>';
         }
 
+        // A page can live at an address the build also writes (a theme's
+        // own Careers page at /careers/): it is listed once, as the page.
+        $listed = $pages->map(fn (Page $page) => Site::pathFor($page))->flip();
+
         $jobs = JobPost::published()->orderBy('slug')->get();
         if ($jobs->isNotEmpty()) {
-            $lines[] = $this->url('/careers/', $jobs->max('updated_at'));
+            if (! $listed->has('/careers/')) {
+                $lines[] = $this->url('/careers/', $jobs->max('updated_at'));
+            }
             foreach ($jobs as $job) {
                 $lines[] = $this->url('/careers/'.$job->slug.'/', $job->updated_at);
             }
@@ -46,7 +52,9 @@ class SitemapGenerator
 
         $posts = Post::published()->with('tags')->orderByDesc('published_at')->get();
         if ($posts->isNotEmpty()) {
-            $lines[] = $this->url('/blog/', $posts->max('updated_at'));
+            if (! $listed->has('/blog/')) {
+                $lines[] = $this->url('/blog/', $posts->max('updated_at'));
+            }
             foreach ($posts as $post) {
                 $lines[] = $this->url($post->path(), $post->updated_at);
             }

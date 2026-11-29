@@ -47,6 +47,17 @@ class JobPostTest extends TestCase
         $this->assertStringContainsString('/careers/business-development-manager/', $sitemap);
     }
 
+    public function test_the_sitemap_lists_careers_once_when_a_page_lives_there(): void
+    {
+        JobPost::create([...$this->payload(), 'status' => 'published', 'published_at' => now()]);
+        Page::factory()->create(['title' => 'Careers', 'slug' => 'careers', 'status' => 'published', 'published_at' => now()]);
+
+        $sitemap = app(\App\Services\Seo\SitemapGenerator::class)->generate();
+
+        $this->assertSame(1, substr_count($sitemap, '/careers/</loc>'));
+        $this->assertStringContainsString('/careers/business-development-manager/', $sitemap);
+    }
+
     public function test_careers_navigation_and_empty_listing_are_always_built(): void
     {
         config(['site.output_path' => storage_path('framework/testing/jobs-site-empty')]);
