@@ -224,17 +224,28 @@ class EnquiryTest extends TestCase
             'name' => 'Sam', 'email' => 'sam@example.com', 'consent' => '1',
             'form_token' => \App\Support\SpamFilter::issueToken(time() - 40),
             'message' => 'Do you cover Leeds?',
-            'Phone Number' => '07700 900000',
             'Service' => 'Night cover',
             'how-did-you-hear' => 'A friend',
         ])->assertCreated();
 
         $enquiry = Enquiry::sole();
         $this->assertSame('contact', $enquiry->type);
-        $this->assertSame(
-            ['phone_number' => '07700 900000', 'service' => 'Night cover', 'how_did_you_hear' => 'A friend'],
-            $enquiry->details
-        );
+        $this->assertSame(['service' => 'Night cover', 'how_did_you_hear' => 'A friend'], $enquiry->details);
+    }
+
+    public function test_common_names_for_the_inbox_fields_land_in_their_columns(): void
+    {
+        Mail::fake();
+
+        $this->postJson('/api/v1/enquiries', [
+            'Name' => 'Sam Lee', 'Email Address' => 'sam@example.com', 'Phone Number' => '07700 900000',
+            'Company' => 'Lee & Co', 'Message' => 'Hello there', 'consent' => '1',
+        ])->assertCreated();
+
+        $enquiry = Enquiry::sole();
+        $this->assertSame(['Sam Lee', 'sam@example.com', '07700 900000', 'Lee & Co', 'Hello there'],
+            [$enquiry->name, $enquiry->email, $enquiry->phone, $enquiry->organisation, $enquiry->message]);
+        $this->assertSame([], $enquiry->details);
     }
 
     public function test_a_form_written_for_web3forms_leaves_its_own_fields_out(): void

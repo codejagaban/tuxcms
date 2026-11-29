@@ -20,10 +20,19 @@ class EnquiryController extends Controller
 {
     /** Form fields the inbox reads itself; every other field is kept as a detail. */
     private const OWN_FIELDS = [
-        'type', 'name', 'organisation', 'company', 'email', 'phone', 'message', 'consent', 'details',
+        'type', 'name', 'organisation', 'email', 'phone', 'message', 'consent', 'details',
         'website', 'form_token', 'redirect',
         // What a form written for Web3Forms carries besides its fields.
         'access_key', 'subject', 'from_name', 'botcheck', 'replyto', 'redirect_url',
+    ];
+
+    /** Other names forms give the fields the inbox has columns for. */
+    private const ALIASES = [
+        'name' => ['full_name', 'your_name'],
+        'email' => ['email_address', 'your_email', 'e_mail'],
+        'phone' => ['phone_number', 'telephone', 'tel', 'mobile'],
+        'message' => ['your_message', 'comments', 'enquiry', 'inquiry'],
+        'organisation' => ['company', 'organization', 'business'],
     ];
 
     /**
@@ -37,9 +46,9 @@ class EnquiryController extends Controller
      */
     public function store(Request $request): JsonResponse|RedirectResponse
     {
+        $this->readAliases($request);
         $request->merge([
             'type' => $request->input('type') ?: 'contact',
-            'organisation' => $request->input('organisation') ?: $request->input('company'),
             'details' => array_merge($this->otherFields($request), (array) $request->input('details', [])),
         ]);
 
@@ -113,6 +122,36 @@ class EnquiryController extends Controller
         return $plain
             ? redirect()->to($this->backTo($request, $validated['redirect'] ?? null), 303)
             : $this->thanks($enquiry);
+    }
+
+    /**
+     * Fill the inbox's own fields from what a form calls them, so "Name",
+     * "Email Address" and "Phone Number" land in their columns. The name a
+     * field was sent under is then left out of the details.
+     */
+    private function readAliases(Request $request): void
+    {
+        $found = [];
+
+        foreach ($request->all() as $sent => $value) {
+            $key = self::fieldKey((string) $sent);
+            foreach (self::ALIASES as $own => $others) {
+                if (($key === $own || in_array($key, $others, true)) && $sent !== $own && is_scalar($value)) {
+                    $found[$own] ??= $value;
+                    $request->offsetUnset($sent);
+                }
+            }
+        }
+
+        $request->merge(array_filter($found, fn ($value, $own) => blank($request->input($own)), ARRAY_FILTER_USE_BOTH));
+    }
+
+    /** "Phone Number" and "phone-number" both become phone_number. */
+    private static function fieldKey(string $name): string
+    {
+        $key = preg_replace('/[\s-]+/', '_', strtolower(trim($name)));
+
+        return substr(trim(preg_replace('/[^a-z0-9_]/', '', $key), '_'), 0, 40);
     }
 
     /**
@@ -248,9 +287,7 @@ class EnquiryController extends Controller
         $clean = [];
 
         foreach ($details as $key => $value) {
-            // "Phone Number" and "phone-number" both become phone_number.
-            $key = preg_replace('/[\s-]+/', '_', strtolower(trim((string) $key)));
-            $key = substr(trim(preg_replace('/[^a-z0-9_]/', '', $key), '_'), 0, 40);
+            $key = self::fieldKey((string) $key);
 
             if ($key === '') {
                 continue;
