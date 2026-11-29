@@ -19,7 +19,9 @@ export default function Inspector({
   updatePage, updateSeo, updateSection, updateData,
   addSection, removeSection, moveSection, selectSection,
 }) {
-  const [tab, setTab] = useState('page');
+  // A page opens on its first section's options, where most editing happens;
+  // a page with no sections yet opens where they are added.
+  const [tab, setTab] = useState(() => (page.sections?.length ? 'section' : 'page'));
   const [addOpen, setAddOpen] = useState(false);
   // The types this page may hold, from the server: null until they arrive.
   const types = useMemo(() => new Map((sectionTypes || []).map((type) => [type.type, type])), [sectionTypes]);

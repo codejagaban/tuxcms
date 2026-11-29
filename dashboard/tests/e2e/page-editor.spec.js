@@ -392,6 +392,8 @@ test('a section added in the panel appears on the page after the autosave', asyn
   const preview = page.frameLocator('iframe[title="Website preview"]');
   await expect(preview.locator('h2')).toHaveCount(2);
 
+  // Sections are added from the Page tab; the editor opens on the section.
+  await page.getByRole('tab', { name: 'Page' }).click();
   await page.getByRole('button', { name: 'Add' }).click();
   await page.getByRole('button', { name: /^Text/ }).click();
 
@@ -531,4 +533,13 @@ test('a section row keeps its name clear of its actions, with each icon centred'
   const icon = await hide.locator('svg').boundingBox();
   expect(Math.abs((icon.x + icon.width / 2) - (hideBox.x + hideBox.width / 2))).toBeLessThan(1);
   expect(Math.abs((icon.y + icon.height / 2) - (hideBox.y + hideBox.height / 2))).toBeLessThan(1);
+});
+
+test('a page opens on its first section, and an empty page on its sections list', async ({ page }) => {
+  await mockEditor(page);
+  await page.goto('/dashboard/pages/1/edit');
+  await expect(page.getByRole('tab', { name: 'Section' })).toHaveAttribute('aria-selected', 'true');
+
+  await page.goto('/dashboard/pages/4/edit');
+  await expect(page.getByRole('tab', { name: 'Page' })).toHaveAttribute('aria-selected', 'true');
 });
