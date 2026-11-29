@@ -235,6 +235,7 @@ export default function Deployments() {
       title: `Update ${site.name}?`,
       message: `It moves to release ${latest} on its next scheduled run, within five minutes. Its current code is kept beside the new one, and it switches back if anything fails.`,
       confirmLabel: 'Update',
+      go: true,
     }))) return;
     setBusy(`upgrade-${site.id}`);
     try {
@@ -253,6 +254,7 @@ export default function Deployments() {
       title: 'Update this panel?',
       message: `It moves to release ${panel?.latest?.commit} on its next scheduled run, within five minutes. Its current code is kept beside the new one, and it switches back if anything fails.`,
       confirmLabel: 'Update',
+      go: true,
     }))) return;
     setBusy('self-update');
     try {
@@ -318,7 +320,7 @@ export default function Deployments() {
                 ? panel.update.message
                 : <span>Release <span className="font-mono text-[13px]">{panel.latest.commit}</span> is out.</span>}
               {!updating(panel.update) && (
-                <Button variant="secondary" size="sm" onClick={updatePanel} isLoading={busy === 'self-update'}>Update this panel</Button>
+                <Button variant="go" size="sm" onClick={updatePanel} isLoading={busy === 'self-update'}>Update this panel</Button>
               )}
             </p>
           )}
@@ -443,7 +445,7 @@ export default function Deployments() {
                   <div className="flex flex-wrap items-center gap-3">
                     <span className="font-mono text-[13px]">{panel.latest.commit}</span>
                     {!updating(s.update) && !selected.error && (
-                      <Button variant="secondary" size="sm" onClick={() => upgrade(selected)} isLoading={busy === `upgrade-${selected.id}`}>Update</Button>
+                      <Button variant="go" size="sm" onClick={() => upgrade(selected)} isLoading={busy === `upgrade-${selected.id}`}>Update</Button>
                     )}
                   </div>
                 </Fact>

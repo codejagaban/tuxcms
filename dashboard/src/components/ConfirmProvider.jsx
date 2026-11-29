@@ -21,6 +21,7 @@ export default function ConfirmProvider({ children }) {
       confirmLabel: options.confirmLabel || 'Confirm',
       cancelLabel: options.cancelLabel || 'Cancel',
       danger: Boolean(options.danger),
+      go: Boolean(options.go),
     });
   }), []);
 
@@ -42,7 +43,7 @@ export default function ConfirmProvider({ children }) {
         )}
         <ModalFooter>
           <Button type="button" variant="secondary" onClick={() => answer(false)}>{request?.cancelLabel}</Button>
-          <Button type="button" variant={request?.danger ? 'danger' : 'primary'} onClick={() => answer(true)}>
+          <Button type="button" variant={request?.danger ? 'danger' : request?.go ? 'go' : 'primary'} onClick={() => answer(true)}>
             {request?.confirmLabel}
           </Button>
         </ModalFooter>
