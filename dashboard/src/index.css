@@ -10,13 +10,13 @@
 
 @font-face { font-family: "Uncut Sans"; src: url("./assets/fonts/UncutSans-Variable.woff2") format("woff2"); font-weight: 300 700; font-display: swap; }
 @font-face { font-family: "Geist Mono"; src: url("./assets/fonts/GeistMono-Variable.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
-/* tuxfont: the brand's body face, Söhne Buch, for normal-weight text. The file
-   is not part of TuxCMS: the private tux-brand package serves it on the sites
-   it is licensed for. Heavier and lighter text, and any site without the
-   package, fall to Uncut Sans, so nothing is set in a faked bold. */
-@font-face { font-family: "tuxfont"; src: url("/fonts/tuxfont/tuxfont-buch.woff2") format("woff2"); font-weight: 400; font-display: swap; }
-@font-face { font-family: "tuxfont"; src: url("./assets/fonts/UncutSans-Variable.woff2") format("woff2"); font-weight: 300; font-display: swap; }
-@font-face { font-family: "tuxfont"; src: url("./assets/fonts/UncutSans-Variable.woff2") format("woff2"); font-weight: 500 700; font-display: swap; }
+/* tuxfont: the brand's text face, Söhne Buch, for light, regular and medium
+   text. The file is not part of TuxCMS: the private tux-brand package serves it
+   on the sites it is licensed for. Semibold and bold (headings, titles) and any
+   site without the package use Uncut Sans; with font-synthesis off, nothing is
+   set in a faked bold. */
+@font-face { font-family: "tuxfont"; src: url("/fonts/tuxfont/tuxfont-buch.woff2") format("woff2"); font-weight: 300 500; font-display: swap; }
+@font-face { font-family: "tuxfont"; src: url("./assets/fonts/UncutSans-Variable.woff2") format("woff2"); font-weight: 600 700; font-display: swap; }
 @layer base {
   :root { font-family: var(--font-body); color: var(--color-ink); background: var(--color-paper); font-synthesis: none; }
   html, body { min-width: 320px; overflow-x: clip; }
