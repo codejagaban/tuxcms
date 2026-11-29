@@ -91,7 +91,18 @@ static site notices that a `published_at` has matured:
 * * * * * cd /path/to/tuxcms && php artisan schedule:run >> /dev/null 2>&1
 ```
 
-That runs a build every fifteen minutes and prunes held spam at 03:10.
+That runs a build every fifteen minutes and prunes held spam at 03:10. The
+same cron carries out an update the control panel asks for.
+
+## Many sites, one TuxCMS
+
+Every site runs the same TuxCMS; a client's own design is a theme package in
+its own repository, installed with `php artisan theme:install`. One install,
+the control panel (`TUXCMS_FLEET_PANEL=true`), lists every site on its
+Deployments screen. A new site joins it with a one-time code
+(`php artisan fleet:join`), and `bin/publish-release.sh` puts out a release
+that every site can then update to from that screen. See
+[DEPLOYMENT.md](DEPLOYMENT.md).
 
 Once a blog post is published the build also writes the blog: a paged listing
 at `/blog/`, a page per post, a page per tag at `/blog/tag/<tag>/` and an RSS
