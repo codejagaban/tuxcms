@@ -15,6 +15,9 @@ export default function Sheet({ isOpen, onClose, title, subtitle, children, foot
     const opener = document.activeElement;
     panelRef.current?.focus();
     const onKeyDown = (event) => {
+      // A dialog opened from the sheet (a confirmation) answers Escape first.
+      const open = document.querySelectorAll('[role="dialog"][aria-modal="true"]');
+      if (open[open.length - 1] !== panelRef.current) return;
       if (event.key === 'Escape') onClose?.();
     };
     document.addEventListener('keydown', onKeyDown);

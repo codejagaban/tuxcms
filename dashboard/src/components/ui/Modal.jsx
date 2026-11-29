@@ -15,6 +15,10 @@ const Modal = forwardRef(
       (dialog?.querySelector('input:not([disabled]), select:not([disabled]), textarea:not([disabled])') || focusable()[0])?.focus();
 
       const onKeyDown = (event) => {
+        // With a dialog open over another (a confirmation over a manager),
+        // only the one on top answers the keyboard.
+        const open = document.querySelectorAll('[role="dialog"][aria-modal="true"]');
+        if (open[open.length - 1] !== dialog) return;
         if (event.key === 'Escape') {
           event.preventDefault();
           onClose?.();
