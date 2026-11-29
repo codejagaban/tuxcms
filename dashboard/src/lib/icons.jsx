@@ -256,6 +256,14 @@ export const IconUsers = drawn(
   </>
 );
 
+export const IconDeployments = drawn(
+  <>
+    <rect x="3.5" y="4.5" width="17" height="6" rx="2" />
+    <rect x="3.5" y="13.5" width="17" height="6" rx="2" />
+    <path d="M7 7.5h.01M7 16.5h.01M10.5 7.5h6M10.5 16.5h6" />
+  </>
+);
+
 export const IconPublished = drawn(
   <>
     <circle cx="12" cy="12" r="8.5" />

@@ -64,6 +64,17 @@ export const authAPI = {
   enter: (code) => api.post('/auth/enter', { code }),
 };
 
+// The control panel's deployments (its overall admin only).
+export const deploymentAPI = {
+  list: () => api.get('/deployments'),
+  create: (data) => api.post('/deployments', data),
+  update: (id, data) => api.put(`/deployments/${id}`, data),
+  remove: (id) => api.delete(`/deployments/${id}`),
+  check: (id) => api.post(`/deployments/${id}/check`),
+  checkAll: () => api.post('/deployments/check'),
+  enter: (id) => api.post(`/deployments/${id}/enter`),
+};
+
 // The people who sign in, and their roles (admins only).
 export const userAPI = {
   list: () => api.get('/users'),

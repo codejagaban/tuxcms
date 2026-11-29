@@ -18,6 +18,7 @@ const PostEditor = lazy(() => import('./pages/PostEditor'));
 const Applications = lazy(() => import('./pages/Applications'));
 const Enquiries = lazy(() => import('./pages/Enquiries'));
 const Users = lazy(() => import('./pages/Users'));
+const Deployments = lazy(() => import('./pages/Deployments'));
 
 const Deferred = ({ children }) => (
   <Suspense fallback={<div className="space-y-5"><Skeleton className="h-6 w-40" /><ListSkeleton /></div>}>
@@ -76,6 +77,7 @@ function App() {
           <Route path="settings" element={<Deferred><Settings /></Deferred>} />
           <Route path="seo" element={<Deferred><SEO /></Deferred>} />
           <Route path="users" element={<Deferred><Users /></Deferred>} />
+          <Route path="deployments" element={<Deferred><Deployments /></Deferred>} />
         </Route>
 
         {/* Catch all - redirect to dashboard */}

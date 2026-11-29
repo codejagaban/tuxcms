@@ -16,13 +16,15 @@ import {
   IconApplications,
   IconEnquiries,
   IconUsers,
+  IconDeployments,
 } from '../lib/icons';
 import { useAuth } from '../lib/auth';
 import { useAppearance } from '../lib/theme';
 import PublishButton from '../components/PublishButton';
 
 // An item with `need` shows only to roles that hold that permission; the
-// rest can be read by anyone who signs in.
+// rest can be read by anyone who signs in. Deployments shows only to the
+// overall admin of the install that is the control panel.
 const navItems = [
   { path: '/dashboard', label: 'Overview', icon: IconOverview },
   { path: '/dashboard/pages', label: 'Pages', icon: IconPages },
@@ -34,11 +36,13 @@ const navItems = [
   { path: '/dashboard/seo', label: 'Search', icon: IconSearch },
   { path: '/dashboard/settings', label: 'Settings', icon: IconSettings },
   { path: '/dashboard/users', label: 'Users', icon: IconUsers, need: 'manage users' },
+  { path: '/dashboard/deployments', label: 'Deployments', icon: IconDeployments, panel: true },
 ];
 
 const DashboardLayout = () => {
   const { user, logout, can } = useAuth();
-  const visibleItems = navItems.filter((item) => !item.need || can(item.need));
+  const visibleItems = navItems.filter((item) =>
+    item.panel ? Boolean(user?.manages_deployments) : !item.need || can(item.need));
   const location = useLocation();
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [userDropdownOpen, setUserDropdownOpen] = useState(false);
