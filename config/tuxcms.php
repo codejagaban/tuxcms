@@ -22,6 +22,17 @@ return [
         'panel' => (bool) env('TUXCMS_FLEET_PANEL', false),
     ],
 
+    // Where new releases come from: the GitHub repository whose latest
+    // release (made by bin/publish-release.sh) a site updates to. See
+    // App\Services\Fleet\Updater.
+    'releases' => [
+        'repository' => env('TUXCMS_RELEASE_REPO', 'codejagaban/tuxcms'),
+        // The PHP that runs artisan in the new release during an update.
+        // Unset, it is /usr/local/bin/php where that exists (cPanel's wrapper,
+        // which brings the site's extensions), else the PHP running now.
+        'php' => env('TUXCMS_PHP_BINARY'),
+    ],
+
     'pages' => [
         'per_page' => 15,
         // Built-in layouts. Installed themes are added automatically; see

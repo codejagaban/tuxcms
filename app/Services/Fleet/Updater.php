@@ -1,0 +1,246 @@
+<?php
+
+namespace App\Services\Fleet;
+
+use App\Models\Setting;
+use App\Support\Fleet;
+use App\Support\ThemePackages;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Process;
+use RuntimeException;
+use Throwable;
+use ZipArchive;
+
+/**
+ * Updates this site to the latest TuxCMS release, on the server itself.
+ *
+ * The control panel only asks for an update (`request()`); the site's own cron
+ * runs `tuxcms:update --queued`, which does the work outside any web request:
+ *
+ *   1. find the latest release (bin/publish-release.sh) on GitHub;
+ *   2. download it and check its SHA-256;
+ *   3. unpack it beside this app as <app>.next;
+ *   4. carry over .env and storage/app (uploads, theme packages), and put
+ *      every installed theme package back in;
+ *   5. check the new code boots, then swap: <app> becomes <app>.previous and
+ *      <app>.next becomes <app>, so the web root's path never changes;
+ *   6. in the new code, migrate, cache and rebuild the site.
+ *
+ * If a step after the swap fails, the old code is swapped back. A migration
+ * that already ran cannot be undone automatically; the state says so.
+ */
+class Updater
+{
+    public const REQUEST = 'update_request';
+
+    public const STATE = 'update_state';
+
+    /** The latest published release, looked up at most every ten minutes. */
+    public function latest(bool $fresh = false): ?array
+    {
+        $repository = config('tuxcms.releases.repository');
+        $key = 'tuxcms:latest-release:'.$repository;
+
+        if ($fresh) {
+            Cache::forget($key);
+        }
+
+        return Cache::remember($key, 600, function () use ($repository) {
+            try {
+                $response = Http::acceptJson()->timeout(10)
+                    ->get("https://api.github.com/repos/{$repository}/releases/latest");
+            } catch (Throwable) {
+                return null;
+            }
+
+            if ($response->failed()) {
+                return null;
+            }
+
+            $assets = collect($response->json('assets', []));
+            $zip = $assets->first(fn ($asset) => str_ends_with($asset['name'] ?? '', '.zip'));
+            $sum = $assets->first(fn ($asset) => str_ends_with($asset['name'] ?? '', '.zip.sha256'));
+            $tag = (string) $response->json('tag_name');
+
+            if (! $zip || ! $sum || ! str_starts_with($tag, 'release-')) {
+                return null;
+            }
+
+            return [
+                'tag' => $tag,
+                'commit' => substr($tag, strlen('release-')),
+                'zip' => $zip['browser_download_url'],
+                'sha256' => $sum['browser_download_url'],
+                'published_at' => $response->json('published_at'),
+            ];
+        });
+    }
+
+    /** The commit this site runs, from its RELEASE file. */
+    public function current(): string
+    {
+        return strtok(Fleet::release(), ' ') ?: 'unknown';
+    }
+
+    /** Asks for an update; the next cron run carries it out. */
+    public function request(): void
+    {
+        Setting::set(self::REQUEST, now()->toAtomString(), 'system');
+        $this->record('queued', 'Waiting for the site\'s next scheduled run, within five minutes.');
+    }
+
+    public function requested(): bool
+    {
+        return filled(Setting::getString(self::REQUEST));
+    }
+
+    /** @return array{status: string, message: string, at: string, from?: string, to?: string}|null */
+    public function state(): ?array
+    {
+        $state = json_decode((string) Setting::getString(self::STATE), true);
+
+        return is_array($state) ? $state : null;
+    }
+
+    /**
+     * Carries out an update now. With $onlyIfRequested, does nothing unless
+     * one was asked for. Returns the state it finished in.
+     */
+    public function run(bool $onlyIfRequested = false): ?array
+    {
+        if ($onlyIfRequested && ! $this->requested()) {
+            return null;
+        }
+
+        $lock = Cache::lock('tuxcms:update', 1800);
+        if (! $lock->get()) {
+            return $this->state();
+        }
+
+        try {
+            Setting::set(self::REQUEST, '', 'system');
+
+            return $this->update();
+        } finally {
+            $lock->release();
+        }
+    }
+
+    private function update(): array
+    {
+        $from = $this->current();
+        $latest = $this->latest(fresh: true);
+
+        if (! $latest) {
+            return $this->record('failed', 'Could not find the latest release on GitHub.', $from);
+        }
+        if ($latest['commit'] === $from) {
+            return $this->record('current', "Already on the latest release, {$from}.", $from, $from);
+        }
+
+        $base = base_path();
+        $next = $base.'.next';
+        $previous = $base.'.previous';
+        $work = storage_path('app/updates');
+        $zip = "{$work}/{$latest['tag']}.zip";
+
+        try {
+            $this->record('running', "Downloading {$latest['commit']}.", $from, $latest['commit']);
+            File::ensureDirectoryExists($work);
+            Http::timeout(600)->sink($zip)->throw()->get($latest['zip']);
+            $expected = strtolower(trim(strtok((string) Http::timeout(30)->throw()->get($latest['sha256'])->body(), " \n")));
+            if (! hash_equals($expected, hash_file('sha256', $zip))) {
+                throw new RuntimeException('The download did not match its checksum, so it was not used.');
+            }
+
+            $this->record('running', 'Unpacking.', $from, $latest['commit']);
+            File::deleteDirectory($next);
+            $this->unpack($zip, $next);
+            File::deleteDirectory($work);
+
+            copy("{$base}/.env", "{$next}/.env");
+            @chmod("{$next}/.env", 0600);
+            File::deleteDirectory("{$next}/storage/app");
+            File::copyDirectory(storage_path('app'), "{$next}/storage/app");
+            ThemePackages::applyAll($next);
+
+            $this->artisan($next, ['--version']);
+        } catch (Throwable $e) {
+            File::deleteDirectory($next);
+            File::deleteDirectory($work);
+
+            return $this->record('failed', 'Nothing changed: '.$e->getMessage(), $from, $latest['commit']);
+        }
+
+        // The swap. From here this process runs code that has moved, so it
+        // only uses what it has already loaded: rename, Process and Setting.
+        File::deleteDirectory($previous);
+        rename($base, $previous);
+        rename($next, $base);
+
+        try {
+            @unlink("{$base}/public/storage");
+            foreach ([['optimize:clear'], ['storage:link'], ['migrate', '--force'], ['config:cache'], ['route:cache'], ['view:cache'], ['site:build', '--quiet-progress']] as $command) {
+                $this->artisan($base, $command);
+            }
+        } catch (Throwable $e) {
+            File::deleteDirectory($base.'.failed');
+            rename($base, $base.'.failed');
+            rename($previous, $base);
+            $this->artisan($base, ['optimize:clear'], strict: false);
+
+            return $this->record('failed', 'Rolled back to '.$from.': '.$e->getMessage().' Any migration that had already run was kept.', $from, $latest['commit']);
+        }
+
+        return $this->record('done', "Updated from {$from} to {$latest['commit']}.", $from, $latest['commit']);
+    }
+
+    private function unpack(string $zip, string $destination): void
+    {
+        $archive = new ZipArchive;
+        if ($archive->open($zip) !== true) {
+            throw new RuntimeException('The download is not a readable zip.');
+        }
+
+        $unpack = $destination.'.unpack';
+        File::deleteDirectory($unpack);
+        $archive->extractTo($unpack);
+        $archive->close();
+
+        // The release holds one folder (tuxcms/) with the app inside.
+        $inner = glob($unpack.'/*', GLOB_ONLYDIR) ?: [];
+        if (count($inner) !== 1 || ! is_file($inner[0].'/artisan')) {
+            File::deleteDirectory($unpack);
+            throw new RuntimeException('The download does not hold a TuxCMS app.');
+        }
+
+        rename($inner[0], $destination);
+        File::deleteDirectory($unpack);
+    }
+
+    private function artisan(string $app, array $arguments, bool $strict = true): void
+    {
+        $result = Process::path($app)->timeout(600)->run([$this->php(), '-q', 'artisan', ...$arguments]);
+
+        if ($strict && $result->failed()) {
+            $output = trim($result->errorOutput() ?: $result->output());
+            throw new RuntimeException('artisan '.implode(' ', $arguments).' failed'.($output ? ': '.mb_substr($output, -300) : '.'));
+        }
+    }
+
+    private function php(): string
+    {
+        return config('tuxcms.releases.php')
+            ?: (is_executable('/usr/local/bin/php') ? '/usr/local/bin/php' : PHP_BINARY);
+    }
+
+    private function record(string $status, string $message, ?string $from = null, ?string $to = null): array
+    {
+        $state = array_filter(['status' => $status, 'message' => $message, 'from' => $from, 'to' => $to, 'at' => now()->toAtomString()]);
+        Setting::set(self::STATE, json_encode($state), 'system');
+
+        return $state;
+    }
+}

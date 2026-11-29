@@ -26,3 +26,9 @@ Schedule::command('site:build --quiet-progress')
 
 // Spam the filter has held is cleared after 30 days so it does not pile up.
 Schedule::command('spam:prune')->dailyAt('03:10');
+
+// An update the control panel asked for is carried out here, by the site's
+// own cron, outside any web request. See App\Services\Fleet\Updater.
+Schedule::command('tuxcms:update --queued')
+    ->everyMinute()
+    ->withoutOverlapping(60);
