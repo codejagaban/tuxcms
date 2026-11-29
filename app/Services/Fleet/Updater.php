@@ -62,8 +62,10 @@ class Updater
             }
 
             $assets = collect($response->json('assets', []));
-            $zip = $assets->first(fn ($asset) => str_ends_with($asset['name'] ?? '', '.zip'));
-            $sum = $assets->first(fn ($asset) => str_ends_with($asset['name'] ?? '', '.zip.sha256'));
+            // The commit-named zip; tuxcms.zip is the same file under a fixed name.
+            $zip = $assets->first(fn ($asset) => preg_match('/^tuxcms-.+\.zip$/', $asset['name'] ?? ''))
+                ?? $assets->first(fn ($asset) => str_ends_with($asset['name'] ?? '', '.zip'));
+            $sum = $zip ? $assets->firstWhere('name', $zip['name'].'.sha256') : null;
             $tag = (string) $response->json('tag_name');
 
             if (! $zip || ! $sum || ! str_starts_with($tag, 'release-')) {
@@ -268,8 +270,7 @@ class Updater
 
     private function php(): string
     {
-        return config('tuxcms.releases.php')
-            ?: (is_executable('/usr/local/bin/php') ? '/usr/local/bin/php' : PHP_BINARY);
+        return \App\Support\Php::binary();
     }
 
     private function record(string $status, string $message, ?string $from = null, ?string $to = null): array
