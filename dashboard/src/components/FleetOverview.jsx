@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowUpRight, CaretRight } from '../lib/icons';
+import { ArrowUpRight, CaretRight, IconDeployments, IconDrafts, IconEnquiries, IconUpdate, IconUsers } from '../lib/icons';
 import { deploymentAPI } from '../lib/api';
 import Count from './Count';
 import { Card } from './ui/Card';
@@ -97,11 +97,11 @@ export default function FleetOverview({ firstName }) {
   const siteName = (id) => sites.find((site) => (site.id ?? null) === (id ?? null))?.name;
 
   const metrics = [
-    { label: 'Websites', value: sites.length, note: online === sites.length ? 'all online' : `${online} online` },
-    { label: 'People', value: people.length, note: 'across every site' },
-    { label: 'Enquiries', value: enquiries, note: 'in the last 30 days' },
-    { label: 'Updates', value: behind, note: behind ? 'waiting' : 'all up to date', warn: behind > 0 },
-    { label: 'Unpublished', value: unpublished, note: unpublished === 1 ? 'site with changes' : 'sites with changes', warn: unpublished > 0 },
+    { label: 'Websites', value: sites.length, note: online === sites.length ? 'all online' : `${online} online`, icon: IconDeployments, tone: 'var(--color-blue)' },
+    { label: 'People', value: people.length, note: 'across every site', icon: IconUsers, tone: 'var(--color-success)' },
+    { label: 'Enquiries', value: enquiries, note: 'in the last 30 days', icon: IconEnquiries, tone: 'var(--color-rose)' },
+    { label: 'Updates', value: behind, note: behind ? 'waiting' : 'all up to date', warn: behind > 0, icon: IconUpdate, tone: 'var(--color-blue)' },
+    { label: 'Unpublished', value: unpublished, note: unpublished === 1 ? 'site with changes' : 'sites with changes', warn: unpublished > 0, icon: IconDrafts, tone: 'var(--color-amber)' },
   ];
 
   return (
@@ -117,9 +117,12 @@ export default function FleetOverview({ firstName }) {
       </section>
 
       <section aria-label="Across your websites" className="work-surface grid grid-cols-2 overflow-hidden sm:grid-cols-3 lg:grid-cols-5">
-        {metrics.map(({ label: name, value, note, warn }, index) => (
+        {metrics.map(({ label: name, value, note, warn, icon: Icon, tone }, index) => (
           <div key={name} className={`px-4 py-4 sm:px-5 ${index > 0 ? 'border-l border-[var(--color-rule-2)]' : ''} ${index > 1 ? 'border-t border-[var(--color-rule-2)] sm:border-t-0' : ''}`}>
-            <p className="text-xs font-medium text-[var(--color-muted)]">{name}</p>
+            <p className="flex items-center gap-2 text-xs font-medium text-[var(--color-muted)]">
+              <Icon className="h-[18px] w-[18px] shrink-0" style={{ color: tone }} />
+              {name}
+            </p>
             <p className="mt-2 flex items-baseline gap-2">
               <span className={`tabular-nums text-3xl font-semibold tracking-[-0.04em] ${warn ? 'text-[var(--color-warn-ink)]' : ''}`}><Count value={value} /></span>
               <span className="text-xs text-[var(--color-muted)]">{note}</span>

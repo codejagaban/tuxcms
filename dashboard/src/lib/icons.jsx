@@ -264,6 +264,14 @@ export const IconDeployments = drawn(
   </>
 );
 
+export const IconUpdate = drawn(
+  <>
+    <path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3" />
+    <path d="M19.6 4.4v3.4h-3.4" />
+    <path d="M12 15.5v-7M9.2 11.2 12 8.4l2.8 2.8" />
+  </>
+);
+
 export const IconPublished = drawn(
   <>
     <circle cx="12" cy="12" r="8.5" />
