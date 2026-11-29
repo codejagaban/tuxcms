@@ -78,7 +78,9 @@ const DashboardLayout = () => {
     setUserDropdownOpen(false);
   }
 
-  const isActive = (path) => location.pathname === path;
+  // A screen's own sub-pages, such as a site's People, keep it lit.
+  const isActive = (path) => location.pathname === path
+    || (path !== '/dashboard' && location.pathname.startsWith(`${path}/`));
   const pageTitle = navItems.find((item) => isActive(item.path))?.label || 'Dashboard';
 
   return (
