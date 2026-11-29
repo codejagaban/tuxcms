@@ -12,16 +12,23 @@ ErrorDocument 404 /404.html
 
     RewriteEngine On
 
+    # A page of the built site is a folder, so its address ends in a slash.
+    # Asked for without one, the redirect below adds it in the same step as
+    # the host, so a visitor and a search engine follow one redirect, not two.
+    RewriteCond %{REQUEST_FILENAME} -d
+    RewriteCond %{REQUEST_URI} !/$
+    RewriteRule ^ - [E=TUX_SLASH:/]
+
     # One address for the site, the one SITE_URL names. A site served on www
     # has a .canonical-www marker, written by every build (see SiteBuilder),
     # and its bare domain goes to www. Every other site sends www to the bare
     # domain.
     RewriteCond %{DOCUMENT_ROOT}/.canonical-www -f
     RewriteCond %{HTTP_HOST} !^www\. [NC]
-    RewriteRule ^ https://www.%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+    RewriteRule ^ https://www.%{HTTP_HOST}%{REQUEST_URI}%{ENV:TUX_SLASH} [L,R=301]
     RewriteCond %{DOCUMENT_ROOT}/.canonical-www !-f
     RewriteCond %{HTTP_HOST} ^www\.(.+)$ [NC]
-    RewriteRule ^ https://%1%{REQUEST_URI} [L,R=301]
+    RewriteRule ^ https://%1%{REQUEST_URI}%{ENV:TUX_SLASH} [L,R=301]
 
     # Handle Authorization Header
     RewriteCond %{HTTP:Authorization} .
