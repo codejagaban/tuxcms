@@ -91,6 +91,7 @@ the CMS.
 | `fleet:key` | Makes the key the control panel uses to manage this site. `--show` prints it. |
 | `fleet:join` | Adds this site to a control panel with a one-time join code. |
 | `theme:install` | Installs a client theme package, kept across updates. `--list` shows them. |
+| `tuxcms:install` | Sets up a new site from an unpacked release: .env, database, theme, build, docroot, cron, panel, admin. |
 | `tuxcms:update` | Updates this site to the latest release. `--queued` only if the panel asked; `--check` compares. |
 | `media:import-theme` | Imports a theme's photographs into the library. `--hand-built` also gathers those in a theme's hand-built pages. |
 | `spam:prune` | Deletes held submissions older than 30 days. |

@@ -247,6 +247,28 @@ remove `TUXCMS_FLEET_KEY` from its `.env`) and run `config:cache` again.
 Each release made by `bin/build-release.sh` carries a `RELEASE` file with its
 commit and date.
 
+### A new site in one command
+
+On the server, with the domain connected (its folder made by Spaceship) and a
+MySQL database created:
+
+```bash
+cd ~ && curl -fsSLO https://github.com/codejagaban/tuxcms/releases/latest/download/tuxcms.zip
+unzip -q tuxcms.zip && rm tuxcms.zip && mv tuxcms newclient-app && cd newclient-app
+/usr/local/bin/php -q artisan tuxcms:install --url=https://newclient.com \
+    --db-name=acct_newclient --db-user=acct_newclient \
+    --docroot=~/newclient.com --package=~/newclient-theme --seed=NewclientContentSeeder \
+    --panel=https://tuxcms.com --code=join_…
+```
+
+It writes `.env`, makes the app key, migrates, links the uploads, installs the
+theme package and its starting content, builds the site, points the domain's
+folder at `public/`, adds the daily cron line, joins the panel with the code
+from its Add site, and asks for the overall admin's password. The database
+password is asked for when it is not given; add `--mail-host=mail.spacemail.com
+--mail-user=website@newclient.com` for real mail. Leave out `--package` for the
+stock Shopfront theme. Run `php artisan tuxcms:install --help` for every option.
+
 ### Client themes as packages
 
 Every site runs the same TuxCMS. A client's own design lives in its own
