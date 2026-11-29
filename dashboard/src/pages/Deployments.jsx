@@ -39,7 +39,7 @@ const condition = (site) => {
   if (updating(update)) return { word: update.status === 'queued' ? 'Update queued' : 'Updating', tone: 'text-[var(--color-blue-ink)]' };
   if (update?.status === 'failed') return { word: 'Update failed', tone: 'text-[var(--color-danger)]' };
   if (site.behind) return { word: 'Update available', tone: 'text-[var(--color-warn-ink)]' };
-  return { word: 'Up', tone: 'text-[var(--color-success-ink)]' };
+  return { word: 'Online', tone: 'text-[var(--color-success-ink)]' };
 };
 
 // How old a site's stored details may get before the screen asks again.
@@ -233,7 +233,7 @@ export default function Deployments() {
     const latest = panel?.latest?.commit;
     if (!(await confirm({
       title: `Update ${site.name}?`,
-      message: `It moves to release ${latest} on its next scheduled run, within five minutes. Its current code is kept beside the new one, and it switches back if anything fails.`,
+      message: `It moves to release ${latest} now, in a minute or two. Its current code is kept beside the new one, and it switches back if anything fails.`,
       confirmLabel: 'Update',
       go: true,
     }))) return;
@@ -241,7 +241,7 @@ export default function Deployments() {
     try {
       const response = await deploymentAPI.upgrade(site.id);
       replace(response.data.data);
-      toast.success(`${site.name} will update within five minutes`);
+      toast.success(`${site.name} is updating`);
     } catch (error) {
       toast.error(apiErrorMessage(error, `Could not ask ${site.name} to update`));
     } finally {
@@ -252,7 +252,7 @@ export default function Deployments() {
   const updatePanel = async () => {
     if (!(await confirm({
       title: 'Update this panel?',
-      message: `It moves to release ${panel?.latest?.commit} on its next scheduled run, within five minutes. Its current code is kept beside the new one, and it switches back if anything fails.`,
+      message: `It moves to release ${panel?.latest?.commit} now, in a minute or two. Its current code is kept beside the new one, and it switches back if anything fails.`,
       confirmLabel: 'Update',
       go: true,
     }))) return;
@@ -260,7 +260,7 @@ export default function Deployments() {
     try {
       const response = await deploymentAPI.selfUpdate();
       setPanel((current) => ({ ...current, update: response.data.data }));
-      toast.success('This panel will update within five minutes');
+      toast.success('This panel is updating; reload in a minute or two');
     } catch (error) {
       toast.error(apiErrorMessage(error, 'Could not queue the update'));
     } finally {
@@ -353,27 +353,56 @@ export default function Deployments() {
         </Card>
       ) : (
         <Card className="overflow-hidden">
+          {/* The same columns as each line, named once. */}
+          <div aria-hidden="true" className="hidden grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)_1rem] gap-x-6 border-b border-[var(--color-rule-2)] bg-[var(--surface-head)] px-5 py-2.5 text-[13px] font-medium text-[var(--color-muted)] sm:grid">
+            <span>Site</span>
+            <span>Status</span>
+            <span>Release</span>
+            <span>Published</span>
+            <span />
+          </div>
           <ul className="divide-y divide-[var(--color-rule-2)]">
             {sites.map((site) => {
               const { word, tone } = condition(site);
               const status = site.status || {};
               const active = site.id === selectedId;
+              const commit = commitOf(status.release);
               return (
                 <li key={site.id}>
                   <button
                     type="button"
                     onClick={() => setSelectedId(site.id)}
                     aria-haspopup="dialog"
-                    className={`grid w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-x-6 gap-y-1 px-5 py-3.5 text-left transition-colors duration-150 sm:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)_auto] ${active ? 'bg-[var(--color-paper-3)]' : 'hover:bg-[var(--color-paper-2)]'}`}
+                    aria-label={`${site.name}: ${word}. Open details`}
+                    className={`grid w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-x-6 gap-y-1 px-5 py-3.5 text-left transition-colors duration-150 sm:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)_1rem] ${active ? 'bg-[var(--color-paper-3)]' : 'hover:bg-[var(--color-paper-2)]'}`}
                   >
                     <span className="min-w-0">
                       <span className="block truncate text-sm font-semibold text-[var(--color-ink)]">{site.name}</span>
                       <span className="block truncate text-xs text-[var(--color-muted)]">{host(site.url)}</span>
                     </span>
-                    <span className={`text-sm font-medium ${tone}`}>{word}</span>
-                    <span className="hidden truncate font-mono text-[13px] text-[var(--color-ink-2)] sm:block">{commitOf(status.release) || '—'}</span>
-                    <span className="hidden truncate text-sm text-[var(--color-ink-2)] sm:block">
-                      {status.last_published_at ? `Published ${ago(status.last_published_at)}` : 'Never published'}
+                    <span className="min-w-0 text-right sm:text-left">
+                      <span className={`block text-sm font-medium ${tone}`}>{word}</span>
+                      <span className="block truncate text-xs text-[var(--color-muted)]">
+                        {site.error ? 'Not answering the panel' : `Checked ${ago(site.checked_at) || 'never'}`}
+                      </span>
+                    </span>
+                    <span className="hidden min-w-0 sm:block">
+                      <span className="block truncate font-mono text-[13px] text-[var(--color-ink-2)]">{commit || 'Unknown'}</span>
+                      <span className={`block truncate text-xs ${site.behind ? 'text-[var(--color-warn-ink)]' : 'text-[var(--color-muted)]'}`}>
+                        {updating(status.update)
+                          ? 'Updating now'
+                          : site.behind && panel?.latest
+                            ? `Newer: ${panel.latest.commit}`
+                            : site.behind === false ? 'Latest release' : '\u00a0'}
+                      </span>
+                    </span>
+                    <span className="hidden min-w-0 sm:block">
+                      <span className="block truncate text-sm text-[var(--color-ink-2)]">
+                        {status.last_published_at ? ago(status.last_published_at) : 'Never'}
+                      </span>
+                      <span className={`block truncate text-xs ${status.unpublished_changes ? 'text-[var(--color-warn-ink)]' : 'text-[var(--color-muted)]'}`}>
+                        {status.unpublished_changes ? 'Changes not yet live' : 'Everything is live'}
+                      </span>
                     </span>
                     <CaretRight className="hidden h-4 w-4 text-[var(--color-muted)] sm:block" />
                   </button>
