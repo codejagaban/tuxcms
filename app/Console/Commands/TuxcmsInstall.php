@@ -148,7 +148,7 @@ class TuxcmsInstall extends Command
             Process::path($base)->tty()->forever()->run($create);
         } elseif ($values['owner']) {
             $this->line('Make the overall admin when you are ready:');
-            $this->line('  '.implode(' ', array_map('escapeshellarg', array_slice($create, 2))));
+            $this->line('  '.Php::binary().' -q artisan user:create --name='.escapeshellarg($values['name']).' --email='.$values['owner'].' --role=admin');
         }
 
         $this->line('Sign in at '.$url.'/admin.');
