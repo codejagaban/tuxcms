@@ -25,9 +25,7 @@ const Pages = () => {
   const [view, chooseView] = useSavedView('tux_pages_view');
 
   const pathOf = (page) => (page.is_homepage ? '/' : page.path || `/${page.slug}`);
-  const statusOf = (page) => (page.is_scheduled
-    ? <Badge variant="pending">Scheduled</Badge>
-    : <Badge variant={getStatusBadge(page.status)}>{page.status || 'draft'}</Badge>);
+  const statusOf = (page) => <Badge variant={getStatusBadge(page.status)}>{page.status || 'draft'}</Badge>;
 
   // 12 fills whole rows at every width: the gallery is 1 to 4 across.
   const itemsPerPage = 12;

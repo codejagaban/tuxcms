@@ -20,7 +20,7 @@ const Dashboard = () => {
   const [held, setHeld] = useState({ enquiries: 0, applications: 0 });
   const [inbox, setInbox] = useState([]);
   const [jobs, setJobs] = useState([]);
-  // Posts waiting to go out: scheduled ones, then drafts.
+  // Posts waiting to go out: the latest drafts.
   const [waiting, setWaiting] = useState([]);
   const [media, setMedia] = useState([]);
 
@@ -84,12 +84,8 @@ const Dashboard = () => {
         }
 
         try {
-          const [scheduled, drafts] = await Promise.all([
-            postAPI.list({ status: 'scheduled', per_page: 5 }),
-            postAPI.list({ status: 'draft', per_page: 5 }),
-          ]);
-          const soonest = [...(scheduled.data.data || [])].sort((a, b) => new Date(a.published_at) - new Date(b.published_at));
-          setWaiting([...soonest, ...(drafts.data.data || [])].slice(0, 5));
+          const drafts = await postAPI.list({ status: 'draft', per_page: 5 });
+          setWaiting(drafts.data.data || []);
         } catch (error) {
           console.error('Error fetching posts:', error);
         }
@@ -196,9 +192,7 @@ const Dashboard = () => {
                     <h3 className="truncate text-sm font-semibold tracking-[-0.01em]">{page.title}</h3>
                     <p className="font-data mt-0.5 truncate text-xs text-[var(--color-muted)]">{page.is_homepage ? '/' : page.path || `/${page.slug}`}</p>
                     <div className="mt-2.5 flex items-center gap-2.5">
-                      {page.is_scheduled
-                        ? <Badge variant="pending">Scheduled</Badge>
-                        : <Badge variant={page.status === 'published' ? 'published' : 'draft'}>{page.status || 'draft'}</Badge>}
+                      <Badge variant={page.status === 'published' ? 'published' : 'draft'}>{page.status || 'draft'}</Badge>
                       <span className="tabular-nums text-xs text-[var(--color-muted)]">{new Date(page.updated_at).toLocaleDateString()}</span>
                     </div>
                   </div>
@@ -259,7 +253,7 @@ const Dashboard = () => {
         </section>
 
         <section className="lg:col-span-2 xl:col-span-1">
-          <SectionHead level title="Blog" deck="Posts scheduled to go out, and drafts." to="/dashboard/blog" />
+          <SectionHead level title="Blog" deck="Drafts waiting to go out." to="/dashboard/blog" />
           <Card className="overflow-hidden">
             {waiting.length === 0 ? (
               <Empty icon={IconBlog} text="Nothing waiting. Every post is out." />
@@ -273,10 +267,10 @@ const Dashboard = () => {
                 <div className="min-w-0">
                   <h3 className="truncate text-sm font-semibold tracking-[-0.01em]">{post.title}</h3>
                   <p className="truncate text-xs text-[var(--color-muted)]">
-                    {post.is_scheduled ? `Goes live ${shortDay(post.published_at)}` : `Edited ${shortDay(post.updated_at)}`}
+                    {`Edited ${shortDay(post.updated_at)}`}
                   </p>
                 </div>
-                <Badge variant={post.is_scheduled ? 'pending' : 'draft'}>{post.is_scheduled ? 'Scheduled' : 'Draft'}</Badge>
+                <Badge variant="draft">Draft</Badge>
               </Link>
             ))}
           </Card>

@@ -26,7 +26,7 @@ export default function PageThumb({ page }) {
     return () => observer.disconnect();
   }, []);
 
-  const live = page.status === 'published' && !page.is_scheduled;
+  const live = page.status === 'published';
   const path = page.is_homepage ? '/' : `/${String(page.path || page.slug || '').replace(/^\/+|\/+$/g, '')}/`;
 
   return (

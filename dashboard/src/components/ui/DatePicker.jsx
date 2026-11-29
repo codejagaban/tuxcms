@@ -30,7 +30,9 @@ const classNames = {
  * click opens the month, with the arrows (and the arrow keys) to move
  * through it, Today, and Clear when empty is allowed.
  */
-export default function DatePicker({ value, onChange, label, placeholder = 'Choose a date', clearable = true }) {
+export default function DatePicker({ value, onChange, label, placeholder = 'Choose a date', clearable = true, noFuture = false }) {
+  // With noFuture, the days after today cannot be chosen or browsed to.
+  const latest = noFuture ? new Date() : undefined;
   const [open, setOpen] = useState(false);
   const [month, setMonth] = useState(() => fromDay(value) || new Date());
   const box = useRef(null);
@@ -87,6 +89,8 @@ export default function DatePicker({ value, onChange, label, placeholder = 'Choo
             onMonthChange={setMonth}
             selected={fromDay(value)}
             onSelect={(date) => date && choose(toDay(date))}
+            disabled={latest ? { after: latest } : undefined}
+            endMonth={latest}
             showOutsideDays
             fixedWeeks
             classNames={classNames}

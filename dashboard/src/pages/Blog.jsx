@@ -17,14 +17,12 @@ import { useSavedView } from '../lib/useSavedView';
 const FILTERS = [
   { value: '', label: 'All' },
   { value: 'published', label: 'Published' },
-  { value: 'scheduled', label: 'Scheduled' },
   { value: 'draft', label: 'Drafts' },
 ];
 
 const day = (iso) => (iso ? new Date(iso).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' }) : '');
 
 const statusOf = (post) => {
-  if (post.is_scheduled) return { variant: 'pending', label: 'Scheduled', when: `Goes live ${day(post.published_at)}` };
   if (post.status === 'published') return { variant: 'published', label: 'Published', when: day(post.published_at) };
   return { variant: 'draft', label: 'Draft', when: `Edited ${day(post.updated_at)}` };
 };

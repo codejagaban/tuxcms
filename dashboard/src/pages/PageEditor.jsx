@@ -67,8 +67,8 @@ export default function PageEditor() {
 
   // Every page is edited on the page itself, as the CMS renders it for the
   // editor. That render carries the field markers that say exactly which
-  // element shows which field, and it exists for drafts and scheduled pages,
-  // which have no built page.
+  // element shows which field, and it exists for drafts, which have no
+  // built page.
   const previewId = page?.id;
   // The section shape the preview was last rendered from.
   const renderedShape = useRef('');
@@ -363,9 +363,7 @@ export default function PageEditor() {
         <div className="min-w-0">
           <div className="flex items-center gap-2">
             <span className="font-semibold text-[var(--color-ink)] truncate">{page.title || 'Untitled'}</span>
-            {page.is_scheduled
-              ? <Badge variant="pending">Scheduled</Badge>
-              : <Badge variant={page.status === 'published' ? 'published' : 'draft'}>{page.status || 'draft'}</Badge>}
+            <Badge variant={page.status === 'published' ? 'published' : 'draft'}>{page.status || 'draft'}</Badge>
             {dirty && <span className="h-2 w-2 rounded-full bg-[var(--color-warn)]" title="Unsaved changes" />}
           </div>
           <div className="text-xs text-[var(--color-muted)] truncate">

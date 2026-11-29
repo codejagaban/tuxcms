@@ -14,7 +14,7 @@ import AuthorPicker from '../components/editor/AuthorPicker';
 import RevisionHistory from '../components/editor/RevisionHistory';
 import ViewSwitch from '../components/ui/ViewSwitch';
 import DatePicker from '../components/ui/DatePicker';
-import { dayOf, today } from '../lib/days';
+import { dayOf } from '../lib/days';
 
 const emptyPost = {
   title: '', slug: '', author_id: '', excerpt: '', body: '', cover_image: '', cover_image_alt: '',
@@ -122,8 +122,6 @@ export default function PostEditor() {
     setForm((current) => ({ ...current, title, ...(slugEdited ? {} : { slug: slugify(title) }) }));
   };
 
-  const scheduled = Boolean(form.published_at) && form.published_at > today();
-
   /** Save with the given status. Going live, or changing a live post, rebuilds the site. */
   const save = async (status) => {
     if (!form.title.trim()) { setErrors({ title: ['Give the post a title first.'] }); return; }
@@ -152,7 +150,7 @@ export default function PostEditor() {
         try {
           await siteAPI.build();
           window.dispatchEvent(new Event('tuxcms:published'));
-          toast.success(post.is_scheduled ? 'Scheduled' : status === 'published' ? 'Published to the live site' : 'Taken off the live site');
+          toast.success(status === 'published' ? 'Published to the live site' : 'Taken off the live site');
         } catch (error) {
           toast.error(apiErrorMessage(error, 'Saved, but publishing failed'));
         }
@@ -230,11 +228,10 @@ export default function PostEditor() {
     navigate('/dashboard/blog');
   };
 
-  const isLive = live?.status === 'published' && !live?.is_scheduled;
+  const isLive = live?.status === 'published';
   const primaryLabel = busy === 'publish'
-    ? (scheduled ? 'Scheduling…' : 'Publishing…')
-    : scheduled ? (live?.is_scheduled ? 'Update schedule' : 'Schedule')
-      : live?.status === 'published' ? 'Update' : 'Publish';
+    ? 'Publishing…'
+    : live?.status === 'published' ? 'Update' : 'Publish';
   const error = (name) => errors[name]?.[0];
   // A problem with one tag comes back as tags.2; show it under the field.
   const tagError = Object.entries(errors).find(([key]) => key === 'tags' || key.startsWith('tags.'))?.[1]?.[0];
@@ -249,9 +246,7 @@ export default function PostEditor() {
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-2">
             <span className="truncate font-semibold text-[var(--color-ink)]">{form.title || 'Untitled post'}</span>
-            {live?.is_scheduled
-              ? <Badge variant="pending">Scheduled</Badge>
-              : <Badge variant={live?.status === 'published' ? 'published' : 'draft'}>{live?.status === 'published' ? 'Published' : 'Draft'}</Badge>}
+            <Badge variant={live?.status === 'published' ? 'published' : 'draft'}>{live?.status === 'published' ? 'Published' : 'Draft'}</Badge>
             {dirty && <span className="h-2 w-2 shrink-0 rounded-full bg-[var(--color-warn)]" title="Unsaved changes" />}
           </div>
           <div className="flex min-w-0 items-center gap-2 text-[var(--color-muted)]">
@@ -306,7 +301,7 @@ export default function PostEditor() {
         <div className="flex flex-1 flex-col items-center gap-4 px-4 py-5 sm:px-6">
           <div className="flex w-full max-w-[84rem] items-center justify-between gap-3">
             <p className="text-sm text-[var(--color-muted)]">
-              {live?.status === 'published' && !live?.is_scheduled ? 'How the post will look once these changes are published.' : 'How the post will look on your website. Nothing here is public yet.'}
+              {live?.status === 'published' ? 'How the post will look once these changes are published.' : 'How the post will look on your website. Nothing here is public yet.'}
             </p>
             <ViewSwitch
               id="post-device"
@@ -360,12 +355,10 @@ export default function PostEditor() {
               <div>
                 <span className={fieldLabel}>Publish date</span>
                 <div className="mt-1.5">
-                  <DatePicker label="Publish date" value={form.published_at} onChange={(day) => set('published_at', day)} placeholder="When you publish" />
+                  <DatePicker label="Publish date" value={form.published_at} onChange={(day) => set('published_at', day)} placeholder="When you publish" noFuture />
                 </div>
                 <p className={help}>
-                  {scheduled
-                    ? 'This date is in the future, so the post goes live that day.'
-                    : 'Leave empty to use the day you publish. Pick a future date to schedule.'}
+                  Leave empty to use the day you publish, or pick an earlier day to back-date it.
                 </p>
               </div>
               <label className="block">

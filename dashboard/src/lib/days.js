@@ -12,6 +12,3 @@ export const fromDay = (day) => {
 
 /** The day of a moment from the server, in the editor's own calendar. */
 export const dayOf = (iso) => (iso ? toDay(new Date(iso)) : '');
-
-/** Today, in the editor's own calendar. */
-export const today = () => toDay(new Date());

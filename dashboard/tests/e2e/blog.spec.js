@@ -11,7 +11,6 @@ const post = {
   tags: [{ name: 'Studio', slug: 'studio' }],
   author: 'Editor',
   status: 'draft',
-  is_scheduled: false,
   published_at: null,
   meta_title: null,
   meta_description: null,
@@ -229,12 +228,14 @@ test('the publish date is a day chosen from a calendar', async ({ page }) => {
   const calendar = page.getByRole('dialog', { name: 'Publish date' });
   await expect(calendar.getByText('November 2026')).toBeVisible();
 
-  // The keys move through the month; Enter chooses.
-  await page.keyboard.press('ArrowDown');
+  // Nothing publishes later, so the days after today cannot be chosen.
+  await expect(calendar.getByRole('button', { name: /29 November 2026|November 29, 2026/ })).toBeDisabled();
+
+  // The keys move through the month; Enter chooses an earlier day.
+  await page.keyboard.press('ArrowUp');
   await page.keyboard.press('Enter');
   await expect(calendar).toBeHidden();
-  await expect(field).toHaveAccessibleName(/December 5, 2026|5 December 2026/);
-  await expect(page.getByText('This date is in the future, so the post goes live that day.')).toBeVisible();
+  await expect(field).toHaveAccessibleName(/November 21, 2026|21 November 2026/);
 
   // Clear takes it back to the day it is published.
   await field.click();
