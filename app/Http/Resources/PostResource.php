@@ -23,7 +23,6 @@ class PostResource extends JsonResource
             'author_id' => $this->author_id,
             'author' => $this->whenLoaded('author', fn () => $this->author?->name),
             'status' => $this->status,
-            'is_scheduled' => $this->isScheduled(),
             'published_at' => $this->published_at?->toIso8601String(),
             'meta_title' => $this->meta_title,
             'meta_description' => $this->meta_description,

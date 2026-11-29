@@ -30,7 +30,9 @@ class PostRequest extends FormRequest
             'tags' => ['sometimes', 'array', 'max:20'],
             'tags.*' => ['string', 'max:50', 'distinct:ignore_case'],
             'status' => ['required', Rule::in(['draft', 'published']), new PublishersSetStatus($post?->status)],
-            'published_at' => ['nullable', 'date'],
+            // Back-dated is fine; a later day would mean waiting to publish,
+            // and nothing publishes later.
+            'published_at' => ['nullable', 'date', 'before:tomorrow'],
             // Sent by the editor when it saves a draft on its own.
             'autosave' => ['sometimes', 'boolean'],
             'meta_title' => ['nullable', 'string', 'max:255'],

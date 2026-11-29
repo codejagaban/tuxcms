@@ -36,7 +36,7 @@ class JobPostRequest extends FormRequest
             'benefits.*' => ['string'],
             'application_email' => ['nullable', 'email', 'max:255'],
             'status' => ['required', Rule::in(['draft', 'published', 'closed'])],
-            'published_at' => ['nullable', 'date'],
+            'published_at' => ['nullable', 'date', 'before:tomorrow'],
             'closes_at' => ['nullable', 'date'],
         ];
     }

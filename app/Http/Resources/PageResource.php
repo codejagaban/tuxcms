@@ -17,8 +17,6 @@ class PageResource extends JsonResource
             'excerpt' => $this->excerpt,
             'template' => $this->template,
             'status' => $this->status,
-            // Published, but dated in the future: not on the site until then.
-            'is_scheduled' => $this->status === 'published' && $this->published_at?->isFuture() === true,
             'order' => $this->order,
             'is_homepage' => $this->is_homepage,
             'show_in_nav' => $this->show_in_nav,

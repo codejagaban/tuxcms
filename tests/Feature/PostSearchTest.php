@@ -19,7 +19,6 @@ class PostSearchTest extends TestCase
         $found->syncTagsWithType(['Studio'], Post::TAG_TYPE);
         Post::create(['title' => 'Glazes', 'slug' => 'glazes', 'status' => 'published', 'published_at' => now()->subDays(2), 'body' => '<p>Ours go in the kiln twice.</p>']);
         Post::create(['title' => 'Kiln draft', 'slug' => 'kiln-draft', 'status' => 'draft']);
-        Post::create(['title' => 'Kiln next week', 'slug' => 'kiln-next-week', 'status' => 'published', 'published_at' => now()->addWeek()]);
         Post::create(['title' => 'Nothing to see', 'slug' => 'nothing', 'status' => 'published', 'published_at' => now()->subDay()]);
 
         $this->getJson('/api/v1/search?q=kiln')

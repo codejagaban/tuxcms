@@ -43,11 +43,6 @@ class PageFactory extends Factory
     }
 
     /** Published in the future — should not appear on the site yet. */
-    public function scheduled(): static
-    {
-        return $this->state(['status' => 'published', 'published_at' => now()->addWeek()]);
-    }
-
     public function hiddenFromNav(): static
     {
         return $this->state(['show_in_nav' => false]);

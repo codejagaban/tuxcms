@@ -36,7 +36,7 @@ class UpdatePageRequest extends FormRequest
             'show_in_nav' => 'nullable|boolean',
             'nav_label' => 'nullable|string|max:255',
             'custom_fields' => 'nullable|array',
-            'published_at' => 'nullable|date',
+            'published_at' => 'nullable|date|before:tomorrow',
 
             'sections' => 'nullable|array',
             'sections.*.id' => 'nullable|integer',

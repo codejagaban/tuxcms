@@ -32,12 +32,11 @@ class BlogBuildTest extends TestCase
     {
         Page::factory()->homepage()->create();
         Post::create(['title' => 'Still a draft', 'slug' => 'still-a-draft', 'status' => 'draft']);
-        Post::create(['title' => 'Next week', 'slug' => 'next-week', 'status' => 'published', 'published_at' => now()->addWeek()]);
 
         app(SiteBuilder::class)->build();
 
         $this->assertFileDoesNotExist($this->site.'/blog/index.html');
-        $this->assertFileDoesNotExist($this->site.'/blog/next-week/index.html');
+        $this->assertFileDoesNotExist($this->site.'/blog/still-a-draft/index.html');
         $this->assertStringNotContainsString('href="/blog/"', $this->read('index.html'));
         $this->assertStringNotContainsString('/blog/', $this->read('sitemap.xml'));
     }

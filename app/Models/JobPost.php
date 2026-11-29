@@ -45,7 +45,6 @@ class JobPost extends Model
     public function scopePublished(Builder $query): Builder
     {
         return $query->where('status', 'published')
-            ->where(fn (Builder $q) => $q->whereNull('published_at')->orWhere('published_at', '<=', now()))
             ->where(fn (Builder $q) => $q->whereNull('closes_at')->orWhere('closes_at', '>=', today()));
     }
 }

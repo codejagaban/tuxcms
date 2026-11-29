@@ -44,17 +44,20 @@ class PostTest extends TestCase
         $this->assertSoftDeleted('posts', ['id' => $id]);
     }
 
-    public function test_a_future_date_schedules_a_post(): void
+    public function test_a_post_cannot_be_dated_after_today(): void
     {
         Sanctum::actingAs(User::factory()->create());
 
-        $this->postJson('/api/v1/posts', [...$this->payload(), 'status' => 'published', 'published_at' => now()->addWeek()->toIso8601String()])
-            ->assertCreated()->assertJsonPath('data.is_scheduled', true);
+        // Nothing publishes on a later date, so a later date is refused
+        // rather than left waiting for good.
+        $this->postJson('/api/v1/posts', [...$this->payload(), 'status' => 'published', 'published_at' => now()->addDay()->toDateString()])
+            ->assertUnprocessable()->assertJsonValidationErrors('published_at');
+        $this->assertSame(0, Post::count());
 
-        $this->assertSame(0, Post::published()->count());
-        $this->assertSame(1, Post::scheduled()->count());
-        $this->getJson('/api/v1/posts?status=scheduled')->assertJsonPath('meta.total', 1);
-        $this->getJson('/api/v1/posts?status=published')->assertJsonPath('meta.total', 0);
+        // Published, it is on the site at once.
+        $this->postJson('/api/v1/posts', [...$this->payload(), 'status' => 'published', 'published_at' => now()->toDateString()])
+            ->assertCreated();
+        $this->assertSame(1, Post::published()->count());
     }
 
     public function test_slug_must_be_unique_and_not_one_the_blog_uses(): void
@@ -182,7 +185,7 @@ class PostTest extends TestCase
 
         // Today means now.
         $id = $this->postJson('/api/v1/posts', [...$this->payload(), 'status' => 'published', 'published_at' => '2026-11-28'])
-            ->assertCreated()->assertJsonPath('data.is_scheduled', false)->json('data.id');
+            ->assertCreated()->json('data.id');
         $this->assertSame('2026-11-28 15:30', Post::find($id)->published_at->format('Y-m-d H:i'));
 
         // The same day again keeps the exact moment, even later on.
@@ -190,14 +193,18 @@ class PostTest extends TestCase
         $this->putJson('/api/v1/posts/'.$id, [...$this->payload(), 'status' => 'published', 'published_at' => '2026-11-28'])->assertOk();
         $this->assertSame('2026-11-28 15:30', Post::find($id)->published_at->format('Y-m-d H:i'));
 
-        // A later day schedules it for the start of that day.
+        // An earlier day back-dates it to the start of that day.
+        $this->putJson('/api/v1/posts/'.$id, [...$this->payload(), 'status' => 'published', 'published_at' => '2026-11-05'])->assertOk();
+        $this->assertSame('2026-11-05 00:00', Post::find($id)->published_at->format('Y-m-d H:i'));
+
+        // A later day is refused, and the date stays as it was.
         $this->putJson('/api/v1/posts/'.$id, [...$this->payload(), 'status' => 'published', 'published_at' => '2026-12-05'])
-            ->assertOk()->assertJsonPath('data.is_scheduled', true);
-        $this->assertSame('2026-12-05 00:00', Post::find($id)->published_at->format('Y-m-d H:i'));
+            ->assertUnprocessable()->assertJsonValidationErrors('published_at');
+        $this->assertSame('2026-11-05', Post::find($id)->published_at->toDateString());
 
         // Cleared on a published post, it keeps its date; on a draft, it has none.
         $this->putJson('/api/v1/posts/'.$id, [...$this->payload(), 'status' => 'published', 'published_at' => null])->assertOk();
-        $this->assertSame('2026-12-05', Post::find($id)->published_at->toDateString());
+        $this->assertSame('2026-11-05', Post::find($id)->published_at->toDateString());
         $this->putJson('/api/v1/posts/'.$id, [...$this->payload(), 'status' => 'draft', 'published_at' => null])->assertOk();
         $this->assertNull(Post::find($id)->published_at);
 

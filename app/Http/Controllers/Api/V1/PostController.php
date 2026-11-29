@@ -37,7 +37,6 @@ class PostController extends Controller
         match ($request->string('status')->value()) {
             'draft' => $query->where('status', 'draft'),
             'published' => $query->published(),
-            'scheduled' => $query->scheduled(),
             default => null,
         };
 
@@ -105,7 +104,7 @@ class PostController extends Controller
             'author_id' => ['nullable', 'integer'],
             'tags' => ['nullable', 'array', 'max:20'],
             'tags.*' => ['string', 'max:50'],
-            'published_at' => ['nullable', 'date'],
+            'published_at' => ['nullable', 'date', 'before:tomorrow'],
             'meta_title' => ['nullable', 'string', 'max:255'],
             'meta_description' => ['nullable', 'string', 'max:500'],
         ]);
@@ -171,9 +170,9 @@ class PostController extends Controller
     /**
      * The moment a post goes live, from the date the editor chose.
      *
-     * The editor chooses a day, not a time. Today means now, a later day
-     * means the start of that day, and an earlier one is taken as the day
-     * it was first published. A post keeps its exact moment while its day
+     * The editor chooses a day, not a time, and never a later one. Today
+     * means now, and an earlier day is taken as the day it was first
+     * published. A post keeps its exact moment while its day
      * is unchanged, so posts published the same day keep their order. A
      * full date and time, from another client, is used as it is. With no
      * date, a published post keeps the moment it has, or takes now, and a

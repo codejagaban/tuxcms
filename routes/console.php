@@ -3,20 +3,12 @@
 use Illuminate\Support\Facades\Schedule;
 
 /*
- * Scheduled publishing.
- *
- * On a static site nothing happens when a page's `published_at` matures —
- * there is no request to trigger it. Without this, scheduled content would
- * simply never go live. The build is cheap (well under a second for a small
- * site) and writes files atomically, so running it regularly is safe.
+ * The site's routine jobs. The site itself is built when something is
+ * published, not on a timer: nothing is published for a later date.
  *
  * Requires one cron entry on the server:
  *   * * * * * cd /path/to/tuxcms && php artisan schedule:run >> /dev/null 2>&1
  */
-Schedule::command('site:build --quiet-progress')
-    ->everyFifteenMinutes()
-    ->withoutOverlapping()
-    ->runInBackground();
 
 // Spam the filter has held is cleared after 30 days so it does not pile up.
 Schedule::command('spam:prune')->dailyAt('03:10');

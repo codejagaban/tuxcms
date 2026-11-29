@@ -147,22 +147,10 @@ class Post extends Model
         return $this->tags->where('type', self::TAG_TYPE)->pluck('name')->values()->all();
     }
 
-    /** Published, and not scheduled for later. */
+    /** On the site: published, which takes effect at once. */
     public function scopePublished(Builder $query): Builder
     {
-        return $query->where('status', 'published')
-            ->where(fn (Builder $q) => $q->whereNull('published_at')->orWhere('published_at', '<=', now()));
-    }
-
-    /** Published, but with a date still to come. */
-    public function scopeScheduled(Builder $query): Builder
-    {
-        return $query->where('status', 'published')->where('published_at', '>', now());
-    }
-
-    public function isScheduled(): bool
-    {
-        return $this->status === 'published' && $this->published_at?->isFuture() === true;
+        return $query->where('status', 'published');
     }
 
     /** The summary shown in listings: the excerpt, or the start of the body. */

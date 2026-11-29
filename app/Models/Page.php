@@ -89,11 +89,7 @@ class Page extends Model implements HasMedia
 
     public function scopePublished($query)
     {
-        return $query->where('status', 'published')
-            ->where(function ($q) {
-                $q->whereNull('published_at')
-                    ->orWhere('published_at', '<=', now());
-            });
+        return $query->where('status', 'published');
     }
 
     public function scopeDraft($query)
@@ -130,8 +126,7 @@ class Page extends Model implements HasMedia
 
     public function isPublished(): bool
     {
-        return $this->status === 'published'
-            && ($this->published_at === null || $this->published_at->lte(now()));
+        return $this->status === 'published';
     }
 
     /**

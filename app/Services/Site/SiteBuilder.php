@@ -81,8 +81,8 @@ class SiteBuilder
     /**
      * Render one page exactly as a build would, without writing anything.
      *
-     * The dashboard edits pages on the real rendered site, but a draft, a
-     * scheduled page or one that has never been published has no built file
+     * The dashboard edits pages on the real rendered site, but a draft or a
+     * page that has never been published has no built file
      * to show. This is what the editor looks at instead.
      */
     public function renderPage(Page $page): string

@@ -66,16 +66,14 @@ class SiteBuildTest extends TestCase
         $this->assertFileExists($this->output . '/services/web-design/index.html');
     }
 
-    public function test_drafts_and_scheduled_pages_are_not_written(): void
+    public function test_draft_pages_are_not_written(): void
     {
         Page::factory()->homepage()->create();
         Page::factory()->draft()->create(['slug' => 'draft-page']);
-        Page::factory()->scheduled()->create(['slug' => 'launch']);
 
         $this->build();
 
         $this->assertFileDoesNotExist($this->output . '/draft-page/index.html');
-        $this->assertFileDoesNotExist($this->output . '/launch/index.html');
     }
 
     public function test_sitemap_uses_full_paths_and_excludes_noindex_pages(): void

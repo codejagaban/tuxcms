@@ -12,7 +12,6 @@ class PageApiTest extends TestCase
     {
         Page::factory()->create(['title' => 'Live']);
         Page::factory()->draft()->create(['title' => 'Hidden']);
-        Page::factory()->scheduled()->create(['title' => 'Later']);
 
         $response = $this->getJson('/api/v1/pages');
 
@@ -21,7 +20,6 @@ class PageApiTest extends TestCase
 
         $this->assertContains('Live', $titles);
         $this->assertNotContains('Hidden', $titles);
-        $this->assertNotContains('Later', $titles, 'A future published_at should not be live yet.');
     }
 
     public function test_page_size_is_capped(): void
@@ -216,7 +214,7 @@ class PageApiTest extends TestCase
     public function test_an_editor_can_preview_a_page_that_is_not_on_the_site_yet(): void
     {
         $page = Page::create([
-            'title' => 'Open day', 'status' => 'published', 'published_at' => now()->addWeek(),
+            'title' => 'Open day', 'status' => 'draft',
         ]);
         $page->sections()->create(['key' => 'hero', 'type' => 'hero', 'title' => 'Doors open at ten', 'order' => 0, 'is_visible' => true]);
 
@@ -228,8 +226,5 @@ class PageApiTest extends TestCase
         $response->assertOk()->assertHeader('X-Robots-Tag', 'noindex, nofollow');
         $this->assertStringContainsString('Doors open at ten', $response->getContent());
         $this->assertStringContainsString('<html data-tuxcms-preview', $response->getContent());
-
-        $this->actingAs($user, 'sanctum')->getJson("/api/v1/pages/{$page->id}")
-            ->assertJsonPath('data.is_scheduled', true);
     }
 }
