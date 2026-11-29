@@ -92,8 +92,8 @@ the control panel asks for) need cron:
 * * * * * cd /path/to/tuxcms && php artisan schedule:run >> /dev/null 2>&1
 ```
 
-That runs a build every fifteen minutes and prunes held spam at 03:10. The
-same cron carries out an update the control panel asks for.
+That prunes held spam at 03:10, so the cron can run as seldom as once a day.
+Updates from the control panel start at once and do not wait for it.
 
 ## Many sites, one TuxCMS
 

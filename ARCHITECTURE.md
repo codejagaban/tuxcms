@@ -488,8 +488,9 @@ the site makes its key and posts it to the panel's public `POST fleet/join`.
 The panel keeps the site, and spends the code, only once it can reach the site
 with that key.
 
-Updates are pulled, never pushed: `POST fleet/update` only sets a setting, and
-the site's own scheduler runs `tuxcms:update --queued`
+Updates are pulled, never pushed: `POST fleet/update` sets a setting and starts
+`tuxcms:update --queued` in a detached background process (the site's scheduler
+picks the setting up if that cannot start), which runs
 (`App\Services\Fleet\Updater`), which downloads the latest GitHub release
 from `bin/publish-release.sh`, checks its SHA-256, unpacks it beside the app,
 carries over `.env`, `storage/app` and the theme packages

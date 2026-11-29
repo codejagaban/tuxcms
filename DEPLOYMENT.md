@@ -156,17 +156,16 @@ see the generated homepage, not Laravel.
 
 ## 9. Cron for routine jobs
 
-A static site has no request to trigger anything, so the routine jobs run from
-cron. In cPanel → Cron Jobs, every minute:
+The routine jobs run from cron. In cPanel → Cron Jobs, once a day at 03:10:
 
 ```
-* * * * * cd /home/USER/tuxcms && php artisan schedule:run >> /dev/null 2>&1
+10 3 * * * cd /home/USER/tuxcms && php artisan schedule:run >> /dev/null 2>&1
 ```
 
-Laravel's scheduler decides what actually runs (the spam prune at 03:10, and
-any update the control panel has asked for). The site itself is built when
-something is published, never on a timer. If Spaceship enforces a minimum interval, use their
-smallest — the schedule still works, it just checks less often.
+Laravel's scheduler decides what runs then: the spam prune, and any update the
+control panel asked for that could not start on its own. The site itself is
+built when something is published, never on a timer, and updates start the
+moment you press Update.
 
 ---
 
@@ -277,9 +276,11 @@ release tagged `release-<commit>`, marked latest. The Deployments screen then
 shows which sites are behind, with an Update button for each and one for the
 panel itself.
 
-Update only queues the work. The site's own cron (the `schedule:run` entry)
-runs `php artisan tuxcms:update --queued` every minute, so the update starts
-within one cron run:
+Update starts the work at once: the site runs `php artisan tuxcms:update --queued`
+in a background process of its own, outside the web request and its time limit,
+so the screen shows it starting within seconds. If a host will not let a web
+request start a process, the update waits for the site's next
+`schedule:run`, which picks it up:
 
 1. download the latest release and check its SHA-256;
 2. unpack it beside the app as `<app>.next`;
