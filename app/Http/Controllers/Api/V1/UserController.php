@@ -20,6 +20,9 @@ use Illuminate\Validation\ValidationException;
  * starting password to pass on, or on the server with `user:create`. Nobody
  * can change the overall admin's role or remove it, change their own role,
  * remove themselves, or leave the site with no admin.
+ *
+ * The control panel reaches the same actions through signed fleet routes, with
+ * nobody signed in here, so the same rules hold for it.
  */
 class UserController extends Controller
 {
@@ -81,7 +84,7 @@ class UserController extends Controller
         if (Access::isOwner($user)) {
             throw ValidationException::withMessages(['user' => 'The overall admin cannot be removed.']);
         }
-        if ($user->is($request->user())) {
+        if ($request->user() && $user->is($request->user())) {
             throw ValidationException::withMessages(['user' => 'You cannot remove yourself.']);
         }
         if (Access::roleOf($user) === 'admin' && $this->admins() <= 1) {
@@ -94,12 +97,12 @@ class UserController extends Controller
         return response()->json(['message' => 'Removed']);
     }
 
-    private function guardRoleChange(User $actor, User $user, string $role): void
+    private function guardRoleChange(?User $actor, User $user, string $role): void
     {
         if (Access::isOwner($user)) {
             throw ValidationException::withMessages(['role' => 'The overall admin is always an admin.']);
         }
-        if ($user->is($actor)) {
+        if ($actor && $user->is($actor)) {
             throw ValidationException::withMessages(['role' => 'You cannot change your own role.']);
         }
         if (Access::roleOf($user) === 'admin' && $role !== 'admin' && $this->admins() <= 1) {

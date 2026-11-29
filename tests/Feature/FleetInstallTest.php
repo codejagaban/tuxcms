@@ -101,4 +101,34 @@ class FleetInstallTest extends TestCase
             @rmdir($dir);
         }
     }
+
+    private function signedJson(string $method, string $path, array $data = []): \Illuminate\Testing\TestResponse
+    {
+        $body = json_encode($data);
+        $at = time();
+
+        return $this->call($method, '/'.$path, [], [], [], [
+            'HTTP_X_TUX_TIMESTAMP' => (string) $at,
+            'HTTP_X_TUX_SIGNATURE' => Fleet::sign(self::KEY, $method, $path, $body, $at),
+            'CONTENT_TYPE' => 'application/json',
+            'HTTP_ACCEPT' => 'application/json',
+        ], $body);
+    }
+
+    public function test_the_panel_manages_the_people_here_by_the_same_rules(): void
+    {
+        $owner = User::factory()->role('admin')->create(['email' => 'owner@example.com']);
+
+        $id = $this->signedJson('POST', 'api/v1/fleet/users', [
+            'name' => 'Ada', 'email' => 'ada@example.com', 'password' => 'a-long-password', 'role' => 'author',
+        ])->assertCreated()->assertJsonPath('data.role', 'author')->json('data.id');
+
+        $this->signedJson('GET', 'api/v1/fleet/users')->assertOk()->assertJsonCount(2, 'data');
+        $this->signedJson('PUT', "api/v1/fleet/users/{$id}", ['role' => 'editor'])->assertOk()->assertJsonPath('data.role', 'editor');
+        $this->signedJson('PUT', "api/v1/fleet/users/{$owner->id}", ['role' => 'viewer'])->assertJsonValidationErrors('role');
+        $this->signedJson('DELETE', "api/v1/fleet/users/{$owner->id}")->assertJsonValidationErrors('user');
+        $this->signedJson('DELETE', "api/v1/fleet/users/{$id}")->assertOk();
+
+        $this->postJson('/api/v1/fleet/users', ['name' => 'X'])->assertNotFound();
+    }
 }

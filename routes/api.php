@@ -36,6 +36,12 @@ Route::prefix('v1')->group(function () {
     Route::middleware([\App\Http\Middleware\VerifyFleetSignature::class, 'throttle:30,1'])->group(function () {
         Route::get('fleet/status', [FleetController::class, 'status']);
         Route::post('fleet/entry', [FleetController::class, 'entry']);
+        // The people who sign in here, managed from the panel by the same
+        // rules as the Users screen.
+        Route::get('fleet/users', [UserController::class, 'index']);
+        Route::post('fleet/users', [UserController::class, 'store']);
+        Route::put('fleet/users/{user}', [UserController::class, 'update']);
+        Route::delete('fleet/users/{user}', [UserController::class, 'destroy']);
     });
 
     // ════════════════════════════════════════════════════════
