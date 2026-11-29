@@ -244,7 +244,7 @@ export default function EveryonePanel({ meId }) {
         save={(password) => apiFor(settingPassword.site_id).update(settingPassword.id, { password })}
       />
 
-      <Modal isOpen={adding} onClose={() => setAdding(false)} aria-label="Add a person">
+      <Modal isOpen={adding} onClose={() => setAdding(false)} className="w-full max-w-lg" aria-label="Add a person">
         <form onSubmit={add}>
           <ModalHeader onClose={() => setAdding(false)}><ModalTitle>Add a person</ModalTitle></ModalHeader>
           <ModalContent className="space-y-4">
@@ -273,7 +273,8 @@ export default function EveryonePanel({ meId }) {
               <select id="new-person-role" className="field-control" value={form.role} onChange={(e) => setForm({ ...form, role: e.target.value })}>
                 {roles.map((role) => <option key={role.name} value={role.name}>{label(role.name)}</option>)}
               </select>
-              <p className="mt-1.5 text-xs text-[var(--color-muted)]">{roles.find((role) => role.name === form.role)?.description}</p>
+              {/* Room for two lines, so switching roles never resizes the window. */}
+              <p className="mt-1.5 min-h-[2lh] text-xs text-[var(--color-muted)]">{roles.find((role) => role.name === form.role)?.description}</p>
             </div>
           </ModalContent>
           <ModalFooter>

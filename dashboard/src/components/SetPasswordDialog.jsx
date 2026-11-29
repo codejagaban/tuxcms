@@ -51,7 +51,7 @@ export default function SetPasswordDialog({ person, self = false, where = null, 
   };
 
   return (
-    <Modal isOpen={Boolean(person)} onClose={close} aria-label="Set a password">
+    <Modal isOpen={Boolean(person)} onClose={close} className="w-full max-w-lg" aria-label="Set a password">
       {person && (
         <form onSubmit={submit}>
           <ModalHeader onClose={close}>
