@@ -66,6 +66,26 @@ class SiteBuildTest extends TestCase
         $this->assertFileExists($this->output . '/services/web-design/index.html');
     }
 
+    public function test_a_site_on_www_is_marked_so_its_bare_domain_goes_there(): void
+    {
+        Page::factory()->homepage()->create();
+        $marker = $this->output.'/'.\App\Services\Site\SiteBuilder::CANONICAL_WWW;
+
+        // On the bare domain, as most sites are: no marker, so www goes to it.
+        $this->build();
+        $this->assertFileDoesNotExist($marker);
+
+        // Moved to www: marked, so the bare domain goes there instead.
+        config(['site.url' => 'https://www.example.test']);
+        $this->build();
+        $this->assertFileExists($marker);
+
+        // And back again.
+        config(['site.url' => 'https://example.test']);
+        $this->build();
+        $this->assertFileDoesNotExist($marker);
+    }
+
     public function test_draft_pages_are_not_written(): void
     {
         Page::factory()->homepage()->create();

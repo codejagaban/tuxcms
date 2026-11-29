@@ -113,7 +113,10 @@ Leave it as `local` and your live site will never appear in Google.
 
 `SITE_URL` is equally load-bearing: the build runs from the CLI where there is
 no request host, so canonical tags, Open Graph URLs, JSON-LD and the sitemap all
-read it. Getting it wrong points every canonical at the wrong domain.
+read it. Getting it wrong points every canonical at the wrong domain. It also
+picks the one address visitors are sent to: the bare domain, or `www` when
+`SITE_URL` is on `www` (the build leaves a `.canonical-www` marker that
+`public/.htaccess` reads, so nothing is edited by hand).
 
 Then generate a key and cache the config:
 

@@ -36,6 +36,9 @@ use Illuminate\Support\Facades\View;
  */
 class SiteBuilder
 {
+    /** Marks a site served on www; see public/.htaccess. */
+    public const CANONICAL_WWW = '.canonical-www';
+
     private const MANIFEST = '.site-manifest.json';
 
     public function __construct(
@@ -69,6 +72,8 @@ class SiteBuilder
         } finally {
             File::deleteDirectory($temp);
         }
+
+        $this->markCanonicalHost($output);
 
         return [
             'pages' => $this->publishedPages()->count() + JobPost::published()->count() + Post::published()->count(),
@@ -332,6 +337,23 @@ class SiteBuilder
         }
 
         return $name === 'layout' ? 'site.layout' : "site.{$name}";
+    }
+
+    /**
+     * The docroot's .htaccess sends visitors to one address: the bare domain,
+     * unless SITE_URL is on www, which this marker tells it. Written on every
+     * build, so it follows SITE_URL and survives a new release.
+     */
+    private function markCanonicalHost(string $output): void
+    {
+        $marker = $output.'/'.self::CANONICAL_WWW;
+
+        if (str_starts_with((string) parse_url(Site::url(), PHP_URL_HOST), 'www.')) {
+            File::put($marker, '');
+            @chmod($marker, 0644);
+        } elseif (is_file($marker)) {
+            File::delete($marker);
+        }
     }
 
     /** Published posts, newest first. */
