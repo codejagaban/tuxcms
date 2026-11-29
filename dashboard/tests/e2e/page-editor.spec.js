@@ -28,6 +28,31 @@ const THEME_TYPES = {
       },
     },
     defaults: { title: 'Offers', content: '', data: { items: [] } },
+  }, {
+    // A list whose items hold a list of their own, as a page of links does.
+    type: 'link_groups',
+    source: 'theme',
+    label: 'Link groups',
+    blurb: 'Groups of links.',
+    fields: {
+      'data.groups': {
+        type: 'list',
+        label: 'Group',
+        item: {
+          title: { type: 'text', label: 'Title' },
+          links: {
+            type: 'list',
+            label: 'Links',
+            item: {
+              label: { type: 'text', label: 'Label' },
+              href: { type: 'url', label: 'Link' },
+              image: { type: 'image', label: 'Picture' },
+            },
+          },
+        },
+      },
+    },
+    defaults: { title: 'Links', content: '', data: { groups: [] } },
   }],
 };
 
@@ -415,4 +440,32 @@ test('a section type the theme declares is added, edited in the panel and on the
   await page.getByRole('tab', { name: 'Section' }).click();
   await expect(page.getByLabel('Offer 1 Name', { exact: true })).toHaveValue('Starter');
   await expect(page.getByLabel('Offer 1 Included 1', { exact: true })).toHaveValue('One call');
+});
+
+test('long text in a nested list stays inside the side panel', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await mockEditor(page);
+  await page.goto('/dashboard/pages/4/edit');
+
+  await page.getByRole('button', { name: 'Add' }).click();
+  await page.getByRole('button', { name: /^Link groups/ }).click();
+  await page.getByRole('tab', { name: 'Section' }).click();
+  await page.getByRole('button', { name: 'Add Group', exact: true }).click();
+  await page.getByLabel('Group 1 Title', { exact: true }).fill('Events');
+  await page.getByRole('button', { name: 'Add Group 1 Links' }).click();
+  // One long line in the link's row, and a long address.
+  await page.getByLabel('Group 1 Links 1 Label', { exact: true })
+    .fill('HOW TO START YOUR CHILDCARE BUSINESS WEBINAR WITH HENRY AND THE WHOLE TEAM, LIVE AND ONLINE');
+  await page.getByLabel('Group 1 Links 1 Link', { exact: true })
+    .fill('https://example.com/shop/4f823816-2b26-4600-a1b2-c3d4e5f60718/how-to-start-your-childcare-business');
+
+  // The panel never scrolls sideways, and the first field's label starts
+  // inside it, not cut off on the left.
+  const panel = page.getByRole('tablist', { name: 'Editor controls' }).locator('xpath=following-sibling::div[1]');
+  const widths = await panel.evaluate((el) => ({ client: el.clientWidth, scroll: el.scrollWidth }));
+  expect(widths.scroll).toBeLessThanOrEqual(widths.client);
+  const panelBox = await panel.boundingBox();
+  const input = await page.getByLabel('Group 1 Links 1 Link', { exact: true }).boundingBox();
+  expect(input.x).toBeGreaterThanOrEqual(panelBox.x);
+  expect(input.x + input.width).toBeLessThanOrEqual(panelBox.x + panelBox.width);
 });

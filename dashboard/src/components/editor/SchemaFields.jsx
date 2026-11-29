@@ -89,7 +89,7 @@ function Control({ field, value, onChange, name, compact }) {
       return (
         <div className="flex gap-2">
           <input
-            className={inputCls}
+            className={`${inputCls} min-w-0 flex-1`}
             value={value ?? ''}
             placeholder={placeholder ?? '/storage/… or https://…'}
             aria-label={compact ? name : undefined}
@@ -175,16 +175,16 @@ function ListField({ field, value, onChange, name, nested }) {
   const Heading = nested ? 'h4' : 'h3';
 
   return (
-    <div>
-      <div className="mb-2 flex items-center justify-between">
-        <Heading className="text-xs font-semibold uppercase tracking-wide text-[var(--color-muted)]">
+    <div className="min-w-0">
+      <div className="mb-2 flex items-center justify-between gap-2">
+        <Heading className="min-w-0 text-xs font-semibold uppercase tracking-wide text-[var(--color-muted)]">
           {field.label} items ({items.length})
         </Heading>
         <button
           type="button"
           onClick={() => set([...items, newValue(scalar ? { type: field.item, label: field.label } : field)])}
           aria-label={`Add ${name}`}
-          className="inline-flex min-h-11 items-center gap-1 text-sm font-medium text-[var(--color-ink)]"
+          className="inline-flex min-h-11 shrink-0 items-center gap-1 text-sm font-medium text-[var(--color-ink)]"
         >
           <Plus className="h-4 w-4" weight="bold" /> Add
         </button>
@@ -193,7 +193,7 @@ function ListField({ field, value, onChange, name, nested }) {
         {items.map((item, index) => {
           const itemName = `${name} ${index + 1}`;
           return (
-            <li key={index} className="rounded-lg border border-[var(--color-rule-2)] px-2.5 py-2">
+            <li key={index} className="min-w-0 rounded-lg border border-[var(--color-rule-2)] px-2.5 py-2">
               <div className="flex items-center gap-1">
                 <span className="w-5 shrink-0 text-xs text-[var(--color-muted)]">{index + 1}</span>
                 {scalar ? (
@@ -214,7 +214,10 @@ function ListField({ field, value, onChange, name, nested }) {
                 </RowButton>
               </div>
               {itemFields.length > 0 && (
-                <div className="mt-2 grid gap-2">
+                // One column, never wider than the item: a column sized to
+                // its content grows to a nested list's longest one-line row
+                // and pushes the whole panel sideways.
+                <div className="mt-2 grid grid-cols-[minmax(0,1fr)] gap-2">
                   {itemFields.map(([key, child]) => (
                     <FieldRow
                       key={key}
