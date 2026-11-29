@@ -60,7 +60,23 @@ export default function SitePreview({ revision = 0, html, mobile = false, sectio
     if (!view || section?.id == null) return;
     const element = view.document.querySelector(`[data-tuxcms-section="${section.id}"]`);
     if (!element) return;
-    const top = element.getBoundingClientRect().top + view.scrollY;
+    // A theme may wrap each section in an element with display: contents,
+    // which has no box of its own (it measures as 0,0), so the section's top
+    // is where its first drawn child starts.
+    const drawn = (node) => {
+      const box = node.getBoundingClientRect();
+      if (box.width || box.height) return box;
+      for (const child of node.children) {
+        const inner = drawn(child);
+        if (inner) return inner;
+      }
+      return null;
+    };
+    const box = drawn(element);
+    if (!box) return;
+    // Leave room for a sticky menu, as the theme does for its own links.
+    const padding = parseFloat(view.getComputedStyle(view.document.documentElement).scrollPaddingTop) || 0;
+    const top = box.top + view.scrollY - padding;
     view.scrollTo({ top: Math.max(0, top), behavior: smooth ? 'smooth' : 'auto' });
   };
 

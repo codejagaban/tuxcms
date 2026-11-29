@@ -104,6 +104,14 @@ const previewBody = (record) => {
         .join('')}</section>`)
       .join('')}</main></body></html>`;
   }
+  // Wrapped as some themes write a page: each section inside an element with
+  // display: contents (no box of its own), under a sticky 82px menu that the
+  // page keeps clear with scroll-padding-top.
+  if (record.wrapped) {
+    return `<!doctype html><html data-tuxcms-preview style="scroll-padding-top: 82px"><head></head><body style="margin:0"><nav style="position:sticky;top:0;height:82px;background:#fff">Menu</nav><main>${[...record.sections].reverse()
+      .map((section) => `<div style="display: contents" data-tuxcms-section="${section.id}"><section class="drawn" style="min-height: 1400px"><h2 data-tuxcms-field="${section.id}:title">${section.title}</h2><p data-tuxcms-field="${section.id}:data.note">${section.data.note ?? 'A note'}</p></section></div>`)
+      .join('')}</main></body></html>`;
+  }
   if (record.twins) {
     return `<!doctype html><html data-tuxcms-preview><head></head><body><main>${[...record.sections].reverse()
       .map((section) => `<section data-tuxcms-section="${section.id}" style="min-height: 1400px"><h2 data-tuxcms-field="${section.id}:title">${section.title}</h2><p data-tuxcms-field="${section.id}:data.note">${section.data.note ?? 'A note'}</p></section>`)
@@ -121,6 +129,7 @@ async function mockEditor(page) {
     1: pageRecord(1, 'Home', 'home', true),
     2: pageRecord(2, 'About', 'about'),
     3: twinRecord(),
+    6: { ...twinRecord(), ...pageRecord(6, 'Wrapped', 'wrapped'), twins: false, wrapped: true, sections: twinRecord().sections },
     4: { ...pageRecord(4, 'Prices', 'prices'), template: 'schematest', sections: [] },
     5: (() => {
       const record = pageRecord(5, 'Services', 'services');
@@ -594,3 +603,16 @@ test('picking a section in the panel scrolls the preview to it', async ({ page }
   await expect.poll(() => topOf(32)).toBeLessThan(2);
 });
 
+test('a section a theme wraps without a box of its own scrolls clear of the sticky menu', async ({ page }) => {
+  await mockEditor(page);
+  await page.goto('/dashboard/pages/6/edit');
+  const frame = page.locator('iframe[title="Website preview"]');
+  await expect(page.frameLocator('iframe[title="Website preview"]').locator('[data-tuxcms-section="31"] .drawn')).toBeVisible();
+  const topOf = (id) => frame.evaluate((element, sectionId) => element.contentDocument
+    .querySelector(`[data-tuxcms-section="${sectionId}"] .drawn`).getBoundingClientRect().top, id);
+
+  expect(await topOf(31)).toBeGreaterThan(1000);
+  await page.getByRole('button', { name: /^1\b/ }).first().click();
+  // Its first drawn child lands just below the 82px menu.
+  await expect.poll(async () => Math.round(await topOf(31))).toBe(82);
+});
