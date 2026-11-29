@@ -25,7 +25,9 @@ class FleetInstallTest extends TestCase
     {
         $at ??= time();
 
-        return ['X-Tux-Timestamp' => (string) $at, 'X-Tux-Signature' => Fleet::sign($key, $method, $path, '[]', $at)];
+        $nonce = bin2hex(random_bytes(8));
+
+        return ['X-Tux-Timestamp' => (string) $at, 'X-Tux-Nonce' => $nonce, 'X-Tux-Signature' => Fleet::sign($key, $method, $path, '[]', $at, $nonce)];
     }
 
     public function test_the_panel_reads_the_status_with_a_signed_request(): void
@@ -47,6 +49,10 @@ class FleetInstallTest extends TestCase
         $headers = $this->signed('GET', 'api/v1/fleet/status');
         $this->getJson('/api/v1/fleet/status', $headers)->assertOk();
         $this->getJson('/api/v1/fleet/status', $headers)->assertNotFound();
+
+        // Two requests in the same second are both answered.
+        $this->getJson('/api/v1/fleet/status', $this->signed('GET', 'api/v1/fleet/status'))->assertOk();
+        $this->getJson('/api/v1/fleet/status', $this->signed('GET', 'api/v1/fleet/status'))->assertOk();
     }
 
     public function test_an_install_with_no_key_has_no_fleet_endpoints(): void
@@ -106,10 +112,12 @@ class FleetInstallTest extends TestCase
     {
         $body = json_encode($data);
         $at = time();
+        $nonce = bin2hex(random_bytes(8));
 
         return $this->call($method, '/'.$path, [], [], [], [
             'HTTP_X_TUX_TIMESTAMP' => (string) $at,
-            'HTTP_X_TUX_SIGNATURE' => Fleet::sign(self::KEY, $method, $path, $body, $at),
+            'HTTP_X_TUX_NONCE' => $nonce,
+            'HTTP_X_TUX_SIGNATURE' => Fleet::sign(self::KEY, $method, $path, $body, $at, $nonce),
             'CONTENT_TYPE' => 'application/json',
             'HTTP_ACCEPT' => 'application/json',
         ], $body);

@@ -39,12 +39,14 @@ class Fleet
     }
 
     /**
-     * The signature over one request: its time, method, path below the site
-     * root (such as "api/v1/fleet/status") and a hash of its body.
+     * The signature over one request: its time, a random nonce, its method,
+     * its path below the site root (such as "api/v1/fleet/status") and a hash
+     * of its body. The nonce keeps two identical requests in the same second
+     * apart, so neither is taken for a replay of the other.
      */
-    public static function sign(string $key, string $method, string $path, string $body, int $timestamp): string
+    public static function sign(string $key, string $method, string $path, string $body, int $timestamp, string $nonce): string
     {
-        $payload = implode("\n", [$timestamp, strtoupper($method), ltrim($path, '/'), hash('sha256', $body)]);
+        $payload = implode("\n", [$timestamp, $nonce, strtoupper($method), ltrim($path, '/'), hash('sha256', $body)]);
 
         return hash_hmac('sha256', $payload, $key);
     }
@@ -53,19 +55,21 @@ class Fleet
     public static function headers(string $key, string $method, string $path, string $body = ''): array
     {
         $timestamp = time();
+        $nonce = bin2hex(random_bytes(16));
 
         return [
             'X-Tux-Timestamp' => (string) $timestamp,
-            'X-Tux-Signature' => self::sign($key, $method, $path, $body, $timestamp),
+            'X-Tux-Nonce' => $nonce,
+            'X-Tux-Signature' => self::sign($key, $method, $path, $body, $timestamp, $nonce),
         ];
     }
 
     /** Whether a request carries a good signature it has not used before. */
-    public static function verify(string $method, string $path, string $body, ?string $timestamp, ?string $signature): bool
+    public static function verify(string $method, string $path, string $body, ?string $timestamp, ?string $nonce, ?string $signature): bool
     {
         $key = self::key();
 
-        if (! $key || ! $timestamp || ! $signature || ! ctype_digit($timestamp)) {
+        if (! $key || ! $timestamp || ! $signature || ! ctype_digit($timestamp) || ! $nonce || strlen($nonce) > 64) {
             return false;
         }
 
@@ -73,12 +77,12 @@ class Fleet
             return false;
         }
 
-        if (! hash_equals(self::sign($key, $method, $path, $body, (int) $timestamp), $signature)) {
+        if (! hash_equals(self::sign($key, $method, $path, $body, (int) $timestamp, $nonce), $signature)) {
             return false;
         }
 
-        // A signature works once, so a copied request cannot be sent again.
-        return Cache::add('fleet:seen:'.$signature, true, self::WINDOW * 2);
+        // A nonce works once, so a copied request cannot be sent again.
+        return Cache::add('fleet:seen:'.hash('sha256', $nonce), true, self::WINDOW * 2);
     }
 
     /**

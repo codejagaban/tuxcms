@@ -21,6 +21,7 @@ class VerifyFleetSignature
             $request->path(),
             $request->getContent(),
             $request->header('X-Tux-Timestamp'),
+            $request->header('X-Tux-Nonce'),
             $request->header('X-Tux-Signature'),
         );
 

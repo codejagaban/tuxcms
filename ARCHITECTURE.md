@@ -450,8 +450,8 @@ install with `TUXCMS_FLEET_PANEL=true` keeps a `deployments` table holding each
 site's address and an encrypted copy of its key.
 
 The panel signs each request it makes (`FleetClient`). The signature is an
-HMAC-SHA256 over the time, the method, the path and a hash of the body, sent
-in `X-Tux-Timestamp` and `X-Tux-Signature`. `VerifyFleetSignature` answers only
+HMAC-SHA256 over the time, a one-time nonce, the method, the path and a hash
+of the body, sent in `X-Tux-Timestamp`, `X-Tux-Nonce` and `X-Tux-Signature`. `VerifyFleetSignature` answers only
 a right signature that is under five minutes old and not seen before, and gives
 anything else a `404`.
 

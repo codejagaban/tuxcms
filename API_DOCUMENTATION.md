@@ -635,8 +635,9 @@ See ARCHITECTURE.md, "The control panel".
 
 ### On every site, signed by the panel
 
-Each request carries `X-Tux-Timestamp` (Unix seconds) and `X-Tux-Signature`:
-`hex(hmac_sha256(TUXCMS_FLEET_KEY, timestamp + "\n" + METHOD + "\n" + path + "\n" + sha256(body)))`.
+Each request carries `X-Tux-Timestamp` (Unix seconds), `X-Tux-Nonce` (random,
+used once) and `X-Tux-Signature`:
+`hex(hmac_sha256(TUXCMS_FLEET_KEY, timestamp + "\n" + nonce + "\n" + METHOD + "\n" + path + "\n" + sha256(body)))`.
 Here `path` is below the site root with no leading slash, such as
 `api/v1/fleet/status`. An unsigned, wrong, stale (over five minutes) or
 repeated request gets `404`, as does every request to a site with no key.
