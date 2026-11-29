@@ -483,3 +483,25 @@ test('long text in a nested list stays inside the side panel', async ({ page }) 
   await group.click();
   await expect(page.getByRole('button', { name: /^Group 1 Links 1: HOW TO START/ })).toBeVisible();
 });
+
+test('the media library shows the image in use first and can be searched', async ({ page }) => {
+  await mockEditor(page);
+  await page.goto('/dashboard/pages/1/edit');
+
+  const preview = page.frameLocator('iframe[title="Website preview"]');
+  await preview.locator('img[alt="Old image"]').click();
+
+  const dialog = page.getByRole('dialog');
+  // The picture on the page is named at the top and leads the grid.
+  await expect(dialog.getByText('In use now')).toBeVisible();
+  const tiles = dialog.getByRole('button', { pressed: true });
+  await expect(tiles.first()).toContainText('old.jpg');
+  await expect(tiles.first()).toContainText('In use');
+
+  const search = dialog.getByRole('searchbox', { name: 'Search the library' });
+  await search.fill('library');
+  await expect(dialog.getByText('Library image', { exact: true })).toBeVisible();
+  await expect(dialog.getByRole('button', { name: /old\.jpg/ })).toHaveCount(0);
+  await search.fill('nothing like this');
+  await expect(dialog.getByText('No image matches')).toBeVisible();
+});
