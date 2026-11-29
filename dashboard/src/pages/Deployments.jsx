@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
 import { Link } from 'react-router-dom';
-import { ArrowClockwise, ArrowUpRight, IconUsers, PencilSimpleLine, Plus, Trash } from '../lib/icons';
+import { ArrowClockwise, ArrowUpRight, Copy, IconUsers, PencilSimpleLine, Plus, Trash } from '../lib/icons';
 import { apiErrorMessage, deploymentAPI } from '../lib/api';
 import Badge from '../components/ui/Badge';
 import Button from '../components/ui/Button';
@@ -27,6 +27,9 @@ const ago = (iso) => {
 
 const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
 
+// An update the site is waiting on or working through.
+const updating = (update) => ['queued', 'running'].includes(update?.status);
+
 /**
  * The control panel: every install of TuxCMS, how each one is doing, and a
  * way into each one's dashboard without a password. Only the overall admin of
@@ -42,6 +45,7 @@ export default function Deployments() {
   const [form, setForm] = useState(blank);
   const [errors, setErrors] = useState({});
   const [submitting, setSubmitting] = useState(false);
+  const [joining, setJoining] = useState(null); // null, 'loading' or the code
 
   const load = useCallback(async () => {
     try {
@@ -124,6 +128,65 @@ export default function Deployments() {
     }
   };
 
+  // A one-time join code: the new site runs one command and adds itself.
+  const startJoining = async () => {
+    setJoining('loading');
+    try {
+      const response = await deploymentAPI.joinCode();
+      setJoining(response.data.data);
+    } catch (error) {
+      setJoining(null);
+      toast.error(apiErrorMessage(error, 'Could not make a join code'));
+    }
+  };
+
+  const copyCommand = async () => {
+    try {
+      await navigator.clipboard.writeText(joining.command);
+      toast.success('Copied the command');
+    } catch {
+      toast.error('Could not copy; select the command and copy it yourself');
+    }
+  };
+
+  const finishJoining = async () => {
+    setJoining(null);
+    setLoading(true);
+    await load();
+  };
+
+  // The site carries the update out on its next scheduled run.
+  const upgrade = async (site) => {
+    const latest = panel?.latest?.commit;
+    if (!window.confirm(`Update ${site.name} to release ${latest}? It backs itself up first and switches back if anything fails.`)) return;
+    setBusy(`upgrade-${site.id}`);
+    try {
+      const response = await deploymentAPI.upgrade(site.id);
+      replace(response.data.data);
+      toast.success(`${site.name} will update within five minutes`);
+    } catch (error) {
+      toast.error(apiErrorMessage(error, `Could not ask ${site.name} to update`));
+    } finally {
+      setBusy(null);
+    }
+  };
+
+  const updatePanel = async () => {
+    if (!window.confirm(`Update this panel to release ${panel?.latest?.commit}? It backs itself up first and switches back if anything fails.`)) return;
+    setBusy('self-update');
+    try {
+      const response = await deploymentAPI.selfUpdate();
+      setPanel((current) => ({ ...current, update: response.data.data }));
+      toast.success('This panel will update within five minutes');
+    } catch (error) {
+      toast.error(apiErrorMessage(error, 'Could not queue the update'));
+    } finally {
+      setBusy(null);
+    }
+  };
+
+  const panelBehind = Boolean(panel?.latest && panel?.release && panel.release.split(' ')[0] !== panel.latest.commit);
+
   const startEditing = (site) => {
     setErrors({});
     setForm(site === 'new' ? blank : { name: site.name, url: site.url, key: '' });
@@ -160,8 +223,21 @@ export default function Deployments() {
           <h1 className="page-heading">Deployments</h1>
           <p className="page-deck">
             Every TuxCMS site this panel manages.
-            {panel?.release && <> This panel runs <span className="font-mono text-[13px]">{panel.release}</span>.</>}
+            {panel?.release && <> This panel runs <span className="font-mono text-[13px]">{panel.release.split(' ')[0]}</span>{panel?.latest && !panelBehind ? ', the latest release' : ''}.</>}
           </p>
+          {panelBehind && (
+            <p className="mt-2 flex flex-wrap items-center gap-3 text-sm text-[var(--color-warn-ink)]">
+              {updating(panel.update)
+                ? panel.update.message
+                : <>Release <span className="font-mono text-[13px]">{panel.latest.commit}</span> is out.</>}
+              {!updating(panel.update) && (
+                <Button variant="secondary" size="sm" onClick={updatePanel} isLoading={busy === 'self-update'}>Update this panel</Button>
+              )}
+            </p>
+          )}
+          {panel?.update?.status === 'failed' && !panelBehind && (
+            <p className="mt-2 text-sm text-[var(--color-danger)]">Last update failed: {panel.update.message}</p>
+          )}
         </div>
         <div className="flex items-center gap-2">
           {sites.length > 0 && (
@@ -170,8 +246,8 @@ export default function Deployments() {
               Check all
             </Button>
           )}
-          <Button onClick={() => startEditing('new')}>
-            <Plus className="h-4 w-4" weight="bold" />
+          <Button onClick={startJoining} isLoading={joining === 'loading'}>
+            {joining !== 'loading' && <Plus className="h-4 w-4" weight="bold" />}
             Add site
           </Button>
         </div>
@@ -183,8 +259,7 @@ export default function Deployments() {
         <Card className="px-6 py-10">
           <h2 className="text-base font-semibold text-[var(--color-ink)]">No sites yet</h2>
           <p className="mt-2 max-w-xl text-sm leading-6 text-[var(--color-muted)]">
-            On the site&rsquo;s server, run <code className="font-mono text-[13px] text-[var(--color-ink-2)]">php artisan fleet:key</code>.
-            Then add the site here with its address and the key it prints.
+            Choose Add site for a one-line command. Run it on the new site&rsquo;s server and the site adds itself here.
           </p>
         </Card>
       ) : (
@@ -208,8 +283,15 @@ export default function Deployments() {
                       {site.url.replace(/^https?:\/\//, '')}
                     </a>
                     {commit && (
-                      <div className={`mt-1 text-xs ${site.same_release ? 'text-[var(--color-muted)]' : 'text-[var(--color-warn-ink)]'}`} title={s.release}>
-                        Build <span className="font-mono">{commit}</span>{site.same_release ? '' : ', not this panel\u2019s'}
+                      <div className={`mt-1 text-xs ${site.behind ? 'text-[var(--color-warn-ink)]' : 'text-[var(--color-muted)]'}`} title={s.release}>
+                        Release <span className="font-mono">{commit}</span>
+                        {site.behind === false && ', the latest'}
+                        {site.behind && panel?.latest && <>, behind <span className="font-mono">{panel.latest.commit}</span></>}
+                      </div>
+                    )}
+                    {s.update && (updating(s.update) || s.update.status === 'failed' || (s.update.status === 'done' && !site.behind)) && (
+                      <div className={`mt-1 max-w-64 text-xs ${s.update.status === 'failed' ? 'text-[var(--color-danger)]' : 'text-[var(--color-muted)]'}`}>
+                        {s.update.message}
                       </div>
                     )}
                   </TableCell>
@@ -239,6 +321,9 @@ export default function Deployments() {
                   </TableCell>
                   <TableCell className="text-right">
                     <div className="flex items-center justify-end gap-1">
+                      {site.behind && !updating(s.update) && !site.error && (
+                        <Button variant="secondary" size="sm" onClick={() => upgrade(site)} isLoading={busy === `upgrade-${site.id}`}>Update</Button>
+                      )}
                       <Button variant="secondary" size="sm" onClick={() => open(site)} isLoading={busy === `open-${site.id}`} title={s.owner_signed_up === false ? `Opening makes the ${s.owner} account there` : undefined}>
                         Open
                         {busy !== `open-${site.id}` && <ArrowUpRight className="h-3.5 w-3.5" />}
@@ -268,6 +353,30 @@ export default function Deployments() {
           </Table>
         </Card>
       )}
+
+      <Modal isOpen={Boolean(joining && joining !== 'loading')} onClose={() => setJoining(null)} aria-label="Add a site">
+        <ModalHeader onClose={() => setJoining(null)}><ModalTitle>Add a site</ModalTitle></ModalHeader>
+        <ModalContent className="space-y-4">
+          <p className="text-sm leading-6 text-[var(--color-ink-2)]">
+            On the new site&rsquo;s server, in its folder, run:
+          </p>
+          <div className="flex items-start gap-2">
+            <code className="block min-w-0 flex-1 break-all rounded-md bg-[var(--color-paper-3)] px-3 py-2.5 font-mono text-[13px] leading-5 text-[var(--color-ink)]">
+              {joining?.command}
+            </code>
+            <Button variant="icon" size="icon" aria-label="Copy the command" onClick={copyCommand}>
+              <Copy className="h-4 w-4" />
+            </Button>
+          </div>
+          <p className="text-xs leading-5 text-[var(--color-muted)]">
+            The site makes its own key and adds itself here once the panel can reach it. The code works once and lasts a day. The site needs its public address in APP_URL first.
+          </p>
+        </ModalContent>
+        <ModalFooter>
+          <Button type="button" variant="icon" className="px-3" onClick={() => { setJoining(null); startEditing('new'); }}>Enter a key instead</Button>
+          <Button type="button" onClick={finishJoining}>Done</Button>
+        </ModalFooter>
+      </Modal>
 
       <Modal isOpen={editing !== null} onClose={() => setEditing(null)} aria-label={editing === 'new' ? 'Add a site' : 'Edit a site'}>
         <form onSubmit={save}>

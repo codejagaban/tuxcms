@@ -74,6 +74,11 @@ export const deploymentAPI = {
   checkAll: () => api.post('/deployments/check'),
   // Everyone who signs in, on the panel and every site it manages.
   everyone: () => api.get('/deployments/people'),
+  // A one-time code a new site joins with: php artisan fleet:join.
+  joinCode: () => api.post('/deployments/join-code'),
+  // Updates: a site's (run by its own cron), or this panel's.
+  upgrade: (id) => api.post(`/deployments/${id}/upgrade`),
+  selfUpdate: () => api.post('/deployments/self-update'),
   enter: (id) => api.post(`/deployments/${id}/enter`),
   // The people who sign in to one site, in the shape PeopleManager uses.
   people: (id) => ({
