@@ -208,7 +208,9 @@ class ShopfrontThemeTest extends TestCase
         $this->assertTrue(\App\Models\Enquiry::where('delivery_status', 'spam')->exists());
         $this->assertTrue(\App\Models\JobApplication::where('delivery_status', 'spam')->exists());
         $this->assertTrue(Page::where('status', 'draft')->exists());
-        $this->assertTrue(Page::where('published_at', '>', now())->exists());
+        // Nothing is dated after today: publishing takes effect at once.
+        $this->assertFalse(Page::where('published_at', '>', now())->exists());
+        $this->assertFalse(\App\Models\Post::where('published_at', '>', now())->exists());
 
         $used = \App\Models\PageSection::distinct()->pluck('type')->sort()->values()->all();
         // Every built-in type, and every type Shopfront declares itself.

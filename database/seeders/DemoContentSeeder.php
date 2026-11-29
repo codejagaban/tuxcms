@@ -21,9 +21,8 @@ use Illuminate\Support\Facades\Storage;
 /**
  * Seeds TuxCMS's own product website, which uses everything the CMS does:
  * pages built from every section type, photographs in the media library,
- * nested service pages, a draft and a scheduled page, SEO, site settings,
- * vacancies in each status, a blog with published, scheduled and draft
- * posts, and an inbox of enquiries and applications, including ones the spam
+ * nested service pages, a draft page, SEO, site settings, vacancies in
+ * each status, a blog with published and draft posts, and an inbox of enquiries and applications, including ones the spam
  * filter is holding.
  *
  * Idempotent — re-running wipes the demo pages and rebuilds them, so it never
@@ -348,7 +347,7 @@ class DemoContentSeeder extends Seeder
             ],
         ], [
             'meta_title' => 'Features | TuxCMS',
-            'meta_description' => 'Live preview editing, revisions, careers, an inbox with a spam filter, and scheduled publishing.',
+            'meta_description' => 'Live preview editing, revisions, careers, and an inbox with a spam filter.',
             'robots' => 'index, follow',
         ]);
 
@@ -866,13 +865,12 @@ class DemoContentSeeder extends Seeder
             'robots' => 'noindex, follow',
         ]);
 
-        // Published, but dated in the future: it goes live by itself on the
-        // day, once the scheduler next rebuilds the site.
+        // Written ahead and kept as a draft until the release is out.
         $release = $this->makePage([
             'title' => 'TuxCMS 2.0',
             'template' => 'default',
-            'status' => 'published',
-            'published_at' => now()->addDays(14),
+            'status' => 'draft',
+            'published_at' => null,
             'show_in_nav' => false,
             'order' => 9,
             'excerpt' => 'The next release, and what is in it.',
@@ -1047,8 +1045,8 @@ class DemoContentSeeder extends Seeder
      * @param array<int, JobPost> $jobs
      */
     /**
-     * A blog in every state the dashboard shows: tagged published posts, one
-     * scheduled for next week and one still a draft.
+     * A blog in every state the dashboard shows: tagged published posts and
+     * drafts.
      */
     private function seedPosts(): array
     {
@@ -1091,9 +1089,9 @@ class DemoContentSeeder extends Seeder
             ],
             [
                 'slug' => 'opening-our-doors-in-spring', 'title' => 'Opening our doors in spring',
-                'status' => 'published', 'published_at' => now()->addDays(7), 'tags' => ['Studio notes'],
+                'status' => 'draft', 'published_at' => null, 'tags' => ['Studio notes'],
                 'cover_image' => $this->photos['room-by-the-windows'], 'cover_image_alt' => 'A bright room with tall windows',
-                'excerpt' => 'We are holding an open studio day. This post is scheduled, so it is not on the site yet.',
+                'excerpt' => 'We are holding an open studio day. This post is a draft until the date is set.',
                 'body' => '<p>For one day in spring the studio is open to anyone who wants to see how we work. Details will follow here.</p>',
             ],
             [
