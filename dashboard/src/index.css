@@ -135,6 +135,10 @@
 .enter-up { animation: enter-up .42s cubic-bezier(.2, .8, .2, 1) both; }
 .enter-drop { transform-origin: top right; animation: enter-drop .2s cubic-bezier(.2, .8, .2, 1) both; }
 .enter-fade { animation: enter-fade .2s ease-out both; }
+/* A side sheet slides in from the right edge. Only its position moves, so it
+   is readable from the first frame. */
+@keyframes enter-side { from { transform: translateX(28px); } to { transform: none; } }
+.enter-side { animation: enter-side .28s cubic-bezier(.2, .8, .2, 1) both; }
 
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; } }
 
