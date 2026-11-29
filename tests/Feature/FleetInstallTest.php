@@ -135,6 +135,9 @@ class FleetInstallTest extends TestCase
         $this->signedJson('PUT', "api/v1/fleet/users/{$id}", ['role' => 'editor'])->assertOk()->assertJsonPath('data.role', 'editor');
         $this->signedJson('PUT', "api/v1/fleet/users/{$owner->id}", ['role' => 'viewer'])->assertJsonValidationErrors('role');
         $this->signedJson('DELETE', "api/v1/fleet/users/{$owner->id}")->assertJsonValidationErrors('user');
+        // The panel is run by the overall admin, so it may set any password, theirs too.
+        $this->signedJson('PUT', "api/v1/fleet/users/{$owner->id}", ['password' => 'a-new-long-password'])->assertOk();
+        $this->assertTrue(\Illuminate\Support\Facades\Hash::check('a-new-long-password', $owner->fresh()->password));
         $this->signedJson('DELETE', "api/v1/fleet/users/{$id}")->assertOk();
 
         $this->postJson('/api/v1/fleet/users', ['name' => 'X'])->assertNotFound();

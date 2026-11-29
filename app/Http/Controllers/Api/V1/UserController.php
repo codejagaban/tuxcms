@@ -12,12 +12,14 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
 use Illuminate\Validation\ValidationException;
+use Laravel\Sanctum\PersonalAccessToken;
 
 /**
  * The people who sign in to the dashboard, for whoever may manage users.
  *
  * There is still no public registration: an admin adds a person here with a
- * starting password to pass on, or on the server with `user:create`. Nobody
+ * starting password to pass on, or on the server with `user:create`, and can
+ * set a new password for anyone who forgets theirs. Nobody
  * can change the overall admin's role or remove it, change their own role,
  * remove themselves, or leave the site with no admin.
  *
@@ -65,7 +67,12 @@ class UserController extends Controller
         $data = $request->validate([
             'name' => ['sometimes', 'required', 'string', 'max:255'],
             'role' => ['sometimes', 'required', Rule::in(Access::roles())],
+            'password' => ['sometimes', 'required', 'string', Password::min(8)],
         ]);
+
+        if (array_key_exists('password', $data)) {
+            $this->setPassword($request, $user, $data['password']);
+        }
 
         if (array_key_exists('role', $data) && $data['role'] !== Access::roleOf($user)) {
             $this->guardRoleChange($request->user(), $user, $data['role']);
@@ -95,6 +102,27 @@ class UserController extends Controller
         $user->delete();
 
         return response()->json(['message' => 'Removed']);
+    }
+
+    /**
+     * Give an account a new password. Whoever may manage users can set
+     * anyone's, except the overall admin's, which only the overall admin sets
+     * (here, or from the control panel they run). Everywhere the account was
+     * signed in is signed out, apart from the session making the change.
+     */
+    private function setPassword(Request $request, User $user, string $password): void
+    {
+        $actor = $request->user();
+
+        if (Access::isOwner($user) && $actor && ! $user->is($actor)) {
+            throw ValidationException::withMessages(['password' => 'Only the overall admin can set their own password.']);
+        }
+
+        $user->forceFill(['password' => Hash::make($password)])->save();
+
+        $token = $user->is($actor) ? $actor->currentAccessToken() : null;
+        $current = $token instanceof PersonalAccessToken ? $token->getKey() : null;
+        $user->tokens()->when($current, fn ($query) => $query->whereKeyNot($current))->delete();
     }
 
     private function guardRoleChange(?User $actor, User $user, string $role): void

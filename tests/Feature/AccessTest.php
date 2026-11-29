@@ -158,4 +158,38 @@ class AccessTest extends TestCase
         $this->assertSame('admin', Access::roleOf(User::where('email', 'first@example.com')->first()));
         $this->assertSame('author', Access::roleOf(User::where('email', 'second@example.com')->first()));
     }
+
+    public function test_an_admin_sets_a_new_password_and_the_person_is_signed_out(): void
+    {
+        $this->as('admin');
+        $editor = User::factory()->role('editor')->create(['email' => 'ed@example.com']);
+        $editor->createToken('auth_token');
+
+        $this->putJson("/api/v1/users/{$editor->id}", ['password' => 'short'])->assertJsonValidationErrors('password');
+        $this->putJson("/api/v1/users/{$editor->id}", ['password' => 'a-new-long-password'])->assertOk();
+
+        $this->assertSame(0, $editor->tokens()->count());
+        $this->postJson('/api/v1/auth/login', ['email' => 'ed@example.com', 'password' => 'a-new-long-password'])->assertOk();
+    }
+
+    public function test_only_the_overall_admin_sets_their_own_password(): void
+    {
+        config(['tuxcms.owner_email' => 'owner@example.com']);
+        $owner = User::factory()->role('admin')->create(['email' => 'owner@example.com']);
+
+        $this->as('admin');
+        $this->putJson("/api/v1/users/{$owner->id}", ['password' => 'a-new-long-password'])->assertJsonValidationErrors('password');
+
+        Sanctum::actingAs($owner);
+        $this->putJson("/api/v1/users/{$owner->id}", ['password' => 'a-new-long-password'])->assertOk();
+        $this->assertTrue(\Illuminate\Support\Facades\Hash::check('a-new-long-password', $owner->fresh()->password));
+    }
+
+    public function test_someone_who_cannot_manage_users_cannot_set_a_password(): void
+    {
+        $admin = User::factory()->role('admin')->create();
+        $this->as('editor');
+
+        $this->putJson("/api/v1/users/{$admin->id}", ['password' => 'a-new-long-password'])->assertForbidden();
+    }
 }
