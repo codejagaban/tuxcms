@@ -40,7 +40,8 @@ test.beforeEach(async ({ page }) => {
     const path = url.pathname;
 
     if (path.endsWith('/auth/me')) {
-      return route.fulfill({ json: { data: { id: 1, name: 'Editor', email: 'editor@example.com' } } });
+      // An editor: may write the blog and publish, as the roles give them.
+      return route.fulfill({ json: { data: { id: 1, name: 'Editor', email: 'editor@example.com', role: 'editor', permissions: ['edit pages', 'edit blog', 'manage jobs', 'read inbox', 'manage media', 'publish site'] } } });
     }
     if (path.endsWith('/site/status')) {
       return route.fulfill({ json: { data: { is_published: true } } });
