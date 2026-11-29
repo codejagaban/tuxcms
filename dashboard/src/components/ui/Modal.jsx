@@ -11,7 +11,8 @@ const Modal = forwardRef(
       const previousFocus = document.activeElement;
       const dialog = dialogRef.current;
       const focusable = () => [...(dialog?.querySelectorAll('button:not([disabled]), a[href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])') || [])];
-      focusable()[0]?.focus();
+      // Start in the first field when there is one, not on the close button.
+      (dialog?.querySelector('input:not([disabled]), select:not([disabled]), textarea:not([disabled])') || focusable()[0])?.focus();
 
       const onKeyDown = (event) => {
         if (event.key === 'Escape') {
