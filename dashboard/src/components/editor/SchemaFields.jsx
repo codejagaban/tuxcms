@@ -214,10 +214,7 @@ function ListField({ field, value, onChange, name, nested }) {
                 </RowButton>
               </div>
               {itemFields.length > 0 && (
-                // One column held to the panel's width: an auto-sized column
-                // grows to fit a nested list's longest one-line summary and
-                // pushes the whole panel sideways.
-                <div className="mt-2 grid grid-cols-1 gap-2">
+                <div className="mt-2 grid gap-2">
                   {itemFields.map(([key, child]) => (
                     <FieldRow
                       key={key}
