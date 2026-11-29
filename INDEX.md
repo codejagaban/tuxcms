@@ -21,6 +21,7 @@ server.
 | `Seo` | Polymorphic SEO record: meta, Open Graph, Twitter, schema, canonical, robots. |
 | `Setting` | Key and value site settings, grouped for the dashboard. |
 | `User` | An editor. Accounts are made with `artisan user:create`; there is no public registration. |
+| `Deployment` | A site the control panel manages: its address, encrypted fleet key and last status. |
 
 ## Services
 
@@ -28,6 +29,7 @@ server.
 
 - `Site/SiteBuilder` writes the static site and prunes files it previously wrote.
 - `Site/NavigationBuilder` builds the site navigation from pages and settings.
+- `Fleet/FleetClient` makes the control panel's signed requests to each site.
 - `Seo/SitemapGenerator`, `RobotsGenerator`, `SchemaGenerator`, `LlmsTxtGenerator` produce `sitemap.xml`, `robots.txt`, JSON-LD and `llms.txt`.
 - `Content/PageRevisionService` records and restores page revisions.
 - `Media/ThemeMediaImporter` pulls a theme's photographs into the library.
@@ -84,7 +86,8 @@ the CMS.
 | Command | Does |
 | --- | --- |
 | `site:build` | Regenerates the static site. `--quiet-progress` for cron. |
-| `user:create` | Makes an editor account. |
+| `user:create` | Makes an account. `--role` picks its role. |
+| `fleet:key` | Makes the key the control panel uses to manage this site. `--show` prints it. |
 | `media:import-theme` | Imports a theme's photographs into the library. `--hand-built` also gathers those in a theme's hand-built pages. |
 | `spam:prune` | Deletes held submissions older than 30 days. |
 

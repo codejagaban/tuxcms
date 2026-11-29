@@ -193,7 +193,7 @@ cover inline editing, image replacement, autosave and accessibility.
 ## Documentation
 
 - [SETUP.md](SETUP.md) takes a fresh clone to a published page.
-- [DEPLOYMENT.md](DEPLOYMENT.md) puts the whole thing on Spaceship shared hosting.
+- [DEPLOYMENT.md](DEPLOYMENT.md) puts the whole thing on Spaceship shared hosting, and sets up the control panel that manages every deployment.
 - [ARCHITECTURE.md](ARCHITECTURE.md) explains how it works and why.
 - [API_DOCUMENTATION.md](API_DOCUMENTATION.md) is the endpoint reference.
 - [INDEX.md](INDEX.md) maps the code: models, services, endpoints and commands.

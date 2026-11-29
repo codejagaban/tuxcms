@@ -628,3 +628,54 @@ overall admin, your own account, or the last admin.
 
 Removes the account and signs it out. `422` on `user` when it is the overall
 admin, your own account, or the last admin.
+
+## Control panel
+
+See ARCHITECTURE.md, "The control panel".
+
+### On every site, signed by the panel
+
+Each request carries `X-Tux-Timestamp` (Unix seconds) and `X-Tux-Signature`:
+`hex(hmac_sha256(TUXCMS_FLEET_KEY, timestamp + "\n" + METHOD + "\n" + path + "\n" + sha256(body)))`.
+Here `path` is below the site root with no leading slash, such as
+`api/v1/fleet/status`. An unsigned, wrong, stale (over five minutes) or
+repeated request gets `404`, as does every request to a site with no key.
+
+#### GET /fleet/status
+
+```json
+{ "data": { "name": "Crystal", "url": "https://crystal.example", "release": "1322dda0 2026-11-29",
+  "php": "8.3.14", "laravel": "12.0.0", "theme": "crystal", "last_published_at": "2026-11-29T10:00:00+00:00",
+  "unpublished_changes": false, "pages": 12, "posts": 4, "people": 3, "enquiries_this_month": 9,
+  "owner": "admin@codurou.com", "owner_signed_up": true, "checked_at": "2026-11-29T10:05:00+00:00" } }
+```
+
+#### POST /fleet/entry
+
+`{ "data": { "url": "https://crystal.example/admin/enter#code=…", "created_owner": false } }`.
+The code works once, for a minute. `409` when the site has no overall admin set.
+
+### POST /auth/enter
+
+`{ "code": "…" }` from an entry link. It returns the same response as
+`/auth/login`, or `401` once the code is spent or has expired. It is limited to
+ten requests a minute.
+
+### On the panel, for its overall admin *(token)*
+
+These routes exist only where `TUXCMS_FLEET_PANEL=true`; elsewhere they return
+`404`. Any account other than the overall admin gets `403`.
+
+| Method | Path | |
+|---|---|---|
+| GET | /deployments | Every site, and `panel.release` |
+| POST | /deployments | `{ "name", "url", "key" }`; `422` on `url` if the site cannot be reached or turns the key away |
+| PUT | /deployments/{id} | Any of the same; an empty `key` keeps the current one |
+| DELETE | /deployments/{id} | Forgets the site; the site itself is untouched |
+| POST | /deployments/{id}/check | Asks the site again and keeps the answer, or the error |
+| POST | /deployments/check | Checks every site |
+| POST | /deployments/{id}/enter | `{ "data": { "url", "created_owner" } }`; `502` when the site does not answer |
+
+A deployment comes back as `{ id, name, url, status, same_release, error, checked_at }`.
+`status` is the site's last good answer and `error` the latest failure.
+The key is never returned.

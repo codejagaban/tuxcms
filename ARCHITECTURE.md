@@ -442,6 +442,29 @@ pass every check, `Access::sync()` keeps it an admin, and the users API refuses
 to change its role or remove it. Nobody may change their own role or remove
 themselves, and the last admin cannot be demoted or removed.
 
+### The control panel
+
+One install can manage all the others (`App\Support\Fleet`). Each install
+holds a fleet key, `TUXCMS_FLEET_KEY`, made with `php artisan fleet:key`. The
+install with `TUXCMS_FLEET_PANEL=true` keeps a `deployments` table holding each
+site's address and an encrypted copy of its key.
+
+The panel signs each request it makes (`FleetClient`). The signature is an
+HMAC-SHA256 over the time, the method, the path and a hash of the body, sent
+in `X-Tux-Timestamp` and `X-Tux-Signature`. `VerifyFleetSignature` answers only
+a right signature that is under five minutes old and not seen before, and gives
+anything else a `404`.
+
+A site offers two signed endpoints:
+- `GET fleet/status`: its name, build, publish state, counts and overall admin.
+- `POST fleet/entry`: makes the overall admin's account if it is missing, and
+  returns a one-time code (cached for a minute, stored hashed) in the fragment
+  of an `/admin/enter` link. The dashboard's Enter page spends the code at
+  `POST auth/enter` for an ordinary Sanctum token.
+
+The Deployments screen and its API (`EnsureFleetPanel`) exist only on the panel,
+for its overall admin; `GET /auth/me` says so in `manages_deployments`.
+
 Read endpoints for pages carry no auth middleware, so the static builder and
 the public site can work without a token. They still need to tell an editor
 from a visitor, because an editor must see drafts and hidden sections. They ask

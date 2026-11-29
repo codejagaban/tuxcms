@@ -200,6 +200,51 @@ php artisan site:build
 
 ---
 
+## Managing every deployment from the control panel
+
+One install can be the control panel for all the others. Its overall admin
+sees a Deployments screen: every site, whether it answers, when it was last
+published, its content, which build it runs, and an Open button that signs
+into that site's dashboard as its overall admin, with no password.
+
+**On the panel install**, add to `.env`:
+
+```
+TUXCMS_FLEET_PANEL=true
+```
+
+**On each site**, make its fleet key. It is written to `.env`, and printed
+once for you to paste into the panel:
+
+```bash
+php artisan fleet:key
+php artisan config:cache
+```
+
+Then in the panel, choose Add site and give it the site's name, its address
+(`https://example.com`) and that key. The panel checks it can reach the site
+before saving.
+
+How the link is kept safe:
+- The panel signs every request with the site's key. A site answers only a
+  signature that is right, under five minutes old and not used before.
+- Everything else gets a plain `404`, and a site with no key has no panel
+  endpoints at all.
+- The keys are stored encrypted in the panel's database.
+- Open asks the site for a sign-in code that works once and lasts a minute.
+  It travels in the address fragment, so it never reaches a server log.
+- The first Open makes the overall admin's account (`TUXCMS_OWNER_EMAIL`) on
+  that site if it is not there yet, with a password nobody knows.
+
+To cut a site off from the panel, run `php artisan fleet:key --force` there (or
+remove `TUXCMS_FLEET_KEY` from its `.env`) and run `config:cache` again.
+
+Each release made by `bin/build-release.sh` carries a `RELEASE` file with its
+commit and date. The Deployments screen shows each site's build and marks
+those that differ from the panel's.
+
+---
+
 ## Without SSH
 
 Everything above except `composer`, `artisan` and `ln` can be done through
