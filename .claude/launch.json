@@ -12,6 +12,19 @@
       "port": 8000
     },
     {
+      "name": "panel",
+      "runtimeExecutable": "env",
+      "runtimeArgs": [
+        "TUXCMS_FLEET_PANEL=true",
+        "TUXCMS_OWNER_EMAIL=admin@tuxcms.com",
+        "php",
+        "artisan",
+        "serve",
+        "--port=8000"
+      ],
+      "port": 8000
+    },
+    {
       "name": "dashboard",
       "runtimeExecutable": "npm",
       "runtimeArgs": [

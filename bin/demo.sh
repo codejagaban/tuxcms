@@ -11,6 +11,9 @@
 #   bin/demo.sh            start it (first run seeds and builds)
 #   bin/demo.sh --fresh    wipe the demo data and start again
 #
+# The demo also has a fleet key, so a control panel (the "panel" launch
+# configuration) can manage it like any other deployment.
+#
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -27,6 +30,12 @@ export MAIL_MAILER=log
 export SESSION_DRIVER=file
 export CACHE_STORE=file
 export QUEUE_CONNECTION=sync
+
+FLEET_KEY_FILE="$PWD/storage/app/demo-fleet-key"
+if [[ ! -s "$FLEET_KEY_FILE" ]]; then
+    php -r 'echo "tuxfleet_".rtrim(strtr(base64_encode(random_bytes(36)), "+/", "-_"), "=");' > "$FLEET_KEY_FILE"
+fi
+export TUXCMS_FLEET_KEY="$(cat "$FLEET_KEY_FILE")"
 
 if [[ "${1:-}" == "--fresh" ]]; then
     rm -f "$DB_DATABASE"
@@ -51,6 +60,7 @@ echo
 echo "  Site       http://127.0.0.1:${PORT}/"
 echo "  Dashboard  http://127.0.0.1:${PORT}/admin"
 echo "  Sign in with the starter account in database/seeders/DatabaseSeeder.php"
+echo "  Fleet key  ${FLEET_KEY_FILE#$PWD/} (paste it into the control panel)"
 echo
 
 exec php -S "127.0.0.1:${PORT}" -t public public/dev-router.php
