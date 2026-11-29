@@ -302,14 +302,15 @@ test('tags are renamed, merged and deleted from the Blog screen', async ({ page 
   const dialog = page.getByRole('dialog', { name: 'Tags' });
   await expect(dialog.getByText('2 posts')).toBeVisible();
 
-  // Renaming to another tag's name merges, after asking.
-  page.once('dialog', (confirm) => confirm.accept());
+  // Renaming to another tag's name merges, after asking in the dashboard's
+  // own dialog.
   await dialog.getByRole('button', { name: 'Rename Process' }).click();
   await dialog.getByRole('textbox', { name: 'New name for Process' }).fill('studio');
   await dialog.getByRole('button', { name: 'Save' }).click();
+  await page.getByRole('dialog', { name: 'Merge into “Studio”?' }).getByRole('button', { name: 'Merge' }).click();
   await expect.poll(() => tagChanges[0]).toEqual({ rename: 'process', name: 'studio' });
 
-  page.once('dialog', (confirm) => confirm.accept());
   await dialog.getByRole('button', { name: 'Delete Studio' }).click();
+  await page.getByRole('dialog', { name: 'Delete the tag “Studio”?' }).getByRole('button', { name: 'Delete' }).click();
   await expect.poll(() => tagChanges[1]).toEqual({ delete: 'studio' });
 });
