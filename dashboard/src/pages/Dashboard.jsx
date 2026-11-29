@@ -4,6 +4,7 @@ import { ArrowUpRight, IconBlog, IconPages, IconPublished, IconDrafts, IconMedia
 import { useAuth } from '../lib/auth';
 import { pageAPI, mediaAPI, enquiryAPI, jobApplicationAPI, jobAPI, postAPI } from '../lib/api';
 import PageThumb from '../components/PageThumb';
+import FleetOverview from '../components/FleetOverview';
 import Count from '../components/Count';
 import { Card } from '../components/ui/Card';
 import Badge from '../components/ui/Badge';
@@ -118,17 +119,23 @@ const Dashboard = () => {
     { label: 'Media', value: stats.mediaFiles, note: 'Stored files', icon: IconMedia, tone: 'var(--color-rose)' },
   ];
 
+  // The control panel's overall admin sees everything they run first, then
+  // this site's own figures below.
+  const fleet = Boolean(user?.manages_deployments);
+
   return (
     <div className="space-y-6">
-      <section className="grid gap-3 lg:grid-cols-[minmax(0,1fr)_18rem] lg:items-end">
+      {fleet && <FleetOverview firstName={user?.name?.split(' ')[0]} />}
+
+      <section className={`grid gap-3 lg:grid-cols-[minmax(0,1fr)_18rem] lg:items-end ${fleet ? 'border-t border-[var(--color-rule-2)] pt-8' : ''}`}>
         <div>
-          <p className="mb-1 text-sm text-[var(--color-muted)]">Good to see you, {user?.name?.split(' ')[0]}.</p>
+          {!fleet && <p className="mb-1 text-sm text-[var(--color-muted)]">Good to see you, {user?.name?.split(' ')[0]}.</p>}
           <h2 className="page-heading max-w-3xl">
-            Website status
+            {fleet ? 'This site' : 'Website status'}
           </h2>
         </div>
         <p className="max-w-sm text-sm leading-6 text-[var(--color-muted)] lg:pb-1">
-          Review content, prepare changes, and publish when everything is ready.
+          {fleet ? 'The pages, inbox and posts of the site this panel runs on.' : 'Review content, prepare changes, and publish when everything is ready.'}
         </p>
       </section>
 
