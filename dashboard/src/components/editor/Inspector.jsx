@@ -203,7 +203,7 @@ function PageTab({
                 layout="position"
                 transition={{ type: 'spring', stiffness: 480, damping: 42 }}
                 className={`group relative flex items-center rounded-lg border px-2.5 py-2 cursor-pointer ${
-                  isSel ? 'border-[var(--color-ink)] bg-[var(--color-paper-3)]' : 'border-[var(--color-rule-2)] hover:border-[var(--color-rule)]'
+                  isSel ? 'border-[var(--color-blue-ink)] bg-[var(--color-blue-soft)]' : 'border-[var(--color-rule-2)] hover:border-[var(--color-rule)]'
                 }`}
               >
                 <button
@@ -227,7 +227,7 @@ function PageTab({
                     open. The name then gets the whole row to itself. */}
                 <div
                   className={`pointer-events-none absolute inset-y-px right-px flex items-center gap-0.5 rounded-r-lg pl-1 pr-2 opacity-0 transition-opacity motion-reduce:transition-none group-hover:pointer-events-auto group-hover:opacity-100 group-focus-within:pointer-events-auto group-focus-within:opacity-100 ${
-                    isSel ? 'bg-[var(--color-paper-3)]' : 'bg-[var(--color-paper)]'
+                    isSel ? 'bg-[var(--color-blue-soft)]' : 'bg-[var(--color-paper)]'
                   }`}
                 >
                   <IconBtn title={s.is_visible ? 'Hide' : 'Show'} onClick={(e) => { e.stopPropagation(); updateSection(s._uid, { is_visible: !s.is_visible }); }}>

@@ -231,7 +231,7 @@ function ListField({ field, value, onChange, name, nested, context }) {
           return (
             <li
               key={index}
-              className={`min-w-0 rounded-lg border ${isOpen ? 'border-[var(--color-rule)]' : 'border-[var(--color-rule-2)]'} ${nested ? 'bg-[var(--color-paper-2)]' : 'bg-[var(--color-paper)]'}`}
+              className={`min-w-0 rounded-lg border ${isOpen ? 'border-[color-mix(in_oklch,var(--color-blue-ink)_45%,transparent)]' : 'border-[var(--color-rule-2)]'} ${nested ? 'bg-[var(--color-paper-2)]' : 'bg-[var(--color-paper)]'}`}
             >
               {/* While the item is open its row stays in view, so the fields
                   below always say whose they are; a nested row sits under
@@ -239,7 +239,7 @@ function ListField({ field, value, onChange, name, nested, context }) {
                   padding, so nothing scrolls past above the row. */}
               <div
                 className={`flex items-center gap-1 rounded-t-lg px-2.5 py-1 ${isOpen && folds
-                  ? `sticky z-10 border-b border-[var(--color-rule-2)] bg-[var(--color-paper-3)] ${nested ? 'top-[2.25rem]' : '-top-4'}`
+                  ? `sticky z-10 border-b border-[color-mix(in_oklch,var(--color-blue-ink)_25%,transparent)] bg-[var(--color-blue-soft)] ${nested ? 'top-[2.25rem]' : '-top-4'}`
                   : 'rounded-b-lg'}`}
               >
                 {scalar ? (
