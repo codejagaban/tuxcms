@@ -1,0 +1,126 @@
+import { useId, useState } from 'react';
+import toast from 'react-hot-toast';
+import { Copy, Eye, EyeSlash } from '../lib/icons';
+import { strongPassword } from '../lib/strongPassword';
+import { apiErrorMessage } from '../lib/api';
+import Button from './ui/Button';
+import { Modal, ModalContent, ModalFooter, ModalHeader, ModalTitle } from './ui/Modal';
+
+/**
+ * Set a new password for one person. `save(password)` sends it; `self` says
+ * the person is the one signed in, who stays signed in here.
+ */
+export default function SetPasswordDialog({ person, self = false, where = null, onClose, save }) {
+  const [password, setPassword] = useState('');
+  const [visible, setVisible] = useState(false);
+  const [error, setError] = useState('');
+  const [busy, setBusy] = useState(false);
+  const fieldId = useId();
+
+  const close = () => {
+    setPassword('');
+    setVisible(false);
+    setError('');
+    onClose();
+  };
+
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(password);
+      toast.success('Password copied');
+    } catch {
+      toast.error('Could not copy. Select the password and copy it instead.');
+    }
+  };
+
+  const submit = async (event) => {
+    event.preventDefault();
+    setBusy(true);
+    setError('');
+    try {
+      await save(password);
+      toast.success(self ? 'Your password is changed' : `New password set for ${person.name}. Pass it on to them.`);
+      close();
+    } catch (failure) {
+      const message = failure.response?.data?.errors?.password?.[0];
+      if (message) setError(message);
+      else toast.error(apiErrorMessage(failure, 'Could not set the password'));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <Modal isOpen={Boolean(person)} onClose={close} aria-label="Set a password">
+      {person && (
+        <form onSubmit={submit}>
+          <ModalHeader onClose={close}>
+            <div>
+              <ModalTitle>{self ? 'Change your password' : `Set a password for ${person.name}`}</ModalTitle>
+              <p className="mt-1 text-sm text-[var(--color-muted)]">
+                {self
+                  ? 'You stay signed in here. Anywhere else you are signed in, you are signed out.'
+                  : `They are signed out${where ? ` of ${where}` : ''} and sign in with this password next.`}
+              </p>
+            </div>
+          </ModalHeader>
+          <ModalContent className="space-y-2">
+            <div className="flex items-center justify-between gap-3">
+              <label htmlFor={fieldId} className="text-sm font-medium text-[var(--color-ink-2)]">New password</label>
+              <button
+                type="button"
+                className="text-sm font-medium text-[var(--color-ink-2)] underline-offset-4 hover:text-[var(--color-ink)] hover:underline"
+                onClick={() => { setPassword(strongPassword()); setVisible(true); setError(''); }}
+              >
+                Generate a strong one
+              </button>
+            </div>
+            <div className="relative">
+              <input
+                id={fieldId}
+                type={visible ? 'text' : 'password'}
+                value={password}
+                onChange={(event) => setPassword(event.target.value)}
+                autoComplete="new-password"
+                autoFocus
+                required
+                minLength={8}
+                spellCheck={false}
+                aria-invalid={error ? 'true' : undefined}
+                aria-describedby={`${fieldId}-help`}
+                className={`field-control ${password ? 'pr-20' : 'pr-11'} ${visible ? 'font-data' : ''} ${error ? 'border-[var(--color-danger)]' : ''}`}
+              />
+              {password && (
+                <button
+                  type="button"
+                  onClick={copy}
+                  aria-label="Copy the password"
+                  title="Copy"
+                  className="absolute right-10 top-1/2 grid h-8 w-8 -translate-y-1/2 place-items-center rounded-full text-[var(--color-muted)] transition-colors hover:bg-[var(--color-paper-3)] hover:text-[var(--color-ink)]"
+                >
+                  <Copy className="h-4 w-4" />
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={() => setVisible((current) => !current)}
+                aria-label={visible ? 'Hide the password' : 'Show the password'}
+                aria-pressed={visible}
+                className="absolute right-1.5 top-1/2 grid h-8 w-8 -translate-y-1/2 place-items-center rounded-full text-[var(--color-muted)] transition-colors hover:bg-[var(--color-paper-3)] hover:text-[var(--color-ink)]"
+              >
+                {visible ? <EyeSlash className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+              </button>
+            </div>
+            {error
+              ? <p className="text-sm font-medium text-[var(--color-danger)]">{error}</p>
+              : <p id={`${fieldId}-help`} className="text-xs text-[var(--color-muted)]">At least 8 characters.</p>}
+          </ModalContent>
+          <ModalFooter>
+            <Button type="button" variant="secondary" onClick={close}>Cancel</Button>
+            <Button type="submit" isLoading={busy}>{self ? 'Change password' : 'Set password'}</Button>
+          </ModalFooter>
+        </form>
+      )}
+    </Modal>
+  );
+}

@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
-import { Plus, Trash } from '../lib/icons';
+import { Key, Plus, Trash } from '../lib/icons';
+import { strongPassword } from '../lib/strongPassword';
+import SetPasswordDialog from './SetPasswordDialog';
 import { apiErrorMessage } from '../lib/api';
 import { useConfirm } from '../lib/confirm';
 import Badge from './ui/Badge';
@@ -33,6 +35,8 @@ export default function PeopleManager({ api, meId = null, heading, deck }) {
   const [form, setForm] = useState(blank);
   const [errors, setErrors] = useState({});
   const [submitting, setSubmitting] = useState(false);
+  const [settingPassword, setSettingPassword] = useState(null);
+  const [showStart, setShowStart] = useState(false);
 
   const load = useCallback(async () => {
     try {
@@ -60,6 +64,10 @@ export default function PeopleManager({ api, meId = null, heading, deck }) {
       setSaving(null);
     }
   };
+
+  // The overall admin's password is theirs alone to set; from the control
+  // panel, which they run, every password on the site can be set.
+  const maySetPassword = (person) => meId == null || !person.is_owner || person.id === meId;
 
   const remove = async (person) => {
     if (!(await confirm({
@@ -90,6 +98,7 @@ export default function PeopleManager({ api, meId = null, heading, deck }) {
       toast.success(`Added ${form.name}. Pass on their password; they can sign in now.`);
       setAdding(false);
       setForm(blank);
+      setShowStart(false);
     } catch (error) {
       setErrors(Object.fromEntries(Object.entries(error.response?.data?.errors || {}).map(([key, value]) => [key, value[0]])));
       if (!error.response?.data?.errors) toast.error(apiErrorMessage(error, 'Could not add them'));
@@ -119,7 +128,7 @@ export default function PeopleManager({ api, meId = null, heading, deck }) {
             <TableHeader><TableRow>
               <TableHeadCell>Person</TableHeadCell>
               <TableHeadCell>Role</TableHeadCell>
-              <TableHeadCell className="text-right"><span className="sr-only">Remove</span></TableHeadCell>
+              <TableHeadCell className="text-right"><span className="sr-only">Password and remove</span></TableHeadCell>
             </TableRow></TableHeader>
             <TableBody>{people.map((person) => {
               const locked = person.is_owner || person.id === meId;
@@ -148,7 +157,12 @@ export default function PeopleManager({ api, meId = null, heading, deck }) {
                       </select>
                     )}
                   </TableCell>
-                  <TableCell className="text-right">
+                  <TableCell className="whitespace-nowrap text-right">
+                    {maySetPassword(person) && (
+                      <Button variant="icon" size="icon" aria-label={`Set a password for ${person.name}`} title="Set password" onClick={() => setSettingPassword(person)}>
+                        <Key className="h-4 w-4" />
+                      </Button>
+                    )}
                     {!locked && (
                       <Button variant="iconDanger" size="icon" aria-label={`Remove ${person.name}`} isLoading={saving === person.id} onClick={() => remove(person)}>
                         {saving !== person.id && <Trash className="h-4 w-4" />}
@@ -173,13 +187,29 @@ export default function PeopleManager({ api, meId = null, heading, deck }) {
         </dl>
       )}
 
+      <SetPasswordDialog
+        person={settingPassword}
+        self={settingPassword?.id === meId}
+        onClose={() => setSettingPassword(null)}
+        save={(password) => api.update(settingPassword.id, { password })}
+      />
+
       <Modal isOpen={adding} onClose={() => setAdding(false)} aria-label="Add a person">
         <form onSubmit={add}>
           <ModalHeader onClose={() => setAdding(false)}><ModalTitle>Add a person</ModalTitle></ModalHeader>
           <ModalContent className="space-y-4">
             <Input label="Name" value={form.name} error={errors.name} required onChange={(e) => setForm({ ...form, name: e.target.value })} />
             <Input label="Email" type="email" value={form.email} error={errors.email} required onChange={(e) => setForm({ ...form, email: e.target.value })} />
-            <Input label="Starting password" type="password" autoComplete="new-password" value={form.password} error={errors.password} required minLength={8} onChange={(e) => setForm({ ...form, password: e.target.value })} />
+            <div>
+              <Input label="Starting password" type={showStart ? 'text' : 'password'} autoComplete="new-password" spellCheck={false} value={form.password} error={errors.password} required minLength={8} onChange={(e) => setForm({ ...form, password: e.target.value })} />
+              <button
+                type="button"
+                className="mt-1.5 text-sm font-medium text-[var(--color-ink-2)] underline-offset-4 hover:text-[var(--color-ink)] hover:underline"
+                onClick={() => { setForm({ ...form, password: strongPassword() }); setShowStart(true); }}
+              >
+                Generate a strong one
+              </button>
+            </div>
             <div className="flex flex-col">
               <label htmlFor="new-role" className="mb-1.5 text-sm font-medium text-[var(--color-ink-2)]">Role</label>
               <select id="new-role" className="field-control" value={form.role} onChange={(e) => setForm({ ...form, role: e.target.value })}>

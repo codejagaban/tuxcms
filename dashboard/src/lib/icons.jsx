@@ -38,6 +38,7 @@ import {
   Envelope as PEnvelope,
   EnvelopeSimple as PEnvelopeSimple,
   Eye as PEye,
+  Key as PKey,
   EyeSlash as PEyeSlash,
   File as PFile,
   FileText as PFileText,
@@ -120,6 +121,7 @@ export const DownloadSimple = icon(PDownloadSimple);
 export const Envelope = icon(PEnvelope);
 export const EnvelopeSimple = icon(PEnvelopeSimple);
 export const Eye = icon(PEye);
+export const Key = icon(PKey);
 export const EyeSlash = icon(PEyeSlash);
 export const File = icon(PFile);
 export const FileText = icon(PFileText);

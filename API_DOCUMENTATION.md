@@ -662,6 +662,11 @@ Everyone who can sign in, with `roles` (each with its `description` and
 `{ "role": "editor" }` and/or `{ "name": "…" }`. `422` on `role` when it is the
 overall admin, your own account, or the last admin.
 
+`{ "password": "…" }` (at least 8) sets a new password and signs the account
+out everywhere, except the session making the change when it is your own.
+`422` on `password` when it is the overall admin's and you are not them; the
+control panel, run by the overall admin, may set it.
+
 ### DELETE /users/{id} *(manage users)*
 
 Removes the account and signs it out. `422` on `user` when it is the overall
