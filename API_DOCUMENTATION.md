@@ -438,6 +438,32 @@ The post as the site would show it, as HTML, from the fields sent (those of
 `PUT /posts/{id}`, all optional, plus `id` for a saved post). Nothing is saved.
 The body is cleaned exactly as it is on save.
 
+### GET /post-authors
+
+The names posts are written under, by name. An author is only a name, not an
+account.
+
+```json
+{ "data": [{ "id": 3, "name": "Ada Writer", "posts_count": 4 }] }
+```
+
+### POST /post-authors
+
+`{ "name": "Ada Writer" }` (up to 100). A name already on the list, in any
+case, gives back that author with 200 instead of adding another.
+
+### PUT /post-authors/{id}
+
+Rename an author; every post of theirs shows the new name. A name another
+author has is refused with 422.
+
+### DELETE /post-authors/{id}
+
+Remove an author. Their posts stay, with no author.
+
+A post's author is its `author_id` (one of these, or null). The account that
+created the post is kept apart, as `created_by`.
+
 ### GET /post-tags
 
 Every blog tag that is on at least one post, by name, each with its `slug` and
