@@ -40,6 +40,7 @@ Route::prefix('v1')->group(function () {
     Route::middleware([\App\Http\Middleware\VerifyFleetSignature::class, 'throttle:30,1'])->group(function () {
         Route::get('fleet/status', [FleetController::class, 'status']);
         Route::post('fleet/entry', [FleetController::class, 'entry']);
+        Route::post('fleet/update', [FleetController::class, 'update']);
         // The people who sign in here, managed from the panel by the same
         // rules as the Users screen.
         Route::get('fleet/users', [UserController::class, 'index']);
@@ -169,6 +170,9 @@ Route::prefix('v1')->group(function () {
             Route::post('deployments', [DeploymentController::class, 'store']);
             Route::post('deployments/check', [DeploymentController::class, 'checkAll']);
             Route::post('deployments/join-code', [DeploymentController::class, 'joinCode']);
+            // Updates: the panel's own, and each site's.
+            Route::post('deployments/self-update', [DeploymentController::class, 'selfUpdate']);
+            Route::post('deployments/{deployment}/upgrade', [DeploymentController::class, 'upgrade'])->middleware('throttle:10,1');
             // Everyone who signs in, on this panel and on every site.
             Route::get('deployments/people', [DeploymentController::class, 'everyone']);
             Route::put('deployments/{deployment}', [DeploymentController::class, 'update']);

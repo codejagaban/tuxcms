@@ -187,6 +187,8 @@ class Fleet
             'enquiries_this_month' => Enquiry::where('created_at', '>=', now()->subDays(30))->count(),
             'owner' => $owner,
             'owner_signed_up' => $owner !== null && User::whereRaw('lower(email) = ?', [$owner])->exists(),
+            // The last update, or the one waiting for the site's cron.
+            'update' => app(\App\Services\Fleet\Updater::class)->state(),
             'checked_at' => now()->toAtomString(),
         ];
     }

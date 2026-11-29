@@ -10,6 +10,7 @@ use App\Models\User;
 use App\Support\Access;
 use App\Support\Site;
 use App\Services\Fleet\FleetClient;
+use App\Services\Fleet\Updater;
 use App\Support\Fleet;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -27,9 +28,15 @@ class DeploymentController extends Controller
 
     public function index(): JsonResponse
     {
+        $updater = app(Updater::class);
+
         return response()->json([
             'data' => DeploymentResource::collection(Deployment::orderBy('name')->get()),
-            'panel' => ['release' => Fleet::release()],
+            'panel' => [
+                'release' => Fleet::release(),
+                'latest' => $updater->latest(),
+                'update' => $updater->state(),
+            ],
         ]);
     }
 
@@ -72,6 +79,30 @@ class DeploymentController extends Controller
         $deployments = Deployment::orderBy('name')->get()->map(fn (Deployment $d) => $this->client->check($d));
 
         return response()->json(['data' => DeploymentResource::collection($deployments)]);
+    }
+
+    /** Asks a site to update itself to the latest release. */
+    public function upgrade(Deployment $deployment): JsonResponse
+    {
+        try {
+            [$status, $body] = $this->client->forward($deployment, 'POST', 'api/v1/fleet/update');
+        } catch (RuntimeException $e) {
+            return response()->json(['message' => $e->getMessage()], 502);
+        }
+
+        if ($status !== 202) {
+            return response()->json(['message' => $body['message'] ?? "The site answered with an error ({$status})."], 502);
+        }
+
+        return response()->json(['data' => new DeploymentResource($this->client->check($deployment))], 202);
+    }
+
+    /** Asks this panel to update itself; its own cron carries it out. */
+    public function selfUpdate(Updater $updater): JsonResponse
+    {
+        $updater->request();
+
+        return response()->json(['data' => $updater->state()], 202);
     }
 
     /** A one-time code a new site uses to add itself: `php artisan fleet:join`. */

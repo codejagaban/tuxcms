@@ -153,4 +153,17 @@ class FleetPanelTest extends TestCase
         Sanctum::actingAs(User::factory()->role('admin')->create());
         $this->postJson('/api/v1/deployments/join-code')->assertForbidden();
     }
+
+    public function test_the_owner_asks_a_site_or_the_panel_itself_to_update(): void
+    {
+        $this->fakeSite();
+        $this->add()->assertCreated();
+        Http::fake(['crystal.test/api/v1/fleet/update' => Http::response(['data' => ['status' => 'queued']], 202)]);
+
+        $this->postJson('/api/v1/deployments/'.Deployment::first()->id.'/upgrade')->assertStatus(202);
+        Http::assertSent(fn (Request $request) => $request->url() === 'https://crystal.test/api/v1/fleet/update' && $request->hasHeader('X-Tux-Signature'));
+
+        $this->postJson('/api/v1/deployments/self-update')->assertStatus(202)->assertJsonPath('data.status', 'queued');
+        $this->assertTrue(app(\App\Services\Fleet\Updater::class)->requested());
+    }
 }

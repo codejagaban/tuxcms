@@ -20,6 +20,9 @@ class DeploymentResource extends JsonResource
             'status' => $status,
             // Whether it runs the same build as this panel, by commit.
             'same_release' => $release ? strtok($release, ' ') === strtok(Fleet::release(), ' ') : null,
+            // Whether a newer release than the site runs is published.
+            'behind' => $release && ($latest = app(\App\Services\Fleet\Updater::class)->latest())
+                ? strtok($release, ' ') !== $latest['commit'] : null,
             'error' => $this->last_error,
             'checked_at' => $this->last_checked_at?->toAtomString(),
             'created_at' => $this->created_at?->toAtomString(),
