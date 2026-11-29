@@ -16,8 +16,10 @@ use ZipArchive;
 /**
  * Updates this site to the latest TuxCMS release, on the server itself.
  *
- * The control panel only asks for an update (`request()`); the site's own cron
- * runs `tuxcms:update --queued`, which does the work outside any web request:
+ * The control panel asks for an update and the site starts it at once in a
+ * background process (`start()`), so the work runs outside any web request
+ * and its time limit. If that cannot start, the site's daily cron runs
+ * `tuxcms:update --queued` and carries it out then. Either way:
  *
  *   1. find the latest release (bin/publish-release.sh) on GitHub;
  *   2. download it and check its SHA-256;
@@ -84,11 +86,45 @@ class Updater
         return strtok(Fleet::release(), ' ') ?: 'unknown';
     }
 
-    /** Asks for an update; the next cron run carries it out. */
+    /** Asks for an update; the next `tuxcms:update --queued` carries it out. */
     public function request(): void
     {
         Setting::set(self::REQUEST, now()->toAtomString(), 'system');
-        $this->record('queued', 'Waiting for the site\'s next scheduled run, within five minutes.');
+        $this->record('queued', 'Waiting for the site\'s daily scheduled run.');
+    }
+
+    /**
+     * Asks for an update and starts it straight away in a process of its own,
+     * which outlives the web request that started it. Returns the state.
+     */
+    public function start(): array
+    {
+        $this->request();
+
+        if ($this->launch()) {
+            return $this->record('queued', 'Starting now.');
+        }
+
+        return $this->state();
+    }
+
+    /**
+     * Runs `tuxcms:update --queued` in the background, detached (setsid where
+     * there is one) and with no pipes back to this process, so the web
+     * request returns at once and the update carries on after it.
+     */
+    private function launch(): bool
+    {
+        $update = 'cd '.escapeshellarg(base_path()).' && exec '.escapeshellarg($this->php())
+            .' -q artisan tuxcms:update --queued >> '.escapeshellarg(storage_path('logs/update.log')).' 2>&1';
+        $detached = 'if command -v setsid >/dev/null 2>&1; then setsid /bin/sh -c '.escapeshellarg($update)
+            .'; else nohup /bin/sh -c '.escapeshellarg($update).'; fi';
+
+        try {
+            return Process::run(['/bin/sh', '-c', "({$detached}) </dev/null >/dev/null 2>&1 &"])->successful();
+        } catch (Throwable) {
+            return false;
+        }
     }
 
     public function requested(): bool

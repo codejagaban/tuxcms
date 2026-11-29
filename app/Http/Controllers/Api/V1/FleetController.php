@@ -29,12 +29,10 @@ class FleetController extends Controller
         return response()->json(['data' => ['url' => $entry['url'], 'created_owner' => $entry['created']]]);
     }
 
-    /** The panel asks for an update; the site's cron carries it out. */
+    /** The panel asks for an update; the site starts it at once in the background. */
     public function update(\App\Services\Fleet\Updater $updater): JsonResponse
     {
-        $updater->request();
-
-        return response()->json(['data' => $updater->state()], 202);
+        return response()->json(['data' => $updater->start()], 202);
     }
 
     /** The dashboard spends the one-time code from the panel for a session. */

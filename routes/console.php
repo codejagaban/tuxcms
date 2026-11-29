@@ -13,8 +13,9 @@ use Illuminate\Support\Facades\Schedule;
 // Spam the filter has held is cleared after 30 days so it does not pile up.
 Schedule::command('spam:prune')->dailyAt('03:10');
 
-// An update the control panel asked for is carried out here, by the site's
-// own cron, outside any web request. See App\Services\Fleet\Updater.
+// An update the control panel asked for starts at once in the background
+// (App\Services\Fleet\Updater::start). This picks up one that could not
+// start, whenever the scheduler next runs; once a day is enough for the cron.
 Schedule::command('tuxcms:update --queued')
     ->everyMinute()
     ->withoutOverlapping(60);

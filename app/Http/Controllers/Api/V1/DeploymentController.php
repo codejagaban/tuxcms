@@ -97,12 +97,10 @@ class DeploymentController extends Controller
         return response()->json(['data' => new DeploymentResource($this->client->check($deployment))], 202);
     }
 
-    /** Asks this panel to update itself; its own cron carries it out. */
+    /** Asks this panel to update itself; it starts at once in the background. */
     public function selfUpdate(Updater $updater): JsonResponse
     {
-        $updater->request();
-
-        return response()->json(['data' => $updater->state()], 202);
+        return response()->json(['data' => $updater->start()], 202);
     }
 
     /** A one-time code a new site uses to add itself: `php artisan fleet:join`. */

@@ -130,8 +130,9 @@ class UpdaterTest extends TestCase
         Process::assertNothingRan();
     }
 
-    public function test_the_panel_queues_an_update_for_a_site(): void
+    public function test_the_panel_starts_an_update_on_a_site_at_once(): void
     {
+        Process::fake();
         config(['tuxcms.fleet.key' => 'tuxfleet_k']);
         $at = time();
         $nonce = 'n'.uniqid();
@@ -141,8 +142,21 @@ class UpdaterTest extends TestCase
             'HTTP_X_TUX_NONCE' => $nonce,
             'HTTP_X_TUX_SIGNATURE' => \App\Support\Fleet::sign('tuxfleet_k', 'POST', 'api/v1/fleet/update', '', $at, $nonce),
             'HTTP_ACCEPT' => 'application/json',
-        ])->assertStatus(202)->assertJsonPath('data.status', 'queued');
+        ])->assertStatus(202)->assertJsonPath('data.status', 'queued')->assertJsonPath('data.message', 'Starting now.');
 
+        $this->assertTrue(app(Updater::class)->requested());
+        Process::assertRan(fn (PendingProcess $process) => str_contains(implode(' ', (array) $process->command), 'artisan tuxcms:update --queued')
+            && str_contains(implode(' ', (array) $process->command), '&'));
+    }
+
+    public function test_an_update_that_cannot_start_waits_for_the_daily_run(): void
+    {
+        Process::fake(['*' => Process::result(exitCode: 1)]);
+
+        $state = app(Updater::class)->start();
+
+        $this->assertSame('queued', $state['status']);
+        $this->assertStringContainsString('daily', $state['message']);
         $this->assertTrue(app(Updater::class)->requested());
     }
 }

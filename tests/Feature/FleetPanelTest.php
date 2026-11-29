@@ -156,6 +156,7 @@ class FleetPanelTest extends TestCase
 
     public function test_the_owner_asks_a_site_or_the_panel_itself_to_update(): void
     {
+        \Illuminate\Support\Facades\Process::fake();
         $this->fakeSite();
         $this->add()->assertCreated();
         Http::fake(['crystal.test/api/v1/fleet/update' => Http::response(['data' => ['status' => 'queued']], 202)]);
