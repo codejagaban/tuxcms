@@ -107,4 +107,22 @@ class FleetPanelTest extends TestCase
             && $request->body() === '{"role":"viewer"}'
             && $request->hasHeader('X-Tux-Signature'));
     }
+
+    public function test_everyone_lists_the_panels_people_and_each_sites(): void
+    {
+        $this->fakeSite();
+        $this->add()->assertCreated();
+        $this->add('https://down.test')->assertJsonValidationErrors('url');
+        Deployment::create(['name' => 'Down', 'url' => 'https://down.test', 'key' => 'tuxfleet_down']);
+
+        Http::fake([
+            'crystal.test/api/v1/fleet/users' => Http::response(['data' => [['id' => 9, 'name' => 'Ada', 'email' => 'ada@crystal.test', 'role' => 'author', 'is_owner' => false]]]),
+            'down.test/*' => Http::response('', 404),
+        ]);
+
+        $response = $this->getJson('/api/v1/deployments/people')->assertOk()->assertJsonCount(4, 'roles');
+        $this->assertSame(['owner@example.com', 'ada@crystal.test'], array_column($response->json('data'), 'email'));
+        $this->assertSame([null, Deployment::where('name', 'Crystal')->value('id')], array_column($response->json('data'), 'site_id'));
+        $this->assertNotNull(collect($response->json('sites'))->firstWhere('name', 'Down')['error']);
+    }
 }

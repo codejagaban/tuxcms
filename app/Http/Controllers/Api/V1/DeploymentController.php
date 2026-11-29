@@ -4,7 +4,11 @@ namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
 use App\Http\Resources\DeploymentResource;
+use App\Http\Resources\UserResource;
 use App\Models\Deployment;
+use App\Models\User;
+use App\Support\Access;
+use App\Support\Site;
 use App\Services\Fleet\FleetClient;
 use App\Support\Fleet;
 use Illuminate\Http\JsonResponse;
@@ -100,6 +104,52 @@ class DeploymentController extends Controller
         }
 
         return response()->json($body, $status);
+    }
+
+    /**
+     * Everyone who signs in anywhere: this panel's own people, then each
+     * site's, each tagged with where they sign in. A site that does not
+     * answer is listed with its error instead of holding up the rest.
+     */
+    public function everyone(Request $request): JsonResponse
+    {
+        $sites = [[
+            'id' => null,
+            'name' => Site::name(),
+            'url' => rtrim(config('app.url'), '/'),
+            'error' => null,
+        ]];
+        $people = User::with('roles')->orderBy('name')->get()
+            ->map(fn (User $user) => [...(new UserResource($user))->toArray($request), 'site_id' => null])
+            ->all();
+
+        foreach (Deployment::orderBy('name')->get() as $deployment) {
+            $site = ['id' => $deployment->id, 'name' => $deployment->name, 'url' => $deployment->url, 'error' => null];
+
+            try {
+                [$status, $body] = $this->client->forward($deployment, 'GET', 'api/v1/fleet/users');
+                if ($status !== 200 || ! is_array($body['data'] ?? null)) {
+                    throw new RuntimeException("The site answered with an error ({$status}).");
+                }
+                foreach ($body['data'] as $person) {
+                    $people[] = [...$person, 'site_id' => $deployment->id];
+                }
+            } catch (RuntimeException $e) {
+                $site['error'] = $e->getMessage();
+            }
+
+            $sites[] = $site;
+        }
+
+        return response()->json([
+            'data' => $people,
+            'sites' => $sites,
+            'roles' => collect(Access::ROLES)->map(fn ($permissions, $role) => [
+                'name' => $role,
+                'description' => Access::DESCRIPTIONS[$role],
+                'permissions' => $permissions,
+            ])->values(),
+        ]);
     }
 
     private function validated(Request $request, ?Deployment $deployment = null): array

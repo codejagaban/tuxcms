@@ -165,6 +165,8 @@ Route::prefix('v1')->group(function () {
             Route::get('deployments', [DeploymentController::class, 'index']);
             Route::post('deployments', [DeploymentController::class, 'store']);
             Route::post('deployments/check', [DeploymentController::class, 'checkAll']);
+            // Everyone who signs in, on this panel and on every site.
+            Route::get('deployments/people', [DeploymentController::class, 'everyone']);
             Route::put('deployments/{deployment}', [DeploymentController::class, 'update']);
             Route::delete('deployments/{deployment}', [DeploymentController::class, 'destroy']);
             Route::post('deployments/{deployment}/check', [DeploymentController::class, 'check']);

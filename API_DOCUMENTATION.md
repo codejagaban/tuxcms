@@ -715,6 +715,7 @@ These routes exist only where `TUXCMS_FLEET_PANEL=true`; elsewhere they return
 | DELETE | /deployments/{id} | Forgets the site; the site itself is untouched |
 | POST | /deployments/{id}/check | Asks the site again and keeps the answer, or the error |
 | POST | /deployments/check | Checks every site |
+| GET | /deployments/people | Everyone who signs in, on the panel and every site, each with `site_id` (`null` for the panel); `sites` lists each with its `error` if it did not answer |
 | POST | /deployments/{id}/enter | `{ "data": { "url", "created_owner" } }`; `502` when the site does not answer |
 
 A deployment comes back as `{ id, name, url, status, same_release, error, checked_at }`.
