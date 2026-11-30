@@ -25,15 +25,16 @@ export default function PublishButton() {
 
   useEffect(() => {
     refresh();
-    const timer = setInterval(refresh, 30000);
 
-    // Saving a published page republishes automatically; pick that up rather
-    // than waiting up to 30s to look stale.
+    // No timer: the status is asked for again when a save republishes, and
+    // when someone comes back to the tab, in case another person published.
+    const onReturn = () => { if (document.visibilityState === 'visible') refresh(); };
     window.addEventListener('tuxcms:published', refresh);
+    document.addEventListener('visibilitychange', onReturn);
 
     return () => {
-      clearInterval(timer);
       window.removeEventListener('tuxcms:published', refresh);
+      document.removeEventListener('visibilitychange', onReturn);
     };
   }, [refresh]);
 
