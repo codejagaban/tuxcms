@@ -298,6 +298,22 @@ export default function SitePreview({ revision = 0, html, mobile = false, sectio
           });
         });
 
+        // Every other link stays in the editor. A page rendered into the
+        // frame resolves "#" and its other links against the dashboard's own
+        // address, so following one loaded the dashboard inside the preview.
+        // A link to a place on this page scrolls there; the rest do nothing.
+        if (!doc.documentElement.dataset.tuxcmsLinks) {
+          doc.documentElement.dataset.tuxcmsLinks = 'true';
+          doc.addEventListener('click', (event) => {
+            const link = event.target.closest?.('a[href]');
+            if (!link || event.defaultPrevented) return;
+            event.preventDefault();
+            const href = link.getAttribute('href') || '';
+            const id = href.startsWith('#') ? decodeURIComponent(href.slice(1)) : '';
+            if (id) doc.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          });
+        }
+
         // The outline is dark by default. Where it would sit on a dark
         // surface it is switched to white, judged when the pointer or the
         // caret arrives so late-loading styles are taken into account.

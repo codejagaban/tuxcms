@@ -121,7 +121,7 @@ const previewBody = (record) => {
   // with the hidden copy for screen readers beside it.
   const section = record.sections[0];
   const id = section.id;
-  return `<!doctype html><html data-tuxcms-preview><head></head><body><nav><a href="/">Home</a><a href="/about/">About</a></nav><main><section data-tuxcms-section="${id}"><h1><span class="visually-hidden">${section.title}</span><span data-splitting="chars" aria-hidden="true" data-tuxcms-field="${id}:title">${[...section.title].map((letter) => `<span class="char">${letter}</span>`).join('')}</span></h1><p data-tuxcms-field="${id}:content">${section.content}</p><img src="${section.data.image}" alt="${section.data.image_alt}" data-tuxcms-image="${id}:data.image"></section></main></body></html>`;
+  return `<!doctype html><html data-tuxcms-preview><head></head><body><nav><a href="/">Home</a><a href="/about/">About</a><a href="#">Top</a><a href="#later">Jump</a><a href="https://example.com/">Elsewhere</a></nav><main><section data-tuxcms-section="${id}"><h1><span class="visually-hidden">${section.title}</span><span data-splitting="chars" aria-hidden="true" data-tuxcms-field="${id}:title">${[...section.title].map((letter) => `<span class="char">${letter}</span>`).join('')}</span></h1><p data-tuxcms-field="${id}:content">${section.content}</p><img src="${section.data.image}" alt="${section.data.image_alt}" data-tuxcms-image="${id}:data.image"></section><div id="later" style="margin-top: 3000px">Later</div></main></body></html>`;
 };
 
 async function mockEditor(page) {
@@ -249,6 +249,28 @@ test('preview navigation opens the destination in the editor', async ({ page }) 
 
   await expect(page).toHaveURL(/\/dashboard\/pages\/2\/edit$/);
   await expect(page.getByText('About', { exact: true }).first()).toBeVisible();
+});
+
+test('other links in the preview never load anything into it', async ({ page }) => {
+  await mockEditor(page);
+  await page.goto('/dashboard/pages/1/edit');
+
+  const preview = page.frameLocator('iframe[title="Website preview"]');
+  const frame = () => page.frames().find((candidate) => candidate !== page.mainFrame());
+  await expect(preview.locator('main')).toBeVisible();
+
+  // A bare "#" once loaded the dashboard itself inside the preview.
+  for (const name of ['Top', 'Elsewhere']) {
+    await preview.getByRole('link', { name }).click();
+    await expect(page).toHaveURL(/\/dashboard\/pages\/1\/edit$/);
+    await expect(preview.locator('#later')).toHaveCount(1);
+    expect(frame().url()).toBe('about:srcdoc');
+  }
+
+  // A link to a place on the page scrolls there instead.
+  await preview.getByRole('link', { name: 'Jump' }).click();
+  await expect(preview.locator('#later')).toBeInViewport();
+  expect(frame().url()).toBe('about:srcdoc');
 });
 
 test('revision history restores an earlier state into the editable preview', async ({ page }) => {
