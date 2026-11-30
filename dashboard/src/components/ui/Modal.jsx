@@ -5,6 +5,11 @@ import { X } from '../../lib/icons';
 const Modal = forwardRef(
   ({ isOpen, onClose, className = '', children, ...props }, ref) => {
     const dialogRef = useRef(null);
+    // The latest onClose, read when Escape is pressed. Most callers pass a new
+    // function each render; with it in the effect below, every keystroke in a
+    // field re-ran the effect and sent focus back to the first field.
+    const onCloseRef = useRef(onClose);
+    useEffect(() => { onCloseRef.current = onClose; });
 
     useEffect(() => {
       if (!isOpen) return undefined;
@@ -21,7 +26,7 @@ const Modal = forwardRef(
         if (open[open.length - 1] !== dialog) return;
         if (event.key === 'Escape') {
           event.preventDefault();
-          onClose?.();
+          onCloseRef.current?.();
           return;
         }
         if (event.key !== 'Tab') return;
@@ -43,7 +48,7 @@ const Modal = forwardRef(
         document.removeEventListener('keydown', onKeyDown);
         previousFocus?.focus?.();
       };
-    }, [isOpen, onClose]);
+    }, [isOpen]);
 
     if (!isOpen) return null;
 
