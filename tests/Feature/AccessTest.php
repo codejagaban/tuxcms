@@ -109,6 +109,21 @@ class AccessTest extends TestCase
         $this->assertSame('admin', Access::roleOf($owner->fresh()));
     }
 
+    public function test_the_site_people_do_not_see_the_overall_admin_or_its_email(): void
+    {
+        config(['tuxcms.owner_email' => 'owner@example.com']);
+        $owner = User::factory()->role('admin')->create(['email' => 'Owner@Example.com']);
+        $admin = $this->as('admin');
+
+        $listed = $this->getJson('/api/v1/users')->assertOk()->json('data');
+        $this->assertSame([$admin->id], array_column($listed, 'id'));
+        $this->assertStringNotContainsStringIgnoringCase('owner@example.com', json_encode($listed));
+
+        // The overall admin still sees everyone, themself included.
+        Sanctum::actingAs($owner);
+        $this->assertEqualsCanonicalizing([$owner->id, $admin->id], array_column($this->getJson('/api/v1/users')->json('data'), 'id'));
+    }
+
     public function test_the_overall_admin_passes_every_check_whatever_its_role(): void
     {
         config(['tuxcms.owner_email' => 'owner@example.com']);

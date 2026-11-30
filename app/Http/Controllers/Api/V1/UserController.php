@@ -28,9 +28,18 @@ use Laravel\Sanctum\PersonalAccessToken;
  */
 class UserController extends Controller
 {
-    public function index(): JsonResponse
+    /**
+     * Everyone who signs in. The overall admin's account is left out for the
+     * site's own people: it belongs to whoever runs the install, and its email
+     * is theirs to keep private. The overall admin themself, and the control
+     * panel (signed in as nobody), see it.
+     */
+    public function index(Request $request): JsonResponse
     {
-        $users = User::with('roles')->orderBy('name')->get();
+        $viewer = $request->user();
+        $users = User::with('roles')->orderBy('name')->get()
+            ->reject(fn (User $user) => $viewer !== null && Access::isOwner($user) && ! Access::isOwner($viewer))
+            ->values();
 
         return response()->json([
             'data' => UserResource::collection($users),
