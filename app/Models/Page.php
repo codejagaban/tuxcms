@@ -7,7 +7,9 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Spatie\MediaLibrary\HasMedia;
+use App\Services\Media\ResponsiveImages;
 use Spatie\MediaLibrary\InteractsWithMedia;
+use Spatie\MediaLibrary\MediaCollections\Models\Media;
 use Spatie\Sluggable\HasSlug;
 use Spatie\Sluggable\SlugOptions;
 
@@ -177,5 +179,11 @@ class Page extends Model implements HasMedia
         }
 
         return $chain;
+    }
+
+    /** Smaller WebP copies of each photo; see ResponsiveImages. */
+    public function registerMediaConversions(?Media $media = null): void
+    {
+        ResponsiveImages::register($this, $media);
     }
 }

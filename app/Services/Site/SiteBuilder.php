@@ -6,6 +6,7 @@ use App\Models\JobPost;
 use App\Models\Page;
 use App\Models\Post;
 use App\Models\Seo;
+use App\Services\Media\ResponsiveImages;
 use App\Services\Seo\FeedGenerator;
 use App\Services\Seo\LlmsTxtGenerator;
 use App\Services\Seo\RobotsGenerator;
@@ -48,6 +49,7 @@ class SiteBuilder
         private LlmsTxtGenerator $llms,
         private FeedGenerator $feed,
         private SchemaGenerator $schema,
+        private ResponsiveImages $images,
     ) {}
 
     /** @return array{pages: int, files: int, pruned: int, output: string} */
@@ -441,6 +443,11 @@ class SiteBuilder
 
     private function write(string $root, string $relative, string $contents): string
     {
+        // Built pages only: the editor's previews keep plain images it can swap.
+        if (str_ends_with($relative, '.html')) {
+            $contents = $this->images->apply($contents);
+        }
+
         $path = $root.'/'.$relative;
         File::ensureDirectoryExists(dirname($path));
         File::put($path, $contents);

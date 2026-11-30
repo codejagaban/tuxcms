@@ -5,7 +5,9 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Spatie\MediaLibrary\HasMedia;
+use App\Services\Media\ResponsiveImages;
 use Spatie\MediaLibrary\InteractsWithMedia;
+use Spatie\MediaLibrary\MediaCollections\Models\Media;
 
 class PageSection extends Model implements HasMedia
 {
@@ -77,5 +79,11 @@ class PageSection extends Model implements HasMedia
     {
         $this->addMediaCollection('section_images');
         $this->addMediaCollection('section_background')->singleFile();
+    }
+
+    /** Smaller WebP copies of each photo; see ResponsiveImages. */
+    public function registerMediaConversions(?Media $media = null): void
+    {
+        ResponsiveImages::register($this, $media);
     }
 }
