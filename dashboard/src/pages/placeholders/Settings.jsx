@@ -15,6 +15,9 @@ const Settings = () => {
   const [enquiryKinds, setEnquiryKinds] = useState([]);
   // Settings the site's theme declares in its theme.json, in groups.
   const [themeGroups, setThemeGroups] = useState([]);
+  // A theme can keep the email off the website for good; then there is no
+  // switch to show it.
+  const [emailAlwaysHidden, setEmailAlwaysHidden] = useState(false);
   const [settings, setSettings] = useState({
     site_name: '',
     site_description: '',
@@ -77,6 +80,7 @@ const Settings = () => {
       setEnquiryKinds(kinds);
       const groups = themeResponse.data.data || [];
       setThemeGroups(groups);
+      setEmailAlwaysHidden(Boolean(themeResponse.data.email_always_hidden));
       const themeKeys = groups.flatMap((group) => group.fields.map((field) => field.key));
 
       setDirectories(directoryKeys(data));
@@ -263,8 +267,10 @@ const Settings = () => {
         title="Contact Details"
         description="Shown in the site footer and in structured data"
         fields={[
-          { key: 'contact_email', label: 'Contact Email', placeholder: 'contact@example.com', type: 'email' },
-          { key: 'hide_contact_email', label: 'Hide contact email on the website', placeholder: 'Type 1 to hide it, leave blank to show it' },
+          emailAlwaysHidden
+            ? { key: 'contact_email', label: 'Contact Email', placeholder: 'contact@example.com', type: 'email', help: 'Never shown on the website, to keep it from spammers. Website forms still reach it.' }
+            : { key: 'contact_email', label: 'Contact Email', placeholder: 'contact@example.com', type: 'email' },
+          ...(emailAlwaysHidden ? [] : [{ key: 'hide_contact_email', label: 'Hide contact email on the website', placeholder: 'Type 1 to hide it, leave blank to show it' }]),
           { key: 'enquiry_email', label: 'Send website enquiries to', placeholder: 'Defaults to the contact email', type: 'email' },
           ...enquiryKinds.map((kind) => ({ key: kind.setting, label: `${kind.plural} go to`, placeholder: 'Defaults to the enquiries address', type: 'email' })),
           { key: 'contact_phone', label: 'Contact Phone', placeholder: '+44 20 7946 0000' },
@@ -281,7 +287,7 @@ const Settings = () => {
         ]}
         settings={settings}
         onChange={handleInputChange}
-        onSave={() => saveGroup('Contact', ['contact_email', 'hide_contact_email', 'enquiry_email', ...enquiryKinds.map((kind) => kind.setting), 'contact_phone', 'contact_phone_2', 'contact_address', 'company_number', 'whatsapp_number', 'whatsapp_message'])}
+        onSave={() => saveGroup('Contact', ['contact_email', ...(emailAlwaysHidden ? [] : ['hide_contact_email']), 'enquiry_email', ...enquiryKinds.map((kind) => kind.setting), 'contact_phone', 'contact_phone_2', 'contact_address', 'company_number', 'whatsapp_number', 'whatsapp_message'])}
         isSaving={savingGroups.Contact}
       />
 

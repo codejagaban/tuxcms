@@ -7,6 +7,7 @@ use App\Http\Requests\UpdateSettingRequest;
 use App\Http\Resources\SettingResource;
 use App\Models\Setting;
 use App\Support\PublishState;
+use App\Support\Site;
 use App\Support\ThemeSettings;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -98,11 +99,12 @@ class SettingController extends Controller
 
     /**
      * The settings the site's themes declare in their theme.json, in groups,
-     * for the Settings screen to offer beside its own.
+     * for the Settings screen to offer beside its own, and whether a theme
+     * keeps the email off the site for good, so the screen offers no switch.
      */
     public function themeSettings(): JsonResponse
     {
-        return response()->json(['data' => ThemeSettings::groups()]);
+        return response()->json(['data' => ThemeSettings::groups(), 'email_always_hidden' => Site::emailAlwaysHidden()]);
     }
 
     public function destroy($key): JsonResponse
