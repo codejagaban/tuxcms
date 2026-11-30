@@ -510,6 +510,7 @@ export default function PageEditor() {
           updatePreviewField(target.sectionUid, target.field, url);
           if (target.altField) updatePreviewField(target.sectionUid, target.altField, alt);
           if (imageEdit.element) {
+            imageEdit.element.removeAttribute('srcset');
             imageEdit.element.src = url;
             imageEdit.element.alt = alt;
           }
