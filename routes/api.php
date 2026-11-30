@@ -25,8 +25,11 @@ Route::prefix('v1')->group(function () {
 
     // ── Auth ───────────────────────────────────────────────
     // No public registration — accounts are made with `artisan user:create`.
+    // Each account allows five failed tries a minute from one connection
+    // (AuthController); this wider limit stops one connection guessing
+    // across many accounts.
     Route::post('auth/login', [AuthController::class, 'login'])
-        ->middleware('throttle:5,1');
+        ->middleware('throttle:20,1');
     // The one-time code the control panel hands the overall admin.
     Route::post('auth/enter', [FleetController::class, 'enter'])
         ->middleware('throttle:10,1');
