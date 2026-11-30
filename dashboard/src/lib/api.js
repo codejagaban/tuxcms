@@ -42,11 +42,12 @@ api.interceptors.request.use(
   (error) => Promise.reject(error)
 );
 
-// Bounce to login on 401.
+// Bounce to login on 401, except for a sign-in that failed: that stays on the
+// form, so the person sees why and can try again without retyping.
 api.interceptors.response.use(
   (response) => response,
   (error) => {
-    if (error.response?.status === 401) {
+    if (error.response?.status === 401 && !String(error.config?.url || '').endsWith('/auth/login')) {
       localStorage.removeItem('auth_token');
       localStorage.removeItem('user');
       window.location.href = `${DASHBOARD_BASE_URL}/login`;
