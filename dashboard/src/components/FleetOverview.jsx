@@ -29,13 +29,14 @@ const condition = (site) => {
   return { word: 'Online', tone: 'text-[var(--color-success-ink)]' };
 };
 
-const STALE_MS = 5 * 60 * 1000;
+// Like Deployments: opening the page asks the sites again only after a day.
+const STALE_MS = 24 * 60 * 60 * 1000;
 
 /**
  * For the control panel's overall admin: everything they run at a glance.
  * Every website (this panel included) with its state and figures, and
  * everyone who signs in to any of them. Figures come from each site's last
- * check; old ones are fetched afresh as the page opens.
+ * check; ones over a day old are fetched afresh as the page opens.
  */
 export default function FleetOverview({ firstName }) {
   const [data, setData] = useState(null);
