@@ -204,6 +204,29 @@ class ThemeManifest
         return $checked;
     }
 
+    /**
+     * Whether the theme keeps the site's email address off the public site
+     * for good, declared as "hide_contact_email": true in its theme.json. The
+     * Settings screen then offers no switch to show it.
+     */
+    public static function hidesContactEmail(?string $theme): bool
+    {
+        if ($theme === null || $theme === '' || ! ($path = self::path($theme))) {
+            return false;
+        }
+
+        $key = 'hide_contact_email|'.$path.'|'.filesize($path).'|'.filemtime($path);
+
+        return self::$cache[$key] ??= (function () use ($theme, $path) {
+            $value = json_decode((string) file_get_contents($path), true)['hide_contact_email'] ?? false;
+            if (! is_bool($value)) {
+                throw InvalidThemeManifest::for($theme, null, '"hide_contact_email" must be true or false.');
+            }
+
+            return $value;
+        })();
+    }
+
     /** The theme's theme.json, looked for in every view location so a test can add a theme of its own. */
     public static function path(string $theme): ?string
     {

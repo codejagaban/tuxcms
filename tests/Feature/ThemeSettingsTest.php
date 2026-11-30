@@ -33,6 +33,39 @@ class ThemeSettingsTest extends TestCase
         $this->assertSame('Shown above the menu.', $groups[0]['fields'][0]['help']);
     }
 
+    /** A theme of its own in a throwaway view folder, with the given theme.json. */
+    private function themeWithManifest(string $name, array $manifest): void
+    {
+        $root = storage_path('framework/testing/views-'.uniqid());
+        \Illuminate\Support\Facades\File::ensureDirectoryExists("{$root}/site/themes/{$name}");
+        file_put_contents("{$root}/site/themes/{$name}/theme.json", json_encode($manifest));
+        $this->beforeApplicationDestroyed(fn () => \Illuminate\Support\Facades\File::deleteDirectory($root));
+        View::addLocation($root);
+        config(['site.theme' => $name]);
+    }
+
+    public function test_a_theme_can_keep_the_email_off_the_site_with_no_switch_to_show_it(): void
+    {
+        Setting::set('contact_email', 'office@example.com', 'contact');
+        Setting::set('hide_contact_email', '', 'contact');
+
+        config(['site.theme' => 'schematest']);
+        $this->assertSame('office@example.com', \App\Support\Site::contact()['email'] ?? null);
+        $this->getJson('/api/v1/theme-settings')->assertJsonPath('email_always_hidden', false);
+
+        $this->themeWithManifest('quiettest', ['hide_contact_email' => true]);
+        $this->assertArrayNotHasKey('email', \App\Support\Site::contact());
+        $this->getJson('/api/v1/theme-settings')->assertOk()->assertJsonPath('email_always_hidden', true);
+    }
+
+    public function test_a_theme_that_hides_the_email_must_say_true_or_false(): void
+    {
+        $this->themeWithManifest('vaguetest', ['hide_contact_email' => 'yes']);
+
+        $this->expectException(InvalidThemeManifest::class);
+        ThemeManifest::hidesContactEmail('vaguetest');
+    }
+
     public function test_a_setting_the_core_already_shows_is_left_to_the_core(): void
     {
         config(['site.theme' => 'schematest']);

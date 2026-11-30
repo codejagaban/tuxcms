@@ -246,16 +246,34 @@ class Site
         return $links;
     }
 
+    /**
+     * Whether the contact email stays off the public site (pages, structured
+     * data and llms.txt) so address harvesters find nothing, while forms
+     * still deliver to it: by the setting, or for good where a theme the
+     * site uses says so.
+     */
+    public static function emailHidden(): bool
+    {
+        return (bool) Setting::getString('hide_contact_email') || self::emailAlwaysHidden();
+    }
+
+    /** Whether a theme the site uses keeps the email off for good, with no switch to show it. */
+    public static function emailAlwaysHidden(): bool
+    {
+        foreach (self::themesInUse() as $theme) {
+            if (ThemeManifest::hidesContactEmail($theme)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     /** Contact details used by the footer and Organization schema. */
     public static function contact(): array
     {
-        // The contact email can be kept off the public site (pages, structured
-        // data and llms.txt) so address harvesters find nothing, while forms
-        // still deliver to it.
-        $hideEmail = (bool) Setting::getString('hide_contact_email');
-
         return array_filter([
-            'email' => $hideEmail ? null : Setting::getString('contact_email'),
+            'email' => self::emailHidden() ? null : Setting::getString('contact_email'),
             'phone' => Setting::getString('contact_phone'),
             'address' => Setting::getString('contact_address'),
         ]);
