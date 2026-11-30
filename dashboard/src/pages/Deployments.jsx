@@ -42,8 +42,9 @@ const condition = (site) => {
   return { word: 'Online', tone: 'text-[var(--color-success-ink)]' };
 };
 
-// How old a site's stored details may get before the screen asks again.
-const STALE_MS = 5 * 60 * 1000;
+// How old a site's stored details may get before opening the screen asks again;
+// sooner than that, only Check all or Check asks.
+const STALE_MS = 24 * 60 * 60 * 1000;
 // How often to ask while an update is on its way.
 const FOLLOW_MS = 15 * 1000;
 
@@ -162,7 +163,7 @@ export default function Deployments() {
     }
   }, []);
 
-  // Details older than a few minutes are fetched afresh once the list is in.
+  // Details older than a day are fetched afresh once the list is in.
   useEffect(() => {
     if (loading || refreshedOnLoad.current || sites.length === 0) return;
     refreshedOnLoad.current = true;
