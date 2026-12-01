@@ -196,7 +196,7 @@ export default function Enquiries() {
             {selected.length > 0 ? (
               <span className="flex flex-wrap items-center gap-3">
                 <span className="font-medium text-[var(--color-ink)]">{selected.length} selected</span>
-                <Button variant="danger" size="sm" isLoading={deleting === 'selected'} onClick={removeSelected}>
+                <Button variant="dangerGhost" size="sm" isLoading={deleting === 'selected'} onClick={removeSelected}>
                   Delete selected
                 </Button>
                 <Button variant="icon" size="sm" onClick={() => setSelected([])}>Clear</Button>
