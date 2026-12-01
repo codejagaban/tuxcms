@@ -30,6 +30,12 @@ ErrorDocument 404 /404.html
     RewriteCond %{HTTP_HOST} ^www\.(.+)$ [NC]
     RewriteRule ^ https://%1%{REQUEST_URI}%{ENV:TUX_SLASH} [L,R=301]
 
+    # /about/index.html is the same page as /about/, so it redirects there
+    # instead of standing as a second copy. THE_REQUEST is what the visitor
+    # asked for, so the server's own DirectoryIndex lookup never loops here.
+    RewriteCond %{THE_REQUEST} \s/+((?:[^\s?]*/)?)index\.html[\s?] [NC]
+    RewriteRule ^ /%1 [L,R=301]
+
     # Handle Authorization Header
     RewriteCond %{HTTP:Authorization} .
     RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
