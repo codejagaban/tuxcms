@@ -1,5 +1,6 @@
 <?php
 
+use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Schedule;
 
 /*
@@ -8,14 +9,22 @@ use Illuminate\Support\Facades\Schedule;
  *
  * Requires one cron entry on the server:
  *   * * * * * cd /path/to/tuxcms && php artisan schedule:run >> /dev/null 2>&1
+ *
+ * Each job runs inside the scheduler's own process (Schedule::call), not as
+ * a command of its own (Schedule::command): that starts a new process with
+ * proc_open, which some shared hosts (Hostinger) switch off, and there the
+ * scheduler marks the job done without running it.
  */
 
 // Spam the filter has held is cleared after 30 days so it does not pile up.
-Schedule::command('spam:prune')->dailyAt('03:10');
+Schedule::call(fn () => Artisan::call('spam:prune'))
+    ->name('spam:prune')
+    ->dailyAt('03:10');
 
 // An update the control panel asked for starts at once in the background
 // (App\Services\Fleet\Updater::start). This picks up one that could not
 // start, whenever the scheduler next runs; once a day is enough for the cron.
-Schedule::command('tuxcms:update --queued')
+Schedule::call(fn () => Artisan::call('tuxcms:update', ['--queued' => true]))
+    ->name('tuxcms:update --queued')
     ->everyMinute()
     ->withoutOverlapping(60);

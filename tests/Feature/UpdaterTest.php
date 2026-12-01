@@ -132,6 +132,21 @@ class UpdaterTest extends TestCase
         Process::assertNothingRan();
     }
 
+    public function test_the_scheduler_carries_out_a_queued_update_without_starting_a_process(): void
+    {
+        // As on Hostinger, where a job started as a process of its own was
+        // marked done without running.
+        $this->release('old11111');
+        app(Updater::class)->request();
+        Process::fake();
+
+        $this->artisan('schedule:run')->assertSuccessful();
+
+        $this->assertFalse(app(Updater::class)->requested());
+        $this->assertSame('current', app(Updater::class)->state()['status']);
+        Process::assertNothingRan();
+    }
+
     public function test_the_panel_starts_an_update_on_a_site_at_once(): void
     {
         Process::fake();
