@@ -151,6 +151,8 @@ export const jobApplicationAPI = {
   list: (params = {}) => api.get('/job-applications', { params }),
   downloadCV: (id) => api.get(`/job-applications/${id}/cv`, { responseType: 'blob' }),
   release: (id) => api.post(`/job-applications/${id}/release`),
+  remove: (id) => api.delete(`/job-applications/${id}`),
+  removeHeld: () => api.delete('/job-applications/held'),
 };
 
 export const enquiryAPI = {
@@ -158,6 +160,8 @@ export const enquiryAPI = {
   // The kinds of message this site's forms send, as its theme declares them.
   kinds: () => api.get('/enquiry-kinds'),
   release: (id) => api.post(`/enquiries/${id}/release`),
+  remove: (id) => api.delete(`/enquiries/${id}`),
+  removeHeld: () => api.delete('/enquiries/held'),
 };
 
 // Media endpoints

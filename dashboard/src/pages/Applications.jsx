@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { DownloadSimple, EnvelopeSimple, FileText } from '../lib/icons';
 import toast from 'react-hot-toast';
 import { apiErrorMessage, jobApplicationAPI } from '../lib/api';
+import { useConfirm } from '../lib/confirm';
 import Badge from '../components/ui/Badge';
 import Button from '../components/ui/Button';
 import { Card } from '../components/ui/Card';
@@ -17,6 +18,8 @@ export default function Applications() {
   const [meta, setMeta] = useState({ current_page: 1, last_page: 1, total: 0 });
   const [loading, setLoading] = useState(true);
   const [releasing, setReleasing] = useState(null);
+  const [deleting, setDeleting] = useState(null);
+  const confirm = useConfirm();
   const [downloading, setDownloading] = useState(null);
   const [held, setHeld] = useState(() => new URLSearchParams(window.location.search).has('held'));
 
@@ -73,6 +76,52 @@ export default function Applications() {
     }
   };
 
+  // Gone for good, now: spam that was held, or one the filter let through.
+  const remove = async (application) => {
+    if (!(await confirm({
+      title: 'Delete this application?',
+      message: `From ${application.name}. It cannot be brought back.`,
+      confirmLabel: 'Delete',
+      danger: true,
+    }))) return;
+    setDeleting(application.id);
+    try {
+      await jobApplicationAPI.remove(application.id);
+      setApplications((items) => items.filter((item) => item.id !== application.id));
+      setMeta((current) => ({
+        ...current,
+        total: Math.max((current.total || 1) - 1, 0),
+        held: application.delivery_status === 'spam' ? Math.max((current.held || 1) - 1, 0) : current.held,
+      }));
+      toast.success('Deleted.');
+    } catch (error) {
+      toast.error(apiErrorMessage(error, 'Could not delete this application'));
+    } finally {
+      setDeleting(null);
+    }
+  };
+
+  // Everything the spam filter is holding, without waiting the 30 days.
+  const removeHeld = async () => {
+    const count = meta.held || 0;
+    if (!(await confirm({
+      title: `Delete ${count} held ${count === 1 ? 'application' : 'applications'}?`,
+      message: 'Everything the spam filter is holding goes now. It cannot be brought back.',
+      confirmLabel: 'Delete all',
+      danger: true,
+    }))) return;
+    setDeleting('held');
+    try {
+      const response = await jobApplicationAPI.removeHeld();
+      toast.success(response.data.message);
+      await load();
+    } catch (error) {
+      toast.error(apiErrorMessage(error, 'Could not delete the held applications'));
+    } finally {
+      setDeleting(null);
+    }
+  };
+
   return (
     <div className="space-y-6">
       <div>
@@ -106,8 +155,13 @@ export default function Applications() {
         </Card>
       ) : (
         <Card>
-          <div className="border-b border-[var(--color-rule-2)] px-6 py-4 text-sm text-[var(--color-muted)]">
-            {meta.total} {meta.total === 1 ? 'application' : 'applications'} received
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--color-rule-2)] px-6 py-4 text-sm text-[var(--color-muted)]">
+            <span>{meta.total} {meta.total === 1 ? 'application' : 'applications'} {held ? 'held as spam' : 'received'}</span>
+            {held && meta.held > 0 && (
+              <Button variant="dangerGhost" size="sm" isLoading={deleting === 'held'} onClick={removeHeld}>
+                Delete all held
+              </Button>
+            )}
           </div>
           <Table>
             <TableHeader><TableRow>
@@ -144,13 +198,24 @@ export default function Applications() {
                     </p>
                   )}
                   {application.delivery_status === 'spam' && (
-                    <p className="mt-1 max-w-48 text-xs leading-4 text-[var(--color-muted)]">Deleted automatically after 30 days.</p>
+                    <p className="mt-1 max-w-48 text-xs leading-4 text-[var(--color-muted)]">Deleted on its own after 30 days.</p>
                   )}
                   {application.delivery_status === 'spam' && (
                     <Button className="mt-2" variant="secondary" size="sm" isLoading={releasing === application.id} onClick={() => release(application)}>
                       Not spam, send it
                     </Button>
                   )}
+                  <div className="mt-2">
+                    <Button
+                      variant="dangerGhost"
+                      size="sm"
+                      aria-label={`Delete the application from ${application.name}`}
+                      isLoading={deleting === application.id}
+                      onClick={() => remove(application)}
+                    >
+                      Delete
+                    </Button>
+                  </div>
                 </TableCell>
                 <TableCell className="min-w-44 align-top text-right">
                   <Button variant="ghost" size="sm" isLoading={downloading === application.id} onClick={() => download(application)}>

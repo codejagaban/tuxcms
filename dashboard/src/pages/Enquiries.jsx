@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { ChatText } from '../lib/icons';
 import toast from 'react-hot-toast';
 import { apiErrorMessage, enquiryAPI } from '../lib/api';
+import { useConfirm } from '../lib/confirm';
 import Badge from '../components/ui/Badge';
 import Button from '../components/ui/Button';
 import { Card } from '../components/ui/Card';
@@ -27,6 +28,8 @@ export default function Enquiries() {
   const [meta, setMeta] = useState({ current_page: 1, last_page: 1, total: 0 });
   const [loading, setLoading] = useState(true);
   const [releasing, setReleasing] = useState(null);
+  const [deleting, setDeleting] = useState(null);
+  const confirm = useConfirm();
   const [type, setType] = useState(() => (new URLSearchParams(window.location.search).has('held') ? 'held' : ''));
 
   const load = useCallback(async (page = 1) => {
@@ -63,6 +66,52 @@ export default function Enquiries() {
     }
   };
 
+  // Gone for good, now: spam that was held, or one the filter let through.
+  const remove = async (enquiry) => {
+    if (!(await confirm({
+      title: 'Delete this enquiry?',
+      message: `From ${enquiry.name}. It cannot be brought back.`,
+      confirmLabel: 'Delete',
+      danger: true,
+    }))) return;
+    setDeleting(enquiry.id);
+    try {
+      await enquiryAPI.remove(enquiry.id);
+      setEnquiries((items) => items.filter((item) => item.id !== enquiry.id));
+      setMeta((current) => ({
+        ...current,
+        total: Math.max((current.total || 1) - 1, 0),
+        held: enquiry.delivery_status === 'spam' ? Math.max((current.held || 1) - 1, 0) : current.held,
+      }));
+      toast.success('Deleted.');
+    } catch (error) {
+      toast.error(apiErrorMessage(error, 'Could not delete this enquiry'));
+    } finally {
+      setDeleting(null);
+    }
+  };
+
+  // Everything the spam filter is holding, without waiting the 30 days.
+  const removeHeld = async () => {
+    const count = meta.held || 0;
+    if (!(await confirm({
+      title: `Delete ${count} held ${count === 1 ? 'enquiry' : 'enquiries'}?`,
+      message: 'Everything the spam filter is holding goes now. It cannot be brought back.',
+      confirmLabel: 'Delete all',
+      danger: true,
+    }))) return;
+    setDeleting('held');
+    try {
+      const response = await enquiryAPI.removeHeld();
+      toast.success(response.data.message);
+      await load();
+    } catch (error) {
+      toast.error(apiErrorMessage(error, 'Could not delete the held enquiries'));
+    } finally {
+      setDeleting(null);
+    }
+  };
+
   return (
     <div className="space-y-6">
       <div>
@@ -96,8 +145,13 @@ export default function Enquiries() {
         </Card>
       ) : (
         <Card>
-          <div className="border-b border-[var(--color-rule-2)] px-6 py-4 text-sm text-[var(--color-muted)]">
-            {meta.total} {meta.total === 1 ? 'enquiry' : 'enquiries'} received
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--color-rule-2)] px-6 py-4 text-sm text-[var(--color-muted)]">
+            <span>{meta.total} {meta.total === 1 ? 'enquiry' : 'enquiries'} {type === 'held' ? 'held as spam' : 'received'}</span>
+            {type === 'held' && meta.held > 0 && (
+              <Button variant="dangerGhost" size="sm" isLoading={deleting === 'held'} onClick={removeHeld}>
+                Delete all held
+              </Button>
+            )}
           </div>
           <Table>
             <TableHeader><TableRow>
@@ -142,13 +196,24 @@ export default function Enquiries() {
                     </p>
                   )}
                   {enquiry.delivery_status === 'spam' && (
-                    <p className="mt-1 max-w-48 text-xs leading-4 text-[var(--color-muted)]">Deleted automatically after 30 days.</p>
+                    <p className="mt-1 max-w-48 text-xs leading-4 text-[var(--color-muted)]">Deleted on its own after 30 days.</p>
                   )}
                   {enquiry.delivery_status === 'spam' && (
                     <Button className="mt-2" variant="secondary" size="sm" isLoading={releasing === enquiry.id} onClick={() => release(enquiry)}>
                       Not spam, send it
                     </Button>
                   )}
+                  <div className="mt-2">
+                    <Button
+                      variant="dangerGhost"
+                      size="sm"
+                      aria-label={`Delete the enquiry from ${enquiry.name}`}
+                      isLoading={deleting === enquiry.id}
+                      onClick={() => remove(enquiry)}
+                    >
+                      Delete
+                    </Button>
+                  </div>
                 </TableCell>
               </TableRow>
             ))}</TableBody>
