@@ -153,6 +153,7 @@ export const jobApplicationAPI = {
   release: (id) => api.post(`/job-applications/${id}/release`),
   remove: (id) => api.delete(`/job-applications/${id}`),
   removeHeld: () => api.delete('/job-applications/held'),
+  removeMany: (ids) => api.post('/job-applications/delete', { ids }),
 };
 
 export const enquiryAPI = {
@@ -162,6 +163,7 @@ export const enquiryAPI = {
   release: (id) => api.post(`/enquiries/${id}/release`),
   remove: (id) => api.delete(`/enquiries/${id}`),
   removeHeld: () => api.delete('/enquiries/held'),
+  removeMany: (ids) => api.post('/enquiries/delete', { ids }),
 };
 
 // Media endpoints

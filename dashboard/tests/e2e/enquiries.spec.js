@@ -24,6 +24,11 @@ test.beforeEach(async ({ page }) => {
       stored = stored.filter((item) => item.delivery_status !== 'spam');
       return route.fulfill({ json: { deleted, message: `Deleted ${deleted} held enquiries.` } });
     }
+    if (path.endsWith('/enquiries/delete') && request.method() === 'POST') {
+      const { ids } = request.postDataJSON();
+      stored = stored.filter((item) => !ids.includes(item.id));
+      return route.fulfill({ json: { deleted: ids.length, message: `Deleted ${ids.length} enquiries.` } });
+    }
     const one = path.match(/\/enquiries\/(\d+)$/);
     if (one && request.method() === 'DELETE') {
       stored = stored.filter((item) => item.id !== Number(one[1]));
@@ -63,4 +68,37 @@ test('everything held as spam can be deleted at once', async ({ page }) => {
   await expect(page.getByText('Nothing here yet')).toBeVisible();
   await page.getByRole('button', { name: 'All', exact: true }).click();
   await expect(page.getByText('Real Person')).toBeVisible();
+});
+
+test('several ticked messages can be deleted together', async ({ page }) => {
+  await page.goto('/dashboard/enquiries');
+  await expect(page.getByText('Real Person')).toBeVisible();
+
+  await page.getByRole('checkbox', { name: 'Select the enquiry from Bot One' }).check();
+  await page.getByRole('checkbox', { name: 'Select the enquiry from Bot Two' }).check();
+  await expect(page.getByText('2 selected')).toBeVisible();
+
+  await page.getByRole('button', { name: 'Delete selected' }).click();
+  await expect(page.getByRole('dialog')).toContainText('Delete 2 enquiries?');
+  await page.getByRole('dialog').getByRole('button', { name: 'Delete' }).click();
+
+  await expect(page.getByText('Bot One')).toHaveCount(0);
+  await expect(page.getByText('Bot Two')).toHaveCount(0);
+  await expect(page.getByText('Real Person')).toBeVisible();
+  await expect(page.getByText('1 enquiry received')).toBeVisible();
+});
+
+test('every message on the page can be ticked at once, and cleared', async ({ page }) => {
+  await page.goto('/dashboard/enquiries');
+  const all = page.getByRole('checkbox', { name: 'Select every enquiry on this page' });
+
+  await all.check();
+  await expect(page.getByText('3 selected')).toBeVisible();
+  await page.getByRole('checkbox', { name: 'Select the enquiry from Real Person' }).uncheck();
+  await expect(page.getByText('2 selected')).toBeVisible();
+  expect(await all.evaluate((box) => box.indeterminate)).toBe(true);
+
+  await page.getByRole('button', { name: 'Clear' }).click();
+  await expect(page.getByText('3 enquiries received')).toBeVisible();
+  await expect(all).not.toBeChecked();
 });

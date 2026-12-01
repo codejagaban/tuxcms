@@ -20,6 +20,8 @@ export default function Applications() {
   const [releasing, setReleasing] = useState(null);
   const [deleting, setDeleting] = useState(null);
   const confirm = useConfirm();
+  // The messages ticked for deleting together, on this page.
+  const [selected, setSelected] = useState([]);
   const [downloading, setDownloading] = useState(null);
   const [held, setHeld] = useState(() => new URLSearchParams(window.location.search).has('held'));
 
@@ -28,6 +30,7 @@ export default function Applications() {
     try {
       const response = await jobApplicationAPI.list({ page, per_page: 15, ...(held ? { held: 1 } : {}) });
       setApplications(response.data.data || []);
+      setSelected([]);
       setMeta(response.data.meta || { current_page: 1, last_page: 1, total: 0 });
     } catch (error) {
       toast.error(apiErrorMessage(error, 'Could not load applications'));
@@ -122,6 +125,33 @@ export default function Applications() {
     }
   };
 
+  const toggle = (id) => setSelected((ids) => (ids.includes(id) ? ids.filter((other) => other !== id) : [...ids, id]));
+  const allTicked = applications.length > 0 && applications.every((item) => selected.includes(item.id));
+  const toggleAll = () => setSelected(allTicked ? [] : applications.map((item) => item.id));
+
+  // Delete every ticked message in one go.
+  const removeSelected = async () => {
+    const count = selected.length;
+    if (!(await confirm({
+      title: `Delete ${count} ${count === 1 ? 'application' : 'applications'}?`,
+      message: 'They cannot be brought back.',
+      confirmLabel: 'Delete',
+      danger: true,
+    }))) return;
+    setDeleting('selected');
+    try {
+      const response = await jobApplicationAPI.removeMany(selected);
+      toast.success(response.data.message);
+      // Step back a page when this one is now empty.
+      const emptied = count >= applications.length && meta.current_page > 1;
+      await load(emptied ? meta.current_page - 1 : meta.current_page);
+    } catch (error) {
+      toast.error(apiErrorMessage(error, 'Could not delete those applications'));
+    } finally {
+      setDeleting(null);
+    }
+  };
+
   return (
     <div className="space-y-6">
       <div>
@@ -156,8 +186,18 @@ export default function Applications() {
       ) : (
         <Card>
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--color-rule-2)] px-6 py-4 text-sm text-[var(--color-muted)]">
-            <span>{meta.total} {meta.total === 1 ? 'application' : 'applications'} {held ? 'held as spam' : 'received'}</span>
-            {held && meta.held > 0 && (
+            {selected.length > 0 ? (
+              <span className="flex flex-wrap items-center gap-3">
+                <span className="font-medium text-[var(--color-ink)]">{selected.length} selected</span>
+                <Button variant="danger" size="sm" isLoading={deleting === 'selected'} onClick={removeSelected}>
+                  Delete selected
+                </Button>
+                <Button variant="icon" size="sm" onClick={() => setSelected([])}>Clear</Button>
+              </span>
+            ) : (
+              <span>{meta.total} {meta.total === 1 ? 'application' : 'applications'} {held ? 'held as spam' : 'received'}</span>
+            )}
+            {selected.length === 0 && held && meta.held > 0 && (
               <Button variant="dangerGhost" size="sm" isLoading={deleting === 'held'} onClick={removeHeld}>
                 Delete all held
               </Button>
@@ -165,6 +205,16 @@ export default function Applications() {
           </div>
           <Table>
             <TableHeader><TableRow>
+              <TableHeadCell className="w-10 pr-0">
+                <input
+                  type="checkbox"
+                  aria-label="Select every application on this page"
+                  className="h-4 w-4 accent-[var(--color-ink)]"
+                  checked={allTicked}
+                  ref={(box) => { if (box) box.indeterminate = selected.length > 0 && !allTicked; }}
+                  onChange={toggleAll}
+                />
+              </TableHeadCell>
               <TableHeadCell>Applicant</TableHeadCell>
               <TableHeadCell>Role</TableHeadCell>
               <TableHeadCell>Submitted</TableHeadCell>
@@ -172,7 +222,16 @@ export default function Applications() {
               <TableHeadCell className="text-right">CV</TableHeadCell>
             </TableRow></TableHeader>
             <TableBody>{applications.map((application) => (
-              <TableRow key={application.id}>
+              <TableRow key={application.id} className={selected.includes(application.id) ? 'bg-[var(--color-hover)]' : ''}>
+                <TableCell className="w-10 pr-0 align-top">
+                  <input
+                    type="checkbox"
+                    aria-label={`Select the application from ${application.name}`}
+                    className="mt-0.5 h-4 w-4 accent-[var(--color-ink)]"
+                    checked={selected.includes(application.id)}
+                    onChange={() => toggle(application.id)}
+                  />
+                </TableCell>
                 <TableCell className="min-w-64 align-top">
                   <div className="font-semibold text-[var(--color-ink)]">{application.name}</div>
                   <a className="mt-1 block text-xs text-[var(--color-muted)] hover:text-[var(--color-ink)]" href={`mailto:${application.email}`}>{application.email}</a>
