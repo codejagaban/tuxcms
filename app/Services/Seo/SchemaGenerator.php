@@ -124,12 +124,19 @@ class SchemaGenerator
     }
 
     /**
-     * "Street, Town, Postcode" becomes a PostalAddress. Anything that does not
-     * fit that shape is left as the plain text the editor typed.
+     * "Street, Town, Postcode" becomes a PostalAddress. A country typed at the
+     * end ("..., DE1 1DA, United Kingdom") is the site's own country, which
+     * the address already carries, so it is set aside rather than read as
+     * the postcode. Anything that does not fit that shape is left as the
+     * plain text the editor typed.
      */
     private function postalAddress(string $address): array|string
     {
         $parts = array_values(array_filter(array_map('trim', explode(',', $address))));
+
+        if (count($parts) > 3 && $this->isCountryName(end($parts))) {
+            array_pop($parts);
+        }
 
         if (count($parts) < 3) {
             return $address;
@@ -145,6 +152,26 @@ class SchemaGenerator
             'postalCode' => $postcode,
             'addressCountry' => Setting::getString('address_country'),
         ]);
+    }
+
+    /** Whether $text names the site's country ("United Kingdom", "UK", "GB"). */
+    private function isCountryName(string $text): bool
+    {
+        $code = strtoupper(Setting::getString('address_country') ?: '');
+        if ($code === '') {
+            return false;
+        }
+
+        $name = static fn (string $value) => strtolower(trim(str_replace('.', '', $value)));
+        $names = [$name($code)];
+        if (class_exists(\Locale::class)) {
+            $names[] = $name(\Locale::getDisplayRegion('-'.$code, 'en'));
+        }
+        if ($code === 'GB') {
+            array_push($names, 'uk', 'great britain', 'england', 'scotland', 'wales', 'northern ireland');
+        }
+
+        return in_array($name($text), $names, true);
     }
 
     /** A UK number typed with a leading 0 is given its +44 form. */
