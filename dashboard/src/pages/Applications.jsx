@@ -1,14 +1,14 @@
-import { Fragment, useCallback, useEffect, useState } from 'react';
-import { CaretDown, DownloadSimple, EnvelopeSimple, FileText } from '../lib/icons';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { DownloadSimple, EnvelopeSimple, FileText } from '../lib/icons';
 import toast from 'react-hot-toast';
 import { apiErrorMessage, jobApplicationAPI } from '../lib/api';
 import { useConfirm } from '../lib/confirm';
-import Badge from '../components/ui/Badge';
 import Button from '../components/ui/Button';
+import InboxList from '../components/inbox/InboxList';
+import InboxReader from '../components/inbox/InboxReader';
 import MessageText from '../components/inbox/MessageText';
 import { Card } from '../components/ui/Card';
 import { ListSkeleton } from '../components/ui/Skeleton';
-import { Pagination, Table, TableBody, TableCell, TableHeadCell, TableHeader, TableRow } from '../components/ui/Table';
 
 const dateTime = (value) => value
   ? new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(value))
@@ -23,8 +23,9 @@ export default function Applications() {
   const confirm = useConfirm();
   // The messages ticked for deleting together, on this page.
   const [selected, setSelected] = useState([]);
-  // The one application opened to read in full.
+  // The application open in the reading pane; the first one until another is picked.
   const [openId, setOpenId] = useState(null);
+  const reader = useRef(null);
   const [downloading, setDownloading] = useState(null);
   const [held, setHeld] = useState(() => new URLSearchParams(window.location.search).has('held'));
 
@@ -129,8 +130,6 @@ export default function Applications() {
   };
 
   const toggle = (id) => setSelected((ids) => (ids.includes(id) ? ids.filter((other) => other !== id) : [...ids, id]));
-  const allTicked = applications.length > 0 && applications.every((item) => selected.includes(item.id));
-  const toggleAll = () => setSelected(allTicked ? [] : applications.map((item) => item.id));
 
   // Delete every ticked message in one go.
   const removeSelected = async () => {
@@ -154,6 +153,13 @@ export default function Applications() {
       setDeleting(null);
     }
   };
+
+  // On a narrow screen the pane sits under the list, so bring it into view.
+  const open = (id) => {
+    setOpenId(id);
+    if (window.innerWidth < 1024) requestAnimationFrame(() => reader.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
+  };
+  const current = applications.find((item) => item.id === openId) || applications[0];
 
   return (
     <div className="space-y-6">
@@ -187,142 +193,79 @@ export default function Applications() {
           <p className="mt-2 text-sm text-[var(--color-muted)]">New submissions from the Careers page will appear here.</p>
         </Card>
       ) : (
-        <Card>
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--color-rule-2)] px-6 py-4 text-sm text-[var(--color-muted)]">
-            {selected.length > 0 ? (
-              <span className="flex flex-wrap items-center gap-3">
-                <span className="font-medium text-[var(--color-ink)]">{selected.length} selected</span>
-                <Button variant="dangerGhost" size="sm" isLoading={deleting === 'selected'} onClick={removeSelected}>
-                  Delete selected
-                </Button>
+        <div className="grid items-start gap-4 lg:grid-cols-[minmax(18rem,24rem)_minmax(0,1fr)]">
+          <InboxList
+            items={applications}
+            activeId={current?.id}
+            onOpen={open}
+            selected={selected}
+            onToggle={toggle}
+            onToggleAll={setSelected}
+            noun="application"
+            describe={(application) => ({
+              title: application.name,
+              preview: application.job?.title || 'Deleted role',
+              flag: application.delivery_status === 'spam' ? 'Held as spam' : application.delivery_status === 'failed' ? 'Needs attention' : null,
+            })}
+            summary={`${meta.total} ${meta.total === 1 ? 'application' : 'applications'}${held ? ' held' : ''}`}
+            actions={selected.length > 0 ? (
+              <>
+                <Button variant="dangerGhost" size="sm" isLoading={deleting === 'selected'} onClick={removeSelected}>Delete selected</Button>
                 <Button variant="icon" size="sm" onClick={() => setSelected([])}>Clear</Button>
-              </span>
-            ) : (
-              <span>{meta.total} {meta.total === 1 ? 'application' : 'applications'} {held ? 'held as spam' : 'received'}</span>
+              </>
+            ) : held && meta.held > 0 && (
+              <Button variant="dangerGhost" size="sm" isLoading={deleting === 'held'} onClick={removeHeld}>Delete all held</Button>
             )}
-            {selected.length === 0 && held && meta.held > 0 && (
-              <Button variant="dangerGhost" size="sm" isLoading={deleting === 'held'} onClick={removeHeld}>
-                Delete all held
-              </Button>
-            )}
-          </div>
-          <Table className="table-fixed">
-            <TableHeader><TableRow>
-              <TableHeadCell className="w-10 pr-0">
-                <input
-                  type="checkbox"
-                  aria-label="Select every application on this page"
-                  className="h-4 w-4 accent-[var(--color-ink)]"
-                  checked={allTicked}
-                  ref={(box) => { if (box) box.indeterminate = selected.length > 0 && !allTicked; }}
-                  onChange={toggleAll}
-                />
-              </TableHeadCell>
-              <TableHeadCell className="w-52">Applicant</TableHeadCell>
-              <TableHeadCell className="w-48">Role</TableHeadCell>
-              <TableHeadCell>Cover letter</TableHeadCell>
-              <TableHeadCell className="w-40">Submitted</TableHeadCell>
-              <TableHeadCell className="w-36">Email</TableHeadCell>
-              <TableHeadCell className="w-12"><span className="sr-only">Open</span></TableHeadCell>
-            </TableRow></TableHeader>
-            <TableBody>{applications.map((application) => {
-              const open = openId === application.id;
-              const ticked = selected.includes(application.id);
-              return (
-                <Fragment key={application.id}>
-                  <TableRow
-                    onClick={(event) => { if (!event.target.closest('a, button, input')) setOpenId(open ? null : application.id); }}
-                    className={`cursor-pointer ${open ? 'border-b-0' : ''} ${ticked ? 'bg-[var(--color-hover)]' : ''}`}
-                  >
-                    <TableCell className="w-10 pr-0">
-                      <input
-                        type="checkbox"
-                        aria-label={`Select the application from ${application.name}`}
-                        className="h-4 w-4 align-middle accent-[var(--color-ink)]"
-                        checked={ticked}
-                        onChange={() => toggle(application.id)}
-                      />
-                    </TableCell>
-                    <TableCell>
-                      <div className="truncate font-semibold text-[var(--color-ink)]">{application.name}</div>
-                      <div className="truncate text-xs text-[var(--color-muted)]">{application.email}</div>
-                    </TableCell>
-                    <TableCell className="truncate font-medium">{application.job?.title || 'Deleted role'}</TableCell>
-                    <TableCell>
-                      <p className="truncate text-[var(--color-muted)]">{open ? null : (application.cover_letter?.trim() || 'No cover letter')}</p>
-                    </TableCell>
-                    <TableCell className="whitespace-nowrap text-[13px]">{dateTime(application.created_at)}</TableCell>
-                    <TableCell>
-                      {application.delivery_status === 'spam' ? (
-                        <Badge variant="draft">Held as spam</Badge>
-                      ) : (
-                        <Badge variant={application.delivery_status === 'sent' ? 'published' : 'danger'}>
-                          {application.delivery_status === 'sent' ? 'Sent' : 'Needs attention'}
-                        </Badge>
-                      )}
-                    </TableCell>
-                    <TableCell className="pl-0 text-right">
-                      <button
-                        type="button"
-                        aria-expanded={open}
-                        aria-controls={`application-${application.id}`}
-                        aria-label={`${open ? 'Hide' : 'Show'} the application from ${application.name}`}
-                        onClick={() => setOpenId(open ? null : application.id)}
-                        className="inline-flex h-8 w-8 items-center justify-center rounded-full text-[var(--color-muted)] hover:bg-[var(--color-paper-3)] hover:text-[var(--color-ink)]"
-                      >
-                        <CaretDown className={`h-4 w-4 transition-transform duration-200 ${open ? 'rotate-180' : ''}`} weight="bold" />
-                      </button>
-                    </TableCell>
-                  </TableRow>
-                  {open && (
-                    <tr id={`application-${application.id}`} className={`border-b border-[var(--color-rule-2)] last:border-b-0 ${ticked ? 'bg-[var(--color-hover)]' : ''}`}>
-                      <td colSpan={7} className="px-4 pb-6 pl-14 pt-1">
-                        <div className="max-w-[68ch]">
-                          {application.phone && <p className="text-[13px] text-[var(--color-ink-2)]">{application.phone}</p>}
-                          {application.spam_reason && (
-                            <p className="mt-1 text-[13px] text-[var(--color-muted)]">
-                              {application.delivery_status === 'spam'
-                                ? `Held as spam: ${application.spam_reason}. Deleted on its own after 30 days.`
-                                : `Worth a check: ${application.spam_reason}.`}
-                            </p>
-                          )}
-                          <div className="mt-4">
-                            <MessageText text={application.cover_letter} empty="No cover letter." />
-                          </div>
-                          <div className="mt-6 flex flex-wrap items-center gap-2">
-                            <Button variant="secondary" size="sm" isLoading={downloading === application.id} onClick={() => download(application)}>
-                              {downloading !== application.id && <DownloadSimple className="h-4 w-4" weight="bold" />}
-                              {application.cv_name || 'Download CV'}
-                            </Button>
-                            {application.delivery_status === 'spam' ? (
-                              <Button variant="secondary" size="sm" isLoading={releasing === application.id} onClick={() => release(application)}>
-                                Not spam, send it
-                              </Button>
-                            ) : (
-                              <Button variant="secondary" size="sm" onClick={() => { window.location.href = `mailto:${application.email}`; }}>
-                                Reply by email
-                              </Button>
-                            )}
-                            <Button
-                              variant="dangerGhost"
-                              size="sm"
-                              aria-label={`Delete the application from ${application.name}`}
-                              isLoading={deleting === application.id}
-                              onClick={() => remove(application)}
-                            >
-                              Delete
-                            </Button>
-                          </div>
-                        </div>
-                      </td>
-                    </tr>
+            meta={meta}
+            onPage={load}
+          />
+          {current && (
+            <InboxReader
+              ref={reader}
+              title={current.name}
+              lines={[
+                <>
+                  <a className="hover:text-[var(--color-ink)]" href={`mailto:${current.email}`}>{current.email}</a>
+                  {current.phone && <span> · {current.phone}</span>}
+                </>,
+                `${current.job?.title || 'Deleted role'} · ${dateTime(current.created_at)}${current.delivery_status === 'failed' ? ' · Needs attention' : ''}`,
+              ]}
+              note={current.spam_reason && (current.delivery_status === 'spam'
+                ? `Held as spam: ${current.spam_reason}. Deleted on its own after 30 days.`
+                : `Worth a check: ${current.spam_reason}.`)}
+              actions={(
+                <>
+                  {current.delivery_status === 'spam' ? (
+                    <Button variant="secondary" size="sm" isLoading={releasing === current.id} onClick={() => release(current)}>
+                      Not spam, send it
+                    </Button>
+                  ) : (
+                    <Button variant="secondary" size="sm" onClick={() => { window.location.href = `mailto:${current.email}`; }}>
+                      Reply by email
+                    </Button>
                   )}
-                </Fragment>
-              );
-            })}</TableBody>
-          </Table>
-          {meta.last_page > 1 && <Pagination currentPage={meta.current_page} totalPages={meta.last_page} onPageChange={load} />}
-        </Card>
+                  <Button
+                    variant="dangerGhost"
+                    size="sm"
+                    aria-label={`Delete the application from ${current.name}`}
+                    isLoading={deleting === current.id}
+                    onClick={() => remove(current)}
+                  >
+                    Delete
+                  </Button>
+                </>
+              )}
+            >
+              <MessageText text={current.cover_letter} empty="No cover letter." />
+              <div className="mt-5">
+                <Button variant="ghost" size="sm" isLoading={downloading === current.id} onClick={() => download(current)}>
+                  {downloading !== current.id && <DownloadSimple className="h-4 w-4" weight="bold" />}
+                  {current.cv_name || 'Download CV'}
+                </Button>
+              </div>
+            </InboxReader>
+          )}
+        </div>
       )}
 
       <div className="flex items-start gap-3 text-sm text-[var(--color-muted)]">

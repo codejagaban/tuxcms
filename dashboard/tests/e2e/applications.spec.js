@@ -39,18 +39,16 @@ test('editor can review stored applications and download the private CV', async 
   await page.goto('/dashboard/applications');
 
   await expect(page.getByRole('heading', { name: 'Applications' })).toBeVisible();
-  await expect(page.getByText('Jane Applicant')).toBeVisible();
-  await expect(page.getByText('Business Development Manager')).toBeVisible();
-  await expect(page.getByText('Needs attention')).toBeVisible();
+  // The list on the left, the first application open in the pane on the right.
+  const item = page.getByRole('listitem').filter({ hasText: 'Jane Applicant' });
+  await expect(item).toContainText('Business Development Manager');
+  await expect(item).toContainText('Needs attention');
 
-  // Compact until opened, like an accordion.
-  await expect(page.getByText('I have led commercial teams for five years.')).toHaveCount(1);
-  await expect(page.getByRole('button', { name: /jane-cv\.pdf/i })).toHaveCount(0);
-  await page.getByText('Jane Applicant').click();
-  await expect(page.locator('#application-21')).toContainText('I have led commercial teams for five years.');
-  await expect(page.getByRole('button', { name: 'Hide the application from Jane Applicant' })).toHaveAttribute('aria-expanded', 'true');
+  const pane = page.getByRole('region', { name: 'Message from Jane Applicant' });
+  await expect(pane).toContainText('I have led commercial teams for five years.');
+  await expect(pane).toContainText('jane@example.com');
 
   const download = page.waitForEvent('download');
-  await page.getByRole('button', { name: /jane-cv\.pdf/i }).click();
+  await pane.getByRole('button', { name: /jane-cv\.pdf/i }).click();
   await expect((await download).suggestedFilename()).toBe('jane-cv.pdf');
 });

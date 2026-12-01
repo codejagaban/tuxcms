@@ -45,25 +45,32 @@ test.beforeEach(async ({ page }) => {
   });
 });
 
+const listItem = (page, name) => page.getByRole('listitem').filter({ hasText: name });
+
+test('the first message is open, and another opens in the pane when picked', async ({ page }) => {
+  await page.goto('/dashboard/enquiries');
+  await expect(page.getByRole('region', { name: 'Message from Real Person' })).toBeVisible();
+
+  await listItem(page, 'Bot One').getByRole('button').click();
+  const pane = page.getByRole('region', { name: 'Message from Bot One' });
+  await expect(pane).toContainText('Held as spam: Sales pitch');
+  await expect(listItem(page, 'Bot One').getByRole('button')).toHaveAttribute('aria-current', 'true');
+});
+
 test('one message can be deleted after a confirm', async ({ page }) => {
   await page.goto('/dashboard/enquiries');
-  await expect(page.getByText('Bot One')).toBeVisible();
-
-  // Each message opens like an accordion to read it in full, and its own actions.
-  await expect(page.getByRole('button', { name: 'Delete the enquiry from Bot One' })).toHaveCount(0);
-  await page.getByRole('button', { name: 'Show the message from Bot One' }).click();
-  await expect(page.locator('#enquiry-2')).toContainText('Sales pitch');
+  await listItem(page, 'Bot One').getByRole('button').click();
   await page.getByRole('button', { name: 'Delete the enquiry from Bot One' }).click();
   await page.getByRole('dialog').getByRole('button', { name: 'Delete' }).click();
 
-  await expect(page.getByText('Bot One')).toHaveCount(0);
-  await expect(page.getByText('Real Person')).toBeVisible();
+  await expect(listItem(page, 'Bot One')).toHaveCount(0);
+  await expect(listItem(page, 'Real Person')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Held as spam (1)' })).toBeVisible();
 });
 
 test('everything held as spam can be deleted at once', async ({ page }) => {
   await page.goto('/dashboard/enquiries?held=1');
-  await expect(page.getByText('Bot Two')).toBeVisible();
+  await expect(listItem(page, 'Bot Two')).toBeVisible();
 
   await page.getByRole('button', { name: 'Delete all held' }).click();
   await expect(page.getByRole('dialog')).toContainText('Delete 2 held enquiries?');
@@ -71,12 +78,12 @@ test('everything held as spam can be deleted at once', async ({ page }) => {
 
   await expect(page.getByText('Nothing here yet')).toBeVisible();
   await page.getByRole('button', { name: 'All', exact: true }).click();
-  await expect(page.getByText('Real Person')).toBeVisible();
+  await expect(listItem(page, 'Real Person')).toBeVisible();
 });
 
 test('several ticked messages can be deleted together', async ({ page }) => {
   await page.goto('/dashboard/enquiries');
-  await expect(page.getByText('Real Person')).toBeVisible();
+  await expect(listItem(page, 'Real Person')).toBeVisible();
 
   await page.getByRole('checkbox', { name: 'Select the enquiry from Bot One' }).check();
   await page.getByRole('checkbox', { name: 'Select the enquiry from Bot Two' }).check();
@@ -86,10 +93,10 @@ test('several ticked messages can be deleted together', async ({ page }) => {
   await expect(page.getByRole('dialog')).toContainText('Delete 2 enquiries?');
   await page.getByRole('dialog').getByRole('button', { name: 'Delete' }).click();
 
-  await expect(page.getByText('Bot One')).toHaveCount(0);
-  await expect(page.getByText('Bot Two')).toHaveCount(0);
-  await expect(page.getByText('Real Person')).toBeVisible();
-  await expect(page.getByText('1 enquiry received')).toBeVisible();
+  await expect(listItem(page, 'Bot One')).toHaveCount(0);
+  await expect(listItem(page, 'Bot Two')).toHaveCount(0);
+  await expect(listItem(page, 'Real Person')).toBeVisible();
+  await expect(page.getByText('1 enquiry', { exact: true })).toBeVisible();
 });
 
 test('every message on the page can be ticked at once, and cleared', async ({ page }) => {
@@ -103,6 +110,6 @@ test('every message on the page can be ticked at once, and cleared', async ({ pa
   expect(await all.evaluate((box) => box.indeterminate)).toBe(true);
 
   await page.getByRole('button', { name: 'Clear' }).click();
-  await expect(page.getByText('3 enquiries received')).toBeVisible();
+  await expect(page.getByText('3 enquiries', { exact: true })).toBeVisible();
   await expect(all).not.toBeChecked();
 });
