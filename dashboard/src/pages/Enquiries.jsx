@@ -5,6 +5,7 @@ import { apiErrorMessage, enquiryAPI } from '../lib/api';
 import { useConfirm } from '../lib/confirm';
 import Badge from '../components/ui/Badge';
 import Button from '../components/ui/Button';
+import MessageText from '../components/inbox/MessageText';
 import { Card } from '../components/ui/Card';
 import { ListSkeleton } from '../components/ui/Skeleton';
 import { Pagination, Table, TableBody, TableCell, TableHeadCell, TableHeader, TableRow } from '../components/ui/Table';
@@ -253,7 +254,7 @@ export default function Enquiries() {
                     </TableCell>
                     <TableCell className="truncate font-medium">{enquiry.type_label}</TableCell>
                     <TableCell>
-                      <p className="truncate text-[var(--color-muted)]">{preview(enquiry)}</p>
+                      <p className="truncate text-[var(--color-muted)]">{open ? null : preview(enquiry)}</p>
                     </TableCell>
                     <TableCell className="whitespace-nowrap text-[13px]">{dateTime(enquiry.created_at)}</TableCell>
                     <TableCell><Status enquiry={enquiry} /></TableCell>
@@ -272,49 +273,52 @@ export default function Enquiries() {
                   </TableRow>
                   {open && (
                     <tr id={`enquiry-${enquiry.id}`} className={`border-b border-[var(--color-rule-2)] last:border-b-0 ${ticked ? 'bg-[var(--color-hover)]' : ''}`}>
-                      <td colSpan={7} className="px-4 pb-5 pl-14 pt-1">
-                        <div className="grid gap-6 md:grid-cols-[minmax(0,1fr)_14rem]">
-                          <div className="min-w-0 space-y-4 text-sm">
-                            {enquiry.message && <p className="max-w-2xl whitespace-pre-wrap leading-6 text-[var(--color-ink)]">{enquiry.message}</p>}
-                            {Object.keys(enquiry.details || {}).length > 0 && (
-                              <dl className="grid max-w-2xl gap-x-6 gap-y-1.5 text-[13px] sm:grid-cols-[auto_1fr]">
-                                {Object.entries(enquiry.details).map(([key, value]) => (
-                                  <Fragment key={key}>
-                                    <dt className="font-medium text-[var(--color-ink-2)]">{label(key)}</dt>
-                                    <dd className="text-[var(--color-muted)]">{Array.isArray(value) ? value.join(', ') : String(value)}</dd>
-                                  </Fragment>
-                                ))}
-                              </dl>
-                            )}
+                      <td colSpan={7} className="px-4 pb-6 pl-14 pt-1">
+                        <div className="max-w-[68ch]">
+                          {(enquiry.organisation || enquiry.phone) && (
+                            <p className="text-[13px] text-[var(--color-ink-2)]">
+                              {[enquiry.organisation, enquiry.phone].filter(Boolean).join(' · ')}
+                            </p>
+                          )}
+                          {enquiry.spam_reason && (
+                            <p className="mt-1 text-[13px] text-[var(--color-muted)]">
+                              {enquiry.delivery_status === 'spam'
+                                ? `Held as spam: ${enquiry.spam_reason}. Deleted on its own after 30 days.`
+                                : `Worth a check: ${enquiry.spam_reason}.`}
+                            </p>
+                          )}
+                          <div className="mt-4">
+                            <MessageText text={enquiry.message} />
                           </div>
-                          <div className="space-y-3 text-[13px]">
-                            <div className="space-y-1">
-                              {enquiry.organisation && <div className="font-medium text-[var(--color-ink-2)]">{enquiry.organisation}</div>}
-                              <a className="block break-all text-[var(--color-ink-2)] hover:text-[var(--color-ink)]" href={`mailto:${enquiry.email}`}>{enquiry.email}</a>
-                              {enquiry.phone && <a className="block text-[var(--color-ink-2)] hover:text-[var(--color-ink)]" href={`tel:${enquiry.phone}`}>{enquiry.phone}</a>}
-                            </div>
-                            {enquiry.spam_reason && (
-                              <p className="leading-4 text-[var(--color-muted)]">
-                                {enquiry.delivery_status === 'spam' ? 'Held: ' : 'Check: '}{enquiry.spam_reason}
-                                {enquiry.delivery_status === 'spam' && '. Deleted on its own after 30 days.'}
-                              </p>
-                            )}
-                            <div className="flex flex-wrap gap-2">
-                              {enquiry.delivery_status === 'spam' && (
-                                <Button variant="secondary" size="sm" isLoading={releasing === enquiry.id} onClick={() => release(enquiry)}>
-                                  Not spam, send it
-                                </Button>
-                              )}
-                              <Button
-                                variant="dangerGhost"
-                                size="sm"
-                                aria-label={`Delete the enquiry from ${enquiry.name}`}
-                                isLoading={deleting === enquiry.id}
-                                onClick={() => remove(enquiry)}
-                              >
-                                Delete
+                          {Object.keys(enquiry.details || {}).length > 0 && (
+                            <dl className="mt-5 grid gap-x-6 gap-y-1.5 text-[13px] sm:grid-cols-[auto_1fr]">
+                              {Object.entries(enquiry.details).map(([key, value]) => (
+                                <Fragment key={key}>
+                                  <dt className="font-medium text-[var(--color-ink-2)]">{label(key)}</dt>
+                                  <dd className="text-[var(--color-muted)]">{Array.isArray(value) ? value.join(', ') : String(value)}</dd>
+                                </Fragment>
+                              ))}
+                            </dl>
+                          )}
+                          <div className="mt-6 flex flex-wrap items-center gap-2">
+                            {enquiry.delivery_status === 'spam' ? (
+                              <Button variant="secondary" size="sm" isLoading={releasing === enquiry.id} onClick={() => release(enquiry)}>
+                                Not spam, send it
                               </Button>
-                            </div>
+                            ) : (
+                              <Button variant="secondary" size="sm" onClick={() => { window.location.href = `mailto:${enquiry.email}`; }}>
+                                Reply by email
+                              </Button>
+                            )}
+                            <Button
+                              variant="dangerGhost"
+                              size="sm"
+                              aria-label={`Delete the enquiry from ${enquiry.name}`}
+                              isLoading={deleting === enquiry.id}
+                              onClick={() => remove(enquiry)}
+                            >
+                              Delete
+                            </Button>
                           </div>
                         </div>
                       </td>

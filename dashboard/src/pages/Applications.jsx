@@ -5,6 +5,7 @@ import { apiErrorMessage, jobApplicationAPI } from '../lib/api';
 import { useConfirm } from '../lib/confirm';
 import Badge from '../components/ui/Badge';
 import Button from '../components/ui/Button';
+import MessageText from '../components/inbox/MessageText';
 import { Card } from '../components/ui/Card';
 import { ListSkeleton } from '../components/ui/Skeleton';
 import { Pagination, Table, TableBody, TableCell, TableHeadCell, TableHeader, TableRow } from '../components/ui/Table';
@@ -248,7 +249,7 @@ export default function Applications() {
                     </TableCell>
                     <TableCell className="truncate font-medium">{application.job?.title || 'Deleted role'}</TableCell>
                     <TableCell>
-                      <p className="truncate text-[var(--color-muted)]">{application.cover_letter?.trim() || 'No cover letter'}</p>
+                      <p className="truncate text-[var(--color-muted)]">{open ? null : (application.cover_letter?.trim() || 'No cover letter')}</p>
                     </TableCell>
                     <TableCell className="whitespace-nowrap text-[13px]">{dateTime(application.created_at)}</TableCell>
                     <TableCell>
@@ -275,42 +276,42 @@ export default function Applications() {
                   </TableRow>
                   {open && (
                     <tr id={`application-${application.id}`} className={`border-b border-[var(--color-rule-2)] last:border-b-0 ${ticked ? 'bg-[var(--color-hover)]' : ''}`}>
-                      <td colSpan={7} className="px-4 pb-5 pl-14 pt-1">
-                        <div className="grid gap-6 md:grid-cols-[minmax(0,1fr)_14rem]">
-                          <p className="min-w-0 max-w-2xl whitespace-pre-wrap text-sm leading-6 text-[var(--color-ink)]">
-                            {application.cover_letter?.trim() || 'No cover letter.'}
-                          </p>
-                          <div className="space-y-3 text-[13px]">
-                            <div className="space-y-1">
-                              <a className="block break-all text-[var(--color-ink-2)] hover:text-[var(--color-ink)]" href={`mailto:${application.email}`}>{application.email}</a>
-                              {application.phone && <a className="block text-[var(--color-ink-2)] hover:text-[var(--color-ink)]" href={`tel:${application.phone}`}>{application.phone}</a>}
-                            </div>
-                            <Button variant="ghost" size="sm" isLoading={downloading === application.id} onClick={() => download(application)}>
+                      <td colSpan={7} className="px-4 pb-6 pl-14 pt-1">
+                        <div className="max-w-[68ch]">
+                          {application.phone && <p className="text-[13px] text-[var(--color-ink-2)]">{application.phone}</p>}
+                          {application.spam_reason && (
+                            <p className="mt-1 text-[13px] text-[var(--color-muted)]">
+                              {application.delivery_status === 'spam'
+                                ? `Held as spam: ${application.spam_reason}. Deleted on its own after 30 days.`
+                                : `Worth a check: ${application.spam_reason}.`}
+                            </p>
+                          )}
+                          <div className="mt-4">
+                            <MessageText text={application.cover_letter} empty="No cover letter." />
+                          </div>
+                          <div className="mt-6 flex flex-wrap items-center gap-2">
+                            <Button variant="secondary" size="sm" isLoading={downloading === application.id} onClick={() => download(application)}>
                               {downloading !== application.id && <DownloadSimple className="h-4 w-4" weight="bold" />}
                               {application.cv_name || 'Download CV'}
                             </Button>
-                            {application.spam_reason && (
-                              <p className="leading-4 text-[var(--color-muted)]">
-                                {application.delivery_status === 'spam' ? 'Held: ' : 'Check: '}{application.spam_reason}
-                                {application.delivery_status === 'spam' && '. Deleted on its own after 30 days.'}
-                              </p>
-                            )}
-                            <div className="flex flex-wrap gap-2">
-                              {application.delivery_status === 'spam' && (
-                                <Button variant="secondary" size="sm" isLoading={releasing === application.id} onClick={() => release(application)}>
-                                  Not spam, send it
-                                </Button>
-                              )}
-                              <Button
-                                variant="dangerGhost"
-                                size="sm"
-                                aria-label={`Delete the application from ${application.name}`}
-                                isLoading={deleting === application.id}
-                                onClick={() => remove(application)}
-                              >
-                                Delete
+                            {application.delivery_status === 'spam' ? (
+                              <Button variant="secondary" size="sm" isLoading={releasing === application.id} onClick={() => release(application)}>
+                                Not spam, send it
                               </Button>
-                            </div>
+                            ) : (
+                              <Button variant="secondary" size="sm" onClick={() => { window.location.href = `mailto:${application.email}`; }}>
+                                Reply by email
+                              </Button>
+                            )}
+                            <Button
+                              variant="dangerGhost"
+                              size="sm"
+                              aria-label={`Delete the application from ${application.name}`}
+                              isLoading={deleting === application.id}
+                              onClick={() => remove(application)}
+                            >
+                              Delete
+                            </Button>
                           </div>
                         </div>
                       </td>
