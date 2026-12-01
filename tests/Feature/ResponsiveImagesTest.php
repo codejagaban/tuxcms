@@ -75,4 +75,36 @@ class ResponsiveImagesTest extends TestCase
         $this->assertSame($tag, app(ResponsiveImages::class)->apply($tag));
         $this->assertSame('<img src="/storage/999/gone.jpg">', app(ResponsiveImages::class)->apply('<img src="/storage/999/gone.jpg">'));
     }
+
+    public function test_a_theme_picture_gets_a_srcset_of_the_copies_its_theme_ships(): void
+    {
+        $dir = public_path('themes/srcset-test');
+        @mkdir($dir.'/images', 0777, true);
+        $write = function (string $name, int $width) use ($dir) {
+            $image = imagecreatetruecolor($width, (int) ($width / 2));
+            imagewebp($image, $dir.'/images/'.$name);
+            imagedestroy($image);
+        };
+        $write('van.webp', 1200);
+        $write('van-w480.webp', 480);
+        $write('van-w960.webp', 960);
+        $write('plain.webp', 800);
+
+        try {
+            $html = app(ResponsiveImages::class)->apply(
+                '<img src="/themes/srcset-test/images/van.webp?v=3" alt="Van" loading="lazy">'
+                .'<img src="/themes/srcset-test/images/plain.webp" alt="">'
+                .'<img src="/themes/srcset-test/images/gone.webp" alt="">'
+                .'<img src="/themes/srcset-test/../../.env.webp" alt="">'
+            );
+        } finally {
+            \Illuminate\Support\Facades\File::deleteDirectory($dir);
+        }
+
+        $this->assertStringContainsString('<img src="/themes/srcset-test/images/van.webp?v=3" alt="Van" loading="lazy" srcset="/themes/srcset-test/images/van-w480.webp 480w, /themes/srcset-test/images/van-w960.webp 960w, /themes/srcset-test/images/van.webp?v=3 1200w" sizes="auto, 100vw">', $html);
+        // With no copies shipped, or no such file, the picture is left as it is.
+        $this->assertStringContainsString('<img src="/themes/srcset-test/images/plain.webp" alt="">', $html);
+        $this->assertStringContainsString('<img src="/themes/srcset-test/images/gone.webp" alt="">', $html);
+        $this->assertStringContainsString('<img src="/themes/srcset-test/../../.env.webp" alt="">', $html);
+    }
 }

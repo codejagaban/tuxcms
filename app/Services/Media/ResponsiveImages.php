@@ -16,6 +16,10 @@ use Throwable;
  * <img> that shows an uploaded photo gets a srcset of those copies, so a
  * phone downloads a small file and a wide screen a sharp one. The original
  * stays as the src, and is what the dashboard and share cards keep using.
+ *
+ * A theme's own pictures get the same treatment when the theme ships the
+ * copies beside them: photo.webp with photo-w480.webp and photo-w960.webp
+ * gives a srcset of those two and the original at its own width.
  */
 class ResponsiveImages
 {
@@ -29,6 +33,9 @@ class ResponsiveImages
 
     /** @var array<int, ?string> media id => srcset, or null for none */
     private array $srcsets = [];
+
+    /** @var array<string, ?string> theme file path => srcset, or null for none */
+    private array $themeSrcsets = [];
 
     /** The copies, for a model's registerMediaConversions(). */
     public static function register(HasMedia $model, ?Media $media = null): void
@@ -64,7 +71,7 @@ class ResponsiveImages
     /** Adds a srcset to each <img> in a built page that shows an uploaded photo. */
     public function apply(string $html): string
     {
-        if (! str_contains($html, '/storage/')) {
+        if (! str_contains($html, '/storage/') && ! str_contains($html, '/themes/')) {
             return $html;
         }
 
@@ -72,9 +79,14 @@ class ResponsiveImages
             $tag = $match[0];
 
             if (preg_match('/\ssrcset\s*=/i', $tag)
-                || ! preg_match('/\ssrc\s*=\s*(["\'])([^"\']+)\1/i', $tag, $src)
-                || ! ($prefix = $this->storagePrefix($src[2], $id))
-                || ! ($srcset = $this->srcsetFor($id, $prefix))) {
+                || ! preg_match('/\ssrc\s*=\s*(["\'])([^"\']+)\1/i', $tag, $src)) {
+                return $tag;
+            }
+
+            $srcset = ($prefix = $this->storagePrefix($src[2], $id))
+                ? $this->srcsetFor($id, $prefix)
+                : $this->themeSrcset(html_entity_decode($src[2], ENT_QUOTES | ENT_HTML5));
+            if (! $srcset) {
                 return $tag;
             }
 
@@ -113,6 +125,62 @@ class ResponsiveImages
         }
 
         return $this->srcsets[$id] === null ? null : str_replace('{prefix}', $prefix, $this->srcsets[$id]);
+    }
+
+    /**
+     * For a theme picture ("/themes/eto/images/a.webp"): its smaller copies
+     * the theme ships beside it, then the original at its own width.
+     */
+    private function themeSrcset(string $url): ?string
+    {
+        if (! preg_match('~^(?:https?://([^/]+))?(/themes/[^?#]+?)\.(webp|jpe?g|png)(\?[^#]*)?$~i', $url, $parts)
+            || str_contains($parts[2], '..')) {
+            return null;
+        }
+
+        if ($parts[1] !== '' && ! in_array(strtolower(explode(':', $parts[1])[0]), $this->ownHosts(), true)) {
+            return null;
+        }
+
+        $key = $parts[2].'.'.$parts[3];
+        if (! array_key_exists($key, $this->themeSrcsets)) {
+            $this->themeSrcsets[$key] = $this->themeCandidates($parts[2], $parts[3]);
+        }
+
+        if ($this->themeSrcsets[$key] === null) {
+            return null;
+        }
+
+        $prefix = $parts[1] !== '' ? substr($url, 0, strpos($url, $parts[2])) : '';
+        $query = $parts[4] ?? '';
+
+        return str_replace(['{prefix}', '{query}'], [htmlspecialchars($prefix, ENT_QUOTES), htmlspecialchars($query, ENT_QUOTES)], $this->themeSrcsets[$key]);
+    }
+
+    private function themeCandidates(string $path, string $extension): ?string
+    {
+        $original = @getimagesize(public_path(ltrim($path, '/').'.'.$extension));
+        if (! $original) {
+            return null;
+        }
+
+        $byWidth = [];
+        foreach (self::WIDTHS as $width) {
+            $copy = $path.'-'.self::conversion($width).'.webp';
+            $size = $width < $original[0] ? @getimagesize(public_path(ltrim($copy, '/'))) : false;
+            if ($size && $size[0] < $original[0] && ! isset($byWidth[$size[0]])) {
+                $byWidth[$size[0]] = '{prefix}'.htmlspecialchars($copy, ENT_QUOTES).' '.$size[0].'w';
+            }
+        }
+
+        if (! $byWidth) {
+            return null;
+        }
+
+        ksort($byWidth);
+        $byWidth[$original[0]] = '{prefix}'.htmlspecialchars($path.'.'.$extension, ENT_QUOTES).'{query} '.$original[0].'w';
+
+        return implode(', ', $byWidth);
     }
 
     /** "{prefix}12/conversions/a-w480.webp 480w, ..." from the copies on disk. */
