@@ -3,12 +3,12 @@
 namespace App\Services\Fleet;
 
 use App\Models\Setting;
+use App\Support\ChildProcess;
 use App\Support\Fleet;
 use App\Support\ThemePackages;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Http;
-use Illuminate\Support\Facades\Process;
 use RuntimeException;
 use Throwable;
 use ZipArchive;
@@ -123,7 +123,7 @@ class Updater
             .'; else nohup /bin/sh -c '.escapeshellarg($update).'; fi';
 
         try {
-            return Process::run(['/bin/sh', '-c', "({$detached}) </dev/null >/dev/null 2>&1 &"])->successful();
+            return ChildProcess::startDetached($detached);
         } catch (Throwable) {
             return false;
         }
@@ -213,14 +213,16 @@ class Updater
         }
 
         // The swap. From here this process runs code that has moved, so it
-        // only uses what it has already loaded: rename, Process and Setting.
+        // only uses what it has already loaded: rename, ChildProcess and Setting.
         File::deleteDirectory($previous);
         rename($base, $previous);
         rename($next, $base);
 
         try {
             @unlink("{$base}/public/storage");
-            foreach ([['optimize:clear'], ['storage:link'], ['migrate', '--force'], ['config:cache'], ['route:cache'], ['view:cache'], ['site:build', '--quiet-progress']] as $command) {
+            $this->artisan($base, ['optimize:clear']);
+            $this->linkStorage($base);
+            foreach ([['migrate', '--force'], ['config:cache'], ['route:cache'], ['view:cache'], ['site:build', '--quiet-progress']] as $command) {
                 $this->artisan($base, $command);
             }
         } catch (Throwable $e) {
@@ -260,11 +262,26 @@ class Updater
 
     private function artisan(string $app, array $arguments, bool $strict = true): void
     {
-        $result = Process::path($app)->timeout(600)->run([$this->php(), '-q', 'artisan', ...$arguments]);
+        [$code, $output] = ChildProcess::run([$this->php(), '-q', 'artisan', ...$arguments], $app);
 
-        if ($strict && $result->failed()) {
-            $output = trim($result->errorOutput() ?: $result->output());
+        if ($strict && $code !== 0) {
             throw new RuntimeException('artisan '.implode(' ', $arguments).' failed'.($output ? ': '.mb_substr($output, -300) : '.'));
+        }
+    }
+
+    /**
+     * public/storage, the link to the uploads. Hosts that switch off PHP's
+     * symlink() (Hostinger) fail storage:link, so the shell's ln makes it.
+     */
+    private function linkStorage(string $app): void
+    {
+        $this->artisan($app, ['storage:link'], strict: false);
+
+        if (! is_link("{$app}/public/storage")) {
+            [$code, $output] = ChildProcess::run(['ln', '-s', '../storage/app/public', 'public/storage'], $app);
+            if ($code !== 0) {
+                throw new RuntimeException('Could not link public/storage'.($output ? ': '.mb_substr($output, -300) : '.'));
+            }
         }
     }
 

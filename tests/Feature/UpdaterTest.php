@@ -87,6 +87,8 @@ class UpdaterTest extends TestCase
         $this->assertDirectoryDoesNotExist($this->site.'.next');
         Process::assertRan(fn (PendingProcess $process) => $process->command === ['php', '-q', 'artisan', 'migrate', '--force'] && $process->path === $this->site);
         Process::assertRan(fn (PendingProcess $process) => $process->command === ['php', '-q', 'artisan', 'site:build', '--quiet-progress']);
+        // storage:link made no link (as where symlink() is switched off), so ln did.
+        Process::assertRan(fn (PendingProcess $process) => $process->command === ['ln', '-s', '../storage/app/public', 'public/storage'] && $process->path === $this->site);
         $this->assertFalse($updater->requested());
     }
 
