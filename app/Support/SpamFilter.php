@@ -44,6 +44,8 @@ class SpamFilter
         'app development', 'software development', 'business software', 'digital marketing',
         'social media marketing', 'lead generation', 'google ads', 'virtual assistant',
         'wordpress', 'shopify', 'squarespace', 'wix',
+        // Domain names offered for sale.
+        'domain name', 'domain names', 'brandable domain', 'premium domain', 'this domain', 'the domain',
     ];
 
     /** Clear signs the sender is offering their own services. */
@@ -54,6 +56,7 @@ class SpamFilter
         'affordable', 'price list', 'package', 'packages', 'portfolio', 'portfolios', 'demo', 'demos',
         'free audit', 'free quote', 'free consultation', 'no obligation', 'potential in your',
         'skilled across', 'years of experience in',
+        'i own', 'we own', 'available for purchase', 'for sale', 'transfer details', 'securing it', 'secure it',
     ];
 
     /** Weaker signs, which only count alongside the above. */

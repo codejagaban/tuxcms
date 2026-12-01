@@ -108,6 +108,36 @@ class EnquiryTest extends TestCase
         Mail::assertNothingSent();
     }
 
+    public function test_an_offer_to_sell_a_domain_name_is_held(): void
+    {
+        Mail::fake();
+        Setting::updateOrCreate(['key' => 'contact_email'], ['value' => 'office@example.com', 'group' => 'contact']);
+
+        // As it reached a live site, through the real form page.
+        $this->postJson('/api/v1/enquiries', $this->payload([
+            'type' => 'contact',
+            'message' => 'Hi team, I own IVEConsulting.com — a short, brandable domain for consulting firms. It is available for purchase. '
+                .'If you are interested in securing it for your brand, please let me know and I can share pricing and transfer details. Best regards, Mostafa',
+        ]))->assertCreated();
+
+        $this->assertSame('spam', Enquiry::sole()->delivery_status);
+        $this->assertStringContainsString('Sales pitch', Enquiry::sole()->spam_reason);
+        Mail::assertNothingSent();
+    }
+
+    public function test_an_owner_asking_about_prices_is_not_spam(): void
+    {
+        Mail::fake();
+        Setting::updateOrCreate(['key' => 'contact_email'], ['value' => 'office@example.com', 'group' => 'contact']);
+
+        $this->postJson('/api/v1/enquiries', $this->payload([
+            'message' => 'I own a care home in Leeds and we are interested in night cover. Could you share your pricing? Our domain email is down, so call me.',
+        ]))->assertCreated();
+
+        $this->assertSame('sent', Enquiry::sole()->delivery_status);
+        $this->assertNull(Enquiry::sole()->spam_reason);
+    }
+
     public function test_an_unclear_message_is_emailed_and_flagged_for_a_check(): void
     {
         Mail::fake();
