@@ -113,8 +113,10 @@ Route::prefix('v1')->group(function () {
             Route::post('enquiries/{enquiry}/release', [EnquiryController::class, 'release']);
             Route::post('job-applications/{application}/release', [JobApplicationController::class, 'release']);
             // Spam, or anything else not worth keeping: gone now, not in 30 days.
+            Route::post('enquiries/delete', [EnquiryController::class, 'destroyMany']);
             Route::delete('enquiries/held', [EnquiryController::class, 'destroyHeld']);
             Route::delete('enquiries/{enquiry}', [EnquiryController::class, 'destroy']);
+            Route::post('job-applications/delete', [JobApplicationController::class, 'destroyMany']);
             Route::delete('job-applications/held', [JobApplicationController::class, 'destroyHeld']);
             Route::delete('job-applications/{application}', [JobApplicationController::class, 'destroy']);
         });

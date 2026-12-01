@@ -139,6 +139,30 @@ class JobApplicationTest extends TestCase
         Storage::disk('local')->assertExists('job-applications/kept.pdf');
     }
 
+    public function test_several_ticked_applications_can_be_deleted_with_their_cvs(): void
+    {
+        Storage::fake('local');
+        $make = function (string $name) {
+            Storage::disk('local')->put("job-applications/{$name}.pdf", 'cv');
+
+            return JobApplication::forceCreate([
+                'name' => $name, 'email' => 'a@example.com', 'cover_letter' => 'Hello',
+                'cv_path' => "job-applications/{$name}.pdf", 'cv_name' => "{$name}.pdf", 'delivery_status' => 'sent',
+            ]);
+        };
+        $one = $make('one');
+        $two = $make('two');
+        $make('kept');
+
+        Sanctum::actingAs($this->editor());
+        $this->postJson('/api/v1/job-applications/delete', ['ids' => [$one->id, $two->id]])->assertOk()->assertJsonPath('deleted', 2);
+
+        $this->assertSame(['kept'], JobApplication::pluck('name')->all());
+        Storage::disk('local')->assertMissing('job-applications/one.pdf');
+        Storage::disk('local')->assertMissing('job-applications/two.pdf');
+        Storage::disk('local')->assertExists('job-applications/kept.pdf');
+    }
+
     public function test_deleting_a_job_preserves_its_applications(): void
     {
         $job = JobPost::create([

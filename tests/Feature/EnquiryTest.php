@@ -229,6 +229,29 @@ class EnquiryTest extends TestCase
         $this->assertSame(['Genuine'], Enquiry::pluck('name')->all());
     }
 
+    public function test_several_ticked_enquiries_can_be_deleted_together(): void
+    {
+        $make = fn (string $name) => Enquiry::forceCreate(['type' => 'contact', 'name' => $name, 'email' => 'a@example.com', 'delivery_status' => 'sent']);
+        $one = $make('One');
+        $two = $make('Two');
+        $make('Kept');
+
+        $this->postJson('/api/v1/enquiries/delete', ['ids' => [$one->id]])->assertUnauthorized();
+
+        Sanctum::actingAs(User::factory()->role('author')->create());
+        $this->postJson('/api/v1/enquiries/delete', ['ids' => [$one->id]])->assertForbidden();
+
+        Sanctum::actingAs(User::factory()->role('editor')->create());
+        $this->postJson('/api/v1/enquiries/delete', ['ids' => []])->assertUnprocessable();
+        $this->postJson('/api/v1/enquiries/delete', ['ids' => ['1; drop table enquiries']])->assertUnprocessable();
+        $this->postJson('/api/v1/enquiries/delete', ['ids' => range(1, 101)])->assertUnprocessable();
+
+        $this->postJson('/api/v1/enquiries/delete', ['ids' => [$one->id, $two->id, 9999]])->assertOk()
+            ->assertJsonPath('deleted', 2)->assertJsonPath('message', 'Deleted 2 enquiries.');
+
+        $this->assertSame(['Kept'], Enquiry::pluck('name')->all());
+    }
+
     public function test_old_held_spam_is_deleted_and_everything_else_is_kept(): void
     {
         $make = fn (string $name, string $status, int $daysOld) => Enquiry::forceCreate([

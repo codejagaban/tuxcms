@@ -220,6 +220,22 @@ class EnquiryController extends Controller
         return response()->json(['message' => 'Deleted.']);
     }
 
+    /** Delete the enquiries ticked in the dashboard, at most a page or so at a time. */
+    public function destroyMany(Request $request): JsonResponse
+    {
+        $ids = $request->validate([
+            'ids' => ['required', 'array', 'min:1', 'max:100'],
+            'ids.*' => ['integer', 'distinct'],
+        ])['ids'];
+
+        $deleted = Enquiry::whereIn('id', $ids)->delete();
+
+        return response()->json([
+            'deleted' => $deleted,
+            'message' => $deleted === 1 ? 'Deleted 1 enquiry.' : "Deleted {$deleted} enquiries.",
+        ]);
+    }
+
     /** Delete everything the spam filter is holding, without waiting for it to expire. */
     public function destroyHeld(): JsonResponse
     {

@@ -88,6 +88,26 @@ class JobApplicationController extends Controller
         return response()->json(['message' => 'Deleted.']);
     }
 
+    /** Delete the applications ticked in the dashboard, with their CVs. */
+    public function destroyMany(Request $request): JsonResponse
+    {
+        $ids = $request->validate([
+            'ids' => ['required', 'array', 'min:1', 'max:100'],
+            'ids.*' => ['integer', 'distinct'],
+        ])['ids'];
+
+        $deleted = 0;
+        JobApplication::whereIn('id', $ids)->each(function (JobApplication $application) use (&$deleted) {
+            self::remove($application);
+            $deleted++;
+        });
+
+        return response()->json([
+            'deleted' => $deleted,
+            'message' => $deleted === 1 ? 'Deleted 1 application.' : "Deleted {$deleted} applications.",
+        ]);
+    }
+
     /** Delete every held application and its CV, without waiting for it to expire. */
     public function destroyHeld(): JsonResponse
     {
