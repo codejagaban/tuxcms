@@ -1,5 +1,5 @@
-import { useCallback, useEffect, useState } from 'react';
-import { DownloadSimple, EnvelopeSimple, FileText } from '../lib/icons';
+import { Fragment, useCallback, useEffect, useState } from 'react';
+import { CaretDown, DownloadSimple, EnvelopeSimple, FileText } from '../lib/icons';
 import toast from 'react-hot-toast';
 import { apiErrorMessage, jobApplicationAPI } from '../lib/api';
 import { useConfirm } from '../lib/confirm';
@@ -22,6 +22,8 @@ export default function Applications() {
   const confirm = useConfirm();
   // The messages ticked for deleting together, on this page.
   const [selected, setSelected] = useState([]);
+  // The one application opened to read in full.
+  const [openId, setOpenId] = useState(null);
   const [downloading, setDownloading] = useState(null);
   const [held, setHeld] = useState(() => new URLSearchParams(window.location.search).has('held'));
 
@@ -203,7 +205,7 @@ export default function Applications() {
               </Button>
             )}
           </div>
-          <Table>
+          <Table className="table-fixed">
             <TableHeader><TableRow>
               <TableHeadCell className="w-10 pr-0">
                 <input
@@ -215,75 +217,108 @@ export default function Applications() {
                   onChange={toggleAll}
                 />
               </TableHeadCell>
-              <TableHeadCell>Applicant</TableHeadCell>
-              <TableHeadCell>Role</TableHeadCell>
-              <TableHeadCell>Submitted</TableHeadCell>
-              <TableHeadCell>Email delivery</TableHeadCell>
-              <TableHeadCell className="text-right">CV</TableHeadCell>
+              <TableHeadCell className="w-52">Applicant</TableHeadCell>
+              <TableHeadCell className="w-48">Role</TableHeadCell>
+              <TableHeadCell>Cover letter</TableHeadCell>
+              <TableHeadCell className="w-40">Submitted</TableHeadCell>
+              <TableHeadCell className="w-36">Email</TableHeadCell>
+              <TableHeadCell className="w-12"><span className="sr-only">Open</span></TableHeadCell>
             </TableRow></TableHeader>
-            <TableBody>{applications.map((application) => (
-              <TableRow key={application.id} className={selected.includes(application.id) ? 'bg-[var(--color-hover)]' : ''}>
-                <TableCell className="w-10 pr-0 align-top">
-                  <input
-                    type="checkbox"
-                    aria-label={`Select the application from ${application.name}`}
-                    className="mt-0.5 h-4 w-4 accent-[var(--color-ink)]"
-                    checked={selected.includes(application.id)}
-                    onChange={() => toggle(application.id)}
-                  />
-                </TableCell>
-                <TableCell className="min-w-64 align-top">
-                  <div className="font-semibold text-[var(--color-ink)]">{application.name}</div>
-                  <a className="mt-1 block text-xs text-[var(--color-muted)] hover:text-[var(--color-ink)]" href={`mailto:${application.email}`}>{application.email}</a>
-                  {application.phone && <a className="mt-1 block text-xs text-[var(--color-muted)] hover:text-[var(--color-ink)]" href={`tel:${application.phone}`}>{application.phone}</a>}
-                  <details className="mt-3 text-xs">
-                    <summary className="cursor-pointer font-medium text-[var(--color-ink-2)]">Read cover letter</summary>
-                    <p className="mt-2 max-w-xl whitespace-pre-wrap leading-5 text-[var(--color-muted)]">{application.cover_letter}</p>
-                  </details>
-                </TableCell>
-                <TableCell className="align-top font-medium">{application.job?.title || 'Deleted role'}</TableCell>
-                <TableCell className="min-w-44 align-top">{dateTime(application.created_at)}</TableCell>
-                <TableCell className="align-top">
-                  {application.delivery_status === 'spam' ? (
-                    <Badge variant="draft">Held as spam</Badge>
-                  ) : (
-                    <Badge variant={application.delivery_status === 'sent' ? 'published' : 'danger'}>
-                      {application.delivery_status === 'sent' ? 'Sent' : 'Needs attention'}
-                    </Badge>
+            <TableBody>{applications.map((application) => {
+              const open = openId === application.id;
+              const ticked = selected.includes(application.id);
+              return (
+                <Fragment key={application.id}>
+                  <TableRow
+                    onClick={(event) => { if (!event.target.closest('a, button, input')) setOpenId(open ? null : application.id); }}
+                    className={`cursor-pointer ${open ? 'border-b-0' : ''} ${ticked ? 'bg-[var(--color-hover)]' : ''}`}
+                  >
+                    <TableCell className="w-10 pr-0">
+                      <input
+                        type="checkbox"
+                        aria-label={`Select the application from ${application.name}`}
+                        className="h-4 w-4 align-middle accent-[var(--color-ink)]"
+                        checked={ticked}
+                        onChange={() => toggle(application.id)}
+                      />
+                    </TableCell>
+                    <TableCell>
+                      <div className="truncate font-semibold text-[var(--color-ink)]">{application.name}</div>
+                      <div className="truncate text-xs text-[var(--color-muted)]">{application.email}</div>
+                    </TableCell>
+                    <TableCell className="truncate font-medium">{application.job?.title || 'Deleted role'}</TableCell>
+                    <TableCell>
+                      <p className="truncate text-[var(--color-muted)]">{application.cover_letter?.trim() || 'No cover letter'}</p>
+                    </TableCell>
+                    <TableCell className="whitespace-nowrap text-[13px]">{dateTime(application.created_at)}</TableCell>
+                    <TableCell>
+                      {application.delivery_status === 'spam' ? (
+                        <Badge variant="draft">Held as spam</Badge>
+                      ) : (
+                        <Badge variant={application.delivery_status === 'sent' ? 'published' : 'danger'}>
+                          {application.delivery_status === 'sent' ? 'Sent' : 'Needs attention'}
+                        </Badge>
+                      )}
+                    </TableCell>
+                    <TableCell className="pl-0 text-right">
+                      <button
+                        type="button"
+                        aria-expanded={open}
+                        aria-controls={`application-${application.id}`}
+                        aria-label={`${open ? 'Hide' : 'Show'} the application from ${application.name}`}
+                        onClick={() => setOpenId(open ? null : application.id)}
+                        className="inline-flex h-8 w-8 items-center justify-center rounded-full text-[var(--color-muted)] hover:bg-[var(--color-paper-3)] hover:text-[var(--color-ink)]"
+                      >
+                        <CaretDown className={`h-4 w-4 transition-transform duration-200 ${open ? 'rotate-180' : ''}`} weight="bold" />
+                      </button>
+                    </TableCell>
+                  </TableRow>
+                  {open && (
+                    <tr id={`application-${application.id}`} className={`border-b border-[var(--color-rule-2)] last:border-b-0 ${ticked ? 'bg-[var(--color-hover)]' : ''}`}>
+                      <td colSpan={7} className="px-4 pb-5 pl-14 pt-1">
+                        <div className="grid gap-6 md:grid-cols-[minmax(0,1fr)_14rem]">
+                          <p className="min-w-0 max-w-2xl whitespace-pre-wrap text-sm leading-6 text-[var(--color-ink)]">
+                            {application.cover_letter?.trim() || 'No cover letter.'}
+                          </p>
+                          <div className="space-y-3 text-[13px]">
+                            <div className="space-y-1">
+                              <a className="block break-all text-[var(--color-ink-2)] hover:text-[var(--color-ink)]" href={`mailto:${application.email}`}>{application.email}</a>
+                              {application.phone && <a className="block text-[var(--color-ink-2)] hover:text-[var(--color-ink)]" href={`tel:${application.phone}`}>{application.phone}</a>}
+                            </div>
+                            <Button variant="ghost" size="sm" isLoading={downloading === application.id} onClick={() => download(application)}>
+                              {downloading !== application.id && <DownloadSimple className="h-4 w-4" weight="bold" />}
+                              {application.cv_name || 'Download CV'}
+                            </Button>
+                            {application.spam_reason && (
+                              <p className="leading-4 text-[var(--color-muted)]">
+                                {application.delivery_status === 'spam' ? 'Held: ' : 'Check: '}{application.spam_reason}
+                                {application.delivery_status === 'spam' && '. Deleted on its own after 30 days.'}
+                              </p>
+                            )}
+                            <div className="flex flex-wrap gap-2">
+                              {application.delivery_status === 'spam' && (
+                                <Button variant="secondary" size="sm" isLoading={releasing === application.id} onClick={() => release(application)}>
+                                  Not spam, send it
+                                </Button>
+                              )}
+                              <Button
+                                variant="dangerGhost"
+                                size="sm"
+                                aria-label={`Delete the application from ${application.name}`}
+                                isLoading={deleting === application.id}
+                                onClick={() => remove(application)}
+                              >
+                                Delete
+                              </Button>
+                            </div>
+                          </div>
+                        </div>
+                      </td>
+                    </tr>
                   )}
-                  {application.spam_reason && (
-                    <p className="mt-2 max-w-48 text-xs leading-4 text-[var(--color-muted)]">
-                      {application.delivery_status === 'spam' ? '' : 'Check: '}{application.spam_reason}
-                    </p>
-                  )}
-                  {application.delivery_status === 'spam' && (
-                    <p className="mt-1 max-w-48 text-xs leading-4 text-[var(--color-muted)]">Deleted on its own after 30 days.</p>
-                  )}
-                  {application.delivery_status === 'spam' && (
-                    <Button className="mt-2" variant="secondary" size="sm" isLoading={releasing === application.id} onClick={() => release(application)}>
-                      Not spam, send it
-                    </Button>
-                  )}
-                  <div className="mt-2">
-                    <Button
-                      variant="dangerGhost"
-                      size="sm"
-                      aria-label={`Delete the application from ${application.name}`}
-                      isLoading={deleting === application.id}
-                      onClick={() => remove(application)}
-                    >
-                      Delete
-                    </Button>
-                  </div>
-                </TableCell>
-                <TableCell className="min-w-44 align-top text-right">
-                  <Button variant="ghost" size="sm" isLoading={downloading === application.id} onClick={() => download(application)}>
-                    {downloading !== application.id && <DownloadSimple className="h-4 w-4" weight="bold" />}
-                    {application.cv_name || 'Download CV'}
-                  </Button>
-                </TableCell>
-              </TableRow>
-            ))}</TableBody>
+                </Fragment>
+              );
+            })}</TableBody>
           </Table>
           {meta.last_page > 1 && <Pagination currentPage={meta.current_page} totalPages={meta.last_page} onPageChange={load} />}
         </Card>

@@ -43,8 +43,12 @@ test('editor can review stored applications and download the private CV', async 
   await expect(page.getByText('Business Development Manager')).toBeVisible();
   await expect(page.getByText('Needs attention')).toBeVisible();
 
-  await page.getByText('Read cover letter').click();
-  await expect(page.getByText('I have led commercial teams for five years.')).toBeVisible();
+  // Compact until opened, like an accordion.
+  await expect(page.getByText('I have led commercial teams for five years.')).toHaveCount(1);
+  await expect(page.getByRole('button', { name: /jane-cv\.pdf/i })).toHaveCount(0);
+  await page.getByText('Jane Applicant').click();
+  await expect(page.locator('#application-21')).toContainText('I have led commercial teams for five years.');
+  await expect(page.getByRole('button', { name: 'Hide the application from Jane Applicant' })).toHaveAttribute('aria-expanded', 'true');
 
   const download = page.waitForEvent('download');
   await page.getByRole('button', { name: /jane-cv\.pdf/i }).click();

@@ -1,5 +1,5 @@
-import { useCallback, useEffect, useState } from 'react';
-import { ChatText } from '../lib/icons';
+import { Fragment, useCallback, useEffect, useState } from 'react';
+import { CaretDown, ChatText } from '../lib/icons';
 import toast from 'react-hot-toast';
 import { apiErrorMessage, enquiryAPI } from '../lib/api';
 import { useConfirm } from '../lib/confirm';
@@ -14,6 +14,21 @@ const dateTime = (value) => value
   : 'Not available';
 
 const label = (key) => key.replace(/_/g, ' ').replace(/^./, (letter) => letter.toUpperCase());
+
+// One line to tell messages apart in the closed list: the message, else
+// the first details the form sent.
+const preview = (enquiry) => enquiry.message?.trim()
+  || Object.values(enquiry.details || {}).map((value) => (Array.isArray(value) ? value.join(', ') : String(value))).join(' · ')
+  || 'No message';
+
+const Status = ({ enquiry }) => {
+  if (enquiry.delivery_status === 'spam') return <Badge variant="draft">Held as spam</Badge>;
+  return (
+    <Badge variant={enquiry.delivery_status === 'sent' ? 'published' : 'danger'}>
+      {enquiry.delivery_status === 'sent' ? 'Sent' : 'Not emailed'}
+    </Badge>
+  );
+};
 
 // The tabs: everything, one per kind of form this site has (its theme says
 // which), and whatever the spam filter is holding.
@@ -32,6 +47,8 @@ export default function Enquiries() {
   const confirm = useConfirm();
   // The messages ticked for deleting together, on this page.
   const [selected, setSelected] = useState([]);
+  // The one message opened to read in full.
+  const [openId, setOpenId] = useState(null);
   const [type, setType] = useState(() => (new URLSearchParams(window.location.search).has('held') ? 'held' : ''));
 
   const load = useCallback(async (page = 1) => {
@@ -193,7 +210,7 @@ export default function Enquiries() {
               </Button>
             )}
           </div>
-          <Table>
+          <Table className="table-fixed">
             <TableHeader><TableRow>
               <TableHeadCell className="w-10 pr-0">
                 <input
@@ -205,77 +222,107 @@ export default function Enquiries() {
                   onChange={toggleAll}
                 />
               </TableHeadCell>
-              <TableHeadCell>From</TableHeadCell>
-              <TableHeadCell>Type</TableHeadCell>
-              <TableHeadCell>Details</TableHeadCell>
-              <TableHeadCell>Received</TableHeadCell>
-              <TableHeadCell>Email delivery</TableHeadCell>
+              <TableHeadCell className="w-52">From</TableHeadCell>
+              <TableHeadCell className="w-32">Type</TableHeadCell>
+              <TableHeadCell>Message</TableHeadCell>
+              <TableHeadCell className="w-40">Received</TableHeadCell>
+              <TableHeadCell className="w-32">Email</TableHeadCell>
+              <TableHeadCell className="w-12"><span className="sr-only">Open</span></TableHeadCell>
             </TableRow></TableHeader>
-            <TableBody>{enquiries.map((enquiry) => (
-              <TableRow key={enquiry.id} className={selected.includes(enquiry.id) ? 'bg-[var(--color-hover)]' : ''}>
-                <TableCell className="w-10 pr-0 align-top">
-                  <input
-                    type="checkbox"
-                    aria-label={`Select the enquiry from ${enquiry.name}`}
-                    className="mt-0.5 h-4 w-4 accent-[var(--color-ink)]"
-                    checked={selected.includes(enquiry.id)}
-                    onChange={() => toggle(enquiry.id)}
-                  />
-                </TableCell>
-                <TableCell className="min-w-56 align-top">
-                  <div className="font-semibold text-[var(--color-ink)]">{enquiry.name}</div>
-                  {enquiry.organisation && <div className="mt-1 text-xs text-[var(--color-ink-2)]">{enquiry.organisation}</div>}
-                  <a className="mt-1 block text-xs text-[var(--color-muted)] hover:text-[var(--color-ink)]" href={`mailto:${enquiry.email}`}>{enquiry.email}</a>
-                  {enquiry.phone && <a className="mt-1 block text-xs text-[var(--color-muted)] hover:text-[var(--color-ink)]" href={`tel:${enquiry.phone}`}>{enquiry.phone}</a>}
-                </TableCell>
-                <TableCell className="align-top font-medium">{enquiry.type_label}</TableCell>
-                <TableCell className="min-w-72 align-top text-xs leading-5">
-                  <dl className="space-y-1">
-                    {Object.entries(enquiry.details || {}).map(([key, value]) => (
-                      <div key={key}>
-                        <dt className="inline font-medium text-[var(--color-ink-2)]">{label(key)}: </dt>
-                        <dd className="inline text-[var(--color-muted)]">{Array.isArray(value) ? value.join(', ') : String(value)}</dd>
-                      </div>
-                    ))}
-                  </dl>
-                  {enquiry.message && <p className="mt-2 max-w-xl whitespace-pre-wrap text-[var(--color-muted)]">{enquiry.message}</p>}
-                </TableCell>
-                <TableCell className="min-w-44 align-top">{dateTime(enquiry.created_at)}</TableCell>
-                <TableCell className="align-top">
-                  {enquiry.delivery_status === 'spam' ? (
-                    <Badge variant="draft">Held as spam</Badge>
-                  ) : (
-                    <Badge variant={enquiry.delivery_status === 'sent' ? 'published' : 'danger'}>
-                      {enquiry.delivery_status === 'sent' ? 'Sent' : 'Not emailed'}
-                    </Badge>
+            <TableBody>{enquiries.map((enquiry) => {
+              const open = openId === enquiry.id;
+              const ticked = selected.includes(enquiry.id);
+              return (
+                <Fragment key={enquiry.id}>
+                  <TableRow
+                    onClick={(event) => { if (!event.target.closest('a, button, input')) setOpenId(open ? null : enquiry.id); }}
+                    className={`cursor-pointer ${open ? 'border-b-0' : ''} ${ticked ? 'bg-[var(--color-hover)]' : ''}`}
+                  >
+                    <TableCell className="w-10 pr-0">
+                      <input
+                        type="checkbox"
+                        aria-label={`Select the enquiry from ${enquiry.name}`}
+                        className="h-4 w-4 align-middle accent-[var(--color-ink)]"
+                        checked={ticked}
+                        onChange={() => toggle(enquiry.id)}
+                      />
+                    </TableCell>
+                    <TableCell>
+                      <div className="truncate font-semibold text-[var(--color-ink)]">{enquiry.name}</div>
+                      <div className="truncate text-xs text-[var(--color-muted)]">{enquiry.email}</div>
+                    </TableCell>
+                    <TableCell className="truncate font-medium">{enquiry.type_label}</TableCell>
+                    <TableCell>
+                      <p className="truncate text-[var(--color-muted)]">{preview(enquiry)}</p>
+                    </TableCell>
+                    <TableCell className="whitespace-nowrap text-[13px]">{dateTime(enquiry.created_at)}</TableCell>
+                    <TableCell><Status enquiry={enquiry} /></TableCell>
+                    <TableCell className="pl-0 text-right">
+                      <button
+                        type="button"
+                        aria-expanded={open}
+                        aria-controls={`enquiry-${enquiry.id}`}
+                        aria-label={`${open ? 'Hide' : 'Show'} the message from ${enquiry.name}`}
+                        onClick={() => setOpenId(open ? null : enquiry.id)}
+                        className="inline-flex h-8 w-8 items-center justify-center rounded-full text-[var(--color-muted)] hover:bg-[var(--color-paper-3)] hover:text-[var(--color-ink)]"
+                      >
+                        <CaretDown className={`h-4 w-4 transition-transform duration-200 ${open ? 'rotate-180' : ''}`} weight="bold" />
+                      </button>
+                    </TableCell>
+                  </TableRow>
+                  {open && (
+                    <tr id={`enquiry-${enquiry.id}`} className={`border-b border-[var(--color-rule-2)] last:border-b-0 ${ticked ? 'bg-[var(--color-hover)]' : ''}`}>
+                      <td colSpan={7} className="px-4 pb-5 pl-14 pt-1">
+                        <div className="grid gap-6 md:grid-cols-[minmax(0,1fr)_14rem]">
+                          <div className="min-w-0 space-y-4 text-sm">
+                            {enquiry.message && <p className="max-w-2xl whitespace-pre-wrap leading-6 text-[var(--color-ink)]">{enquiry.message}</p>}
+                            {Object.keys(enquiry.details || {}).length > 0 && (
+                              <dl className="grid max-w-2xl gap-x-6 gap-y-1.5 text-[13px] sm:grid-cols-[auto_1fr]">
+                                {Object.entries(enquiry.details).map(([key, value]) => (
+                                  <Fragment key={key}>
+                                    <dt className="font-medium text-[var(--color-ink-2)]">{label(key)}</dt>
+                                    <dd className="text-[var(--color-muted)]">{Array.isArray(value) ? value.join(', ') : String(value)}</dd>
+                                  </Fragment>
+                                ))}
+                              </dl>
+                            )}
+                          </div>
+                          <div className="space-y-3 text-[13px]">
+                            <div className="space-y-1">
+                              {enquiry.organisation && <div className="font-medium text-[var(--color-ink-2)]">{enquiry.organisation}</div>}
+                              <a className="block break-all text-[var(--color-ink-2)] hover:text-[var(--color-ink)]" href={`mailto:${enquiry.email}`}>{enquiry.email}</a>
+                              {enquiry.phone && <a className="block text-[var(--color-ink-2)] hover:text-[var(--color-ink)]" href={`tel:${enquiry.phone}`}>{enquiry.phone}</a>}
+                            </div>
+                            {enquiry.spam_reason && (
+                              <p className="leading-4 text-[var(--color-muted)]">
+                                {enquiry.delivery_status === 'spam' ? 'Held: ' : 'Check: '}{enquiry.spam_reason}
+                                {enquiry.delivery_status === 'spam' && '. Deleted on its own after 30 days.'}
+                              </p>
+                            )}
+                            <div className="flex flex-wrap gap-2">
+                              {enquiry.delivery_status === 'spam' && (
+                                <Button variant="secondary" size="sm" isLoading={releasing === enquiry.id} onClick={() => release(enquiry)}>
+                                  Not spam, send it
+                                </Button>
+                              )}
+                              <Button
+                                variant="dangerGhost"
+                                size="sm"
+                                aria-label={`Delete the enquiry from ${enquiry.name}`}
+                                isLoading={deleting === enquiry.id}
+                                onClick={() => remove(enquiry)}
+                              >
+                                Delete
+                              </Button>
+                            </div>
+                          </div>
+                        </div>
+                      </td>
+                    </tr>
                   )}
-                  {enquiry.spam_reason && (
-                    <p className="mt-2 max-w-48 text-xs leading-4 text-[var(--color-muted)]">
-                      {enquiry.delivery_status === 'spam' ? '' : 'Check: '}{enquiry.spam_reason}
-                    </p>
-                  )}
-                  {enquiry.delivery_status === 'spam' && (
-                    <p className="mt-1 max-w-48 text-xs leading-4 text-[var(--color-muted)]">Deleted on its own after 30 days.</p>
-                  )}
-                  {enquiry.delivery_status === 'spam' && (
-                    <Button className="mt-2" variant="secondary" size="sm" isLoading={releasing === enquiry.id} onClick={() => release(enquiry)}>
-                      Not spam, send it
-                    </Button>
-                  )}
-                  <div className="mt-2">
-                    <Button
-                      variant="dangerGhost"
-                      size="sm"
-                      aria-label={`Delete the enquiry from ${enquiry.name}`}
-                      isLoading={deleting === enquiry.id}
-                      onClick={() => remove(enquiry)}
-                    >
-                      Delete
-                    </Button>
-                  </div>
-                </TableCell>
-              </TableRow>
-            ))}</TableBody>
+                </Fragment>
+              );
+            })}</TableBody>
           </Table>
           {meta.last_page > 1 && <Pagination currentPage={meta.current_page} totalPages={meta.last_page} onPageChange={load} />}
         </Card>

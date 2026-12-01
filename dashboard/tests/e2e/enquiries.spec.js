@@ -49,6 +49,10 @@ test('one message can be deleted after a confirm', async ({ page }) => {
   await page.goto('/dashboard/enquiries');
   await expect(page.getByText('Bot One')).toBeVisible();
 
+  // Each message opens like an accordion to read it in full, and its own actions.
+  await expect(page.getByRole('button', { name: 'Delete the enquiry from Bot One' })).toHaveCount(0);
+  await page.getByRole('button', { name: 'Show the message from Bot One' }).click();
+  await expect(page.locator('#enquiry-2')).toContainText('Sales pitch');
   await page.getByRole('button', { name: 'Delete the enquiry from Bot One' }).click();
   await page.getByRole('dialog').getByRole('button', { name: 'Delete' }).click();
 
