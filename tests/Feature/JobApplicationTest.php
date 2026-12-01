@@ -112,6 +112,33 @@ class JobApplicationTest extends TestCase
             ->assertDownload('jane-cv.pdf');
     }
 
+    public function test_held_applications_can_be_deleted_with_their_cvs(): void
+    {
+        Storage::fake('local');
+        $make = function (string $name, string $status) {
+            Storage::disk('local')->put("job-applications/{$name}.pdf", 'cv');
+
+            return JobApplication::forceCreate([
+                'name' => $name, 'email' => 'a@example.com', 'cover_letter' => 'Hello',
+                'cv_path' => "job-applications/{$name}.pdf", 'cv_name' => "{$name}.pdf", 'delivery_status' => $status,
+            ]);
+        };
+        $one = $make('one', 'spam');
+        $make('two', 'spam');
+        $make('kept', 'sent');
+
+        $this->deleteJson("/api/v1/job-applications/{$one->id}")->assertUnauthorized();
+
+        Sanctum::actingAs($this->editor());
+        $this->deleteJson("/api/v1/job-applications/{$one->id}")->assertOk();
+        $this->deleteJson('/api/v1/job-applications/held')->assertOk()->assertJsonPath('deleted', 1);
+
+        $this->assertSame(['kept'], JobApplication::pluck('name')->all());
+        Storage::disk('local')->assertMissing('job-applications/one.pdf');
+        Storage::disk('local')->assertMissing('job-applications/two.pdf');
+        Storage::disk('local')->assertExists('job-applications/kept.pdf');
+    }
+
     public function test_deleting_a_job_preserves_its_applications(): void
     {
         $job = JobPost::create([

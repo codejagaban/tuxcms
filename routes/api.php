@@ -112,6 +112,11 @@ Route::prefix('v1')->group(function () {
             // Held by the spam filter by mistake: send it on.
             Route::post('enquiries/{enquiry}/release', [EnquiryController::class, 'release']);
             Route::post('job-applications/{application}/release', [JobApplicationController::class, 'release']);
+            // Spam, or anything else not worth keeping: gone now, not in 30 days.
+            Route::delete('enquiries/held', [EnquiryController::class, 'destroyHeld']);
+            Route::delete('enquiries/{enquiry}', [EnquiryController::class, 'destroy']);
+            Route::delete('job-applications/held', [JobApplicationController::class, 'destroyHeld']);
+            Route::delete('job-applications/{application}', [JobApplicationController::class, 'destroy']);
         });
 
         // Blog

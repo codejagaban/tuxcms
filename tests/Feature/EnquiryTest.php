@@ -201,6 +201,34 @@ class EnquiryTest extends TestCase
             ->assertJsonPath('meta.total', 1)->assertJsonPath('data.0.name', 'Bot');
     }
 
+    public function test_spam_can_be_deleted_one_at_a_time_or_all_held_at_once(): void
+    {
+        $make = fn (string $name, string $status) => Enquiry::forceCreate([
+            'type' => 'contact', 'name' => $name, 'email' => 'a@example.com', 'delivery_status' => $status,
+        ]);
+        $held = $make('Held one', 'spam');
+        $make('Held two', 'spam');
+        $slipped = $make('Slipped through', 'sent');
+        $make('Genuine', 'sent');
+
+        $this->deleteJson("/api/v1/enquiries/{$held->id}")->assertUnauthorized();
+
+        // Someone who cannot read the inbox cannot clear it either.
+        Sanctum::actingAs(User::factory()->role('author')->create());
+        $this->deleteJson("/api/v1/enquiries/{$held->id}")->assertForbidden();
+        $this->deleteJson('/api/v1/enquiries/held')->assertForbidden();
+
+        Sanctum::actingAs(User::factory()->role('editor')->create());
+
+        // Spam the filter missed can go too.
+        $this->deleteJson("/api/v1/enquiries/{$slipped->id}")->assertOk();
+        $this->deleteJson("/api/v1/enquiries/{$held->id}")->assertOk();
+        $this->deleteJson('/api/v1/enquiries/held')->assertOk()
+            ->assertJsonPath('deleted', 1)->assertJsonPath('message', 'Deleted 1 held enquiry.');
+
+        $this->assertSame(['Genuine'], Enquiry::pluck('name')->all());
+    }
+
     public function test_old_held_spam_is_deleted_and_everything_else_is_kept(): void
     {
         $make = fn (string $name, string $status, int $daysOld) => Enquiry::forceCreate([

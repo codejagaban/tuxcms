@@ -80,6 +80,38 @@ class JobApplicationController extends Controller
         ]);
     }
 
+    /** Delete one application for good, with its CV. */
+    public function destroy(JobApplication $application): JsonResponse
+    {
+        self::remove($application);
+
+        return response()->json(['message' => 'Deleted.']);
+    }
+
+    /** Delete every held application and its CV, without waiting for it to expire. */
+    public function destroyHeld(): JsonResponse
+    {
+        $deleted = 0;
+        JobApplication::where('delivery_status', 'spam')->each(function (JobApplication $application) use (&$deleted) {
+            self::remove($application);
+            $deleted++;
+        });
+
+        return response()->json([
+            'deleted' => $deleted,
+            'message' => $deleted === 1 ? 'Deleted 1 held application.' : "Deleted {$deleted} held applications.",
+        ]);
+    }
+
+    private static function remove(JobApplication $application): void
+    {
+        if ($application->cv_path) {
+            Storage::disk('local')->delete($application->cv_path);
+        }
+
+        $application->delete();
+    }
+
     private function deliver(JobApplication $application): void
     {
         $application->loadMissing('jobPost');

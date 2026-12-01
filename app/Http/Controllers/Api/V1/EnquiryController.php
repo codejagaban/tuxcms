@@ -212,6 +212,25 @@ class EnquiryController extends Controller
         ]);
     }
 
+    /** Delete one enquiry for good: spam, or anything else not worth keeping. */
+    public function destroy(Enquiry $enquiry): JsonResponse
+    {
+        $enquiry->delete();
+
+        return response()->json(['message' => 'Deleted.']);
+    }
+
+    /** Delete everything the spam filter is holding, without waiting for it to expire. */
+    public function destroyHeld(): JsonResponse
+    {
+        $deleted = Enquiry::where('delivery_status', 'spam')->delete();
+
+        return response()->json([
+            'deleted' => $deleted,
+            'message' => $deleted === 1 ? 'Deleted 1 held enquiry.' : "Deleted {$deleted} held enquiries.",
+        ]);
+    }
+
     /**
      * Email the enquiry to the business. It is already stored, so a mail
      * failure loses nothing: the dashboard shows it either way, flagged as
