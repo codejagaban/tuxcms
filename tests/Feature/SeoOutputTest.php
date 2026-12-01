@@ -172,6 +172,24 @@ class SeoOutputTest extends TestCase
         $this->assertStringContainsString('Yes.', $html);
     }
 
+    public function test_a_theme_faq_section_emits_faq_schema(): void
+    {
+        $page = Page::factory()->homepage()->create();
+        $page->sections()->create([
+            'key' => 'faq', 'type' => 'eto_faq', 'title' => 'FAQ', 'order' => 0, 'is_visible' => true,
+            'data' => ['questions' => [['question' => 'Do you deliver outside the UK?', 'answer' => 'Through partners.'], ['question' => 'No answer']]],
+        ]);
+
+        $graph = app(\App\Services\Seo\SchemaGenerator::class)->forPage($page->fresh())['@graph'];
+        $faq = collect($graph)->firstWhere('@type', 'FAQPage');
+
+        $this->assertSame([[
+            '@type' => 'Question',
+            'name' => 'Do you deliver outside the UK?',
+            'acceptedAnswer' => ['@type' => 'Answer', 'text' => 'Through partners.'],
+        ]], $faq['mainEntity']);
+    }
+
     public function test_custom_head_is_sanitised(): void
     {
         $page = Page::factory()->homepage()->create();

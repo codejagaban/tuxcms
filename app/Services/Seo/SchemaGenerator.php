@@ -262,14 +262,17 @@ class SchemaGenerator
     /** FAQPage markup when the page carries a visible faq section. */
     private function faq(Page $page): ?array
     {
+        // The CMS's own FAQ section, or a theme's ("eto_faq"), whose list may
+        // be called items or questions.
         $section = $page->sections
-            ->first(fn($s) => $s->type === 'faq' && $s->is_visible);
+            ->first(fn($s) => ($s->type === 'faq' || str_ends_with((string) $s->type, '_faq')) && $s->is_visible);
 
         if (!$section) {
             return null;
         }
 
-        $items = collect($section->data['items'] ?? [])
+        $items = collect($section->data['items'] ?? $section->data['questions'] ?? [])
+            ->filter(fn($i) => is_array($i))
             ->filter(fn($i) => !empty($i['question']) && !empty($i['answer']));
 
         if ($items->isEmpty()) {
