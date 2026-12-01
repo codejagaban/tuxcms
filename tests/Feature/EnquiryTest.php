@@ -351,7 +351,12 @@ class EnquiryTest extends TestCase
         Mail::fake();
         Setting::updateOrCreate(['key' => 'contact_email'], ['value' => 'office@example.com', 'group' => 'contact']);
         $this->postJson('/api/v1/enquiries', $this->payload())->assertCreated();
-        Mail::assertSent(EnquiryReceived::class, fn ($mail) => $mail->hasFrom('website@crystalservicesltd.co.uk'));
+        // The sender's name is the visitor's, so the inbox shows who wrote.
+        $name = \App\Support\Site::name();
+        Mail::assertSent(EnquiryReceived::class, fn ($mail) => $mail->hasFrom('website@crystalservicesltd.co.uk', "Pat Manager via {$name}")
+            && $mail->hasReplyTo('pat@example.com'));
+        // A name cannot carry its own headers or address.
+        $this->assertSame("Eve Bcc: x@evil.test via {$name}", \App\Support\Site::mailFrom("Eve\r\nBcc: <x@evil.test>")->name);
 
         // A server that names its own sender keeps it.
         config(['tuxcms.mail_from' => 'notices@agency.test']);

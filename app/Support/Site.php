@@ -135,18 +135,25 @@ class Site
      * website@crystalservicesltd.co.uk. MAIL_FROM_ADDRESS, when it is set,
      * is used instead. A site with no real domain yet (localhost, an IP)
      * falls back to the mailer's own address.
+     *
+     * Given the person who filled in a form, the name shown is theirs, as
+     * "Jane Smith via Crystal Services": mail servers only send from an
+     * address the site owns, so their own address goes in Reply-To instead.
      */
-    public static function mailFrom(): Address
+    public static function mailFrom(?string $sender = null): Address
     {
+        $sender = trim(preg_replace('/[\s\x00-\x1F\x7F"<>]+/u', ' ', (string) $sender) ?? '');
+        $name = $sender !== '' ? mb_strimwidth($sender, 0, 60, '…').' via '.self::name() : self::name();
+
         $chosen = config('tuxcms.mail_from');
         if ($chosen && $chosen !== 'hello@example.com') {
-            return new Address($chosen, self::name());
+            return new Address($chosen, $name);
         }
 
         $host = preg_replace('/^www\./', '', (string) parse_url(self::url(), PHP_URL_HOST));
         $real = str_contains($host, '.') && ! filter_var($host, FILTER_VALIDATE_IP);
 
-        return new Address($real ? 'website@'.$host : config('mail.from.address'), self::name());
+        return new Address($real ? 'website@'.$host : config('mail.from.address'), $name);
     }
 
     public static function tagline(): ?string

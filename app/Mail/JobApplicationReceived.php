@@ -22,7 +22,7 @@ class JobApplicationReceived extends Mailable
     public function envelope(): Envelope
     {
         return new Envelope(
-            from: Site::mailFrom(),
+            from: Site::mailFrom($this->application->name),
             replyTo: [$this->application->email],
             subject: 'Application: '.$this->application->jobPost->title.' - '.$this->application->name,
         );

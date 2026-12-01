@@ -23,7 +23,7 @@ class EnquiryReceived extends Mailable
         $from = $this->enquiry->organisation ?: $this->enquiry->name;
 
         return new Envelope(
-            from: Site::mailFrom(),
+            from: Site::mailFrom($this->enquiry->name),
             replyTo: [$this->enquiry->email],
             subject: $this->enquiry->typeLabel().': '.$from,
         );

@@ -36,7 +36,8 @@ class JobApplicationTest extends TestCase
         $response->assertCreated()->assertJsonPath('message', 'Thank you. Your application has been received.');
         $application = JobApplication::sole();
         Storage::disk('local')->assertExists($application->cv_path);
-        Mail::assertSent(JobApplicationReceived::class, fn ($mail) => $mail->hasTo('crystalservicesltd@outlook.com'));
+        Mail::assertSent(JobApplicationReceived::class, fn ($mail) => $mail->hasTo('crystalservicesltd@outlook.com')
+            && $mail->hasFrom(\App\Support\Site::mailFrom()->address, 'Jane Applicant via '.\App\Support\Site::name()));
         $this->assertSame('sent', $application->fresh()->delivery_status);
     }
 
