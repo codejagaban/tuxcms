@@ -197,6 +197,14 @@ export const seoAPI = {
   update: (pageId, data) => api.put(`/pages/${pageId}/seo`, data),
 };
 
+// The mailbox form emails are sent from (admins). Its password never comes back.
+export const mailSettingsAPI = {
+  get: () => api.get('/mail-settings'),
+  save: (data) => api.put('/mail-settings', data),
+  remove: () => api.delete('/mail-settings'),
+  test: () => api.post('/mail-settings/test'),
+};
+
 // Settings endpoints
 export const settingsAPI = {
   /**

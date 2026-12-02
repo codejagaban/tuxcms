@@ -6,8 +6,11 @@ import Input from '../../components/ui/Input';
 import { Skeleton, FormSkeleton } from '../../components/ui/Skeleton';
 import { Card, CardContent, CardHeader, CardTitle } from '../../components/ui/Card';
 import { enquiryAPI, settingsAPI } from '../../lib/api';
+import { useAuth } from '../../lib/auth';
+import EmailSending from '../../components/settings/EmailSending';
 
 const Settings = () => {
+  const { can } = useAuth();
   // The footer link lists this site's settings hold.
   const [directories, setDirectories] = useState([]);
   // The kinds of enquiry this site's forms send, each of which can be
@@ -290,6 +293,9 @@ const Settings = () => {
         onSave={() => saveGroup('Contact', ['contact_email', ...(emailAlwaysHidden ? [] : ['hide_contact_email']), 'enquiry_email', ...enquiryKinds.map((kind) => kind.setting), 'contact_phone', 'contact_phone_2', 'contact_address', 'company_number', 'whatsapp_number', 'whatsapp_message'])}
         isSaving={savingGroups.Contact}
       />
+
+      {/* The mailbox form emails go out from (admins only). */}
+      {can('manage settings') && <EmailSending />}
 
       <Card>
         <CardHeader>
