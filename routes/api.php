@@ -4,6 +4,7 @@ use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\AuthorController;
 use App\Http\Controllers\Api\V1\DeploymentController;
 use App\Http\Controllers\Api\V1\EnquiryController;
+use App\Http\Controllers\Api\V1\MailSettingController;
 use App\Http\Controllers\Api\V1\FleetController;
 use App\Http\Controllers\Api\V1\JobPostController;
 use App\Http\Controllers\Api\V1\PostController;
@@ -150,6 +151,11 @@ Route::prefix('v1')->group(function () {
             Route::post('settings', [SettingController::class, 'store']);
             Route::put('settings/{key}', [SettingController::class, 'update']);
             Route::delete('settings/{key}', [SettingController::class, 'destroy']);
+            // The mailbox form emails are sent through; its password never comes back out.
+            Route::get('mail-settings', [MailSettingController::class, 'show']);
+            Route::put('mail-settings', [MailSettingController::class, 'update']);
+            Route::delete('mail-settings', [MailSettingController::class, 'destroy']);
+            Route::post('mail-settings/test', [MailSettingController::class, 'test'])->middleware('throttle:5,1');
         });
 
         // Media
