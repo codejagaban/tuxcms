@@ -5,6 +5,7 @@ namespace App\Providers;
 use App\Models\Page;
 use App\Observers\PageObserver;
 use App\Support\Access;
+use App\Support\OutgoingMail;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
@@ -13,7 +14,8 @@ class AppServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
-        //
+        // Send through the mailbox saved in the dashboard, when there is one.
+        $this->app->afterResolving('mail.manager', fn () => OutgoingMail::apply());
     }
 
     public function boot(): void
