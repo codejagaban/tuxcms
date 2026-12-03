@@ -135,11 +135,24 @@
 .tux-editable:focus { box-shadow: 0 0 0 2px var(--color-focus); background-color: var(--color-paper-2); }
 .tux-editable[data-empty="true"]:not(:focus)::before { content: attr(data-placeholder); color: var(--color-muted); font-style: italic; }
 
+/* Settings tabs: one row of words over a rule. The open one is set in ink
+   with a fixed bar on the rule; nothing slides. Narrow screens scroll the
+   row sideways rather than the page. */
+.settings-tabs { position: relative; display: flex; gap: 1.75rem; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; box-shadow: inset 0 -1px 0 var(--color-rule-2); }
+.settings-tabs::-webkit-scrollbar { display: none; }
+.settings-tab { position: relative; flex: none; min-height: 2.75rem; padding: .25rem 0 .5rem; border-radius: var(--radius-s); outline: 2px solid transparent; outline-offset: -2px; white-space: nowrap; font-size: .9375rem; font-weight: 500; color: var(--color-muted); transition: color 120ms ease; }
+.settings-tab[aria-selected="true"] { color: var(--color-ink); }
+.settings-tab[aria-selected="true"]::after { content: ""; position: absolute; inset: auto 0 0; height: 2px; border-radius: 2px; background: var(--color-ink); }
+.settings-tab:focus-visible { outline-color: var(--color-focus); }
+@media (max-width: 39.99rem) { .settings-tabs { margin-inline: -1.25rem; padding-inline: 1.25rem; } }
+
 @media (hover: hover) and (pointer: fine) {
   .rich-text-button:not(:disabled):hover { background: var(--color-paper-3); color: var(--color-ink); }
   .rich-text-link-action:hover { text-decoration: underline; text-underline-offset: .2em; }
   .field-control:hover { background-color: var(--color-paper-2); }
   .icon-button:hover { background: var(--color-paper-3); color: var(--color-ink); }
+  .settings-tab:hover { color: var(--color-ink-2); }
+  .settings-tab[aria-selected="true"]:hover { color: var(--color-ink); }
   .tux-editable:hover { box-shadow: 0 0 0 1px var(--color-rule); }
 }
 

@@ -44,7 +44,7 @@ const serve = async (page, { permissions = ['manage settings'] } = {}) => {
 
 test('an admin saves a Google mailbox, tests it, and the password is never shown again', async ({ page }) => {
   const calls = await serve(page);
-  await page.goto('/dashboard/settings');
+  await page.goto('/dashboard/settings#contact');
 
   await expect(page.getByTestId('email-status')).toContainText('Not set up yet');
   // Google is the default, and fills in its own server.
@@ -68,7 +68,7 @@ test('an admin saves a Google mailbox, tests it, and the password is never shown
 
 test('a mailbox with no password says so beside the box', async ({ page }) => {
   await serve(page);
-  await page.goto('/dashboard/settings');
+  await page.goto('/dashboard/settings#contact');
 
   await page.getByLabel('Mailbox', { exact: true }).fill('info@example.com');
   await page.getByRole('button', { name: 'Save', exact: true }).click();
@@ -80,7 +80,7 @@ test('a mailbox with no password says so beside the box', async ({ page }) => {
 
 test('another provider asks for its server, and a saved mailbox can be removed', async ({ page }) => {
   const calls = await serve(page);
-  await page.goto('/dashboard/settings');
+  await page.goto('/dashboard/settings#contact');
 
   await page.getByLabel('Email provider', { exact: true }).selectOption('other');
   await page.getByLabel('Mail server', { exact: true }).fill('mail.example.net');
@@ -98,7 +98,7 @@ test('another provider asks for its server, and a saved mailbox can be removed',
 
 test('people who cannot manage settings never see it', async ({ page }) => {
   await serve(page, { permissions: ['edit pages'] });
-  await page.goto('/dashboard/settings');
+  await page.goto('/dashboard/settings#contact');
 
   await expect(page.getByRole('heading', { name: 'Settings' })).toBeVisible();
   await expect(page.getByText('Email sending')).toHaveCount(0);
