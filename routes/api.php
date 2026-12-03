@@ -6,6 +6,7 @@ use App\Http\Controllers\Api\V1\DeploymentController;
 use App\Http\Controllers\Api\V1\EnquiryController;
 use App\Http\Controllers\Api\V1\MailSettingController;
 use App\Http\Controllers\Api\V1\FleetController;
+use App\Http\Controllers\Api\V1\FleetSpamController;
 use App\Http\Controllers\Api\V1\JobPostController;
 use App\Http\Controllers\Api\V1\PostController;
 use App\Http\Controllers\Api\V1\JobApplicationController;
@@ -51,6 +52,11 @@ Route::prefix('v1')->group(function () {
         Route::post('fleet/users', [UserController::class, 'store']);
         Route::put('fleet/users/{user}', [UserController::class, 'update']);
         Route::delete('fleet/users/{user}', [UserController::class, 'destroy']);
+        // What the spam filter holds here, cleared or sent on from the panel.
+        Route::get('fleet/spam', [FleetSpamController::class, 'index']);
+        Route::post('fleet/spam/delete', [FleetSpamController::class, 'delete']);
+        Route::post('fleet/spam/delete-all', [FleetSpamController::class, 'deleteAll']);
+        Route::post('fleet/spam/release', [FleetSpamController::class, 'release']);
     });
 
     // ════════════════════════════════════════════════════════
