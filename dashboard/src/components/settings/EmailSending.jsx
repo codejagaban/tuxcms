@@ -1,9 +1,10 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useId, useState } from 'react';
 import toast from 'react-hot-toast';
 import Button from '../ui/Button';
 import Input from '../ui/Input';
 import SettingsCard from './SettingsCard';
 import { apiErrorMessage, mailSettingsAPI } from '../../lib/api';
+import { Eye, EyeSlash } from '../../lib/icons';
 import { useAuth } from '../../lib/auth';
 import { useConfirm } from '../../lib/confirm';
 
@@ -19,6 +20,39 @@ const providerFor = (host) => PROVIDERS.find((provider) => provider.host && prov
 
 const EMPTY = { host: 'smtp.gmail.com', port: 587, security: 'starttls', username: '', password: '', from_address: '' };
 
+// A password box with an eye to show what was typed.
+const PasswordField = ({ label, visible, onToggle, error, ...props }) => {
+  const id = useId();
+  return (
+    <div className="flex flex-col">
+      <label htmlFor={id} className="mb-1.5 text-sm font-medium text-[var(--color-ink-2)]">{label}</label>
+      <div className="relative">
+        <input
+          id={id}
+          type={visible ? 'text' : 'password'}
+          spellCheck={false}
+          aria-invalid={error ? 'true' : undefined}
+          aria-describedby={error ? `${id}-error` : undefined}
+          className={`field-control pr-11 ${error ? 'border-[var(--color-danger)]' : ''}`}
+          {...props}
+        />
+        {onToggle && (
+          <button
+            type="button"
+            onClick={onToggle}
+            aria-label={visible ? 'Hide the password' : 'Show the password'}
+            aria-pressed={visible}
+            className="absolute right-1.5 top-1/2 grid h-8 w-8 -translate-y-1/2 place-items-center rounded-full text-[var(--color-muted)] transition-colors hover:bg-[var(--color-paper-3)] hover:text-[var(--color-ink)]"
+          >
+            {visible ? <EyeSlash className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+          </button>
+        )}
+      </div>
+      {error && <p id={`${id}-error`} className="mt-1.5 text-sm font-medium text-[var(--color-danger)]">{error}</p>}
+    </div>
+  );
+};
+
 /**
  * The mailbox this site sends its form emails through. The password is sent
  * to the server and never comes back, so a saved one shows as "saved".
@@ -31,11 +65,15 @@ export default function EmailSending() {
   const [provider, setProvider] = useState('google');
   const [errors, setErrors] = useState({});
   const [busy, setBusy] = useState(null);
+  // The password typed a second time, to catch a slip before it is saved.
+  const [confirmation, setConfirmation] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
 
   const take = (data) => {
     setState(data);
     if (data.mailbox) {
       setForm({ ...EMPTY, ...data.mailbox, password: '', from_address: data.mailbox.from_address || '' });
+      setConfirmation('');
       setProvider(providerFor(data.mailbox.host));
     }
   };
@@ -53,8 +91,12 @@ export default function EmailSending() {
   const change = (event) => setForm((current) => ({ ...current, [event.target.name]: event.target.value }));
 
   const save = async () => {
-    setBusy('save');
     setErrors({});
+    if (form.password && form.password !== confirmation) {
+      setErrors({ password_confirmation: 'The two passwords do not match.' });
+      return;
+    }
+    setBusy('save');
     try {
       // A listed provider's own server always goes with it; only Other is typed in.
       const preset = PROVIDERS.find((item) => item.value === provider);
@@ -93,6 +135,7 @@ export default function EmailSending() {
     try {
       const response = await mailSettingsAPI.remove();
       setForm(EMPTY);
+      setConfirmation('');
       setProvider('google');
       take(response.data.data);
       toast.success(response.data.message);
@@ -154,17 +197,27 @@ export default function EmailSending() {
           </div>
         )}
 
+        <Input label="Mailbox" name="username" type="email" autoComplete="off" value={form.username} onChange={change} placeholder="info@yourbusiness.co.uk" error={errors.username} />
         <div className="grid gap-4 sm:grid-cols-2">
-          <Input label="Mailbox" name="username" type="email" autoComplete="off" value={form.username} onChange={change} placeholder="info@yourbusiness.co.uk" error={errors.username} />
-          <Input
+          <PasswordField
             label="Password"
             name="password"
-            type="password"
             autoComplete="new-password"
             value={form.password}
             onChange={change}
             placeholder={saved ? 'Saved. Leave blank to keep it' : ''}
             error={errors.password}
+            visible={showPassword}
+            onToggle={() => setShowPassword((current) => !current)}
+          />
+          <PasswordField
+            label="Confirm password"
+            autoComplete="new-password"
+            value={confirmation}
+            onChange={(event) => { setConfirmation(event.target.value); setErrors((current) => ({ ...current, password_confirmation: undefined })); }}
+            placeholder={form.password ? 'Type it again' : ''}
+            error={errors.password_confirmation}
+            visible={showPassword}
           />
         </div>
         <div>

@@ -53,6 +53,7 @@ test('an admin saves a Google mailbox, tests it, and the password is never shown
 
   await page.getByLabel('Mailbox', { exact: true }).fill('info@horeblimited.co.uk');
   await page.getByLabel('Password', { exact: true }).fill('abcd efgh ijkl mnop');
+  await page.getByLabel('Confirm password', { exact: true }).fill('abcd efgh ijkl mnop');
   await page.getByRole('button', { name: 'Save', exact: true }).click();
 
   await expect(page.getByTestId('email-status')).toContainText('Sending from info@horeblimited.co.uk through smtp.gmail.com.');
@@ -78,6 +79,32 @@ test('a mailbox with no password says so beside the box', async ({ page }) => {
   await expect(page.locator('#' + (await password.getAttribute('aria-describedby')))).toHaveText('Enter the mailbox password.');
 });
 
+test('the password is typed twice, and the eye shows both', async ({ page }) => {
+  const calls = await serve(page);
+  await page.goto('/dashboard/settings#contact');
+
+  await page.getByLabel('Mailbox', { exact: true }).fill('info@example.com');
+  await page.getByLabel('Password', { exact: true }).fill('right-one');
+  await page.getByLabel('Confirm password', { exact: true }).fill('wrong-one');
+  await page.getByRole('button', { name: 'Save', exact: true }).click();
+
+  const confirm = page.getByLabel('Confirm password', { exact: true });
+  await expect(confirm).toHaveAttribute('aria-invalid', 'true');
+  await expect(page.locator('#' + (await confirm.getAttribute('aria-describedby')))).toHaveText('The two passwords do not match.');
+  expect(calls.saved).toHaveLength(0);
+
+  await page.getByRole('button', { name: 'Show the password' }).click();
+  await expect(page.getByLabel('Password', { exact: true })).toHaveAttribute('type', 'text');
+  await expect(confirm).toHaveAttribute('type', 'text');
+  await page.getByRole('button', { name: 'Hide the password' }).click();
+  await expect(confirm).toHaveAttribute('type', 'password');
+
+  await confirm.fill('right-one');
+  await page.getByRole('button', { name: 'Save', exact: true }).click();
+  await expect.poll(() => calls.saved.length).toBe(1);
+  await expect(confirm).toHaveValue('');
+});
+
 test('another provider asks for its server, and a saved mailbox can be removed', async ({ page }) => {
   const calls = await serve(page);
   await page.goto('/dashboard/settings#contact');
@@ -88,6 +115,7 @@ test('another provider asks for its server, and a saved mailbox can be removed',
   await page.getByLabel('Security', { exact: true }).selectOption('ssl');
   await page.getByLabel('Mailbox', { exact: true }).fill('website@example.net');
   await page.getByLabel('Password', { exact: true }).fill('secret');
+  await page.getByLabel('Confirm password', { exact: true }).fill('secret');
   await page.getByRole('button', { name: 'Save', exact: true }).click();
   expect(calls.saved[0]).toMatchObject({ host: 'mail.example.net', port: 465, security: 'ssl' });
 
