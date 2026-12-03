@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
 import Button from '../ui/Button';
 import Input from '../ui/Input';
-import { Card, CardContent, CardHeader, CardTitle } from '../ui/Card';
+import SettingsCard from './SettingsCard';
 import { apiErrorMessage, mailSettingsAPI } from '../../lib/api';
 import { useAuth } from '../../lib/auth';
 import { useConfirm } from '../../lib/confirm';
@@ -114,12 +114,22 @@ export default function EmailSending() {
       : 'Not set up yet. Form messages are kept in Enquiries, but nobody is emailed about them.';
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>Email sending</CardTitle>
-        <p className="mt-1 text-sm text-[var(--color-muted)]">The mailbox this website sends its form emails from.</p>
-      </CardHeader>
-      <CardContent className="space-y-4">
+    <SettingsCard
+      title="Email sending"
+      description="The mailbox this website sends its form emails from."
+      footer={(
+        <>
+          {saved && <Button variant="dangerGhost" onClick={remove} isLoading={busy === 'remove'}>Remove</Button>}
+          {(saved || state.server?.sends) && (
+            <Button variant="secondary" onClick={test} isLoading={busy === 'test'} title={`Sends to ${user?.email}`}>
+              Send a test email to me
+            </Button>
+          )}
+          <Button variant="primary" onClick={save} isLoading={busy === 'save'}>Save</Button>
+        </>
+      )}
+    >
+      <div className="space-y-4">
         <p className={`text-sm ${saved || state.server?.sends ? 'text-[var(--color-ink-2)]' : 'text-[var(--color-danger)]'}`} data-testid="email-status">{status}</p>
 
         <div>
@@ -161,17 +171,7 @@ export default function EmailSending() {
           <Input label="Send as (optional)" name="from_address" type="email" value={form.from_address} onChange={change} placeholder={form.username || 'Same as the mailbox'} error={errors.from_address} />
           <p className="mt-1 text-xs text-[var(--color-muted)]">Most providers only send as the mailbox itself or one of its aliases. Replies go to the person who filled in the form.</p>
         </div>
-
-        <div className="flex flex-wrap items-center justify-end gap-2 border-t border-[var(--color-rule-2)] pt-4">
-          {saved && <Button variant="dangerGhost" onClick={remove} isLoading={busy === 'remove'}>Remove</Button>}
-          {(saved || state.server?.sends) && (
-            <Button variant="secondary" onClick={test} isLoading={busy === 'test'} title={`Sends to ${user?.email}`}>
-              Send a test email to me
-            </Button>
-          )}
-          <Button variant="primary" onClick={save} isLoading={busy === 'save'}>Save</Button>
-        </div>
-      </CardContent>
-    </Card>
+      </div>
+    </SettingsCard>
   );
 }
