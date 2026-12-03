@@ -125,11 +125,7 @@ class JobApplicationController extends Controller
 
     private static function remove(JobApplication $application): void
     {
-        if ($application->cv_path) {
-            Storage::disk('local')->delete($application->cv_path);
-        }
-
-        $application->delete();
+        $application->deleteWithCv();
     }
 
     private function deliver(JobApplication $application): void

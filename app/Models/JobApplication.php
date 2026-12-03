@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Storage;
 
 class JobApplication extends Model
 {
@@ -16,5 +17,15 @@ class JobApplication extends Model
     public function jobPost()
     {
         return $this->belongsTo(JobPost::class);
+    }
+
+    /** Delete the application for good, with its uploaded CV. */
+    public function deleteWithCv(): void
+    {
+        if ($this->cv_path) {
+            Storage::disk('local')->delete($this->cv_path);
+        }
+
+        $this->delete();
     }
 }
