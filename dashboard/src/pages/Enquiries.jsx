@@ -4,6 +4,7 @@ import toast from 'react-hot-toast';
 import { apiErrorMessage, enquiryAPI } from '../lib/api';
 import { useConfirm } from '../lib/confirm';
 import Button from '../components/ui/Button';
+import FilterPills from '../components/ui/FilterPills';
 import InboxList from '../components/inbox/InboxList';
 import InboxReader from '../components/inbox/InboxReader';
 import MessageText from '../components/inbox/MessageText';
@@ -164,21 +165,16 @@ export default function Enquiries() {
         <p className="page-deck">Messages sent through the website's forms. Everything is kept here, including enquiries whose notification email could not be delivered.</p>
       </div>
 
-      <div className="flex flex-wrap gap-2" role="group" aria-label="Filter enquiries">
-        {filtersFor(meta.kinds || []).map((filter) => (
-          <button
-            key={filter.value}
-            type="button"
-            aria-pressed={type === filter.value}
-            onClick={() => setType(filter.value)}
-            className={`min-h-8 rounded-full border px-3.5 text-[13px] font-medium ${type === filter.value
-              ? 'border-[var(--color-accent)] bg-[var(--color-accent)] text-[var(--color-accent-ink)]'
-              : 'border-[var(--color-rule-2)] text-[var(--color-ink-2)] hover:bg-[var(--color-paper-2)]'}`}
-          >
-            {filter.label}{filter.value === 'held' && meta.held > 0 ? ` (${meta.held})` : ''}
-          </button>
-        ))}
-      </div>
+      <FilterPills
+        id="enquiry-filter"
+        label="Filter enquiries"
+        options={filtersFor(meta.kinds || []).map((filter) => ({
+          value: filter.value,
+          label: `${filter.label}${filter.value === 'held' && meta.held > 0 ? ` (${meta.held})` : ''}`,
+        }))}
+        value={type}
+        onChange={setType}
+      />
 
       {loading ? (
         <ListSkeleton rows={5} />

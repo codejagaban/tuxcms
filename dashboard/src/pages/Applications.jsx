@@ -4,6 +4,7 @@ import toast from 'react-hot-toast';
 import { apiErrorMessage, jobApplicationAPI } from '../lib/api';
 import { useConfirm } from '../lib/confirm';
 import Button from '../components/ui/Button';
+import FilterPills from '../components/ui/FilterPills';
 import InboxList from '../components/inbox/InboxList';
 import InboxReader from '../components/inbox/InboxReader';
 import MessageText from '../components/inbox/MessageText';
@@ -168,21 +169,13 @@ export default function Applications() {
         <p className="page-deck">Every careers submission is stored here, including applications whose notification email could not be delivered.</p>
       </div>
 
-      <div className="flex flex-wrap gap-2" role="group" aria-label="Filter applications">
-        {[{ value: false, label: 'All' }, { value: true, label: `Held as spam${meta.held > 0 ? ` (${meta.held})` : ''}` }].map((filter) => (
-          <button
-            key={filter.label}
-            type="button"
-            aria-pressed={held === filter.value}
-            onClick={() => setHeld(filter.value)}
-            className={`min-h-8 rounded-full border px-3.5 text-[13px] font-medium ${held === filter.value
-              ? 'border-[var(--color-accent)] bg-[var(--color-accent)] text-[var(--color-accent-ink)]'
-              : 'border-[var(--color-rule-2)] text-[var(--color-ink-2)] hover:bg-[var(--color-paper-2)]'}`}
-          >
-            {filter.label}
-          </button>
-        ))}
-      </div>
+      <FilterPills
+        id="application-filter"
+        label="Filter applications"
+        options={[{ value: false, label: 'All' }, { value: true, label: `Held as spam${meta.held > 0 ? ` (${meta.held})` : ''}` }]}
+        value={held}
+        onChange={setHeld}
+      />
 
       {loading ? (
         <ListSkeleton rows={5} />

@@ -4,6 +4,7 @@ import { IconSpam } from '../lib/icons';
 import { apiErrorMessage, deploymentAPI } from '../lib/api';
 import { useConfirm } from '../lib/confirm';
 import Button from '../components/ui/Button';
+import FilterPills from '../components/ui/FilterPills';
 import { Card } from '../components/ui/Card';
 import { ListSkeleton } from '../components/ui/Skeleton';
 import InboxList from '../components/inbox/InboxList';
@@ -129,21 +130,13 @@ export default function Spam() {
         <p className="page-deck">What the spam filter is holding on every website you run. Delete it here in one go, or send on anything it caught by mistake.</p>
       </div>
 
-      <div className="flex flex-wrap gap-2" role="group" aria-label="Show spam from">
-        {[{ key: 'all', name: 'All sites', total: totalHeld }, ...sites.filter((entry) => !entry.error).map((entry) => ({ key: String(entry.id ?? 'here'), name: entry.name, total: entry.total }))].map((entry) => (
-          <button
-            key={entry.key}
-            type="button"
-            aria-pressed={site === entry.key}
-            onClick={() => { setSite(entry.key); setSelected([]); setOpenKey(null); }}
-            className={`min-h-8 rounded-full border px-3.5 text-[13px] font-medium ${site === entry.key
-              ? 'border-[var(--color-accent)] bg-[var(--color-accent)] text-[var(--color-accent-ink)]'
-              : 'border-[var(--color-rule-2)] text-[var(--color-ink-2)] hover:bg-[var(--color-paper-2)]'}`}
-          >
-            {entry.name} ({entry.total})
-          </button>
-        ))}
-      </div>
+      <FilterPills
+        id="spam-site-filter"
+        label="Show spam from"
+        options={[{ value: 'all', label: `All sites (${totalHeld})` }, ...sites.filter((entry) => !entry.error).map((entry) => ({ value: String(entry.id ?? 'here'), label: `${entry.name} (${entry.total})` }))]}
+        value={site}
+        onChange={(value) => { setSite(value); setSelected([]); setOpenKey(null); }}
+      />
 
       {unreachable.length > 0 && (
         <p className="text-sm text-[var(--color-danger)]">

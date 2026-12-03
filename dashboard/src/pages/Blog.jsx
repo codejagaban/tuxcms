@@ -4,6 +4,7 @@ import toast from 'react-hot-toast';
 import { IconBlog, PencilSimple, Plus, Trash } from '../lib/icons';
 import { postAPI, postTagAPI, apiErrorMessage } from '../lib/api';
 import Button from '../components/ui/Button';
+import FilterPills from '../components/ui/FilterPills';
 import Badge from '../components/ui/Badge';
 import { ListSkeleton } from '../components/ui/Skeleton';
 import Modal, { ModalContent, ModalFooter, ModalHeader, ModalTitle } from '../components/ui/Modal';
@@ -95,21 +96,13 @@ export default function Blog() {
       </div>
 
       <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
-        <div className="flex flex-wrap gap-2" role="group" aria-label="Filter posts">
-          {FILTERS.map((filter) => (
-            <button
-              key={filter.value}
-              type="button"
-              aria-pressed={status === filter.value}
-              onClick={() => { setStatus(filter.value); setPage(1); }}
-              className={`min-h-8 rounded-full border px-3.5 text-[13px] font-medium ${status === filter.value
-                ? 'border-[var(--color-accent)] bg-[var(--color-accent)] text-[var(--color-accent-ink)]'
-                : 'border-[var(--color-rule-2)] text-[var(--color-ink-2)] hover:bg-[var(--color-paper-2)]'}`}
-            >
-              {filter.label}
-            </button>
-          ))}
-        </div>
+        <FilterPills
+          id="post-filter"
+          label="Filter posts"
+          options={FILTERS}
+          value={status}
+          onChange={(value) => { setStatus(value); setPage(1); }}
+        />
         {tags.length > 0 && (
           <select
             className="field-control min-h-9 w-full sm:ml-auto sm:w-48"
