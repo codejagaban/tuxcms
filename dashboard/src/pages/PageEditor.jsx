@@ -1,3 +1,4 @@
+import { motion as Motion } from 'motion/react';
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { ArrowLeft, Monitor, DeviceMobile, GlobeHemisphereWest, ClockCounterClockwise } from '../lib/icons';
@@ -396,21 +397,35 @@ export default function PageEditor() {
           <div className="hidden items-center rounded-md border border-[var(--color-rule-2)] p-0.5 sm:flex">
             <button
               onClick={() => setDevice('desktop')}
-              className={`icon-button min-h-9 min-w-9 ${device === 'desktop' ? 'bg-[var(--color-paper-3)] text-[var(--color-ink)]' : 'text-[var(--color-muted)]'}`}
+              className={`icon-button relative min-h-9 min-w-9 ${device === 'desktop' ? 'text-[var(--color-ink)]' : 'text-[var(--color-muted)]'}`}
               title="Desktop"
               aria-label="Preview on desktop"
               aria-pressed={device === 'desktop'}
             >
-              <Monitor className="h-4 w-4" />
+              {device === 'desktop' && (
+                <Motion.span
+                  layoutId="preview-device"
+                  className="absolute inset-0 rounded-[inherit] bg-[var(--color-paper-3)]"
+                  transition={{ type: 'spring', stiffness: 420, damping: 38 }}
+                />
+              )}
+              <Monitor className="relative h-4 w-4" />
             </button>
             <button
               onClick={() => setDevice('mobile')}
-              className={`icon-button min-h-9 min-w-9 ${device === 'mobile' ? 'bg-[var(--color-paper-3)] text-[var(--color-ink)]' : 'text-[var(--color-muted)]'}`}
+              className={`icon-button relative min-h-9 min-w-9 ${device === 'mobile' ? 'text-[var(--color-ink)]' : 'text-[var(--color-muted)]'}`}
               title="Mobile"
               aria-label="Preview on mobile"
               aria-pressed={device === 'mobile'}
             >
-              <DeviceMobile className="h-4 w-4" />
+              {device === 'mobile' && (
+                <Motion.span
+                  layoutId="preview-device"
+                  className="absolute inset-0 rounded-[inherit] bg-[var(--color-paper-3)]"
+                  transition={{ type: 'spring', stiffness: 420, damping: 38 }}
+                />
+              )}
+              <DeviceMobile className="relative h-4 w-4" />
             </button>
           </div>
           {/* One action: save, then regenerate the static site. A draft is
