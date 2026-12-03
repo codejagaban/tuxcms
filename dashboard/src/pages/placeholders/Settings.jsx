@@ -211,7 +211,7 @@ const Settings = () => {
         emailAlwaysHidden
           ? { key: 'contact_email', label: 'Contact email', placeholder: 'contact@example.com', type: 'email', help: 'Never shown on the website, to keep it from spammers. Website forms still reach it.' }
           : { key: 'contact_email', label: 'Contact email', placeholder: 'contact@example.com', type: 'email' },
-        ...(emailAlwaysHidden ? [] : [{ key: 'hide_contact_email', label: 'Hide contact email on the website', placeholder: 'Type 1 to hide it, leave blank to show it' }]),
+        ...(emailAlwaysHidden ? [] : [{ key: 'hide_contact_email', label: 'Hide the contact email on the website', type: 'checkbox', help: 'Website forms still reach it.' }]),
         { key: 'enquiry_email', label: 'Send website enquiries to', placeholder: 'Defaults to the contact email', type: 'email' },
         ...enquiryKinds.map((kind) => ({ key: kind.setting, label: `${kind.plural} go to`, placeholder: 'Defaults to the enquiries address', type: 'email' })),
         { key: 'contact_phone', label: 'Contact phone', placeholder: '+44 20 7946 0000', half: true },
@@ -469,7 +469,8 @@ const Fields = ({ fields, settings, errors, onChange }) => (
                 type="checkbox"
                 className="mt-0.5 rounded border-[var(--color-rule)]"
                 name={field.key}
-                checked={!!value}
+                // On as the site reads it: anything but blank or 0.
+                checked={value !== '' && value !== '0'}
                 // Settings are stored as strings, so map the checked state
                 // onto the same {name, value} shape the text inputs emit.
                 onChange={(e) => onChange({ target: { name: field.key, value: e.target.checked ? '1' : '' } })}

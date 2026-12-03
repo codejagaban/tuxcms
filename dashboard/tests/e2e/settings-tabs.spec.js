@@ -118,6 +118,23 @@ test('a group saves only its own fields from whichever tab it is in', async ({ p
   expect(puts[4]).toEqual({ menu_button_label: 'Get a quote' });
 });
 
+test('the contact email is hidden with a tick, saved as 1 or blank', async ({ page }) => {
+  const puts = await serve(page);
+  await page.goto('/dashboard/settings#contact');
+
+  const hide = page.getByLabel('Hide the contact email on the website');
+  await expect(hide).not.toBeChecked();
+  await hide.check();
+  await page.getByRole('region', { name: 'Contact details' }).getByRole('button', { name: 'Save changes' }).click();
+  await expect.poll(() => puts.length).toBe(1);
+  expect(puts[0].hide_contact_email).toBe('1');
+
+  await hide.uncheck();
+  await page.getByRole('region', { name: 'Contact details' }).getByRole('button', { name: 'Save changes' }).click();
+  await expect.poll(() => puts.length).toBe(2);
+  expect(puts[1].hide_contact_email).toBe('');
+});
+
 test('an edit in one tab survives a look at another', async ({ page }) => {
   await serve(page);
   await page.goto('/dashboard/settings#contact');
