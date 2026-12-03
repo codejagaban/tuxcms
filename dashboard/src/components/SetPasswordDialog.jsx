@@ -12,6 +12,9 @@ import { Modal, ModalContent, ModalFooter, ModalHeader, ModalTitle } from './ui/
  */
 export default function SetPasswordDialog({ person, self = false, where = null, onClose, save }) {
   const [password, setPassword] = useState('');
+  // Typed a second time, to catch a slip before it is saved.
+  const [confirmation, setConfirmation] = useState('');
+  const [mismatch, setMismatch] = useState(false);
   const [visible, setVisible] = useState(false);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
@@ -19,6 +22,8 @@ export default function SetPasswordDialog({ person, self = false, where = null, 
 
   const close = () => {
     setPassword('');
+    setConfirmation('');
+    setMismatch(false);
     setVisible(false);
     setError('');
     onClose();
@@ -35,8 +40,12 @@ export default function SetPasswordDialog({ person, self = false, where = null, 
 
   const submit = async (event) => {
     event.preventDefault();
-    setBusy(true);
     setError('');
+    if (password !== confirmation) {
+      setMismatch(true);
+      return;
+    }
+    setBusy(true);
     try {
       await save(password);
       toast.success(self ? 'Your password is changed' : `New password set for ${person.name}. Pass it on to them.`);
@@ -70,7 +79,7 @@ export default function SetPasswordDialog({ person, self = false, where = null, 
               <button
                 type="button"
                 className="text-sm font-medium text-[var(--color-ink-2)] underline-offset-4 hover:text-[var(--color-ink)] hover:underline"
-                onClick={() => { setPassword(strongPassword()); setVisible(true); setError(''); }}
+                onClick={() => { const made = strongPassword(); setPassword(made); setConfirmation(made); setMismatch(false); setVisible(true); setError(''); }}
               >
                 Generate a strong one
               </button>
@@ -114,6 +123,20 @@ export default function SetPasswordDialog({ person, self = false, where = null, 
             {error
               ? <p className="text-sm font-medium text-[var(--color-danger)]">{error}</p>
               : <p id={`${fieldId}-help`} className="text-xs text-[var(--color-muted)]">At least 8 characters.</p>}
+            <label htmlFor={`${fieldId}-confirm`} className="block pt-3 text-sm font-medium text-[var(--color-ink-2)]">Confirm new password</label>
+            <input
+              id={`${fieldId}-confirm`}
+              type={visible ? 'text' : 'password'}
+              value={confirmation}
+              onChange={(event) => { setConfirmation(event.target.value); setMismatch(false); }}
+              autoComplete="new-password"
+              required
+              spellCheck={false}
+              aria-invalid={mismatch ? 'true' : undefined}
+              aria-describedby={mismatch ? `${fieldId}-mismatch` : undefined}
+              className={`field-control ${visible ? 'font-data' : ''} ${mismatch ? 'border-[var(--color-danger)]' : ''}`}
+            />
+            {mismatch && <p id={`${fieldId}-mismatch`} className="text-sm font-medium text-[var(--color-danger)]">The two passwords do not match.</p>}
           </ModalContent>
           <ModalFooter>
             <Button type="button" variant="secondary" onClick={close}>Cancel</Button>
