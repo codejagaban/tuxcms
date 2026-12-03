@@ -8,6 +8,7 @@ use App\Http\Resources\UserResource;
 use App\Models\Deployment;
 use App\Models\User;
 use App\Support\Access;
+use App\Support\HeldSpam;
 use App\Support\Site;
 use App\Services\Fleet\FleetClient;
 use App\Services\Fleet\Updater;
@@ -230,6 +231,141 @@ class DeploymentController extends Controller
                 'permissions' => $permissions,
             ])->values(),
         ]);
+    }
+
+    /**
+     * What the spam filter holds on every site: this panel's own, then each
+     * site's, each tagged with where it is held. A site that does not answer
+     * is listed with its error instead of holding up the rest.
+     */
+    public function spam(): JsonResponse
+    {
+        $own = HeldSpam::list();
+        $sites = [['id' => null, 'name' => Site::name(), 'url' => rtrim(config('app.url'), '/'), 'total' => $own['total'], 'error' => null]];
+        $items = array_map(fn ($item) => [...$item, 'site_id' => null], $own['data']);
+
+        foreach (Deployment::orderBy('name')->get() as $deployment) {
+            $site = ['id' => $deployment->id, 'name' => $deployment->name, 'url' => $deployment->url, 'total' => 0, 'error' => null];
+
+            try {
+                [$status, $body] = $this->client->forward($deployment, 'GET', 'api/v1/fleet/spam');
+                if ($status !== 200 || ! is_array($body['data'] ?? null)) {
+                    throw new RuntimeException("The site answered with an error ({$status}).");
+                }
+                $site['total'] = (int) ($body['total'] ?? count($body['data']));
+                foreach ($body['data'] as $item) {
+                    $items[] = [...$item, 'site_id' => $deployment->id];
+                }
+            } catch (RuntimeException $e) {
+                $site['error'] = $e->getMessage();
+            }
+
+            $sites[] = $site;
+        }
+
+        usort($items, fn ($a, $b) => strcmp((string) ($b['created_at'] ?? ''), (string) ($a['created_at'] ?? '')));
+
+        return response()->json(['data' => $items, 'sites' => $sites]);
+    }
+
+    /** Delete the held messages chosen, on whichever sites they are held. */
+    public function deleteSpam(Request $request): JsonResponse
+    {
+        $validated = $request->validate([
+            'items' => ['required', 'array', 'min:1', 'max:500'],
+            'items.*.site_id' => ['nullable', 'integer'],
+            'items.*.kind' => ['required', Rule::in(['enquiry', 'application'])],
+            'items.*.id' => ['required', 'integer'],
+        ]);
+
+        $bySite = collect($validated['items'])->groupBy(fn ($item) => $item['site_id'] ?? 'here');
+
+        return $this->acrossSites($bySite->keys()->all(), function (?Deployment $deployment, $key) use ($bySite) {
+            $items = $bySite[$key];
+            $enquiries = $items->where('kind', 'enquiry')->pluck('id')->all();
+            $applications = $items->where('kind', 'application')->pluck('id')->all();
+
+            return $deployment
+                ? $this->client->forward($deployment, 'POST', 'api/v1/fleet/spam/delete', ['enquiries' => $enquiries, 'applications' => $applications])
+                : [200, ['deleted' => HeldSpam::delete($enquiries, $applications)]];
+        });
+    }
+
+    /** Delete everything held, on one site or on every site. */
+    public function deleteAllSpam(Request $request): JsonResponse
+    {
+        $validated = $request->validate(['site_id' => ['nullable', 'integer'], 'everywhere' => ['boolean']]);
+
+        $keys = ($validated['everywhere'] ?? false)
+            ? ['here', ...Deployment::orderBy('name')->pluck('id')->all()]
+            : [$validated['site_id'] ?? 'here'];
+
+        return $this->acrossSites($keys, fn (?Deployment $deployment) => $deployment
+            ? $this->client->forward($deployment, 'POST', 'api/v1/fleet/spam/delete-all', [])
+            : [200, ['deleted' => HeldSpam::deleteAll()]]);
+    }
+
+    /** Send one held message on to its site's inbox after all. */
+    public function releaseSpam(Request $request): JsonResponse
+    {
+        $validated = $request->validate([
+            'site_id' => ['nullable', 'integer'],
+            'kind' => ['required', Rule::in(['enquiry', 'application'])],
+            'id' => ['required', 'integer'],
+        ]);
+
+        if (empty($validated['site_id'])) {
+            $result = HeldSpam::release($validated['kind'], $validated['id']);
+
+            return response()->json($result['body'], $result['status']);
+        }
+
+        try {
+            [$status, $body] = $this->client->forward(Deployment::findOrFail($validated['site_id']), 'POST', 'api/v1/fleet/spam/release', [
+                'kind' => $validated['kind'], 'id' => $validated['id'],
+            ]);
+        } catch (RuntimeException $e) {
+            return response()->json(['message' => $e->getMessage()], 502);
+        }
+
+        return response()->json($body, $status);
+    }
+
+    /**
+     * Run one step on each site named ("here" is this panel), adding up what
+     * was deleted and naming any site that failed instead of stopping.
+     *
+     * @param  array<int, int|string>  $keys
+     */
+    private function acrossSites(array $keys, callable $step): JsonResponse
+    {
+        $deleted = 0;
+        $failed = [];
+
+        foreach ($keys as $key) {
+            $deployment = $key === 'here' ? null : Deployment::find($key);
+            if ($key !== 'here' && ! $deployment) {
+                continue;
+            }
+
+            try {
+                [$status, $body] = $step($deployment, $key);
+                if ($status !== 200) {
+                    throw new RuntimeException($body['message'] ?? "The site answered with an error ({$status}).");
+                }
+                $deleted += (int) ($body['deleted'] ?? 0);
+            } catch (RuntimeException $e) {
+                $failed[] = ($deployment?->name ?? Site::name()).': '.$e->getMessage();
+            }
+        }
+
+        $message = $deleted === 1 ? 'Deleted 1 held message.' : "Deleted {$deleted} held messages.";
+
+        return response()->json([
+            'deleted' => $deleted,
+            'failed' => $failed,
+            'message' => $failed ? $message.' Some sites could not be reached.' : $message,
+        ], $failed && $deleted === 0 ? 502 : 200);
     }
 
     private function validated(Request $request, ?Deployment $deployment = null): array

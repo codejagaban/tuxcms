@@ -197,6 +197,11 @@ Route::prefix('v1')->group(function () {
             Route::post('deployments/{deployment}/upgrade', [DeploymentController::class, 'upgrade'])->middleware('throttle:10,1');
             // Everyone who signs in, on this panel and on every site.
             Route::get('deployments/people', [DeploymentController::class, 'everyone']);
+            // Held spam on every site, cleared or sent on from here.
+            Route::get('deployments/spam', [DeploymentController::class, 'spam']);
+            Route::post('deployments/spam/delete', [DeploymentController::class, 'deleteSpam']);
+            Route::post('deployments/spam/delete-all', [DeploymentController::class, 'deleteAllSpam']);
+            Route::post('deployments/spam/release', [DeploymentController::class, 'releaseSpam']);
             Route::put('deployments/{deployment}', [DeploymentController::class, 'update']);
             Route::delete('deployments/{deployment}', [DeploymentController::class, 'destroy']);
             Route::post('deployments/{deployment}/check', [DeploymentController::class, 'check']);
