@@ -16,7 +16,7 @@ import {
   IconApplications,
   IconEnquiries,
   IconUsers,
-  IconDeployments,
+  IconDeployments, IconSpam,
 } from '../lib/icons';
 import { useAuth } from '../lib/auth';
 import { useAppearance } from '../lib/theme';
@@ -37,6 +37,7 @@ const navItems = [
   { path: '/dashboard/settings', label: 'Settings', icon: IconSettings },
   { path: '/dashboard/users', label: 'Users', icon: IconUsers, need: 'manage users' },
   { path: '/dashboard/deployments', label: 'Deployments', icon: IconDeployments, panel: true },
+  { path: '/dashboard/spam', label: 'Spam', icon: IconSpam, panel: true },
 ];
 
 const DashboardLayout = () => {

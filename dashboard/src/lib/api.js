@@ -75,6 +75,11 @@ export const deploymentAPI = {
   checkAll: () => api.post('/deployments/check'),
   // Everyone who signs in, on the panel and every site it manages.
   everyone: () => api.get('/deployments/people'),
+  // What the spam filter holds on the panel and every site it manages.
+  spam: () => api.get('/deployments/spam'),
+  deleteSpam: (items) => api.post('/deployments/spam/delete', { items }),
+  deleteAllSpam: (params) => api.post('/deployments/spam/delete-all', params),
+  releaseSpam: (item) => api.post('/deployments/spam/release', item),
   // A one-time code a new site joins with: php artisan fleet:join.
   joinCode: () => api.post('/deployments/join-code'),
   // Updates: a site's (run by its own cron), or this panel's.

@@ -212,6 +212,15 @@ export const IconEnquiries = drawn(
   </>
 );
 
+// Held spam: a message with a line struck through it.
+export const IconSpam = drawn(
+  <>
+    <rect x="3" y="5.5" width="18" height="13" rx="2.5" />
+    <path d="M3.6 7.2L12 13l8.4-5.8" />
+    <path d="M4.5 20.5L19.5 3.5" />
+  </>
+);
+
 export const IconApplications = drawn(
   <>
     <path d="M7 3h7l5 5v11a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z" />
