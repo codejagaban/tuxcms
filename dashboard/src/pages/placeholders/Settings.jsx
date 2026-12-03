@@ -1,3 +1,4 @@
+import { motion as Motion } from 'motion/react';
 import { useState, useEffect, useRef } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { Plus, Trash } from '../../lib/icons';
@@ -364,6 +365,14 @@ const Settings = () => {
             className="settings-tab"
           >
             {tab.label}
+            {/* One underline, which slides to the chosen tab like the sidebar's highlight. */}
+            {active === tab.id && (
+              <Motion.span
+                layoutId="settings-tab"
+                className="absolute inset-x-0 bottom-0 h-0.5 rounded-full bg-[var(--color-ink)]"
+                transition={{ type: 'spring', stiffness: 420, damping: 38 }}
+              />
+            )}
           </button>
         ))}
       </div>
