@@ -47,7 +47,7 @@ class FleetController extends Controller
         }
 
         return response()->json([
-            'data' => new UserResource($user),
+            'data' => UserResource::own($user),
             'token' => $user->createToken('fleet_entry')->plainTextToken,
             'message' => 'Signed in from the control panel',
         ]);

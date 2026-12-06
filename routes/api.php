@@ -18,6 +18,7 @@ use App\Http\Controllers\Api\V1\SeoController;
 use App\Http\Controllers\Api\V1\SettingController;
 use App\Http\Controllers\Api\V1\SiteBuildController;
 use App\Http\Controllers\Api\V1\UserController;
+use App\Http\Controllers\Api\V1\WaitlistController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('v1')->group(function () {
@@ -77,6 +78,9 @@ Route::prefix('v1')->group(function () {
         ->middleware('throttle:5,1');
     Route::post('enquiries', [EnquiryController::class, 'store'])
         ->middleware('throttle:5,1');
+    // The waitlist form, on a site whose theme has one.
+    Route::post('waitlist', [WaitlistController::class, 'store'])
+        ->middleware('throttle:5,1');
 
     // ════════════════════════════════════════════════════════
     // Authenticated management
@@ -126,6 +130,14 @@ Route::prefix('v1')->group(function () {
             Route::post('job-applications/delete', [JobApplicationController::class, 'destroyMany']);
             Route::delete('job-applications/held', [JobApplicationController::class, 'destroyHeld']);
             Route::delete('job-applications/{application}', [JobApplicationController::class, 'destroy']);
+
+            // The waitlist: who has joined, and the list as a file.
+            Route::get('waitlist', [WaitlistController::class, 'index']);
+            Route::get('waitlist/export', [WaitlistController::class, 'export']);
+            Route::post('waitlist/delete', [WaitlistController::class, 'destroyMany']);
+            Route::delete('waitlist/held', [WaitlistController::class, 'destroyHeld']);
+            Route::post('waitlist/{signup}/release', [WaitlistController::class, 'release'])->whereNumber('signup');
+            Route::delete('waitlist/{signup}', [WaitlistController::class, 'destroy'])->whereNumber('signup');
         });
 
         // Blog

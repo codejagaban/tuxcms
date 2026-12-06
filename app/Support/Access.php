@@ -23,7 +23,7 @@ class Access
         'edit pages' => 'Create, edit and delete pages, with their sections and search settings',
         'edit blog' => 'Write, edit and delete blog posts and their tags',
         'manage jobs' => 'Post, edit and close vacancies',
-        'read inbox' => 'Read enquiries and job applications, open CVs and release or delete held messages',
+        'read inbox' => 'Read enquiries, job applications and the waitlist, open CVs, export the waitlist and release or delete held messages',
         'manage media' => 'Upload and delete photographs and files',
         'publish site' => 'Publish the site, so changes go live',
         'manage settings' => 'Change the site settings',

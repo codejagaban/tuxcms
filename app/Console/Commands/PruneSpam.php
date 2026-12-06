@@ -4,6 +4,7 @@ namespace App\Console\Commands;
 
 use App\Models\Enquiry;
 use App\Models\JobApplication;
+use App\Models\WaitlistSignup;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Storage;
 
@@ -38,7 +39,9 @@ class PruneSpam extends Command
                 $applications++;
             });
 
-        $this->info("Deleted {$enquiries} held enquiries and {$applications} held applications.");
+        $signups = WaitlistSignup::held()->where('created_at', '<', $before)->delete();
+
+        $this->info("Deleted {$enquiries} held enquiries, {$applications} held applications and {$signups} held waitlist addresses.");
 
         return self::SUCCESS;
     }

@@ -57,7 +57,7 @@ class AuthController extends Controller
         $token = $user->createToken('auth_token')->plainTextToken;
 
         return response()->json([
-            'data' => new UserResource($user),
+            'data' => UserResource::own($user),
             'token' => $token,
             'message' => 'Login successful',
         ]);
@@ -83,7 +83,7 @@ class AuthController extends Controller
     public function me(): JsonResponse
     {
         return response()->json([
-            'data' => new UserResource(auth()->user()),
+            'data' => UserResource::own(auth()->user()),
         ]);
     }
 }

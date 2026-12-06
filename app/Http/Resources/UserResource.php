@@ -2,12 +2,26 @@
 
 namespace App\Http\Resources;
 
+use App\Models\User;
 use App\Support\Access;
+use App\Support\Waitlist;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
 class UserResource extends JsonResource
 {
+    /** Set on the account that is signing in, which also learns what its dashboard shows. */
+    private bool $own = false;
+
+    /** The signed-in person's own account, as their dashboard reads it. */
+    public static function own(User $user): self
+    {
+        $resource = new self($user);
+        $resource->own = true;
+
+        return $resource;
+    }
+
     public function toArray(Request $request): array
     {
         return [
@@ -19,6 +33,8 @@ class UserResource extends JsonResource
             'is_owner' => Access::isOwner($this->resource),
             // Only the control panel's overall admin manages the deployments.
             'manages_deployments' => Access::isOwner($this->resource) && (bool) config('tuxcms.fleet.panel'),
+            // Whether this site keeps a waitlist, so the dashboard lists it.
+            'has_waitlist' => $this->when($this->own, fn () => Waitlist::shown()),
             'permissions' => Access::isOwner($this->resource) ? array_keys(Access::PERMISSIONS) : Access::permissionsOf($this->resource),
             'email_verified_at' => $this->email_verified_at?->toIso8601String(),
             'created_at' => $this->created_at?->toIso8601String(),
