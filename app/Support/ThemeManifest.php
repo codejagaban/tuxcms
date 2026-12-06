@@ -22,11 +22,15 @@ use Illuminate\Support\Facades\View;
  *       },
  *       "settings": {
  *         "<key>": { "label": "Footer notice", "type": "textarea", "group": "Footer", "help": "..." }
- *       }
+ *       },
+ *       "waitlist": true
  *     }
  *
  * `enquiries` names the kinds of message the site's forms send to the
  * inbox, as each form's hidden `type`. See App\Support\EnquiryKinds.
+ *
+ * `waitlist` says the theme has a waitlist form, which keeps a list of email
+ * addresses apart from the inbox. See App\Support\Waitlist.
  *
  * `settings` names site-wide values the theme reads with Setting::getString()
  * that editors should be able to change under Settings. See
@@ -202,6 +206,28 @@ class ThemeManifest
         }
 
         return $checked;
+    }
+
+    /**
+     * Whether the theme has a waitlist form, declared as "waitlist": true in
+     * its theme.json. See App\Support\Waitlist.
+     */
+    public static function hasWaitlist(?string $theme): bool
+    {
+        if ($theme === null || $theme === '' || ! ($path = self::path($theme))) {
+            return false;
+        }
+
+        $key = 'waitlist|'.$path.'|'.filesize($path).'|'.filemtime($path);
+
+        return self::$cache[$key] ??= (function () use ($theme, $path) {
+            $value = json_decode((string) file_get_contents($path), true)['waitlist'] ?? false;
+            if (! is_bool($value)) {
+                throw InvalidThemeManifest::for($theme, null, '"waitlist" must be true or false.');
+            }
+
+            return $value;
+        })();
     }
 
     /**
