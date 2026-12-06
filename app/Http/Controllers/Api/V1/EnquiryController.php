@@ -7,6 +7,7 @@ use App\Mail\EnquiryReceived;
 use App\Models\Enquiry;
 use App\Models\Setting;
 use App\Support\EnquiryKinds;
+use App\Support\FormReply;
 use App\Support\SpamFilter;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -76,7 +77,7 @@ class EnquiryController extends Controller
         // A plain form with something missing goes back to its page; the
         // browser's own checks catch nearly all of that first.
         if ($plain && $validator->fails()) {
-            return redirect()->to($this->backTo($request, null, sent: 0), 303);
+            return redirect()->to(FormReply::backTo($request, null, sent: 0), 303);
         }
 
         $validated = $validator->validate();
@@ -120,7 +121,7 @@ class EnquiryController extends Controller
         }
 
         return $plain
-            ? redirect()->to($this->backTo($request, $validated['redirect'] ?? null), 303)
+            ? redirect()->to(FormReply::backTo($request, $validated['redirect'] ?? null), 303)
             : $this->thanks($enquiry);
     }
 
@@ -171,29 +172,6 @@ class EnquiryController extends Controller
     private function detailText(array $details): array
     {
         return collect($details)->flatten()->map(fn ($value) => (string) $value)->all();
-    }
-
-    /**
-     * Where a plain form post goes once it is in: the form's own `redirect`
-     * path, else the page it was sent from, marked as sent. Only ever this
-     * site, so the form cannot be used to send people elsewhere. `sent=0`
-     * says it did not go.
-     */
-    private function backTo(Request $request, ?string $redirect, int $sent = 1): string
-    {
-        if ($sent && $redirect && preg_match('#^/(?![/\\\\])#', $redirect)) {
-            return $redirect;
-        }
-
-        $page = parse_url((string) $request->headers->get('referer')) ?: [];
-        if (($page['host'] ?? null) !== $request->getHost()) {
-            return '/?sent='.$sent;
-        }
-
-        parse_str($page['query'] ?? '', $query);
-
-        return ($page['path'] ?? '/').'?'.http_build_query(['sent' => $sent] + $query)
-            .(isset($page['fragment']) ? '#'.$page['fragment'] : '');
     }
 
     /** Send a held enquiry on to the business after all. */
