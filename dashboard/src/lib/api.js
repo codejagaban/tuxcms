@@ -172,6 +172,17 @@ export const enquiryAPI = {
 };
 
 // Media endpoints
+// The waitlist: addresses the site's waitlist form has taken.
+export const waitlistAPI = {
+  list: (params = {}) => api.get('/waitlist', { params }),
+  // Everyone on the list, as a CSV file.
+  exportCsv: () => api.get('/waitlist/export', { responseType: 'blob' }),
+  release: (id) => api.post(`/waitlist/${id}/release`),
+  remove: (id) => api.delete(`/waitlist/${id}`),
+  removeHeld: () => api.delete('/waitlist/held'),
+  removeMany: (ids) => api.post('/waitlist/delete', { ids }),
+};
+
 export const mediaAPI = {
   list: (params = {}) => api.get('/media', { params }),
   upload: (file, { modelType, modelId, collection, altText, caption } = {}) => {

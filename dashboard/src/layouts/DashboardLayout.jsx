@@ -16,7 +16,7 @@ import {
   IconApplications,
   IconEnquiries,
   IconUsers,
-  IconDeployments, IconSpam,
+  IconDeployments, IconSpam, IconWaitlist,
 } from '../lib/icons';
 import { useAuth } from '../lib/auth';
 import { useAppearance } from '../lib/theme';
@@ -24,7 +24,8 @@ import PublishButton from '../components/PublishButton';
 
 // An item with `need` shows only to roles that hold that permission; the
 // rest can be read by anyone who signs in. Deployments shows only to the
-// overall admin of the install that is the control panel.
+// overall admin of the install that is the control panel, and Waitlist only
+// on a site that keeps one.
 const navItems = [
   { path: '/dashboard', label: 'Overview', icon: IconOverview },
   { path: '/dashboard/pages', label: 'Pages', icon: IconPages },
@@ -32,6 +33,7 @@ const navItems = [
   { path: '/dashboard/jobs', label: 'Jobs', icon: IconJobs },
   { path: '/dashboard/enquiries', label: 'Enquiries', icon: IconEnquiries, need: 'read inbox' },
   { path: '/dashboard/applications', label: 'Applications', icon: IconApplications, need: 'read inbox' },
+  { path: '/dashboard/waitlist', label: 'Waitlist', icon: IconWaitlist, need: 'read inbox', when: (user) => Boolean(user?.has_waitlist) },
   { path: '/dashboard/media', label: 'Media', icon: IconMedia },
   { path: '/dashboard/seo', label: 'Search', icon: IconSearch },
   { path: '/dashboard/settings', label: 'Settings', icon: IconSettings },
@@ -43,7 +45,7 @@ const navItems = [
 const DashboardLayout = () => {
   const { user, logout, can } = useAuth();
   const visibleItems = navItems.filter((item) =>
-    item.panel ? Boolean(user?.manages_deployments) : !item.need || can(item.need));
+    item.panel ? Boolean(user?.manages_deployments) : (!item.need || can(item.need)) && (!item.when || item.when(user)));
   const location = useLocation();
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [userDropdownOpen, setUserDropdownOpen] = useState(false);

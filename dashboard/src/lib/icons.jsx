@@ -221,6 +221,18 @@ export const IconSpam = drawn(
   </>
 );
 
+// The waitlist: people in a line, the last place still open.
+export const IconWaitlist = drawn(
+  <>
+    <circle cx="5.5" cy="6" r="1.9" />
+    <path d="M11 6h9.5" />
+    <circle cx="5.5" cy="12" r="1.9" />
+    <path d="M11 12h9.5" />
+    <circle cx="5.5" cy="18" r="1.9" strokeDasharray="1.6 1.9" />
+    <path d="M11 18h5" />
+  </>
+);
+
 export const IconApplications = drawn(
   <>
     <path d="M7 3h7l5 5v11a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z" />
