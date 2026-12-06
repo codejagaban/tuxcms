@@ -323,6 +323,38 @@ export default function Deployments() {
   const panelCommit = commitOf(panel?.release);
   const panelBehind = Boolean(panel?.latest && panelCommit && panelCommit !== panel.latest.commit);
 
+  // What Update all would move: the sites behind and not already at it, and
+  // this panel when it is behind too.
+  const waiting = sites.filter((site) => site.behind && !updating(site.status?.update));
+  const panelWaiting = panelBehind && !updating(panel?.update);
+  const waitingCount = waiting.length + (panelWaiting ? 1 : 0);
+
+  const updateAll = async () => {
+    const names = [...waiting.map((site) => site.name), ...(panelWaiting ? ['this panel'] : [])];
+    const listed = new Intl.ListFormat('en-GB', { type: 'conjunction' }).format(names);
+    if (!(await confirm({
+      title: waitingCount === 1 ? 'Update 1 install?' : `Update all ${waitingCount} installs?`,
+      message: `${listed.charAt(0).toUpperCase()}${listed.slice(1)} ${waitingCount === 1 ? 'moves' : 'each move'} to release ${panel?.latest?.commit} now, in a minute or two. The current code is kept beside the new one, and an install switches back if anything fails.`,
+      confirmLabel: waitingCount === 1 ? 'Update' : 'Update all',
+      go: true,
+    }))) return;
+    setBusy('update-all');
+    try {
+      const response = await deploymentAPI.upgradeAll();
+      const { data, asked = [], failed = [], panel: panelUpdate } = response.data;
+      setSites(data || []);
+      if (panelUpdate) setPanel((current) => ({ ...current, update: panelUpdate }));
+      const started = asked.length + (panelUpdate ? 1 : 0);
+      if (started) toast.success(`${plural(started, 'install')} updating${panelUpdate ? '; reload in a minute or two' : ''}`);
+      else if (failed.length === 0) toast.success('Everything is already up to date');
+      failed.forEach((site) => toast.error(`${site.name} could not be asked to update: ${site.message}`));
+    } catch (error) {
+      toast.error(apiErrorMessage(error, 'Could not start the updates'));
+    } finally {
+      setBusy(null);
+    }
+  };
+
   const startEditing = (site) => {
     setErrors({});
     setForm(site === 'new' ? blank : { name: site.name, url: site.url, key: '' });
@@ -380,7 +412,12 @@ export default function Deployments() {
             <p className="mt-2 max-w-2xl text-sm text-[var(--color-danger)]">This panel&rsquo;s last update failed: {panel.update.message}</p>
           )}
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          {waitingCount > 0 && (
+            <Button variant="go" onClick={updateAll} isLoading={busy === 'update-all'}>
+              {waitingCount === 1 ? 'Update 1 install' : `Update all ${waitingCount}`}
+            </Button>
+          )}
           {sites.length > 0 && (
             <Button variant="icon" onClick={checkAll} isLoading={checkingAll} className="px-3">
               {!checkingAll && <ArrowClockwise className="h-4 w-4" />}

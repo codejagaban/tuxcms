@@ -85,6 +85,8 @@ export const deploymentAPI = {
   // Updates: a site's (run by its own cron), or this panel's.
   upgrade: (id) => api.post(`/deployments/${id}/upgrade`),
   selfUpdate: () => api.post('/deployments/self-update'),
+  // Every site that is behind the latest release, then the panel itself.
+  upgradeAll: () => api.post('/deployments/upgrade'),
   enter: (id) => api.post(`/deployments/${id}/enter`),
   // The people who sign in to one site, in the shape PeopleManager uses.
   people: (id) => ({
