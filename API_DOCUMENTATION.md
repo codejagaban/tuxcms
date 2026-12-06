@@ -773,6 +773,7 @@ These routes exist only where `TUXCMS_FLEET_PANEL=true`; elsewhere they return
 | POST | /deployments/join-code | `201` with a one-time `code` and the `command` to run on the new site |
 | POST | /deployments/{id}/upgrade | Asks that site to update to the latest release (`202`) |
 | POST | /deployments/self-update | Asks this panel to update itself (`202`) |
+| POST | /deployments/upgrade | Asks every site behind the latest release to update, then this panel if it is behind (`202`, or `200` when nothing was). Gives every deployment in `data`, the names `asked`, those that could not be asked in `failed` (`id`, `name`, `message`) and the panel's update in `panel` |
 | GET | /deployments/people | Everyone who signs in, on the panel and every site, each with `site_id` (`null` for the panel); `sites` lists each with its `error` if it did not answer |
 | POST | /deployments/{id}/enter | `{ "data": { "url", "created_owner" } }`; `502` when the site does not answer |
 
