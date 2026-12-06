@@ -168,6 +168,65 @@ class FleetPanelTest extends TestCase
         $this->assertTrue(app(\App\Services\Fleet\Updater::class)->requested());
     }
 
+    public function test_one_request_updates_every_site_that_is_behind(): void
+    {
+        \Illuminate\Support\Facades\Process::fake();
+        config(['tuxcms.releases.repository' => 'acme/tuxcms']);
+        $status = fn (string $release, array $more = []) => Http::response(['data' => ['name' => 'Site', 'release' => $release] + $more]);
+        Http::fake([
+            'api.github.com/repos/acme/tuxcms/releases/latest' => Http::response(['tag_name' => 'release-new1234', 'assets' => [
+                ['name' => 'tuxcms-new1234.zip', 'browser_download_url' => 'https://example.test/tuxcms-new1234.zip'],
+                ['name' => 'tuxcms-new1234.zip.sha256', 'browser_download_url' => 'https://example.test/tuxcms-new1234.zip.sha256'],
+            ]]),
+            'behind.test/api/v1/fleet/status' => $status('old1111 2026-11-29'),
+            'current.test/api/v1/fleet/status' => $status('new1234 2026-12-06'),
+            'busy.test/api/v1/fleet/status' => $status('old1111 2026-11-29', ['update' => ['status' => 'running', 'message' => 'Updating.']]),
+            'stuck.test/api/v1/fleet/status' => $status('old1111 2026-11-29'),
+            'behind.test/api/v1/fleet/update' => Http::response(['data' => ['status' => 'queued']], 202),
+            'stuck.test/api/v1/fleet/update' => Http::response(['message' => 'This site cannot update itself.'], 422),
+        ]);
+        foreach (['behind', 'current', 'busy', 'stuck'] as $name) {
+            $this->postJson('/api/v1/deployments', ['name' => ucfirst($name), 'url' => "https://{$name}.test", 'key' => 'tuxfleet_'.$name])->assertCreated();
+        }
+
+        $this->postJson('/api/v1/deployments/upgrade')->assertStatus(202)
+            ->assertJsonCount(4, 'data')
+            ->assertJsonPath('asked', ['Behind'])
+            ->assertJsonPath('failed.0.name', 'Stuck')
+            ->assertJsonPath('failed.0.message', 'This site cannot update itself.')
+            ->assertJsonCount(1, 'failed')
+            // The panel runs an older commit than the release too, so it goes last.
+            ->assertJsonPath('panel.status', 'queued');
+        $this->assertTrue(app(\App\Services\Fleet\Updater::class)->requested());
+
+        // Only those behind were asked: not the one up to date, nor the one already at it.
+        Http::assertSentCount(1 + 4 + 2 + 1);
+        Http::assertNotSent(fn (Request $request) => in_array($request->url(), ['https://current.test/api/v1/fleet/update', 'https://busy.test/api/v1/fleet/update'], true));
+    }
+
+    public function test_updating_everything_is_for_the_owner_and_does_nothing_when_all_are_current(): void
+    {
+        \Illuminate\Support\Facades\Process::fake();
+        config(['tuxcms.releases.repository' => 'acme/tuxcms']);
+        // The latest release is the one this panel and its site already run.
+        $commit = app(\App\Services\Fleet\Updater::class)->current();
+        Http::fake([
+            'api.github.com/*' => Http::response(['tag_name' => 'release-'.$commit, 'assets' => [
+                ['name' => "tuxcms-{$commit}.zip", 'browser_download_url' => 'https://example.test/tuxcms.zip'],
+                ['name' => "tuxcms-{$commit}.zip.sha256", 'browser_download_url' => 'https://example.test/tuxcms.zip.sha256'],
+            ]]),
+            'crystal.test/api/v1/fleet/status' => Http::response(['data' => ['name' => 'Crystal', 'release' => $commit.' 2026-11-29']]),
+        ]);
+        $this->add()->assertCreated();
+
+        $this->postJson('/api/v1/deployments/upgrade')->assertOk()
+            ->assertJsonPath('asked', [])->assertJsonPath('failed', [])->assertJsonPath('panel', null);
+        $this->assertFalse(app(\App\Services\Fleet\Updater::class)->requested());
+
+        Sanctum::actingAs(User::factory()->role('admin')->create());
+        $this->postJson('/api/v1/deployments/upgrade')->assertForbidden();
+    }
+
     public function test_the_list_carries_the_panels_own_figures(): void
     {
         $this->getJson('/api/v1/deployments')->assertOk()

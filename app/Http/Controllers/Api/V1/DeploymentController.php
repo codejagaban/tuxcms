@@ -87,17 +87,66 @@ class DeploymentController extends Controller
     /** Asks a site to update itself to the latest release. */
     public function upgrade(Deployment $deployment): JsonResponse
     {
-        try {
-            [$status, $body] = $this->client->forward($deployment, 'POST', 'api/v1/fleet/update');
-        } catch (RuntimeException $e) {
-            return response()->json(['message' => $e->getMessage()], 502);
-        }
-
-        if ($status !== 202) {
-            return response()->json(['message' => $body['message'] ?? "The site answered with an error ({$status})."], 502);
+        if ($problem = $this->askToUpdate($deployment)) {
+            return response()->json(['message' => $problem], 502);
         }
 
         return response()->json(['data' => new DeploymentResource($this->client->check($deployment))], 202);
+    }
+
+    /**
+     * Asks every site that is behind the latest release to update, and then
+     * this panel if it is behind too. A site already updating is left to it,
+     * and one that cannot be asked is named in `failed` while the rest go on.
+     */
+    public function upgradeAll(Updater $updater): JsonResponse
+    {
+        if (! ($latest = $updater->latest())) {
+            return response()->json(['message' => 'Could not find the latest release just now. Try again in a moment.'], 502);
+        }
+
+        $behind = fn (?string $release, ?array $update) => filled($release) && $release !== 'unknown'
+            && strtok($release, ' ') !== $latest['commit']
+            && ! in_array($update['status'] ?? null, ['queued', 'running'], true);
+
+        $asked = [];
+        $failed = [];
+        $deployments = Deployment::orderBy('name')->get();
+
+        foreach ($deployments as $deployment) {
+            if (! $behind($deployment->last_status['release'] ?? null, $deployment->last_status['update'] ?? null)) {
+                continue;
+            }
+
+            if ($problem = $this->askToUpdate($deployment)) {
+                $failed[] = ['id' => $deployment->id, 'name' => $deployment->name, 'message' => $problem];
+            } else {
+                $asked[] = $deployment->name;
+                $this->client->check($deployment);
+            }
+        }
+
+        // Last, so the panel is still itself while it asks the sites.
+        $panel = $behind(Fleet::release(), $updater->state()) ? $updater->start() : null;
+
+        return response()->json([
+            'data' => DeploymentResource::collection($deployments),
+            'asked' => $asked,
+            'failed' => $failed,
+            'panel' => $panel,
+        ], $asked || $panel ? 202 : 200);
+    }
+
+    /** Asks the site to update. Returns what went wrong, or null when it is under way. */
+    private function askToUpdate(Deployment $deployment): ?string
+    {
+        try {
+            [$status, $body] = $this->client->forward($deployment, 'POST', 'api/v1/fleet/update');
+        } catch (RuntimeException $e) {
+            return $e->getMessage();
+        }
+
+        return $status === 202 ? null : ($body['message'] ?? "The site answered with an error ({$status}).");
     }
 
     /** Asks this panel to update itself; it starts at once in the background. */

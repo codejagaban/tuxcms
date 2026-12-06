@@ -206,6 +206,8 @@ Route::prefix('v1')->group(function () {
             Route::post('deployments/join-code', [DeploymentController::class, 'joinCode']);
             // Updates: the panel's own, and each site's.
             Route::post('deployments/self-update', [DeploymentController::class, 'selfUpdate']);
+            // Every site that is behind, and then the panel, in one go.
+            Route::post('deployments/upgrade', [DeploymentController::class, 'upgradeAll'])->middleware('throttle:5,1');
             Route::post('deployments/{deployment}/upgrade', [DeploymentController::class, 'upgrade'])->middleware('throttle:10,1');
             // Everyone who signs in, on this panel and on every site.
             Route::get('deployments/people', [DeploymentController::class, 'everyone']);
