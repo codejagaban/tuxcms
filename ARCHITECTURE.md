@@ -312,6 +312,25 @@ same list, so the core names no client's forms. A kind no longer declared but
 still holding messages keeps its tab. Crystal declares its staff requests and
 candidate registrations this way.
 
+### The waitlist
+
+A waitlist is a different kind of form from an enquiry: it asks for an email
+address and keeps a list to export, with no message, no consent box and no
+notification email. A theme that has one says so in its `theme.json`:
+
+```json
+"waitlist": true
+```
+
+Its form posts `email` (and `name`, if it asks) to `/api/v1/waitlist`, which
+is closed on every other site. Addresses are kept in `waitlist_signups`, one
+row per address in lower case, so joining twice changes nothing. The spam
+filter judges by the form token alone: one sent without opening the page is
+kept with its reason but held off the list, and cleared after 30 days like
+other held spam. The dashboard shows a Waitlist screen, to those who may read
+the inbox, on a site that takes signups or still holds some; its Export CSV
+downloads everyone on the list (`GET /waitlist/export`).
+
 ## Settings and publish state
 
 `settings` is a key and value store, grouped for the dashboard's tabs. Two keys

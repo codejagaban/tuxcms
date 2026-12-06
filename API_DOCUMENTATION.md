@@ -46,7 +46,8 @@ There is no registration endpoint. Accounts are made on the server with
 
 Every change below needs a permission, which the account's role grants (see
 *Users and roles*). Without it the API answers `403`. Reads need only a token,
-except the inbox (enquiries and job applications), which needs `read inbox`.
+except the inbox (enquiries, job applications and the waitlist), which needs
+`read inbox`.
 
 ### POST /auth/login
 
@@ -342,6 +343,27 @@ missing).
 The enquiry is emailed to the `enquiry_email_<type>` setting, falling back to
 `enquiry_email`, then `contact_email`.
 
+### POST /waitlist
+
+The waitlist form, on a site whose theme has one (`"waitlist": true` in its
+`theme.json`); anywhere else it answers `404`. It keeps a list of addresses
+apart from the inbox, and emails no one.
+
+| Field | Rule |
+| --- | --- |
+| `email` | Required |
+| `name` | Optional, up to 255 |
+| `website`, `botcheck` | Honeypots: must be empty |
+| `form_token` | From `GET /form-token`; without it the address is held as spam, off the list |
+| `redirect` | Optional path on this site to send a plain form post to |
+
+An address already on the list gets the same answer and no second place. Like
+`POST /enquiries`, a plain HTML form post is sent back with a 303.
+
+```json
+{ "message": "Thank you. You are on the list." }
+```
+
 ### POST /job-applications
 
 Multipart, because of the CV.
@@ -491,6 +513,25 @@ Enquiries also filter by `type`.
 Each row includes `delivery_status` (`sent`, `failed` or `spam`) and, where the
 filter flagged it, a `spam_reason`. `meta.kinds` lists the kinds of enquiry, as
 `GET /enquiry-kinds` does.
+
+### GET /waitlist
+
+Needs `read inbox`. Who has joined, newest first; `per_page` is 1 to 100,
+default 25. `q` searches the email and name, and `held=1` lists what the spam
+filter is holding instead. `meta.joined` and `meta.held` carry both counts.
+
+### GET /waitlist/export
+
+Everyone on the list as a CSV file (`Email`, `Name`, `Joined`, `Page`), oldest
+first, named `waitlist-<date>.csv`. Held addresses are left out.
+
+### POST /waitlist/{id}/release
+### DELETE /waitlist/{id}
+### POST /waitlist/delete
+### DELETE /waitlist/held
+
+Put a held address on the list, remove one address, remove those in `ids` (up
+to 100), or remove everything held.
 
 ### GET /theme-settings
 
