@@ -21,6 +21,7 @@ import {
   TextUnderline,
 } from '../../lib/icons';
 import MediaPicker from './MediaPicker';
+import { MarkdownPaste } from './MarkdownPaste';
 
 /**
  * The post body editor: headings, emphasis, lists, quotes, code blocks, links
@@ -42,6 +43,7 @@ export default function RichTextEditor({ value, onChange, placeholder = 'Start w
       }),
       Image,
       Placeholder.configure({ placeholder }),
+      MarkdownPaste,
     ],
     content: value || '',
     editorProps: { attributes: { class: 'rich-text', 'aria-label': 'Post body' } },
