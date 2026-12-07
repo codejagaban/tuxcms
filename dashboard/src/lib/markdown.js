@@ -33,6 +33,19 @@ turndown.addRule('underline', {
   replacement: (content) => `<u>${content}</u>`,
 });
 
+// Lists as people write them: "- item" with one space, and no blank line
+// between items (the editor wraps every item in a paragraph).
+turndown.addRule('listItem', {
+  filter: 'li',
+  replacement: (content, node, options) => {
+    const list = node.parentNode;
+    const start = Number(list.getAttribute('start') || 1);
+    const prefix = list.nodeName === 'OL' ? `${start + Array.prototype.indexOf.call(list.children, node)}. ` : `${options.bulletListMarker} `;
+    const body = content.replace(/^\n+/, '').replace(/\n+$/, '').replace(/\n{2,}(?=\s*(?:[-*+]|\d+\.) )/g, '\n').replace(/\n/g, `\n${' '.repeat(prefix.length)}`);
+    return prefix + body + (node.nextElementSibling ? '\n' : '');
+  },
+});
+
 export function htmlToMarkdown(html) {
   return html ? turndown.turndown(html) : '';
 }
