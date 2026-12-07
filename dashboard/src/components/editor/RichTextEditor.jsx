@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { Input } from '@/components/shadcn/input';
 import { EditorContent, useEditor, useEditorState } from '@tiptap/react';
 import StarterKit from '@tiptap/starter-kit';
@@ -25,6 +25,9 @@ import {
 import MediaPicker from './MediaPicker';
 import { MarkdownPaste } from './MarkdownPaste';
 import { htmlToMarkdown, markdownToHtml } from '../../lib/markdown';
+
+// CodeMirror loads only when the Markdown view is first opened.
+const MarkdownSource = lazy(() => import('./MarkdownSource'));
 
 /**
  * The post body editor: headings, emphasis, lists, quotes, code blocks, links
@@ -222,14 +225,19 @@ export default function RichTextEditor({ value, onChange, placeholder = 'Start w
       )}
 
       {inMarkdown ? (
-        <textarea
-          className="rich-text-markdown"
-          aria-label="Post body in Markdown"
-          value={markdown}
-          onChange={(event) => editMarkdown(event.target.value)}
-          spellCheck
-          autoFocus
-        />
+        <Suspense
+          fallback={
+            <textarea
+              className="rich-text-markdown rich-text-markdown-plain"
+              aria-label="Post body in Markdown"
+              value={markdown}
+              onChange={(event) => editMarkdown(event.target.value)}
+              spellCheck
+            />
+          }
+        >
+          <MarkdownSource value={markdown} onChange={editMarkdown} label="Post body in Markdown" />
+        </Suspense>
       ) : (
         <EditorContent editor={editor} />
       )}
