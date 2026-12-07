@@ -90,6 +90,10 @@
 .rich-text-button { display: grid; width: 2.125rem; height: 2.125rem; place-items: center; border-radius: var(--radius-m); color: var(--color-muted); transition: background-color 120ms ease, color 120ms ease; }
 .rich-text-button[aria-pressed="true"] { background: var(--color-paper-3); color: var(--color-ink); }
 .rich-text-button:disabled { opacity: .35; cursor: not-allowed; }
+/* The Markdown view switch sits apart at the end of the toolbar, named, since it changes the whole editor. */
+.rich-text-mode { margin-left: auto; }
+.rich-text-mode-button { display: inline-flex; width: auto; gap: .375rem; padding-inline: .625rem; font-size: .8125rem; font-weight: 500; }
+.rich-text-markdown { display: block; width: 100%; min-height: 24rem; field-sizing: content; padding: 1.5rem clamp(1.125rem, 4vw, 2.25rem) 3rem; border: 0; border-radius: 0 0 var(--radius-l) var(--radius-l); outline: none; resize: vertical; background: var(--color-paper); color: var(--color-ink); font: .9375rem/1.75 var(--font-mono); tab-size: 2; }
 .rich-text-link { display: flex; flex-wrap: wrap; align-items: center; gap: .625rem .875rem; padding: .625rem .875rem; border-bottom: 1px solid var(--color-rule-2); background: var(--color-paper-2); }
 .rich-text-link-action { min-height: 2.25rem; padding-inline: .25rem; font-size: .8125rem; }
 .rich-text { min-height: 24rem; padding: 1.5rem clamp(1.125rem, 4vw, 2.25rem) 3rem; outline: none; font-size: 1.0625rem; line-height: 1.7; color: var(--color-ink-2); overflow-wrap: anywhere; }
