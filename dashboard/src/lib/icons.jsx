@@ -14,6 +14,7 @@ import {
   TextItalic as PTextItalic,
   TextStrikethrough as PTextStrikethrough,
   TextUnderline as PTextUnderline,
+  MarkdownLogo as PMarkdownLogo,
   ArrowCounterClockwise as PArrowCounterClockwise,
   ArrowLeft as PArrowLeft,
   ArrowUpRight as PArrowUpRight,
@@ -96,6 +97,7 @@ export const TextHTwo = icon(PTextHTwo);
 export const TextItalic = icon(PTextItalic);
 export const TextStrikethrough = icon(PTextStrikethrough);
 export const TextUnderline = icon(PTextUnderline);
+export const MarkdownLogo = icon(PMarkdownLogo);
 
 export const ArrowCounterClockwise = icon(PArrowCounterClockwise);
 export const ArrowLeft = icon(PArrowLeft);

@@ -9,6 +9,7 @@ import {
   CodeBlock,
   Image as ImageIcon,
   LinkSimple,
+  MarkdownLogo,
   ListBullets,
   ListNumbers,
   Minus,
@@ -22,18 +23,23 @@ import {
 } from '../../lib/icons';
 import MediaPicker from './MediaPicker';
 import { MarkdownPaste } from './MarkdownPaste';
+import { htmlToMarkdown, markdownToHtml } from '../../lib/markdown';
 
 /**
  * The post body editor: headings, emphasis, lists, quotes, code blocks, links
  * and images.
  * It reads and writes HTML. The server cleans that HTML again before it is
  * stored, so this only needs to offer what a post should contain.
+ * Markdown pasted in is formatted on the way in, and the Markdown view shows
+ * and edits the same post as Markdown.
  */
 export default function RichTextEditor({ value, onChange, placeholder = 'Start writing…' }) {
   const [pickingImage, setPickingImage] = useState(false);
   const [linking, setLinking] = useState(false);
   const [href, setHref] = useState('');
   const linkInput = useRef(null);
+  // The Markdown view: the body as Markdown text, turned back into HTML as it is typed.
+  const [markdown, setMarkdown] = useState(null);
 
   const editor = useEditor({
     extensions: [
@@ -84,6 +90,23 @@ export default function RichTextEditor({ value, onChange, placeholder = 'Start w
   if (!editor || !state) return <div className="rich-text-shell min-h-[24rem]" />;
 
   const run = (command) => () => command(editor.chain().focus()).run();
+  const inMarkdown = markdown !== null;
+
+  const toggleMarkdown = () => {
+    if (inMarkdown) {
+      editor.commands.setContent(markdownToHtml(markdown), { emitUpdate: false });
+      setMarkdown(null);
+      editor.commands.focus();
+    } else {
+      setLinking(false);
+      setMarkdown(htmlToMarkdown(editor.isEmpty ? '' : editor.getHTML()));
+    }
+  };
+
+  const editMarkdown = (text) => {
+    setMarkdown(text);
+    onChange(text.trim() ? markdownToHtml(text) : '');
+  };
 
   const openLink = () => {
     setHref(editor.getAttributes('link').href || '');
@@ -147,7 +170,7 @@ export default function RichTextEditor({ value, onChange, placeholder = 'Start w
                 title={label}
                 aria-label={label}
                 aria-pressed={active}
-                disabled={disabled}
+                disabled={disabled || inMarkdown}
                 // Keep the selection in the text while a button is pressed.
                 onMouseDown={(event) => event.preventDefault()}
                 onClick={onClick}
@@ -158,9 +181,23 @@ export default function RichTextEditor({ value, onChange, placeholder = 'Start w
             ))}
           </div>
         ))}
+        <div className="rich-text-group rich-text-mode">
+          <button
+            type="button"
+            title={inMarkdown ? 'Back to the editor' : 'Edit as Markdown'}
+            aria-label="Markdown view"
+            aria-pressed={inMarkdown}
+            onMouseDown={(event) => event.preventDefault()}
+            onClick={toggleMarkdown}
+            className="rich-text-button rich-text-mode-button"
+          >
+            <MarkdownLogo className="h-[18px] w-[18px]" />
+            <span>Markdown</span>
+          </button>
+        </div>
       </div>
 
-      {linking && (
+      {linking && !inMarkdown && (
         <form onSubmit={applyLink} className="rich-text-link">
           <label htmlFor="rich-text-link-address" className="text-[13px] font-medium text-[var(--color-ink-2)]">Link to</label>
           <input
@@ -183,7 +220,18 @@ export default function RichTextEditor({ value, onChange, placeholder = 'Start w
         </form>
       )}
 
-      <EditorContent editor={editor} />
+      {inMarkdown ? (
+        <textarea
+          className="rich-text-markdown"
+          aria-label="Post body in Markdown"
+          value={markdown}
+          onChange={(event) => editMarkdown(event.target.value)}
+          spellCheck
+          autoFocus
+        />
+      ) : (
+        <EditorContent editor={editor} />
+      )}
 
       <MediaPicker
         isOpen={pickingImage}
