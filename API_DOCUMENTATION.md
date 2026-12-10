@@ -503,6 +503,19 @@ Answers `204`. The tag comes off every post; the posts stay.
 
 All *token*.
 
+### GET /inbox/counts
+
+How many enquiries, applications and waitlist sign-ups arrived since the
+signed-in person last opened each screen, leaving out anything held as spam:
+`{"data": {"enquiries": 2, "applications": 0, "waitlist": 1}}`. `waitlist` is
+there only on a site that keeps a waitlist. Someone who has never opened a
+screen counts from when their account was made.
+
+### POST /inbox/{box}/seen
+
+Marks `enquiries`, `applications` or `waitlist` as seen now, for the signed-in
+person only. The dashboard calls it when that screen is open.
+
 ### GET /job-applications
 ### GET /enquiries
 
