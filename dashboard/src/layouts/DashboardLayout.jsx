@@ -48,7 +48,7 @@ const navItems = [
 const COUNTS_MS = 60_000;
 
 // The number of new items beside an inbox screen's name. It is absent at
-// zero, set in the label's own type, and settles in from just above when it
+// zero, set in the mono face, and settles in from just above when it
 // changes.
 const NewCount = ({ count }) => (
   <Motion.span
@@ -56,7 +56,7 @@ const NewCount = ({ count }) => (
     initial={{ y: -3 }}
     animate={{ y: 0 }}
     transition={{ type: 'spring', stiffness: 600, damping: 30 }}
-    className="relative ml-auto pl-2 text-[13px] font-semibold text-[var(--color-danger)]"
+    className="relative ml-auto pl-2 font-mono text-[12px] font-semibold text-[var(--color-danger)]"
     aria-hidden="true"
   >
     {count > 99 ? '99+' : count}
@@ -237,7 +237,7 @@ const DashboardLayout = () => {
               >
                 <List className="h-5 w-5" weight="bold" />
                 {totalNew > 0 && (
-                  <span className="absolute left-[1.75rem] top-1.5 text-[11px] font-semibold leading-none text-[var(--color-danger)]" aria-hidden="true">
+                  <span className="absolute left-[1.75rem] top-1.5 font-mono text-[10px] font-semibold leading-none text-[var(--color-danger)]" aria-hidden="true">
                     {totalNew > 99 ? '99+' : totalNew}
                   </span>
                 )}
