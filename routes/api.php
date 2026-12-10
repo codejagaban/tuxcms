@@ -3,6 +3,7 @@
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\AuthorController;
 use App\Http\Controllers\Api\V1\DeploymentController;
+use App\Http\Controllers\Api\V1\InboxController;
 use App\Http\Controllers\Api\V1\EnquiryController;
 use App\Http\Controllers\Api\V1\MailSettingController;
 use App\Http\Controllers\Api\V1\FleetController;
@@ -116,6 +117,9 @@ Route::prefix('v1')->group(function () {
 
         // The inbox: enquiries and job applications.
         Route::middleware('can:read inbox')->group(function () {
+            Route::get('inbox/counts', [InboxController::class, 'counts']);
+            Route::post('inbox/{box}/seen', [InboxController::class, 'seen'])
+                ->whereIn('box', InboxController::BOXES);
             Route::get('job-applications', [JobApplicationController::class, 'index']);
             Route::get('job-applications/{application}/cv', [JobApplicationController::class, 'download']);
             Route::get('enquiries', [EnquiryController::class, 'index']);
