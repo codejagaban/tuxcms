@@ -175,6 +175,13 @@ export const enquiryAPI = {
 
 // Media endpoints
 // The waitlist: addresses the site's waitlist form has taken.
+// How many enquiries, applications and sign-ups arrived since each screen was
+// last opened, and marking one of those screens as seen.
+export const inboxAPI = {
+  counts: () => api.get('/inbox/counts'),
+  seen: (box) => api.post(`/inbox/${box}/seen`),
+};
+
 export const waitlistAPI = {
   list: (params = {}) => api.get('/waitlist', { params }),
   // Everyone on the list, as a CSV file.

@@ -21,6 +21,7 @@ import {
 import { useAuth } from '../lib/auth';
 import { useAppearance } from '../lib/theme';
 import PublishButton from '../components/PublishButton';
+import { inboxAPI } from '../lib/api';
 
 // An item with `need` shows only to roles that hold that permission; the
 // rest can be read by anyone who signs in. Deployments shows only to the
@@ -31,9 +32,9 @@ const navItems = [
   { path: '/dashboard/pages', label: 'Pages', icon: IconPages },
   { path: '/dashboard/blog', label: 'Blog', icon: IconBlog },
   { path: '/dashboard/jobs', label: 'Jobs', icon: IconJobs },
-  { path: '/dashboard/enquiries', label: 'Enquiries', icon: IconEnquiries, need: 'read inbox' },
-  { path: '/dashboard/applications', label: 'Applications', icon: IconApplications, need: 'read inbox' },
-  { path: '/dashboard/waitlist', label: 'Waitlist', icon: IconWaitlist, need: 'read inbox', when: (user) => Boolean(user?.has_waitlist) },
+  { path: '/dashboard/enquiries', label: 'Enquiries', icon: IconEnquiries, need: 'read inbox', box: 'enquiries' },
+  { path: '/dashboard/applications', label: 'Applications', icon: IconApplications, need: 'read inbox', box: 'applications' },
+  { path: '/dashboard/waitlist', label: 'Waitlist', icon: IconWaitlist, need: 'read inbox', box: 'waitlist', when: (user) => Boolean(user?.has_waitlist) },
   { path: '/dashboard/media', label: 'Media', icon: IconMedia },
   { path: '/dashboard/seo', label: 'Search', icon: IconSearch },
   { path: '/dashboard/settings', label: 'Settings', icon: IconSettings },
@@ -41,6 +42,25 @@ const navItems = [
   { path: '/dashboard/deployments', label: 'Deployments', icon: IconDeployments, panel: true },
   { path: '/dashboard/spam', label: 'Spam', icon: IconSpam, panel: true },
 ];
+
+// How often the sidebar asks for new enquiries, applications and sign-ups
+// while the tab is open.
+const COUNTS_MS = 60_000;
+
+// The number of new items beside an inbox screen's name. It is absent at
+// zero, and the figure settles in from just above when it changes.
+const NewCount = ({ count }) => (
+  <Motion.span
+    key={count}
+    initial={{ y: -3 }}
+    animate={{ y: 0 }}
+    transition={{ type: 'spring', stiffness: 600, damping: 30 }}
+    className="relative ml-auto grid h-5 min-w-5 place-items-center rounded-full bg-[var(--color-blue-soft)] px-1.5 text-[11px] font-semibold leading-none tabular-nums text-[var(--color-blue-ink)]"
+    aria-hidden="true"
+  >
+    {count > 99 ? '99+' : count}
+  </Motion.span>
+);
 
 const DashboardLayout = () => {
   const { user, logout, can } = useAuth();
@@ -53,6 +73,38 @@ const DashboardLayout = () => {
   const accountMenuRef = useRef(null);
   // The item under the pointer, so a soft highlight can follow it down the rail.
   const [hoveredPath, setHoveredPath] = useState(null);
+
+  // New enquiries, applications and sign-ups, counted from when this person
+  // last opened each screen. The screen they are on is marked as seen first,
+  // so its own count never shows while they are looking at it.
+  const readsInbox = can('read inbox');
+  const [counts, setCounts] = useState({});
+  const openBox = navItems.find((item) => item.box && location.pathname === item.path)?.box;
+  useEffect(() => {
+    if (!readsInbox) return undefined;
+    let live = true;
+    const refresh = async () => {
+      try {
+        if (openBox) await inboxAPI.seen(openBox);
+        const res = await inboxAPI.counts();
+        if (live) setCounts(res.data.data || {});
+      } catch {
+        // The counts are a convenience; a failure leaves the last ones showing.
+      }
+    };
+    const onReturn = () => { if (document.visibilityState === 'visible') refresh(); };
+    refresh();
+    const timer = setInterval(onReturn, COUNTS_MS);
+    document.addEventListener('visibilitychange', onReturn);
+    return () => {
+      live = false;
+      clearInterval(timer);
+      document.removeEventListener('visibilitychange', onReturn);
+    };
+  }, [readsInbox, openBox]);
+
+  const newCount = (item) => (item.box && item.box !== openBox ? counts[item.box] || 0 : 0);
+  const totalNew = visibleItems.reduce((sum, item) => sum + newCount(item), 0);
 
   // The account menu closes on a click or tap anywhere outside it, and on
   // Escape.
@@ -121,6 +173,7 @@ const DashboardLayout = () => {
           {visibleItems.map((item) => {
             const Icon = item.icon;
             const active = isActive(item.path);
+            const fresh = newCount(item);
             return (
               <Link
                 key={item.path}
@@ -155,7 +208,11 @@ const DashboardLayout = () => {
                   )}
                 </AnimatePresence>
                 <Icon className={`relative h-[18px] w-[18px] shrink-0 transition-colors duration-200 ${active ? 'text-[var(--color-blue)]' : ''}`} />
-                <span className="relative">{item.label}</span>
+                <span className="relative">
+                  {item.label}
+                  {fresh > 0 && <span className="sr-only">, {fresh} new</span>}
+                </span>
+                {fresh > 0 && <NewCount count={fresh} />}
               </Link>
             );
           })}
@@ -174,10 +231,15 @@ const DashboardLayout = () => {
               <button
                 type="button"
                 onClick={() => setSidebarOpen(true)}
-                className="icon-button -ml-2 lg:hidden"
-                aria-label="Open navigation"
+                className="icon-button relative -ml-2 lg:hidden"
+                aria-label={totalNew > 0 ? `Open navigation, ${totalNew} new in the inbox` : 'Open navigation'}
               >
                 <List className="h-5 w-5" weight="bold" />
+                {totalNew > 0 && (
+                  <span className="absolute left-[1.625rem] top-1.5 grid h-4 min-w-4 place-items-center rounded-full bg-[var(--color-blue-soft)] px-1 text-[10px] font-semibold leading-none tabular-nums text-[var(--color-blue-ink)] ring-2 ring-[var(--color-paper)]" aria-hidden="true">
+                    {totalNew > 99 ? '99+' : totalNew}
+                  </span>
+                )}
               </button>
               <div className="flex items-center gap-2.5 text-sm">
                 <span className="hidden text-[var(--color-muted)] sm:inline">Workspace</span>
