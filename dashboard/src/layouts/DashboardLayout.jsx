@@ -48,14 +48,15 @@ const navItems = [
 const COUNTS_MS = 60_000;
 
 // The number of new items beside an inbox screen's name. It is absent at
-// zero, and the figure settles in from just above when it changes.
+// zero, set in the label's own type, and settles in from just above when it
+// changes.
 const NewCount = ({ count }) => (
   <Motion.span
     key={count}
     initial={{ y: -3 }}
     animate={{ y: 0 }}
     transition={{ type: 'spring', stiffness: 600, damping: 30 }}
-    className="relative ml-auto grid h-5 min-w-5 place-items-center rounded-full bg-[var(--color-danger-soft)] px-1.5 text-[11px] font-semibold leading-none tabular-nums text-[var(--color-danger-ink)]"
+    className="relative ml-auto pl-2 text-[13px] font-semibold text-[var(--color-danger)]"
     aria-hidden="true"
   >
     {count > 99 ? '99+' : count}
@@ -183,7 +184,7 @@ const DashboardLayout = () => {
                 onFocus={() => setHoveredPath(item.path)}
                 onBlur={() => setHoveredPath(null)}
                 className={`relative mb-0.5 flex min-h-9 items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-sm transition-colors duration-200 ${
-                  active ? 'font-medium text-[var(--color-ink)]' : 'text-[var(--color-muted)] hover:text-[var(--color-ink)]'
+                  active || fresh > 0 ? 'font-medium text-[var(--color-ink)]' : 'text-[var(--color-muted)] hover:text-[var(--color-ink)]'
                 }`}
               >
                 {/* One chip for the whole rail: it travels to whichever item
@@ -236,7 +237,7 @@ const DashboardLayout = () => {
               >
                 <List className="h-5 w-5" weight="bold" />
                 {totalNew > 0 && (
-                  <span className="absolute left-[1.625rem] top-1.5 grid h-4 min-w-4 place-items-center rounded-full bg-[var(--color-danger-soft)] px-1 text-[10px] font-semibold leading-none tabular-nums text-[var(--color-danger-ink)] ring-2 ring-[var(--color-paper)]" aria-hidden="true">
+                  <span className="absolute left-[1.75rem] top-1.5 text-[11px] font-semibold leading-none text-[var(--color-danger)]" aria-hidden="true">
                     {totalNew > 99 ? '99+' : totalNew}
                   </span>
                 )}
