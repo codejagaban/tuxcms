@@ -212,14 +212,15 @@ function PageTab({
                   aria-pressed={!!isSel}
                   className="flex min-h-11 min-w-0 flex-1 items-center gap-2 text-left"
                 >
-                  <span className="w-5 shrink-0 text-center text-xs font-medium text-[var(--color-muted)]">{i + 1}</span>
+                  {/* On the blue of a chosen row, the small grey turns blue so it stays readable. */}
+                  <span className={`w-5 shrink-0 text-center text-xs font-medium ${isSel ? 'text-[var(--color-blue-ink)]' : 'text-[var(--color-muted)]'}`}>{i + 1}</span>
                   {/* While the row's actions show, the name ends just short of
                       them with an ellipsis instead of running underneath. */}
                   <div className="min-w-0 flex-1 group-hover:pr-[9.5rem] group-focus-within:pr-[9.5rem]">
                     <div className="truncate text-sm font-medium text-[var(--color-ink)]" title={s.title || labelOf(s.type)}>
                       {s.title || labelOf(s.type)}
                     </div>
-                    <div className="text-xs text-[var(--color-muted)]">{labelOf(s.type)}</div>
+                    <div className={`text-xs ${isSel ? 'text-[var(--color-blue-ink)]' : 'text-[var(--color-muted)]'}`}>{labelOf(s.type)}</div>
                   </div>
                 </button>
                 {/* The row actions are hidden until the row is hovered or focused, so
