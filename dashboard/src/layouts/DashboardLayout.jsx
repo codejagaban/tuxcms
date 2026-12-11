@@ -187,15 +187,8 @@ const DashboardLayout = () => {
                   active || fresh > 0 ? 'font-medium text-[var(--color-ink)]' : 'text-[var(--color-muted)] hover:text-[var(--color-ink)]'
                 }`}
               >
-                {/* One chip for the whole rail: it travels to whichever item
-                    is current instead of each item drawing its own. */}
-                {active && (
-                  <Motion.span
-                    layoutId="rail-current"
-                    className="glass-chip absolute inset-0 rounded-lg"
-                    transition={{ type: 'spring', stiffness: 420, damping: 38 }}
-                  />
-                )}
+                {/* The current item is marked by its ink and blue icon alone;
+                    only the hover wash is drawn behind an item. */}
                 <AnimatePresence>
                   {hoveredPath === item.path && !active && (
                     <Motion.span

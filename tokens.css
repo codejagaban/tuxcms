@@ -57,7 +57,6 @@
   --glass-panel: oklch(100% 0 0 / .8);
   --glass-rail: linear-gradient(165deg, oklch(100% 0 0 / .96) 0%, oklch(98.6% 0 0 / .86) 38%, oklch(97% 0 0 / .76) 100%);
   --glass-rail-edge: inset -1px 0 0 oklch(100% 0 0 / .9), 1px 0 0 oklch(0% 0 0 / .05);
-  --glass-chip: oklch(100% 0 0 / .9);
   --glass-chip-edge: 0 0 0 1px oklch(0% 0 0 / .05), 0 1px 2px oklch(0% 0 0 / .05);
   --canvas: radial-gradient(70% 55% at 100% 0%, oklch(96.5% 0.022 250 / .9) 0%, oklch(97% 0 0 / 0) 70%), radial-gradient(120% 80% at 0% 0%, oklch(98.8% 0 0) 0%, oklch(97% 0 0) 55%, oklch(96% 0 0) 100%);
   /* San Francisco on Apple devices, with nothing downloaded; Inter, the
@@ -134,7 +133,6 @@
   --glass-panel: oklch(11% 0 0 / .78);
   --glass-rail: linear-gradient(150deg, oklch(13% 0 0 / .8) 0%, oklch(5% 0 0 / .72) 40%, oklch(0% 0 0 / .66) 100%);
   --glass-rail-edge: inset -1px 0 0 oklch(100% 0 0 / .06), 1px 0 0 oklch(0% 0 0 / .4);
-  --glass-chip: oklch(100% 0 0 / .09);
   --glass-chip-edge: 0 0 0 1px oklch(100% 0 0 / .07), 0 1px 2px oklch(0% 0 0 / .35);
   --canvas: oklch(0% 0 0);
 }
