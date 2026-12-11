@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuTrigger } from '@/components/shadcn/dropdown-menu';
 import { Outlet, Link, useLocation, useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion as Motion } from 'motion/react';
 import {
@@ -95,7 +96,6 @@ const DashboardLayout = () => {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [userDropdownOpen, setUserDropdownOpen] = useState(false);
   const [appearance, setAppearance] = useAppearance();
-  const accountMenuRef = useRef(null);
   const asideRef = useRef(null);
   const jumpRef = useRef(null);
 
@@ -170,25 +170,6 @@ const DashboardLayout = () => {
 
   const newCount = (item) => (item.box && item.box !== openBox ? counts[item.box] || 0 : 0);
   const totalNew = visibleItems.reduce((sum, item) => sum + newCount(item), 0);
-
-  // The account menu closes on a click or tap anywhere outside it, and on
-  // Escape.
-  useEffect(() => {
-    if (!userDropdownOpen) return undefined;
-    const onPointerDown = (event) => {
-      if (accountMenuRef.current?.contains(event.target) || event.target.closest?.('[data-account-toggle]')) return;
-      setUserDropdownOpen(false);
-    };
-    const onKeyDown = (event) => {
-      if (event.key === 'Escape') setUserDropdownOpen(false);
-    };
-    document.addEventListener('pointerdown', onPointerDown);
-    document.addEventListener('keydown', onKeyDown);
-    return () => {
-      document.removeEventListener('pointerdown', onPointerDown);
-      document.removeEventListener('keydown', onKeyDown);
-    };
-  }, [userDropdownOpen]);
 
   // It also closes when the page changes. Reading the new path during the
   // render that brings it in, rather than from an effect, closes the menu in
@@ -365,16 +346,13 @@ const DashboardLayout = () => {
             )}
           </nav>
 
-          <button
-            type="button"
-            onClick={() => setUserDropdownOpen((open) => !open)}
+          <DropdownMenu open={userDropdownOpen} onOpenChange={setUserDropdownOpen}>
+          <DropdownMenuTrigger
             onMouseEnter={(event) => showTip(event, user?.name || 'Account')}
             onMouseLeave={() => setTip(null)}
-            data-account-toggle
             className={`flex shrink-0 items-center rounded-2xl text-left shadow-[inset_0_0_0_1px_var(--color-rule-2)] transition-colors duration-200 hover:bg-[var(--color-paper-2)] ${
               rail ? 'mx-auto h-[3.25rem] w-[3.25rem] justify-center' : 'h-16 gap-3 pl-2.5 pr-3'
             }`}
-            aria-expanded={userDropdownOpen}
             aria-label="Open account menu"
           >
             <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-[var(--color-paper-3)] text-[15px] font-semibold leading-none text-[var(--color-ink)]">
@@ -389,7 +367,39 @@ const DashboardLayout = () => {
                 <CaretUpDown className="h-4 w-4 shrink-0 text-[var(--color-muted)]" />
               </>
             )}
-          </button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent
+            side={rail ? 'right' : 'top'}
+            align={rail ? 'end' : 'start'}
+            sideOffset={rail ? 12 : 8}
+            className={`rounded-2xl p-2 ${rail ? 'w-64' : 'w-(--anchor-width)'}`}
+          >
+            <div className="px-3 py-3">
+              <div className="text-sm font-semibold">{user?.name || 'User'}</div>
+              <div className="mt-1 truncate text-xs text-[var(--color-muted)]">{user?.email}</div>
+            </div>
+            <DropdownMenuGroup className="px-3 pb-3">
+              <DropdownMenuLabel className="px-0 pt-0 pb-2">Appearance</DropdownMenuLabel>
+              <DropdownMenuRadioGroup value={appearance} onValueChange={setAppearance} className="grid grid-cols-3 gap-0.5 rounded-full bg-[var(--color-paper-3)] p-0.5">
+                {[['light', 'Light'], ['dark', 'Dark'], ['system', 'System']].map(([value, label]) => (
+                  <DropdownMenuRadioItem
+                    key={value}
+                    value={value}
+                    className="min-h-8 justify-center rounded-full p-0 text-[13px] text-[var(--color-muted)] transition-colors duration-150 focus:bg-transparent focus:text-[var(--color-ink)] data-checked:bg-[var(--color-paper)] data-checked:font-medium data-checked:text-[var(--color-ink)] data-checked:shadow-[var(--glass-chip-edge)] [&_[data-slot=dropdown-menu-radio-item-indicator]]:hidden"
+                  >
+                    {label}
+                  </DropdownMenuRadioItem>
+                ))}
+              </DropdownMenuRadioGroup>
+            </DropdownMenuGroup>
+            <DropdownMenuGroup>
+              <DropdownMenuItem onClick={logout} className="gap-3 rounded-xl py-2.5 font-medium text-[var(--color-ink)]">
+                <SignOut className="h-4 w-4" />
+                Sign out
+              </DropdownMenuItem>
+            </DropdownMenuGroup>
+          </DropdownMenuContent>
+          </DropdownMenu>
         </div>
 
         <button
@@ -412,48 +422,6 @@ const DashboardLayout = () => {
           </span>
         )}
 
-        {userDropdownOpen && (
-          <div
-            ref={accountMenuRef}
-            className={`enter-drop absolute z-10 rounded-2xl bg-[var(--color-paper)] p-2 shadow-[0_0_0_1px_var(--color-rule),0_10px_24px_-12px_oklch(0%_0_0_/_0.28)] ${
-              rail ? 'bottom-3 left-full ml-3 w-64 origin-bottom-left' : 'bottom-[5.5rem] left-3 right-3 origin-bottom'
-            }`}
-          >
-            <div className="px-3 py-3">
-              <div className="text-sm font-semibold">{user?.name || 'User'}</div>
-              <div className="mt-1 truncate text-xs text-[var(--color-muted)]">{user?.email}</div>
-            </div>
-            <div className="px-3 pb-3">
-              <div id="appearance-label" className="mb-2 text-xs text-[var(--color-muted)]">Appearance</div>
-              <div role="radiogroup" aria-labelledby="appearance-label" className="grid grid-cols-3 gap-0.5 rounded-full bg-[var(--color-paper-3)] p-0.5">
-                {[['light', 'Light'], ['dark', 'Dark'], ['system', 'System']].map(([value, label]) => (
-                  <button
-                    key={value}
-                    type="button"
-                    role="radio"
-                    aria-checked={appearance === value}
-                    onClick={() => setAppearance(value)}
-                    className={`min-h-8 rounded-full text-[13px] transition-colors duration-150 ${
-                      appearance === value
-                        ? 'bg-[var(--color-paper)] font-medium text-[var(--color-ink)] shadow-[var(--glass-chip-edge)]'
-                        : 'text-[var(--color-muted)] hover:text-[var(--color-ink)]'
-                    }`}
-                  >
-                    {label}
-                  </button>
-                ))}
-              </div>
-            </div>
-            <button
-              type="button"
-              onClick={logout}
-              className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium hover:bg-[var(--color-wash)]"
-            >
-              <SignOut className="h-4 w-4" />
-              Sign out
-            </button>
-          </div>
-        )}
       </aside>
 
       <div className="min-w-0 flex-1">
