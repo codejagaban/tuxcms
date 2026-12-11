@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { Outlet, Link, useLocation, useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion as Motion } from 'motion/react';
 import {
-  IconOverview,
+  IconDashboard,
   IconPages,
   IconMedia,
   IconSettings,
@@ -31,7 +31,7 @@ import { inboxAPI } from '../lib/api';
 // overall admin of the install that is the control panel, and Waitlist only
 // on a site that keeps one.
 const navItems = [
-  { path: '/dashboard', label: 'Overview', icon: IconOverview, group: 'Workspace' },
+  { path: '/dashboard', label: 'Dashboard', icon: IconDashboard, group: 'Workspace' },
   { path: '/dashboard/pages', label: 'Pages', icon: IconPages, group: 'Workspace' },
   { path: '/dashboard/blog', label: 'Blog', icon: IconBlog, group: 'Workspace' },
   { path: '/dashboard/jobs', label: 'Jobs', icon: IconJobs, group: 'Workspace' },
@@ -235,7 +235,7 @@ const DashboardLayout = () => {
             button, an item's name and the account menu sit outside it. */}
         <div className="flex h-full flex-col overflow-hidden rounded-3xl p-3">
           <div className={`flex h-12 shrink-0 items-center ${rail ? 'justify-center' : 'justify-between px-2'}`}>
-            <Link to="/dashboard" className="flex items-baseline gap-2 whitespace-nowrap" aria-label="TuxCMS overview">
+            <Link to="/dashboard" className="flex items-baseline gap-2 whitespace-nowrap" aria-label="TuxCMS dashboard">
               <span className={`font-bold tracking-[-0.06em] ${rail ? 'text-[17px]' : 'text-xl'}`}>TUX</span>
               {!rail && <span className="text-xs font-medium text-[var(--color-muted)]">CMS</span>}
             </Link>
@@ -347,7 +347,7 @@ const DashboardLayout = () => {
                           />
                         )}
                       </AnimatePresence>
-                      <Icon className={`relative h-[18px] w-[18px] shrink-0 transition-colors duration-200 ${active ? 'text-[var(--color-blue)]' : ''}`} />
+                      <Icon className={`relative h-5 w-5 shrink-0 transition-colors duration-200 ${active ? 'text-[var(--color-blue)]' : ''}`} />
                       <span className={rail ? 'sr-only' : 'relative'}>
                         {item.label}
                         {fresh > 0 && <span className="sr-only">, {fresh} new</span>}

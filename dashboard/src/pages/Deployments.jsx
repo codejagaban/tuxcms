@@ -76,7 +76,7 @@ export default function Deployments() {
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(null);
   const [checkingAll, setCheckingAll] = useState(false);
-  // ?site=<id>, from the Overview, opens that site's details: the sheet shows
+  // ?site=<id>, from the Dashboard, opens that site's details: the sheet shows
   // as soon as the site is in the list.
   const [searchParams, setSearchParams] = useSearchParams();
   const [selectedId, setSelectedId] = useState(() => Number(searchParams.get('site')) || null);

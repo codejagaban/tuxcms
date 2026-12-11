@@ -171,11 +171,13 @@ const drawn = (paths) => {
   return Icon;
 };
 
-export const IconOverview = drawn(
+// The dashboard, drawn as its four panels.
+export const IconDashboard = drawn(
   <>
-    <rect x="3" y="4" width="18" height="16" rx="2.5" />
-    <path d="M3 8.5h18" />
-    <path d="M8.6 14.3l2.3 2.3 4.6-4.8" />
+    <rect x="3.5" y="3.5" width="7" height="7" rx="2" />
+    <rect x="13.5" y="3.5" width="7" height="7" rx="2" />
+    <rect x="3.5" y="13.5" width="7" height="7" rx="2" />
+    <rect x="13.5" y="13.5" width="7" height="7" rx="2" />
   </>
 );
 
