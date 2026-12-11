@@ -189,7 +189,6 @@ class Fleet
             // Which outside sites read content here, and how much. Never the keys.
             'api_keys' => ApiKey::latest('last_used_at')->get()->map(fn (ApiKey $key) => [
                 'name' => $key->name,
-                'kind' => $key->kind,
                 'requests' => $key->requests,
                 'last_used_at' => $key->last_used_at?->toAtomString(),
                 'last_origin' => $key->last_origin,

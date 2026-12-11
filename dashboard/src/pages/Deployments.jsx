@@ -644,7 +644,6 @@ export default function Deployments() {
                     {key.last_used_at
                       ? `${plural(key.requests, 'request')}, last ${ago(key.last_used_at)}${key.last_origin ? ` from ${key.last_origin}` : ''}`
                       : 'Not used yet'}
-                    {key.kind === 'preview' && <span className="block text-xs text-[var(--color-muted)]">Preview key</span>}
                   </Fact>
                 ))}
               </Group>

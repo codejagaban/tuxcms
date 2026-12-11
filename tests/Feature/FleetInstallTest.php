@@ -43,18 +43,19 @@ class FleetInstallTest extends TestCase
     {
         [$used, $plain] = \App\Models\ApiKey::issue('Next.js site');
         $used->recordUse('www.acme.test');
-        \App\Models\ApiKey::issue('Unused', \App\Models\ApiKey::PREVIEW);
+        \App\Models\ApiKey::issue('Unused');
 
         $response = $this->getJson('/api/v1/fleet/status', $this->signed('GET', 'api/v1/fleet/status'))->assertOk()
             ->assertJsonCount(2, 'data.api_keys')
             ->assertJsonPath('data.api_keys.0.name', 'Next.js site')
             ->assertJsonPath('data.api_keys.0.requests', 1)
             ->assertJsonPath('data.api_keys.0.last_origin', 'www.acme.test')
-            ->assertJsonPath('data.api_keys.1.kind', 'preview')
+            ->assertJsonPath('data.api_keys.1.name', 'Unused')
             ->assertJsonPath('data.api_keys.1.last_used_at', null);
 
         $this->assertStringNotContainsString($plain, $response->getContent());
         $this->assertStringNotContainsString('prefix', $response->getContent());
+        $this->assertStringNotContainsString('secret', $response->getContent());
     }
 
     public function test_an_unsigned_wrong_old_or_repeated_request_finds_nothing(): void

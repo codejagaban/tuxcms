@@ -297,25 +297,20 @@ pages from these at build time, or re-fetch every few minutes, rather than on
 every visit. Pages come from the [page endpoints](#pages), which are public
 too.
 
-**Every request needs an API key.** An admin makes one in the dashboard under
-Settings, API keys, and sees it once. Send it as a bearer token:
+**Every request needs the site's public key.** An admin copies it from the
+dashboard under Settings, API & webhooks. Send it as a bearer token:
 
 ```bash
 curl https://example.com/api/v1/public/posts \
   -H "Authorization: Bearer tux_pub_..."
 ```
 
-Without a key, or with a deleted one, the answer is `401`. There are two
-kinds:
+Without it the answer is `401`. The key starts with `tux_pub_` and reads only
+what is published, so it is safe to use in browser code.
 
-| Kind | Starts with | Reads |
-|------|-------------|-------|
-| Published content | `tux_pub_` | What is published. Safe to use in browser code. |
-| Preview | `tux_pre_` | The same, and drafts once preview is added. Keep it on a server. |
-
-Each key counts its requests and remembers when it was last used and, when a
-browser sends an `Origin` or `Referer`, which site used it. The dashboard and
-the control panel show this beside the key.
+The key counts its requests and remembers when it was last used and, when a
+browser sends an `Origin` or `Referer`, which site used it. The control panel
+shows this for each site.
 
 **Caching.** Each answer may be kept for 60 seconds (`Cache-Control: private,
 max-age=60`) and carries an `ETag`. Ask again with `If-None-Match` and an

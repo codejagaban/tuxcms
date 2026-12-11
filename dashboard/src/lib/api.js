@@ -233,8 +233,6 @@ export const mailSettingsAPI = {
 // The keys sites built elsewhere read content with (admins). A new key comes back once.
 export const apiKeysAPI = {
   list: () => api.get('/api-keys'),
-  create: (data) => api.post('/api-keys', data),
-  remove: (id) => api.delete(`/api-keys/${id}`),
 };
 
 // The addresses Publish calls so sites built elsewhere rebuild (admins).

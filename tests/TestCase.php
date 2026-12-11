@@ -19,9 +19,9 @@ abstract class TestCase extends BaseTestCase
     }
 
     /** Send one of the site's API keys with the requests that follow. */
-    protected function withApiKey(string $kind = ApiKey::CONTENT): ApiKey
+    protected function withApiKey(): ApiKey
     {
-        [$key, $plain] = ApiKey::issue('Test', $kind);
+        [$key, $plain] = ApiKey::issue('Test');
         $this->withToken($plain);
 
         return $key;

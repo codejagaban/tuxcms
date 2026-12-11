@@ -5,9 +5,9 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
 /**
- * The keys a site built elsewhere (Next.js, Astro) reads content with. Only a
- * hash of each key is kept; the key itself is shown once, when it is made.
- * Each key counts its requests and remembers the last site that called it.
+ * The key a site built elsewhere (Next.js, Astro) reads content with, found
+ * by its hash. It counts its requests and remembers the last site that
+ * called it.
  */
 return new class extends Migration
 {
@@ -16,9 +16,7 @@ return new class extends Migration
         Schema::create('api_keys', function (Blueprint $table) {
             $table->id();
             $table->string('name', 100);
-            // "content" reads what is published; "preview" may also read drafts.
-            $table->string('kind', 16)->default('content');
-            // The start of the key, so a person can tell their keys apart.
+            // The start of the key, so it can be recognised without the rest.
             $table->string('prefix', 20);
             $table->char('hash', 64)->unique();
             $table->unsignedBigInteger('requests')->default(0);

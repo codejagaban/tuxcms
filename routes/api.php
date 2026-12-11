@@ -199,8 +199,6 @@ Route::prefix('v1')->group(function () {
             Route::post('mail-settings/test', [MailSettingController::class, 'test'])->middleware('throttle:5,1');
             // The keys sites built elsewhere read content with.
             Route::get('api-keys', [ApiKeyController::class, 'index']);
-            Route::post('api-keys', [ApiKeyController::class, 'store'])->middleware('throttle:20,1');
-            Route::delete('api-keys/{apiKey}', [ApiKeyController::class, 'destroy']);
             // The addresses Publish calls so sites built elsewhere rebuild.
             Route::get('webhooks', [WebhookController::class, 'index']);
             Route::post('webhooks', [WebhookController::class, 'store']);

@@ -10,22 +10,18 @@ use Symfony\Component\HttpFoundation\Response;
 /**
  * The public content endpoints answer only a request that carries one of the
  * site's API keys, sent as "Authorization: Bearer tux_...". Each use is
- * counted on the key. With "api.key:preview", only a preview key gets in.
+ * counted on the key.
  */
 class RequireApiKey
 {
-    public function handle(Request $request, Closure $next, ?string $kind = null): Response
+    public function handle(Request $request, Closure $next): Response
     {
         $key = ApiKey::findByPlain($request->bearerToken());
 
         if (! $key) {
             return response()->json([
-                'message' => 'An API key is needed. Make one in the dashboard under Settings, API & webhooks, and send it as "Authorization: Bearer <key>".',
+                'message' => 'An API key is needed. Copy the public key from the dashboard under Settings, API & webhooks, and send it as "Authorization: Bearer <key>".',
             ], 401);
-        }
-
-        if ($kind === ApiKey::PREVIEW && ! $key->readsDrafts()) {
-            return response()->json(['message' => 'This needs a preview key.'], 403);
         }
 
         $key->recordUse(self::callingSite($request));

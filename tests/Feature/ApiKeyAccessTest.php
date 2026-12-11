@@ -37,14 +37,16 @@ class ApiKeyAccessTest extends TestCase
         $this->assertNotNull($key->last_used_at);
     }
 
-    public function test_only_a_hash_of_the_key_is_kept(): void
+    public function test_the_key_is_found_by_its_hash_and_kept_only_encrypted(): void
     {
-        [$key, $plain] = ApiKey::issue('Site', ApiKey::PREVIEW);
+        [$key, $plain] = ApiKey::issue('Site');
 
-        $this->assertStringStartsWith('tux_pre_', $plain);
+        $this->assertStringStartsWith('tux_pub_', $plain);
         $this->assertSame(substr($plain, 0, 12), $key->prefix);
         $this->assertSame(hash('sha256', $plain), $key->getAttributes()['hash']);
         $this->assertArrayNotHasKey('hash', $key->toArray());
+        $this->assertArrayNotHasKey('secret', $key->toArray());
+        $this->assertNotSame($plain, $key->getAttributes()['secret']);
     }
 
     public function test_a_deleted_key_stops_working(): void
