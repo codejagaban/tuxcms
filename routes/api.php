@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Api\V1\ApiKeyController;
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\AuthorController;
 use App\Http\Controllers\Api\V1\DeploymentController;
@@ -193,6 +194,10 @@ Route::prefix('v1')->group(function () {
             Route::put('mail-settings', [MailSettingController::class, 'update']);
             Route::delete('mail-settings', [MailSettingController::class, 'destroy']);
             Route::post('mail-settings/test', [MailSettingController::class, 'test'])->middleware('throttle:5,1');
+            // The keys sites built elsewhere read content with.
+            Route::get('api-keys', [ApiKeyController::class, 'index']);
+            Route::post('api-keys', [ApiKeyController::class, 'store'])->middleware('throttle:20,1');
+            Route::delete('api-keys/{apiKey}', [ApiKeyController::class, 'destroy']);
         });
 
         // Media
