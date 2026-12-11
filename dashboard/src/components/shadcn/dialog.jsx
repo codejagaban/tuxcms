@@ -71,7 +71,7 @@ function DialogContent({
         initialFocus={initialFocus}
         data-slot="dialog-content"
         className={cn(
-          "fixed top-1/2 left-1/2 z-50 flex max-h-[90dvh] w-[calc(100%-2rem)] max-w-lg -translate-x-1/2 -translate-y-1/2 flex-col overflow-y-auto rounded-lg border border-input bg-popover text-popover-foreground shadow-[0_12px_28px_oklch(18%_0.01_95_/_0.14)] duration-200 outline-none data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95",
+          "fixed top-1/2 left-1/2 z-50 flex max-h-[90dvh] w-[calc(100%-2rem)] max-w-lg -translate-x-1/2 -translate-y-1/2 flex-col overflow-y-auto rounded-lg border border-input bg-popover text-popover-foreground shadow-[0_12px_28px_oklch(14.5%_0_0_/_0.14)] duration-200 outline-none data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95",
           className
         )}
         {...props}

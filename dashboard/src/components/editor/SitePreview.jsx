@@ -120,20 +120,20 @@ export default function SitePreview({ revision = 0, html, mobile = false, sectio
              editable parts of the page are visible without hunting for them.
              The line is blue because almost no site is, which keeps it easy
              to spot on any theme. Hover firms it, focus makes it heavier. */
-          [data-tuxcms-editable] { cursor: text; outline: 1.5px dashed rgba(37, 99, 235, .7); outline-offset: 5px; }
-          [data-tuxcms-editable]:hover { outline: 1.5px solid rgb(37, 99, 235); }
-          [data-tuxcms-editable]:focus { outline: 2px solid rgb(37, 99, 235); }
-          [data-tuxcms-image-editable] { cursor: pointer; outline: 1.5px dashed rgba(37, 99, 235, .7); outline-offset: 5px; }
-          [data-tuxcms-image-editable]:hover { outline: 2px solid rgb(37, 99, 235); }
+          [data-tuxcms-editable] { cursor: text; outline: 1.5px dashed oklch(54.6% 0.245 262.881 / .7); outline-offset: 5px; }
+          [data-tuxcms-editable]:hover { outline: 1.5px solid oklch(54.6% 0.245 262.881); }
+          [data-tuxcms-editable]:focus { outline: 2px solid oklch(54.6% 0.245 262.881); }
+          [data-tuxcms-image-editable] { cursor: pointer; outline: 1.5px dashed oklch(54.6% 0.245 262.881 / .7); outline-offset: 5px; }
+          [data-tuxcms-image-editable]:hover { outline: 2px solid oklch(54.6% 0.245 262.881); }
           /* A lighter blue where the line falls on a dark band. The resting
              rule stands aside for hover and focus, which set their own colour. */
-          [data-tuxcms-on-dark][data-tuxcms-editable]:not(:hover):not(:focus) { outline-color: rgba(125, 185, 255, .85); }
-          [data-tuxcms-on-dark][data-tuxcms-image-editable]:not(:hover) { outline-color: rgba(125, 185, 255, .85); }
-          [data-tuxcms-on-dark][data-tuxcms-editable]:hover { outline-color: rgb(160, 205, 255); }
-          [data-tuxcms-on-dark][data-tuxcms-editable]:focus { outline-color: rgb(160, 205, 255); }
-          [data-tuxcms-on-dark][data-tuxcms-image-editable]:hover { outline-color: rgb(160, 205, 255); }
-          .tuxcms-photo-button { position: absolute; z-index: 2147483000; margin: 0; padding: 7px 12px; border: 0; border-radius: 6px; background: #111; color: #fff; font: 600 12px/1 system-ui, sans-serif; letter-spacing: 0; cursor: pointer; box-shadow: 0 1px 2px rgba(0, 0, 0, .35); }
-          .tuxcms-photo-button:hover, .tuxcms-photo-button:focus-visible { background: #fff; color: #111; outline: 2px solid #111; }
+          [data-tuxcms-on-dark][data-tuxcms-editable]:not(:hover):not(:focus) { outline-color: oklch(70.7% 0.165 254.624 / .85); }
+          [data-tuxcms-on-dark][data-tuxcms-image-editable]:not(:hover) { outline-color: oklch(70.7% 0.165 254.624 / .85); }
+          [data-tuxcms-on-dark][data-tuxcms-editable]:hover { outline-color: oklch(80.9% 0.105 251.813); }
+          [data-tuxcms-on-dark][data-tuxcms-editable]:focus { outline-color: oklch(80.9% 0.105 251.813); }
+          [data-tuxcms-on-dark][data-tuxcms-image-editable]:hover { outline-color: oklch(80.9% 0.105 251.813); }
+          .tuxcms-photo-button { position: absolute; z-index: 2147483000; margin: 0; padding: 7px 12px; border: 0; border-radius: 6px; background: oklch(14.5% 0 0); color: oklch(100% 0 0); font: 600 12px/1 system-ui, sans-serif; letter-spacing: 0; cursor: pointer; box-shadow: 0 1px 2px rgba(0, 0, 0, .35); }
+          .tuxcms-photo-button:hover, .tuxcms-photo-button:focus-visible { background: oklch(100% 0 0); color: oklch(14.5% 0 0); outline: 2px solid oklch(14.5% 0 0); }
         `;
         if (!style.isConnected) doc.head.appendChild(style);
 

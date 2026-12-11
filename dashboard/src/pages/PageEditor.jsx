@@ -454,7 +454,7 @@ export default function PageEditor() {
       <div className="flex min-h-0 flex-1">
         <main className="flex-1 overflow-hidden p-3 sm:p-4">
           <div className={`mx-auto h-full ${canvasWidth} transition-[max-width] duration-200`}>
-            <div className="h-full overflow-hidden rounded-lg border border-[var(--color-rule-2)] bg-[var(--color-paper)] text-[var(--color-ink)] shadow-[0_4px_12px_oklch(18%_0.01_95_/_0.06)]">
+            <div className="h-full overflow-hidden rounded-lg border border-[var(--color-rule-2)] bg-[var(--color-paper)] text-[var(--color-ink)] shadow-[0_4px_12px_oklch(14.5%_0_0_/_0.06)]">
               {page.sections.length === 0 && (
                 <div className="py-24 text-center text-[var(--color-muted)]">
                   <p className="mb-3">This page has no sections yet.</p>
