@@ -3,6 +3,7 @@
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\AuthorController;
 use App\Http\Controllers\Api\V1\DeploymentController;
+use App\Http\Controllers\Api\V1\Headless;
 use App\Http\Controllers\Api\V1\InboxController;
 use App\Http\Controllers\Api\V1\EnquiryController;
 use App\Http\Controllers\Api\V1\MailSettingController;
@@ -71,6 +72,14 @@ Route::prefix('v1')->group(function () {
     Route::get('pages/{slugOrId}', [PageController::class, 'show']);
 
     Route::get('search', [SearchController::class, 'search']);
+
+    // For a site built elsewhere (Next.js, Astro): published content only.
+    Route::prefix('public')->name('headless.')->middleware('throttle:120,1')->group(function () {
+        Route::get('posts', [Headless\PostController::class, 'index'])->name('posts.index');
+        Route::get('posts/{slug}', [Headless\PostController::class, 'show'])->name('posts.show');
+        Route::get('post-tags', [Headless\PostController::class, 'tags'])->name('posts.tags');
+        Route::get('post-authors', [Headless\PostController::class, 'authors'])->name('posts.authors');
+    });
     // Signed proof that a form page was opened; see App\Support\SpamFilter.
     Route::get('form-token', fn () => response()->json(['token' => \App\Support\SpamFilter::issueToken()])
         ->header('Cache-Control', 'no-store'))
