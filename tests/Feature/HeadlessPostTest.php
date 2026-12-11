@@ -12,6 +12,12 @@ class HeadlessPostTest extends TestCase
 {
     use RefreshDatabase;
 
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->withApiKey();
+    }
+
     private function published(string $slug, array $attributes = [], array $tags = []): Post
     {
         $post = Post::create(['title' => ucfirst($slug), 'slug' => $slug, 'status' => 'published', 'body' => '<p>Words</p>', 'published_at' => now()->subDay(), ...$attributes]);

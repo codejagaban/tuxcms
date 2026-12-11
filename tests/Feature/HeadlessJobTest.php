@@ -11,6 +11,12 @@ class HeadlessJobTest extends TestCase
 {
     use RefreshDatabase;
 
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->withApiKey();
+    }
+
     private function job(string $slug, array $attributes = []): JobPost
     {
         return JobPost::create([

@@ -2,6 +2,7 @@
 
 namespace Tests;
 
+use App\Models\ApiKey;
 use App\Models\Setting;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -15,6 +16,15 @@ abstract class TestCase extends BaseTestCase
     protected function editor(): User
     {
         return User::factory()->create();
+    }
+
+    /** Send one of the site's API keys with the requests that follow. */
+    protected function withApiKey(string $kind = ApiKey::CONTENT): ApiKey
+    {
+        [$key, $plain] = ApiKey::issue('Test', $kind);
+        $this->withToken($plain);
+
+        return $key;
     }
 
     /**

@@ -20,6 +20,7 @@ class HeadlessMediaTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+        $this->withApiKey();
         Storage::fake('public');
         Sanctum::actingAs(User::factory()->create()->assignRole('admin'));
         $id = $this->postJson('/api/v1/media', ['file' => UploadedFile::fake()->image('room.jpg', 1200, 800), 'alt_text' => 'A room'])

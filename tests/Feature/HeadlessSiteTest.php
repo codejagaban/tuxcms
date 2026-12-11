@@ -15,6 +15,7 @@ class HeadlessSiteTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+        $this->withApiKey();
         foreach ([
             'site_name' => 'Acme Care', 'site_tagline' => 'Care at home', 'contact_email' => 'hello@acme.test',
             'contact_phone' => '0113 000 0000', 'social_instagram' => 'https://instagram.com/acme',

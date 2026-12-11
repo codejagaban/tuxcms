@@ -14,6 +14,7 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->alias([
             'json.response' => \App\Http\Middleware\EnsureJsonResponse::class,
+            'api.key' => \App\Http\Middleware\RequireApiKey::class,
         ]);
 
         $middleware->api(prepend: [

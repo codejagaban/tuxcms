@@ -1,0 +1,57 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\ApiKey;
+use Tests\TestCase;
+
+/** The public content endpoints answer only a request with a live API key. */
+class ApiKeyAccessTest extends TestCase
+{
+    public function test_a_request_without_a_key_is_turned_away(): void
+    {
+        $this->getJson('/api/v1/public/site')->assertUnauthorized()
+            ->assertJsonPath('message', fn ($message) => str_contains($message, 'API key'));
+    }
+
+    public function test_a_made_up_key_is_turned_away(): void
+    {
+        ApiKey::issue('Real');
+
+        $this->withToken('tux_pub_'.str_repeat('x', 40))->getJson('/api/v1/public/site')->assertUnauthorized();
+        $this->withToken('not-a-key')->getJson('/api/v1/public/posts')->assertUnauthorized();
+    }
+
+    public function test_a_key_gets_in_and_each_use_is_counted(): void
+    {
+        [$key, $plain] = ApiKey::issue('Next.js site');
+
+        $this->withToken($plain)->getJson('/api/v1/public/posts')->assertOk();
+        $this->withToken($plain)->withHeader('Origin', 'https://www.Acme.test')->getJson('/api/v1/public/site')->assertOk();
+        // A server build names no site; the last one named is kept.
+        $this->withToken($plain)->getJson('/api/v1/public/jobs')->assertOk();
+
+        $key->refresh();
+        $this->assertSame(3, $key->requests);
+        $this->assertSame('www.acme.test', $key->last_origin);
+        $this->assertNotNull($key->last_used_at);
+    }
+
+    public function test_only_a_hash_of_the_key_is_kept(): void
+    {
+        [$key, $plain] = ApiKey::issue('Site', ApiKey::PREVIEW);
+
+        $this->assertStringStartsWith('tux_pre_', $plain);
+        $this->assertSame(substr($plain, 0, 12), $key->prefix);
+        $this->assertSame(hash('sha256', $plain), $key->getAttributes()['hash']);
+        $this->assertArrayNotHasKey('hash', $key->toArray());
+    }
+
+    public function test_a_deleted_key_stops_working(): void
+    {
+        [$key, $plain] = ApiKey::issue('Old site');
+        $key->delete();
+
+        $this->withToken($plain)->getJson('/api/v1/public/site')->assertUnauthorized();
+    }
+}
