@@ -3,7 +3,7 @@ import { cva } from "class-variance-authority";
 import { cn } from "cn"
 
 // shadcn's button, styled as the dashboard's: a pill, black for the main
-// action (deleting included), outlined for the rest.
+// action, outlined for the rest, a red outline for deleting.
 const buttonVariants = cva(
   "group/button inline-flex shrink-0 items-center justify-center rounded-full border border-transparent bg-clip-padding font-medium whitespace-nowrap transition-colors duration-150 outline-none select-none focus-visible:ring-3 focus-visible:ring-ring/50 active:not-aria-[haspopup]:translate-y-px disabled:pointer-events-none disabled:opacity-40 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
   {
@@ -16,10 +16,10 @@ const buttonVariants = cva(
           "bg-secondary text-secondary-foreground hover:bg-[color-mix(in_oklch,var(--secondary),var(--foreground)_5%)] aria-expanded:bg-secondary",
         ghost:
           "text-muted-foreground hover:bg-secondary hover:text-foreground aria-expanded:bg-secondary aria-expanded:text-foreground",
-        // Deleting is asked for in words ("Delete post"), not in red: the
-        // button stays the dashboard's black.
+        // Deleting is a red outline: red border and label on the plain
+        // surface, never a solid red fill.
         destructive:
-          "bg-primary text-primary-foreground hover:bg-[var(--color-accent-strong)]",
+          "border-destructive bg-card text-destructive hover:bg-[var(--color-danger-soft)] focus-visible:ring-destructive/30",
         "destructive-outline":
           "border-input bg-transparent text-destructive hover:bg-[var(--color-danger-soft)] focus-visible:ring-destructive/30",
         "destructive-ghost":
