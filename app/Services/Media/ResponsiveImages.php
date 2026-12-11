@@ -68,6 +68,33 @@ class ResponsiveImages
         }
     }
 
+    /**
+     * The smaller copies of one photo by its address, narrowest first, as
+     * the public API hands them to a site built elsewhere. Empty when the
+     * photo has none (a GIF, an SVG, a picture from another site).
+     *
+     * @return list<array{url: string, width: int}>
+     */
+    public function sizes(string $url): array
+    {
+        $srcset = ($prefix = $this->storagePrefix($url, $id))
+            ? $this->srcsetFor($id, $prefix)
+            : $this->themeSrcset($url);
+
+        if (! $srcset) {
+            return [];
+        }
+
+        $sizes = [];
+        foreach (explode(',', $srcset) as $candidate) {
+            if (preg_match('/^\s*(\S+)\s+(\d+)w\s*$/', $candidate, $parts)) {
+                $sizes[] = ['url' => (string) Site::absolute($parts[1]), 'width' => (int) $parts[2]];
+            }
+        }
+
+        return $sizes;
+    }
+
     /** Adds a srcset to each <img> in a built page that shows an uploaded photo. */
     public function apply(string $html): string
     {

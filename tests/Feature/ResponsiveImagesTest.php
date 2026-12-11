@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Services\Media\ResponsiveImages;
+use App\Support\PublicImage;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Laravel\Sanctum\Sanctum;
@@ -65,6 +66,25 @@ class ResponsiveImagesTest extends TestCase
         $this->assertStringContainsString('<img src="https://elsewhere.example/storage/'.$media->id.'/room.jpg" alt="">', $html);
         $this->assertStringContainsString('<img src="'.$src.'" srcset="/mine.webp 100w" alt="">', $html);
         $this->assertStringContainsString('<img src="/themes/shopfront/media/logo.svg" alt="">', $html);
+    }
+
+    public function test_the_api_gets_a_photos_copies_as_full_addresses(): void
+    {
+        $media = $this->upload(UploadedFile::fake()->image('room.jpg', 1200, 800));
+        $gif = $this->upload(UploadedFile::fake()->image('wave.gif', 800, 600));
+        $base = url('/storage').'/'.$media->id.'/conversions/room-';
+
+        $this->assertSame([
+            'url' => url("/storage/{$media->id}/room.jpg"),
+            'alt' => 'A room',
+            'sizes' => [
+                ['url' => $base.'w480.webp', 'width' => 480],
+                ['url' => $base.'w960.webp', 'width' => 960],
+                ['url' => $base.'w1600.webp', 'width' => 1200],
+            ],
+        ], PublicImage::from("/storage/{$media->id}/room.jpg", 'A room'));
+        $this->assertSame([], PublicImage::from("/storage/{$gif->id}/wave.gif")['sizes']);
+        $this->assertNull(PublicImage::from(null));
     }
 
     public function test_an_image_with_no_copies_is_left_alone(): void
