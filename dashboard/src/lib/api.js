@@ -230,6 +230,13 @@ export const mailSettingsAPI = {
   test: () => api.post('/mail-settings/test'),
 };
 
+// The keys sites built elsewhere read content with (admins). A new key comes back once.
+export const apiKeysAPI = {
+  list: () => api.get('/api-keys'),
+  create: (data) => api.post('/api-keys', data),
+  remove: (id) => api.delete(`/api-keys/${id}`),
+};
+
 // Settings endpoints
 export const settingsAPI = {
   /**

@@ -8,6 +8,7 @@ import Input from '../../components/ui/Input';
 import { Skeleton, FormSkeleton } from '../../components/ui/Skeleton';
 import { apiErrorMessage, enquiryAPI, settingsAPI } from '../../lib/api';
 import { useAuth } from '../../lib/auth';
+import ApiKeys from '../../components/settings/ApiKeys';
 import EmailSending from '../../components/settings/EmailSending';
 import SettingsCard from '../../components/settings/SettingsCard';
 
@@ -30,6 +31,7 @@ const SETTINGS_TABS = [
   { id: 'contact', label: 'Contact & email' },
   { id: 'forms', label: 'Forms' },
   { id: 'theme', label: 'Theme' },
+  { id: 'api', label: 'API keys', needs: 'manage settings' },
 ];
 
 const Settings = () => {
@@ -55,8 +57,10 @@ const Settings = () => {
   const [isLoading, setIsLoading] = useState(true);
   const [savingGroups, setSavingGroups] = useState({});
 
+  // Tabs a person cannot use are not shown to them.
+  const tabs = SETTINGS_TABS.filter((tab) => !tab.needs || can(tab.needs));
   const hashTab = location.hash.replace(/^#/, '');
-  const active = SETTINGS_TABS.some((tab) => tab.id === hashTab) ? hashTab : SETTINGS_TABS[0].id;
+  const active = tabs.some((tab) => tab.id === hashTab) ? hashTab : tabs[0].id;
 
   const openTab = (id, { focus = false } = {}) => {
     navigate({ search: location.search, hash: id }, { replace: true });
@@ -229,6 +233,8 @@ const Settings = () => {
     },
     // The mailbox form emails go out from (admins only). It saves on its own.
     ...(can('manage settings') ? [{ tab: 'contact', name: 'Email', custom: <EmailSending /> }] : []),
+    // Keys for a site built elsewhere to read content with (admins only).
+    ...(can('manage settings') ? [{ tab: 'api', name: 'API keys', custom: <ApiKeys /> }] : []),
     {
       tab: 'forms',
       name: 'Forms',
@@ -312,11 +318,11 @@ const Settings = () => {
 
   // Arrow keys move along the tabs, as they do in any tab strip.
   const onTabKey = (event, index) => {
-    const last = SETTINGS_TABS.length - 1;
+    const last = tabs.length - 1;
     const next = { ArrowRight: index === last ? 0 : index + 1, ArrowLeft: index === 0 ? last : index - 1, Home: 0, End: last }[event.key];
     if (next === undefined) return;
     event.preventDefault();
-    openTab(SETTINGS_TABS[next].id, { focus: true });
+    openTab(tabs[next].id, { focus: true });
   };
 
   if (isLoading) {
@@ -334,7 +340,7 @@ const Settings = () => {
       <p className="page-deck">Manage identity, search defaults, contact details, and forms.</p>
 
       <div role="tablist" aria-label="Settings" className="settings-tabs mt-5">
-        {SETTINGS_TABS.map((tab, index) => (
+        {tabs.map((tab, index) => (
           <button
             key={tab.id}
             ref={(node) => { tabRefs.current[tab.id] = node; }}
@@ -362,7 +368,7 @@ const Settings = () => {
       </div>
 
       {/* Every panel stays mounted, so edits in one tab survive a look at another. */}
-      {SETTINGS_TABS.map((tab) => (
+      {tabs.map((tab) => (
         <div
           key={tab.id}
           role="tabpanel"
