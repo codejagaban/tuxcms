@@ -8,6 +8,7 @@ request's `Accept` header says.
 - [Pages](#pages)
 - [Per-page SEO](#per-page-seo)
 - [Search](#search)
+- [Public content](#public-content)
 - [Public forms](#public-forms)
 - [Jobs](#jobs)
 - [Blog](#blog)
@@ -286,6 +287,98 @@ default 15. `meta` echoes the `query`.
 `posts` lists up to `limit` published blog posts whose title, excerpt or body
 contains `q`, newest first, each with its `id`, `title`, `slug`, `path`,
 `summary`, `cover_image`, `tags` (names) and `published_at`.
+
+## Public content
+
+For a site built elsewhere (Next.js, Astro and the like) that uses TuxCMS only
+for its content. Everything here is read-only, needs no token, returns only
+what is published, and is throttled to 120 requests a minute per connection.
+Build pages from these at build time, or re-fetch every few minutes, rather
+than on every visit. Pages come from the [page endpoints](#pages), which are
+public too.
+
+**Pictures** come as an image object, so a site can write its own `srcset`:
+
+```json
+{
+  "url": "https://example.com/storage/12/room.jpg",
+  "alt": "The sitting room",
+  "sizes": [
+    { "url": "https://example.com/storage/12/conversions/room-w480.webp", "width": 480 },
+    { "url": "https://example.com/storage/12/conversions/room-w960.webp", "width": 960 }
+  ]
+}
+```
+
+`sizes` lists WebP copies, narrowest first, and is empty for GIFs, SVGs and
+pictures from other sites. `alt` may be `null`.
+
+### GET /public/site
+
+What every page needs, in one call: `name`, `tagline`, `description`, `url`,
+`locale`, `logo` and `share_image` (image objects or `null`), `navigation`,
+`contact` (`email`, `phone`, `address`, `whatsapp_url`, `company_number`),
+`social` (profile URLs keyed by network), `footer` (`intro`, `support_email`),
+`legal` (`label` and `url` of each policy link) and `noindex`.
+
+`navigation` is the site's menu: published pages marked to show in it, nested
+by parent, each `{ "label", "url", "children" }`, then Blog once a post is
+published, then Careers.
+
+The contact and support emails are `null` when the site keeps its email off
+its own pages. Analytics IDs, form keys, mail settings and where enquiries are
+delivered never come through.
+
+### GET /public/posts
+
+Published blog posts, newest first. Narrow with `tag` (a tag's slug), `author`
+(an author's id) or `search` (words in the title or excerpt). `per_page` is 1
+to 50, default 9; `page` picks the page. `meta` carries `current_page`,
+`last_page`, `per_page` and `total`.
+
+Each post: `slug`, `title`, `excerpt`, `cover` (an image object or `null`),
+`tags` (`name` and `slug`), `author` (`id` and `name`, or `null`),
+`reading_minutes`, `path` (`/blog/<slug>/`), `url`, `seo` (`title` and
+`description`, falling back to the post's own), `published_at` and
+`updated_at`.
+
+### GET /public/posts/{slug}
+
+One published post, as above plus `body`, its HTML. A draft answers `404`.
+
+### GET /public/post-tags
+
+Tags on at least one published post, by name: `name`, `slug` and
+`posts_count`.
+
+### GET /public/post-authors
+
+Authors with at least one published post, by name: `id`, `name` and
+`posts_count`.
+
+### GET /public/jobs
+
+Open vacancies, newest first: published and not past `closes_at`. Each has
+`slug`, `title`, `location`, `job_type`, `hours`, `salary`,
+`employment_type`, `summary`, `path` (`/careers/<slug>/`), `url`,
+`published_at` and `closes_at`.
+
+### GET /public/jobs/{slug}
+
+One open vacancy, as above plus `description` and the lists
+`responsibilities`, `essential`, `desirable` and `benefits`. Applications go
+to [`POST /job-applications`](#post-job-applications) with the job's slug; the
+address they are emailed to is never shown.
+
+### GET /public/media/{id}
+
+One uploaded file: `id`, `name`, `file_name`, `mime_type`, `size` in bytes,
+and the image object's `url`, `alt` and `sizes`.
+
+### GET /public/media?url=/storage/12/room.jpg
+
+The same, found by the address a page's content uses for the file. Answers
+`404` for anything that is not an upload on this site.
 
 ## Public forms
 
