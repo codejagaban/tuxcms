@@ -4,6 +4,8 @@ import Button from '../../components/ui/Button';
 import Input from '../../components/ui/Input';
 import { Skeleton, FormSkeleton } from '../../components/ui/Skeleton';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '../../components/ui/Card';
+import SearchPageList from '../../components/SearchPageList';
+import { needsSearchDetails } from '../../lib/searchState';
 import { pageAPI, seoAPI } from '../../lib/api';
 
 const SEO = () => {
@@ -36,7 +38,7 @@ const SEO = () => {
   const fetchPages = async () => {
     try {
       setIsLoading(true);
-      const response = await pageAPI.list({ per_page: 100 });
+      const response = await pageAPI.list({ per_page: 100, include: 'seo' });
       const pagesData = response.data.data || [];
       setPages(pagesData);
 
@@ -67,6 +69,10 @@ const SEO = () => {
 
         setSeoData({
           ...data,
+          // A part nobody wrote arrives filled from the page. Leave its field
+          // empty, so saving does not turn the page's own words into written ones.
+          meta_title: data.written?.title ? data.meta_title : '',
+          meta_description: data.written?.description ? data.meta_description : '',
           og_image: data.og_image || '',
           schema_markup: JSON.stringify(data.schema_markup || {}, null, 2),
         });
@@ -119,10 +125,13 @@ const SEO = () => {
         return;
       }
 
-      await seoAPI.update(selectedPageId, {
+      const response = await seoAPI.update(selectedPageId, {
         ...seoData,
         schema_markup: schemaMarkup,
       });
+      // The list's mark for this page follows what was just saved.
+      const saved = response.data.data;
+      setPages((current) => current.map((page) => (page.id === selectedPageId ? { ...page, seo: saved } : page)));
       toast.success('SEO data updated successfully');
     } catch (error) {
       console.error('Error saving SEO data:', error);
@@ -131,6 +140,8 @@ const SEO = () => {
       setIsSaving(false);
     }
   };
+
+  const needing = pages.filter(needsSearchDetails).length;
 
   if (isLoading) {
     return (
@@ -182,22 +193,14 @@ const SEO = () => {
           <Card className="sticky top-20">
             <CardHeader>
               <CardTitle className="text-lg">Pages</CardTitle>
+              <CardDescription className="mt-0.5">{needing === 0
+                ? 'Every public page has its search details.'
+                : `${needing} public ${needing === 1 ? 'page still needs' : 'pages still need'} search details.`}</CardDescription>
             </CardHeader>
-            <CardContent className="space-y-2">
-              {pages.map((page) => (
-                <button
-                  key={page.id}
-                  onClick={() => handlePageSelect(page.id)}
-                  className={`w-full text-left px-3 py-2 rounded-lg transition-colors ${
-                    selectedPageId === page.id
-                      ? 'bg-[var(--color-paper-3)] text-[var(--color-ink)] font-medium'
-                      : 'hover:bg-[var(--color-paper-3)] text-[var(--color-ink-2)]'
-                  }`}
-                >
-                  {page.title}
-                </button>
-              ))}
-            </CardContent>
+            {/* Padded on every side so a row's focus ring is never cut by the scroll edge. */}
+            <div className="max-h-[calc(100vh-11.5rem)] overflow-y-auto p-2">
+              <SearchPageList pages={pages} selectedId={selectedPageId} onSelect={handlePageSelect} />
+            </div>
           </Card>
         </div>
 

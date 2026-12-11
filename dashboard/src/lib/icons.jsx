@@ -259,6 +259,31 @@ export const IconSearch = drawn(
   </>
 );
 
+// How a page stands in search, drawn as the result itself: a site dot and
+// title on the first line, the description on the two beneath. A part that
+// is not written yet is dotted, and a page kept out of search is struck out.
+// eslint-disable-next-line no-unused-vars
+export const SearchListing = ({ title = true, description = true, hidden = false, weight, ...props }) => {
+  const unwritten = { strokeDasharray: '0.01 3.2', opacity: 0.7 };
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" {...props}>
+      <circle cx="5" cy="6.5" r="1.75" />
+      <path d="M10 6.5h9.5" {...(title ? {} : unwritten)} />
+      <path d="M3.5 12.5h17M3.5 17.5h10.5" {...(description ? {} : unwritten)} />
+      {hidden && <path d="M4 21L20 3" />}
+    </svg>
+  );
+};
+
+// The front page: a house whose door is the page's own first line.
+export const IconHome = drawn(
+  <>
+    <path d="M3.5 11.5L12 4l8.5 7.5" />
+    <path d="M6 9.5V18a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V9.5" />
+    <path d="M9.75 15.5h4.5" />
+  </>
+);
+
 export const IconSettings = drawn(
   <>
     <path d="M4 7h8.5M16.5 7H20M4 12h2.5M10.5 12H20M4 17h9M17 17h3" />
