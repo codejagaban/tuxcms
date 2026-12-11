@@ -75,6 +75,7 @@ Route::prefix('v1')->group(function () {
 
     // For a site built elsewhere (Next.js, Astro): published content only.
     Route::prefix('public')->name('headless.')->middleware('throttle:120,1')->group(function () {
+        Route::get('site', Headless\SiteController::class)->name('site');
         Route::get('posts', [Headless\PostController::class, 'index'])->name('posts.index');
         Route::get('posts/{slug}', [Headless\PostController::class, 'show'])->name('posts.show');
         Route::get('post-tags', [Headless\PostController::class, 'tags'])->name('posts.tags');
