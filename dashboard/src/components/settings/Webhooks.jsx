@@ -5,7 +5,7 @@ import Input from '../ui/Input';
 import AddRow from './AddRow';
 import RowMenu from './RowMenu';
 import StackedCard from './StackedCard';
-import { HookGlyph, Mark } from './marks';
+import DocsRow from './DocsRow';
 import { apiErrorMessage, webhooksAPI } from '../../lib/api';
 import { CaretRight, PencilSimple, Trash } from '../../lib/icons';
 import { useConfirm } from '../../lib/confirm';
@@ -145,7 +145,7 @@ export default function Webhooks() {
   if (!hooks) return null;
 
   const formPanel = (
-    <form id={formId} onSubmit={save} className="rounded-2xl bg-[var(--color-paper-2)] px-5 py-4 shadow-[inset_0_0_0_1px_var(--color-hairline)]">
+    <form id={formId} onSubmit={save} className="rounded-2xl bg-[var(--color-paper-2)] px-5 py-4">
       <p className="mb-3 text-sm font-semibold text-[var(--color-ink)]">
         {editing === 'new' ? 'New webhook' : `Editing ${editing?.name}`}
       </p>
@@ -200,14 +200,13 @@ export default function Webhooks() {
   return (
     <StackedCard
       title="Webhooks"
-      mark={<Mark tone="var(--color-success)" glyph={HookGlyph} />}
-      description="Publish calls these addresses, such as a Vercel or Netlify deploy hook, so a site built elsewhere rebuilds with the new content."
+      description="Tell a site built elsewhere when you publish, so it rebuilds with the new content."
     >
       <div className="space-y-3">
         {hooks.length > 0 && (
           <ul className="space-y-2" data-testid="webhook-list">
             {hooks.map((hook) => (editing?.id === hook.id ? <li key={hook.id}>{formPanel}</li> : (
-              <li key={hook.id} className="flex items-center gap-3 rounded-2xl bg-[var(--color-paper-2)] py-3.5 pl-5 pr-3 shadow-[inset_0_0_0_1px_var(--color-hairline)]">
+              <li key={hook.id} className="flex items-center gap-3 rounded-2xl bg-[var(--color-paper-2)] py-3.5 pl-5 pr-3">
                 <div className="min-w-0 flex-1">
                   <p className="flex min-w-0 items-baseline gap-2">
                     <span className="truncate text-sm font-medium text-[var(--color-ink)]">{hook.name}</span>
@@ -233,19 +232,13 @@ export default function Webhooks() {
           <AddRow onClick={() => open(null)}>Add webhook</AddRow>
         )}
 
-        {/* What every call carries, for whoever writes the receiving end. */}
-        <details className="group pt-2">
-          <summary className="flex w-fit cursor-pointer list-none items-center gap-1.5 text-[13px] font-medium text-[var(--color-ink-2)] hover:text-[var(--color-ink)] [&::-webkit-details-marker]:hidden">
-            <CaretRight className="h-3.5 w-3.5 transition-transform duration-200 group-open:rotate-90" />
-            What Publish sends
-          </summary>
-          <div className="mt-3 space-y-2 text-[13px] leading-5 text-[var(--color-ink-2)]">
-            <p>A <span className="font-medium text-[var(--color-ink)]">POST</span> with this body, waiting up to 8 seconds for an answer. A failed call never stops the publish.</p>
-            <pre className="overflow-x-auto rounded-lg bg-[var(--color-paper-3)] px-3 py-2.5 font-mono text-xs leading-5 text-[var(--color-ink)]">{PAYLOAD}</pre>
-            <p className="text-[var(--color-muted)]">To check a call came from this site, put a secret in the address, such as <span className="font-mono text-xs">?secret=…</span>. Addresses are stored encrypted.</p>
-          </div>
-        </details>
       </div>
+
+      <DocsRow title="Webhooks documentation" subtitle="Events, usage examples and security">
+        <p>Each publish sends a <span className="font-medium text-[var(--color-ink)]">POST</span> to every webhook whose content changed, such as a Vercel or Netlify deploy hook. It waits up to 8 seconds for an answer, and a failed call never stops the publish.</p>
+        <pre className="overflow-x-auto rounded-xl bg-[var(--color-paper-2)] px-4 py-3 font-mono text-xs leading-5 text-[var(--color-ink)]">{PAYLOAD}</pre>
+        <p>To check a call came from this site, put a secret in the address, such as <span className="font-mono text-xs">?secret=…</span>. Addresses are stored encrypted and only https addresses on the internet are accepted.</p>
+      </DocsRow>
     </StackedCard>
   );
 }

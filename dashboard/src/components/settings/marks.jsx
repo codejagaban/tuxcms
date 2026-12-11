@@ -21,18 +21,15 @@ export function HookGlyph(props) {
   );
 }
 
-/** The tile a mark sits in: the card's colour, lit along its top edge. */
+/** The tile a mark sits in: one flat colour, the glyph in white. */
 export function Mark({ tone, glyph: Glyph }) {
   return (
     <span
       aria-hidden="true"
-      className="grid h-7 w-7 shrink-0 place-items-center rounded-lg text-white"
-      style={{
-        background: `linear-gradient(180deg, color-mix(in oklch, ${tone} 82%, white), ${tone})`,
-        boxShadow: `inset 0 1px 0 rgb(255 255 255 / .28), inset 0 0 0 1px color-mix(in oklch, ${tone} 70%, black)`,
-      }}
+      className="grid h-5 w-5 shrink-0 place-items-center rounded-[5px] text-white"
+      style={{ background: tone }}
     >
-      <Glyph className="h-5 w-5" />
+      <Glyph className="h-4 w-4" />
     </span>
   );
 }

@@ -36,6 +36,7 @@ import {
   Cube as PCube,
   DeviceMobile as PDeviceMobile,
   DotsThree as PDotsThree,
+  BookOpen as PBookOpen,
   DownloadSimple as PDownloadSimple,
   Envelope as PEnvelope,
   EnvelopeSimple as PEnvelopeSimple,
@@ -121,6 +122,7 @@ export const Copy = icon(PCopy);
 export const Cube = icon(PCube);
 export const DeviceMobile = icon(PDeviceMobile);
 export const DotsThree = icon(PDotsThree);
+export const BookOpen = icon(PBookOpen);
 export const DownloadSimple = icon(PDownloadSimple);
 export const Envelope = icon(PEnvelope);
 export const EnvelopeSimple = icon(PEnvelopeSimple);
