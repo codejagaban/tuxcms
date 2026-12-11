@@ -10,7 +10,7 @@ import Input from '../components/ui/Input';
 import { Card } from '../components/ui/Card';
 import { ListSkeleton } from '../components/ui/Skeleton';
 import Sheet from '../components/ui/Sheet';
-import { Modal, ModalContent, ModalFooter, ModalHeader, ModalTitle } from '../components/ui/Modal';
+import { Dialog, DialogBody, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/shadcn/dialog';
 
 const blank = { name: '', url: '', key: '' };
 
@@ -664,9 +664,9 @@ export default function Deployments() {
         )}
       </Sheet>
 
-      <Modal isOpen={Boolean(joining && joining !== 'loading')} onClose={() => setJoining(null)} aria-label="Add a site">
-        <ModalHeader onClose={() => setJoining(null)}><ModalTitle>Add a site</ModalTitle></ModalHeader>
-        <ModalContent className="space-y-4">
+      <Dialog open={Boolean(joining && joining !== 'loading')} onOpenChange={(open) => { if (!open) setJoining(null); }}><DialogContent>
+        <DialogHeader><DialogTitle>Add a site</DialogTitle></DialogHeader>
+        <DialogBody className="space-y-4">
           <p className="text-sm leading-6 text-[var(--color-ink-2)]">
             On the new site&rsquo;s server, in its folder, run:
           </p>
@@ -681,17 +681,17 @@ export default function Deployments() {
           <p className="text-xs leading-5 text-[var(--color-muted)]">
             The site makes its own key and adds itself here once the panel can reach it. The code works once and lasts a day. The site needs its public address in APP_URL first.
           </p>
-        </ModalContent>
-        <ModalFooter>
+        </DialogBody>
+        <DialogFooter>
           <Button type="button" variant="ghost" className="px-3" onClick={() => { setJoining(null); startEditing('new'); }}>Enter a key instead</Button>
           <Button type="button" onClick={finishJoining}>Done</Button>
-        </ModalFooter>
-      </Modal>
+        </DialogFooter>
+      </DialogContent></Dialog>
 
-      <Modal isOpen={editing !== null} onClose={() => setEditing(null)} aria-label={editing === 'new' ? 'Add a site' : 'Edit a site'}>
+      <Dialog open={editing !== null} onOpenChange={(open) => { if (!open) setEditing(null); }}><DialogContent>
         <form onSubmit={save}>
-          <ModalHeader onClose={() => setEditing(null)}><ModalTitle>{editing === 'new' ? 'Add a site' : `Edit ${editing?.name || ''}`}</ModalTitle></ModalHeader>
-          <ModalContent className="space-y-4">
+          <DialogHeader><DialogTitle>{editing === 'new' ? 'Add a site' : `Edit ${editing?.name || ''}`}</DialogTitle></DialogHeader>
+          <DialogBody className="space-y-4">
             <Input label="Name" value={form.name} error={errors.name} required onChange={(e) => setForm({ ...form, name: e.target.value })} />
             <Input label="Address" type="url" placeholder="https://example.com" value={form.url} error={errors.url} required onChange={(e) => setForm({ ...form, url: e.target.value })} />
             <div>
@@ -712,13 +712,13 @@ export default function Deployments() {
                 </p>
               )}
             </div>
-          </ModalContent>
-          <ModalFooter>
+          </DialogBody>
+          <DialogFooter>
             <Button type="button" variant="outline" onClick={() => setEditing(null)}>Cancel</Button>
             <Button type="submit" disabled={submitting}>{submitting && <Spinner data-icon="inline-start" />}{editing === 'new' ? 'Add site' : 'Save'}</Button>
-          </ModalFooter>
+          </DialogFooter>
         </form>
-      </Modal>
+      </DialogContent></Dialog>
     </div>
   );
 }

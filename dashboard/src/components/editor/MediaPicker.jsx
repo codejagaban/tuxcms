@@ -3,7 +3,7 @@ import { ImageSquare, MagnifyingGlass, UploadSimple } from '../../lib/icons';
 import toast from 'react-hot-toast';
 import { apiErrorMessage, mediaAPI } from '../../lib/api';
 import { Button } from '@/components/shadcn/button';
-import Modal, { ModalContent, ModalFooter, ModalHeader, ModalTitle } from '../ui/Modal';
+import { Dialog, DialogBody, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/shadcn/dialog';
 import Spinner from '../ui/Spinner';
 
 // The page stores an image as a full address or as a path; the library
@@ -103,15 +103,15 @@ export default function MediaPicker({ isOpen, currentUrl = '', currentAlt = '', 
   }, [isOpen, loading]);
 
   return (
-    <Modal isOpen={isOpen} onClose={onClose} className="w-full max-w-4xl">
-      <ModalHeader onClose={onClose}>
+    <Dialog open={isOpen} onOpenChange={(open) => { if (!open) onClose(); }}><DialogContent className="max-w-4xl">
+      <DialogHeader>
         <div>
-          <ModalTitle>Choose image</ModalTitle>
-          <p className="mt-1 text-sm text-[var(--color-muted)]">Upload a new image or reuse one from the library.</p>
+          <DialogTitle>Choose image</DialogTitle>
+          <DialogDescription>Upload a new image or reuse one from the library.</DialogDescription>
         </div>
-      </ModalHeader>
+      </DialogHeader>
 
-      <ModalContent className="space-y-5">
+      <DialogBody className="space-y-5">
         {current && (
           <div className="flex items-center gap-3">
             <img src={current.url} alt="" className="h-14 w-20 shrink-0 rounded-md object-cover" />
@@ -192,14 +192,14 @@ export default function MediaPicker({ isOpen, currentUrl = '', currentAlt = '', 
             <span className="mt-1 text-sm">Upload the first image</span>
           </button>
         )}
-      </ModalContent>
+      </DialogBody>
 
-      <ModalFooter>
+      <DialogFooter>
         <Button variant="outline" onClick={onClose}>Cancel</Button>
         <Button disabled={!selected?.url || uploading} onClick={() => onSelect(selected.url, altText)}>
           Use image
         </Button>
-      </ModalFooter>
-    </Modal>
+      </DialogFooter>
+    </DialogContent></Dialog>
   );
 }

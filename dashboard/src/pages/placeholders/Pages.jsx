@@ -7,7 +7,7 @@ import { Spinner } from '@/components/shadcn/spinner';
 import Input from '../../components/ui/Input';
 import Badge from '../../components/ui/Badge';
 import { ListSkeleton } from '../../components/ui/Skeleton';
-import Modal, { ModalHeader, ModalTitle, ModalContent, ModalFooter } from '../../components/ui/Modal';
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/shadcn/alert-dialog';
 import { Card, CardContent, CardHeader, CardTitle } from '../../components/ui/Card';
 import { Table, TableHeader, TableBody, TableRow, TableCell, TableHeadCell, Pagination } from '../../components/ui/Table';
 import { pageAPI } from '../../lib/api';
@@ -279,35 +279,23 @@ const Pages = () => {
       )}
 
       {/* Delete Confirmation Modal */}
-      <Modal
-        isOpen={deleteModal.isOpen}
-        onClose={handleCloseDeleteModal}
-        className="w-full max-w-md"
-      >
-        <ModalHeader onClose={handleCloseDeleteModal}>
-          <ModalTitle>Delete Page</ModalTitle>
-        </ModalHeader>
-        <ModalContent>
-          <p className="text-[var(--color-muted)]">
-            Are you sure you want to delete <strong>{deleteModal.pageTitle}</strong>? This action cannot be undone.
-          </p>
-        </ModalContent>
-        <ModalFooter>
-          <Button
-            variant="outline"
-            onClick={handleCloseDeleteModal}
-            disabled={isDeleting}
-          >
-            Cancel
-          </Button>
-          <Button
-            variant="destructive"
-            onClick={handleConfirmDelete} disabled={isDeleting}
-          >{isDeleting && <Spinner data-icon="inline-start" />}
-            Delete
-          </Button>
-        </ModalFooter>
-      </Modal>
+      <AlertDialog open={deleteModal.isOpen} onOpenChange={(open) => { if (!open) handleCloseDeleteModal(); }}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Delete Page</AlertDialogTitle>
+            <AlertDialogDescription>
+              Are you sure you want to delete <strong>{deleteModal.pageTitle}</strong>? This action cannot be undone.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={isDeleting}>Cancel</AlertDialogCancel>
+            <AlertDialogAction variant="destructive" onClick={handleConfirmDelete} disabled={isDeleting}>
+              {isDeleting && <Spinner data-icon="inline-start" />}
+              Delete
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 };

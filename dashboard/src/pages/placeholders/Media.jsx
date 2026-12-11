@@ -4,7 +4,8 @@ import toast from 'react-hot-toast';
 import { Button } from '@/components/shadcn/button';
 import { Spinner } from '@/components/shadcn/spinner';
 import { GridSkeleton } from '../../components/ui/Skeleton';
-import Modal, { ModalHeader, ModalTitle, ModalContent, ModalFooter } from '../../components/ui/Modal';
+import { Dialog, DialogBody, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/shadcn/dialog';
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/shadcn/alert-dialog';
 import { Card, CardContent } from '../../components/ui/Card';
 import { Pagination } from '../../components/ui/Table';
 import { mediaAPI } from '../../lib/api';
@@ -241,28 +242,23 @@ const Media = () => {
         formatDate={formatDate}
       />
 
-      <Modal
-        isOpen={deleteModal.isOpen}
-        onClose={handleCloseDeleteModal}
-        className="w-full max-w-md"
-      >
-        <ModalHeader onClose={handleCloseDeleteModal}>
-          <ModalTitle>Delete Media</ModalTitle>
-        </ModalHeader>
-        <ModalContent>
-          <p className="text-[var(--color-muted)]">
-            Are you sure you want to delete <strong>{deleteModal.mediaName}</strong>? This action cannot be undone.
-          </p>
-        </ModalContent>
-        <ModalFooter>
-          <Button variant="outline" onClick={handleCloseDeleteModal} disabled={isDeleting}>
-            Cancel
-          </Button>
-          <Button variant="destructive" onClick={handleConfirmDelete} disabled={isDeleting}>{isDeleting && <Spinner data-icon="inline-start" />}
-            Delete
-          </Button>
-        </ModalFooter>
-      </Modal>
+      <AlertDialog open={deleteModal.isOpen} onOpenChange={(open) => { if (!open) handleCloseDeleteModal(); }}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Delete Media</AlertDialogTitle>
+            <AlertDialogDescription>
+              Are you sure you want to delete <strong>{deleteModal.mediaName}</strong>? This action cannot be undone.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={isDeleting}>Cancel</AlertDialogCancel>
+            <AlertDialogAction variant="destructive" onClick={handleConfirmDelete} disabled={isDeleting}>
+              {isDeleting && <Spinner data-icon="inline-start" />}
+              Delete
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 };
@@ -325,12 +321,12 @@ const MediaDetailsModal = ({ isOpen, media, onClose, onCopyUrl, onDelete, format
   const isImageMedia = media.mime_type.startsWith('image/');
 
   return (
-    <Modal isOpen={isOpen} onClose={onClose} className="w-full max-w-2xl">
-      <ModalHeader onClose={onClose}>
-        <ModalTitle>Media Details</ModalTitle>
-      </ModalHeader>
+    <Dialog open={isOpen} onOpenChange={(open) => { if (!open) onClose(); }}><DialogContent className="max-w-2xl">
+      <DialogHeader>
+        <DialogTitle>Media Details</DialogTitle>
+      </DialogHeader>
 
-      <ModalContent className="space-y-4">
+      <DialogBody className="space-y-4">
         {isImageMedia && (
           <div className="bg-[var(--color-paper-3)] rounded-lg p-4 aspect-video flex items-center justify-center">
             <img
@@ -377,9 +373,9 @@ const MediaDetailsModal = ({ isOpen, media, onClose, onCopyUrl, onDelete, format
             </div>
           </div>
         </div>
-      </ModalContent>
+      </DialogBody>
 
-      <ModalFooter>
+      <DialogFooter>
         <Button variant="outline" onClick={onClose}>
           Close
         </Button>
@@ -387,8 +383,8 @@ const MediaDetailsModal = ({ isOpen, media, onClose, onCopyUrl, onDelete, format
           <Trash className="h-4 w-4" weight="bold" />
           Delete
         </Button>
-      </ModalFooter>
-    </Modal>
+      </DialogFooter>
+    </DialogContent></Dialog>
   );
 };
 

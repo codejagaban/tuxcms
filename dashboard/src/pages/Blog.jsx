@@ -7,7 +7,7 @@ import { Button } from '@/components/shadcn/button';
 import FilterPills from '../components/ui/FilterPills';
 import Badge from '../components/ui/Badge';
 import { ListSkeleton } from '../components/ui/Skeleton';
-import Modal, { ModalContent, ModalFooter, ModalHeader, ModalTitle } from '../components/ui/Modal';
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/shadcn/alert-dialog';
 import { Card } from '../components/ui/Card';
 import { Table, TableBody, TableCell, TableHeadCell, TableHeader, TableRow } from '../components/ui/Table';
 import ViewSwitch from '../components/ui/ViewSwitch';
@@ -211,18 +211,20 @@ export default function Blog() {
         </div>
       )}
 
-      <Modal isOpen={!!deleting} onClose={() => setDeleting(null)} className="w-full max-w-md">
-        <ModalHeader onClose={() => setDeleting(null)}><ModalTitle>Delete this post?</ModalTitle></ModalHeader>
-        <ModalContent>
-          <p className="text-sm text-[var(--color-ink-2)]">
-            “{deleting?.title}” will be removed. If it is on your website, it comes off the next time the site is published.
-          </p>
-        </ModalContent>
-        <ModalFooter>
-          <Button variant="outline" onClick={() => setDeleting(null)}>Cancel</Button>
-          <Button variant="destructive" onClick={remove}>Delete post</Button>
-        </ModalFooter>
-      </Modal>
+      <AlertDialog open={!!deleting} onOpenChange={(open) => { if (!open) setDeleting(null); }}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Delete this post?</AlertDialogTitle>
+            <AlertDialogDescription>
+              “{deleting?.title}” will be removed. If it is on your website, it comes off the next time the site is published.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction variant="destructive" onClick={remove}>Delete post</AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
 
       <AuthorManager isOpen={managingAuthors} onClose={() => setManagingAuthors(false)} onChanged={load} />
 

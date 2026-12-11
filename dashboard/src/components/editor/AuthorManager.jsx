@@ -3,7 +3,7 @@ import toast from 'react-hot-toast';
 import { PencilSimple, Trash } from '../../lib/icons';
 import { postAuthorAPI, apiErrorMessage } from '../../lib/api';
 import { Button } from '@/components/shadcn/button';
-import Modal, { ModalContent, ModalFooter, ModalHeader, ModalTitle } from '../ui/Modal';
+import { Dialog, DialogBody, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/shadcn/dialog';
 import { ListSkeleton } from '../ui/Skeleton';
 import { useConfirm } from '../../lib/confirm';
 
@@ -65,14 +65,14 @@ export default function AuthorManager({ isOpen, onClose, onChanged }) {
   };
 
   return (
-    <Modal isOpen={isOpen} onClose={onClose} className="w-full max-w-lg" aria-label="Authors">
-      <ModalHeader onClose={onClose}>
+    <Dialog open={isOpen} onOpenChange={(open) => { if (!open) onClose(); }}><DialogContent className="max-w-lg">
+      <DialogHeader>
         <div>
-          <ModalTitle>Authors</ModalTitle>
-          <p className="mt-1 text-sm text-[var(--color-muted)]">Rename an author to change the name on all their posts.</p>
+          <DialogTitle>Authors</DialogTitle>
+          <DialogDescription>Rename an author to change the name on all their posts.</DialogDescription>
         </div>
-      </ModalHeader>
-      <ModalContent>
+      </DialogHeader>
+      <DialogBody>
         {loading ? <ListSkeleton rows={4} /> : authors.length === 0 ? (
           <p className="py-6 text-center text-sm text-[var(--color-muted)]">No authors yet. Add one from a post as you write it.</p>
         ) : (
@@ -109,8 +109,8 @@ export default function AuthorManager({ isOpen, onClose, onChanged }) {
             ))}
           </ul>
         )}
-      </ModalContent>
-      <ModalFooter><Button type="button" variant="outline" onClick={onClose}>Done</Button></ModalFooter>
-    </Modal>
+      </DialogBody>
+      <DialogFooter><Button type="button" variant="outline" onClick={onClose}>Done</Button></DialogFooter>
+    </DialogContent></Dialog>
   );
 }

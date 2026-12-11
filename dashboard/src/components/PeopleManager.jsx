@@ -11,7 +11,7 @@ import { Spinner } from '@/components/shadcn/spinner';
 import Input from './ui/Input';
 import { Card } from './ui/Card';
 import { ListSkeleton } from './ui/Skeleton';
-import { Modal, ModalContent, ModalFooter, ModalHeader, ModalTitle } from './ui/Modal';
+import { Dialog, DialogBody, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/shadcn/dialog';
 import { Table, TableBody, TableCell, TableHeadCell, TableHeader, TableRow } from './ui/Table';
 
 const label = (role) => role.charAt(0).toUpperCase() + role.slice(1);
@@ -197,10 +197,10 @@ export default function PeopleManager({ api, meId = null, heading, deck }) {
         save={(password) => api.update(settingPassword.id, { password })}
       />
 
-      <Modal isOpen={adding} onClose={() => setAdding(false)} className="w-full max-w-lg" aria-label="Add a person">
+      <Dialog open={adding} onOpenChange={(open) => { if (!open) setAdding(false); }}><DialogContent className="max-w-lg">
         <form onSubmit={add}>
-          <ModalHeader onClose={() => setAdding(false)}><ModalTitle>Add a person</ModalTitle></ModalHeader>
-          <ModalContent className="space-y-4">
+          <DialogHeader><DialogTitle>Add a person</DialogTitle></DialogHeader>
+          <DialogBody className="space-y-4">
             <Input label="Name" value={form.name} error={errors.name} required onChange={(e) => setForm({ ...form, name: e.target.value })} />
             <Input label="Email" type="email" value={form.email} error={errors.email} required onChange={(e) => setForm({ ...form, email: e.target.value })} />
             <div>
@@ -221,13 +221,13 @@ export default function PeopleManager({ api, meId = null, heading, deck }) {
               {/* Room for two lines, so switching roles never resizes the window. */}
               <p className="mt-1.5 min-h-[2lh] text-xs text-[var(--color-muted)]">{roles.find((role) => role.name === form.role)?.description}</p>
             </div>
-          </ModalContent>
-          <ModalFooter>
+          </DialogBody>
+          <DialogFooter>
             <Button type="button" variant="outline" onClick={() => setAdding(false)}>Cancel</Button>
             <Button type="submit" disabled={submitting}>{submitting && <Spinner data-icon="inline-start" />}Add person</Button>
-          </ModalFooter>
+          </DialogFooter>
         </form>
-      </Modal>
+      </DialogContent></Dialog>
     </div>
   );
 }

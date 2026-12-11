@@ -3,7 +3,7 @@ import { ArrowCounterClockwise, ClockCounterClockwise } from '../../lib/icons';
 import toast from 'react-hot-toast';
 import { pageAPI, postAPI } from '../../lib/api';
 import { Button } from '@/components/shadcn/button';
-import Modal, { ModalContent, ModalFooter, ModalHeader, ModalTitle } from '../ui/Modal';
+import { Dialog, DialogBody, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/shadcn/dialog';
 import Spinner from '../ui/Spinner';
 
 const KINDS = {
@@ -30,14 +30,14 @@ export default function RevisionHistory({ isOpen, kind = 'page', pageId, onClose
   }, [isOpen, kind, pageId]);
 
   return (
-    <Modal isOpen={isOpen} onClose={onClose} className="w-full max-w-2xl" aria-label={subject.title}>
-      <ModalHeader onClose={onClose}>
+    <Dialog open={isOpen} onOpenChange={(open) => { if (!open) onClose(); }}><DialogContent className="max-w-2xl">
+      <DialogHeader>
         <div>
-          <ModalTitle>{subject.title}</ModalTitle>
-          <p className="mt-1 text-sm text-[var(--color-muted)]">Restore a previous saved state, then publish when it looks right.</p>
+          <DialogTitle>{subject.title}</DialogTitle>
+          <DialogDescription>Restore a previous saved state, then publish when it looks right.</DialogDescription>
         </div>
-      </ModalHeader>
-      <ModalContent>
+      </DialogHeader>
+      <DialogBody>
         {loading ? (
           <div className="flex min-h-48 items-center justify-center"><Spinner /></div>
         ) : revisions.length ? (
@@ -61,11 +61,11 @@ export default function RevisionHistory({ isOpen, kind = 'page', pageId, onClose
           <div className="py-14 text-center">
             <ClockCounterClockwise className="mx-auto h-7 w-7 text-[var(--color-muted)]" />
             <p className="mt-3 font-medium text-[var(--color-ink)]">No earlier versions yet</p>
-            <p className="mt-1 text-sm text-[var(--color-muted)]">{`History appears after this ${kind} has been changed and saved.`}</p>
+            <DialogDescription>{`History appears after this ${kind} has been changed and saved.`}</DialogDescription>
           </div>
         )}
-      </ModalContent>
-      <ModalFooter><Button type="button" variant="outline" onClick={onClose}>Close</Button></ModalFooter>
-    </Modal>
+      </DialogBody>
+      <DialogFooter><Button type="button" variant="outline" onClick={onClose}>Close</Button></DialogFooter>
+    </DialogContent></Dialog>
   );
 }

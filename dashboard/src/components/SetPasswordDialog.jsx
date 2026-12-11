@@ -5,7 +5,7 @@ import { strongPassword } from '../lib/strongPassword';
 import { apiErrorMessage } from '../lib/api';
 import { Button } from '@/components/shadcn/button';
 import { Spinner } from '@/components/shadcn/spinner';
-import { Modal, ModalContent, ModalFooter, ModalHeader, ModalTitle } from './ui/Modal';
+import { Dialog, DialogBody, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/shadcn/dialog';
 
 /**
  * Set a new password for one person. `save(password)` sends it; `self` says
@@ -61,20 +61,20 @@ export default function SetPasswordDialog({ person, self = false, where = null, 
   };
 
   return (
-    <Modal isOpen={Boolean(person)} onClose={close} className="w-full max-w-lg" aria-label="Set a password">
+    <Dialog open={Boolean(person)} onOpenChange={(open) => { if (!open) close(); }}><DialogContent className="max-w-lg">
       {person && (
         <form onSubmit={submit}>
-          <ModalHeader onClose={close}>
+          <DialogHeader>
             <div>
-              <ModalTitle>{self ? 'Change your password' : `Set a password for ${person.name}`}</ModalTitle>
-              <p className="mt-1 text-sm text-[var(--color-muted)]">
+              <DialogTitle>{self ? 'Change your password' : `Set a password for ${person.name}`}</DialogTitle>
+              <DialogDescription>
                 {self
                   ? 'You stay signed in here. Anywhere else you are signed in, you are signed out.'
                   : `They are signed out${where ? ` of ${where}` : ''} and sign in with this password next.`}
-              </p>
+              </DialogDescription>
             </div>
-          </ModalHeader>
-          <ModalContent className="space-y-2">
+          </DialogHeader>
+          <DialogBody className="space-y-2">
             <div className="flex items-center justify-between gap-3">
               <label htmlFor={fieldId} className="text-sm font-medium text-[var(--color-ink-2)]">New password</label>
               <button
@@ -138,13 +138,13 @@ export default function SetPasswordDialog({ person, self = false, where = null, 
               className={`field-control ${visible ? 'font-data' : ''} ${mismatch ? 'border-[var(--color-danger)]' : ''}`}
             />
             {mismatch && <p id={`${fieldId}-mismatch`} className="text-sm font-medium text-[var(--color-danger)]">The two passwords do not match.</p>}
-          </ModalContent>
-          <ModalFooter>
+          </DialogBody>
+          <DialogFooter>
             <Button type="button" variant="outline" onClick={close}>Cancel</Button>
             <Button type="submit" disabled={busy}>{busy && <Spinner data-icon="inline-start" />}{self ? 'Change password' : 'Set password'}</Button>
-          </ModalFooter>
+          </DialogFooter>
         </form>
       )}
-    </Modal>
+    </DialogContent></Dialog>
   );
 }
