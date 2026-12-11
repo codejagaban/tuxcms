@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
 use App\Services\Site\SiteBuilder;
+use App\Support\PublishHooks;
 use App\Support\PublishState;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Cache;
@@ -29,6 +30,8 @@ class SiteBuildController extends Controller
         }
 
         $buildStarted = now();
+        // Read before the publish is recorded, which clears them.
+        $changed = PublishState::changedAreas();
 
         try {
             $result = $builder->build();
@@ -44,15 +47,37 @@ class SiteBuildController extends Controller
 
         PublishState::markPublished($buildStarted);
 
+        // Sites built elsewhere rebuild from what was just published.
+        $hooks = PublishHooks::fire($changed, $buildStarted->toAtomString());
+
         return response()->json([
             'data' => [
                 'pages' => $result['pages'],
                 'files' => $result['files'],
                 'pruned' => $result['pruned'],
                 'last_published_at' => $buildStarted->toAtomString(),
+                'changed' => $changed,
+                'webhooks' => $hooks,
             ],
-            'message' => 'Site published.',
+            'message' => self::message($hooks),
         ]);
+    }
+
+    /** @param  array<int, array{name: string, ok: bool}>  $hooks */
+    private static function message(array $hooks): string
+    {
+        if ($hooks === []) {
+            return 'Site published.';
+        }
+
+        $failed = array_values(array_filter($hooks, fn ($hook) => ! $hook['ok']));
+        if ($failed === []) {
+            return count($hooks) === 1 ? "Site published, and {$hooks[0]['name']} was told to rebuild." : 'Site published, and '.count($hooks).' sites were told to rebuild.';
+        }
+
+        $names = implode(', ', array_column($failed, 'name'));
+
+        return "Site published, but {$names} did not take the rebuild call. See Settings, Webhooks.";
     }
 
     /** Whether anything has changed since the last publish. */
