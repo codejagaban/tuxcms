@@ -54,4 +54,24 @@ class ApiKeyAccessTest extends TestCase
 
         $this->withToken($plain)->getJson('/api/v1/public/site')->assertUnauthorized();
     }
+
+    public function test_an_answer_may_be_kept_for_a_minute_and_checked_by_etag(): void
+    {
+        [, $plain] = ApiKey::issue('Site');
+
+        $first = $this->withToken($plain)->getJson('/api/v1/public/site')->assertOk();
+        $this->assertStringContainsString('max-age=60', $first->headers->get('Cache-Control'));
+        $this->assertStringContainsString('private', $first->headers->get('Cache-Control'));
+        $etag = $first->headers->get('ETag');
+        $this->assertNotEmpty($etag);
+
+        $this->withToken($plain)->withHeader('If-None-Match', $etag)->getJson('/api/v1/public/site')->assertStatus(304);
+    }
+
+    public function test_a_turned_away_request_is_not_marked_as_cacheable(): void
+    {
+        $response = $this->getJson('/api/v1/public/site')->assertUnauthorized();
+
+        $this->assertStringNotContainsString('max-age=60', (string) $response->headers->get('Cache-Control'));
+    }
 }

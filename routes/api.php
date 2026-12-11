@@ -76,8 +76,10 @@ Route::prefix('v1')->group(function () {
     Route::get('search', [SearchController::class, 'search']);
 
     // For a site built elsewhere (Next.js, Astro): published content only,
-    // for a request that carries one of the site's API keys.
-    Route::prefix('public')->name('headless.')->middleware(['throttle:120,1', 'api.key'])->group(function () {
+    // for a request that carries one of the site's API keys. A caller may
+    // keep an answer for a minute, then ask again with its ETag and get a
+    // short "not modified" when nothing changed.
+    Route::prefix('public')->name('headless.')->middleware(['throttle:120,1', 'api.key', 'cache.headers:private;max_age=60;etag'])->group(function () {
         Route::get('site', Headless\SiteController::class)->name('site');
         Route::get('posts', [Headless\PostController::class, 'index'])->name('posts.index');
         Route::get('posts/{slug}', [Headless\PostController::class, 'show'])->name('posts.show');
