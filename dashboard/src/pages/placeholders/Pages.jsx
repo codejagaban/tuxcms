@@ -92,7 +92,7 @@ const Pages = () => {
     const statusMap = {
       published: 'published',
       draft: 'draft',
-      archived: 'danger',
+      archived: 'archived',
     };
     return statusMap[status] || 'default';
   };

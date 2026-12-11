@@ -251,7 +251,7 @@ const Dashboard = () => {
                   <h3 className="truncate text-sm font-semibold tracking-[-0.01em]">{job.title}</h3>
                   <p className="truncate text-xs text-[var(--color-muted)]">{[job.location, job.job_type].filter(Boolean).join(', ') || 'No details yet'}</p>
                 </div>
-                <Badge variant={job.status === 'published' ? 'published' : job.status === 'draft' ? 'draft' : 'default'}>
+                <Badge variant={job.status === 'published' ? 'published' : job.status === 'closed' ? 'closed' : 'draft'}>
                   {job.status === 'published' ? 'Open' : job.status}
                 </Badge>
               </Link>

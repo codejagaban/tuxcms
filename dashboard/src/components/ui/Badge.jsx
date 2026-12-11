@@ -1,4 +1,4 @@
-import { CheckCircle, Clock, PencilSimpleLine, WarningCircle } from '../../lib/icons';
+import { Archive, CheckCircle, Clock, PencilSimpleLine, WarningCircle, XCircle } from '../../lib/icons';
 
 // A status is a soft tinted pill: a small icon and the word, in one colour.
 const tones = {
@@ -18,6 +18,8 @@ const variants = {
   published: { tone: 'green', icon: CheckCircle },
   draft: { tone: 'grey', icon: PencilSimpleLine },
   pending: { tone: 'amber', icon: Clock },
+  archived: { tone: 'red', icon: Archive },
+  closed: { tone: 'red', icon: XCircle },
 };
 
 const Badge = ({ variant = 'default', className = '', children, ...props }) => {

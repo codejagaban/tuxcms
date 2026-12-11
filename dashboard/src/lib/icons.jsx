@@ -26,7 +26,9 @@ import {
   CaretUpDown as PCaretUpDown,
   ChatText as PChatText,
   Check as PCheck,
+  Archive as PArchive,
   CheckCircle as PCheckCircle,
+  XCircle as PXCircle,
   CircleNotch as PCircleNotch,
   Clock as PClock,
   ClockCounterClockwise as PClockCounterClockwise,
@@ -112,7 +114,9 @@ export const CaretUp = icon(PCaretUp);
 export const CaretUpDown = icon(PCaretUpDown);
 export const ChatText = icon(PChatText);
 export const Check = icon(PCheck);
+export const Archive = icon(PArchive);
 export const CheckCircle = icon(PCheckCircle);
+export const XCircle = icon(PXCircle);
 export const CircleNotch = icon(PCircleNotch);
 export const Clock = icon(PClock);
 export const ClockCounterClockwise = icon(PClockCounterClockwise);
