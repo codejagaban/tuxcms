@@ -61,7 +61,7 @@ test('one message can be deleted after a confirm', async ({ page }) => {
   await page.goto('/dashboard/enquiries');
   await listItem(page, 'Bot One').getByRole('button').click();
   await page.getByRole('button', { name: 'Delete the enquiry from Bot One' }).click();
-  await page.getByRole('dialog').getByRole('button', { name: 'Delete' }).click();
+  await page.getByRole('alertdialog').getByRole('button', { name: 'Delete' }).click();
 
   await expect(listItem(page, 'Bot One')).toHaveCount(0);
   await expect(listItem(page, 'Real Person')).toBeVisible();
@@ -73,8 +73,8 @@ test('everything held as spam can be deleted at once', async ({ page }) => {
   await expect(listItem(page, 'Bot Two')).toBeVisible();
 
   await page.getByRole('button', { name: 'Delete all held' }).click();
-  await expect(page.getByRole('dialog')).toContainText('Delete 2 held enquiries?');
-  await page.getByRole('dialog').getByRole('button', { name: 'Delete all' }).click();
+  await expect(page.getByRole('alertdialog')).toContainText('Delete 2 held enquiries?');
+  await page.getByRole('alertdialog').getByRole('button', { name: 'Delete all' }).click();
 
   await expect(page.getByText('Nothing here yet')).toBeVisible();
   await page.getByRole('button', { name: 'All', exact: true }).click();
@@ -90,8 +90,8 @@ test('several ticked messages can be deleted together', async ({ page }) => {
   await expect(page.getByText('2 selected')).toBeVisible();
 
   await page.getByRole('button', { name: 'Delete selected' }).click();
-  await expect(page.getByRole('dialog')).toContainText('Delete 2 enquiries?');
-  await page.getByRole('dialog').getByRole('button', { name: 'Delete' }).click();
+  await expect(page.getByRole('alertdialog')).toContainText('Delete 2 enquiries?');
+  await page.getByRole('alertdialog').getByRole('button', { name: 'Delete' }).click();
 
   await expect(listItem(page, 'Bot One')).toHaveCount(0);
   await expect(listItem(page, 'Bot Two')).toHaveCount(0);

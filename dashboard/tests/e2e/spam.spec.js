@@ -78,8 +78,8 @@ test('ticked messages are deleted on the sites they belong to', async ({ page })
   await page.getByRole('checkbox', { name: 'Select the message from Robertinpum' }).check();
   await page.getByRole('checkbox', { name: 'Select the message from SEO Growth Team' }).check();
   await page.getByRole('button', { name: 'Delete selected' }).click();
-  await expect(page.getByRole('dialog')).toContainText('Delete 2 held messages?');
-  await page.getByRole('dialog').getByRole('button', { name: 'Delete' }).click();
+  await expect(page.getByRole('alertdialog')).toContainText('Delete 2 held messages?');
+  await page.getByRole('alertdialog').getByRole('button', { name: 'Delete' }).click();
 
   await expect(listItem(page, 'Robertinpum')).toHaveCount(0);
   expect(calls.deleted[0]).toEqual([{ site_id: 5, kind: 'enquiry', id: 7 }, { site_id: null, kind: 'enquiry', id: 3 }]);
@@ -91,8 +91,8 @@ test('everything held can go at once, on every site', async ({ page }) => {
   await page.goto('/dashboard/spam');
 
   await page.getByRole('button', { name: 'Delete all, every site' }).click();
-  await expect(page.getByRole('dialog')).toContainText('Delete all 4 held messages on every site?');
-  await page.getByRole('dialog').getByRole('button', { name: 'Delete all' }).click();
+  await expect(page.getByRole('alertdialog')).toContainText('Delete all 4 held messages on every site?');
+  await page.getByRole('alertdialog').getByRole('button', { name: 'Delete all' }).click();
 
   await expect(page.getByText('Every site is clear.')).toBeVisible();
   expect(calls.all[0]).toEqual({ everywhere: true });

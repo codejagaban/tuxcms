@@ -120,7 +120,7 @@ test('another provider asks for its server, and a saved mailbox can be removed',
   expect(calls.saved[0]).toMatchObject({ host: 'mail.example.net', port: 465, security: 'ssl' });
 
   await page.getByRole('button', { name: 'Remove' }).click();
-  await page.getByRole('dialog').getByRole('button', { name: 'Remove' }).click();
+  await page.getByRole('alertdialog').getByRole('button', { name: 'Remove' }).click();
   await expect(page.getByTestId('email-status')).toContainText('Not set up yet');
 });
 

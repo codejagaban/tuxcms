@@ -307,10 +307,10 @@ test('tags are renamed, merged and deleted from the Blog screen', async ({ page 
   await dialog.getByRole('button', { name: 'Rename Process' }).click();
   await dialog.getByRole('textbox', { name: 'New name for Process' }).fill('studio');
   await dialog.getByRole('button', { name: 'Save' }).click();
-  await page.getByRole('dialog', { name: 'Merge into “Studio”?' }).getByRole('button', { name: 'Merge' }).click();
+  await page.getByRole('alertdialog', { name: 'Merge into “Studio”?' }).getByRole('button', { name: 'Merge' }).click();
   await expect.poll(() => tagChanges[0]).toEqual({ rename: 'process', name: 'studio' });
 
   await dialog.getByRole('button', { name: 'Delete Studio' }).click();
-  await page.getByRole('dialog', { name: 'Delete the tag “Studio”?' }).getByRole('button', { name: 'Delete' }).click();
+  await page.getByRole('alertdialog', { name: 'Delete the tag “Studio”?' }).getByRole('button', { name: 'Delete' }).click();
   await expect.poll(() => tagChanges[1]).toEqual({ delete: 'studio' });
 });
