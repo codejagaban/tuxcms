@@ -57,7 +57,7 @@ test('each group sits under its tab, and the open tab is kept in the address', a
   const expected = {
     'SEO & social': ['Search engines', 'Social profiles'],
     'Contact & email': ['Contact details', 'Email sending'],
-    'Forms & integrations': ['Forms', 'Integrations'],
+    Forms: ['Forms'],
     Theme: ['Footer directory', 'Menu and Footer', 'Reviews'],
     General: ['Site details', 'Legal pages'],
   };
@@ -73,8 +73,10 @@ test('each group sits under its tab, and the open tab is kept in the address', a
   await expect(tab(page, 'Theme')).toHaveAttribute('aria-selected', 'true');
   await expect(page.getByRole('heading', { name: 'Reviews' })).toBeVisible();
 
-  // Arrow keys walk the row.
+  // Arrow keys walk the row, opening each tab, and wrap round at the end.
   await tab(page, 'Theme').focus();
+  await page.keyboard.press('ArrowRight');
+  await expect(tab(page, 'API & webhooks')).toHaveAttribute('aria-selected', 'true');
   await page.keyboard.press('ArrowRight');
   await expect(tab(page, 'General')).toHaveAttribute('aria-selected', 'true');
   await expect(tab(page, 'General')).toBeFocused();
@@ -105,11 +107,11 @@ test('a group saves only its own fields from whichever tab it is in', async ({ p
   await expect.poll(() => puts.length).toBe(3);
   expect(puts[2]).toMatchObject({ contact_phone: '01234 567890' });
 
-  await tab(page, 'Forms & integrations').click();
-  await page.getByLabel('Umami website id', { exact: true }).fill('abc-123');
-  await saveIn('Integrations').click();
+  await tab(page, 'Forms').click();
+  await page.getByLabel('Web3Forms access key', { exact: true }).fill('abc-123');
+  await saveIn('Forms').click();
   await expect.poll(() => puts.length).toBe(4);
-  expect(puts[3]).toMatchObject({ umami_website_id: 'abc-123' });
+  expect(puts[3]).toMatchObject({ web3forms_access_key: 'abc-123' });
 
   await tab(page, 'Theme').click();
   await page.getByLabel('Menu button label', { exact: true }).fill('Get a quote');
@@ -163,8 +165,8 @@ test('on a phone the tabs scroll sideways and the page does not', async ({ page 
   await page.goto('/dashboard/settings#forms');
 
   // Opened straight from the address, the tab is scrolled fully into view.
-  await expect(tab(page, 'Forms & integrations')).toBeInViewport({ ratio: 1 });
-  await expect(page.getByRole('heading', { name: 'Integrations' })).toBeVisible();
+  await expect(tab(page, 'Forms')).toBeInViewport({ ratio: 1 });
+  await expect(page.getByRole('heading', { name: 'Forms', exact: true })).toBeVisible();
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
   expect(overflow).toBeLessThanOrEqual(0);
 });
