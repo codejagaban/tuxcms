@@ -1,3 +1,4 @@
+import Badge from './ui/Badge';
 import { useCallback, useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
 import { Key, Plus, Trash } from '../lib/icons';
@@ -5,7 +6,6 @@ import { strongPassword } from '../lib/strongPassword';
 import SetPasswordDialog from './SetPasswordDialog';
 import { apiErrorMessage } from '../lib/api';
 import { useConfirm } from '../lib/confirm';
-import Badge from './ui/Badge';
 import Button from './ui/Button';
 import Input from './ui/Input';
 import { Card } from './ui/Card';
@@ -108,7 +108,9 @@ export default function PeopleManager({ api, meId = null, heading, deck }) {
   };
 
   return (
-    <div className="space-y-6">
+    // Two short columns read badly stretched across a wide screen, so the
+    // whole screen is held to a comfortable width.
+    <div className="mx-auto max-w-[58rem] space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           {heading}
@@ -135,7 +137,7 @@ export default function PeopleManager({ api, meId = null, heading, deck }) {
               return (
                 <TableRow key={person.id}>
                   <TableCell className="min-w-64">
-                    <div className="flex items-center gap-2 font-semibold text-[var(--color-ink)]">
+                    <div className="flex items-center gap-2 font-medium text-[var(--color-ink)]">
                       {person.name}
                       {person.is_owner && <Badge variant="primary">Overall admin</Badge>}
                       {person.id === meId && !person.is_owner && <Badge>You</Badge>}
