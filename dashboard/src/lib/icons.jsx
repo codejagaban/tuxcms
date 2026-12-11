@@ -23,6 +23,7 @@ import {
   CaretLeft as PCaretLeft,
   CaretRight as PCaretRight,
   CaretUp as PCaretUp,
+  CaretUpDown as PCaretUpDown,
   ChatText as PChatText,
   Check as PCheck,
   CheckCircle as PCheckCircle,
@@ -106,6 +107,7 @@ export const CalendarBlank = icon(PCalendarBlank);
 export const CaretLeft = icon(PCaretLeft);
 export const CaretRight = icon(PCaretRight);
 export const CaretUp = icon(PCaretUp);
+export const CaretUpDown = icon(PCaretUpDown);
 export const ChatText = icon(PChatText);
 export const Check = icon(PCheck);
 export const CheckCircle = icon(PCheckCircle);
