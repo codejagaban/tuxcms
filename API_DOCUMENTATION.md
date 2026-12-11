@@ -317,6 +317,34 @@ Each key counts its requests and remembers when it was last used and, when a
 browser sends an `Origin` or `Referer`, which site used it. The dashboard and
 the control panel show this beside the key.
 
+**Caching.** Each answer may be kept for 60 seconds (`Cache-Control: private,
+max-age=60`) and carries an `ETag`. Ask again with `If-None-Match` and an
+unchanged answer comes back as an empty `304`.
+
+**Rebuilding when content changes.** An admin adds webhooks under Settings,
+API & webhooks, such as a Vercel or Netlify deploy hook. Each Publish then
+sends a `POST` to them, all at once, waiting up to 8 seconds for each:
+
+```json
+{
+  "event": "publish",
+  "site": "https://example.com",
+  "published_at": "2026-12-11T10:00:00+00:00",
+  "changed": ["posts"]
+}
+```
+
+`changed` lists the areas edited since the last publish: `pages` (which
+includes the menu), `posts`, `jobs` and `site` (settings and media). A webhook
+can be limited to some of `pages`, `posts` and `jobs`; it is then called only
+when one of them changed, or when `site` did, or when nothing was recorded.
+Only `https` addresses on the internet are allowed, redirects are not
+followed, and a webhook that fails never stops the publish: the Publish
+message names it. The Test button sends `{ "event": "test", ... }`. To check a
+call came from your site, put a secret in the address, for example
+`https://acme.com/api/rebuild?secret=...`; addresses are stored encrypted and
+only shown cut short.
+
 **Pictures** come as an image object, so a site can write its own `srcset`:
 
 ```json
