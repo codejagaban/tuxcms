@@ -147,7 +147,7 @@ function ToastIcon({
 
   if (type === "success") {
     icon = (
-      <CheckCircleIcon aria-hidden="true" />
+      <CheckCircleIcon weight="fill" className="text-[var(--color-success)]" aria-hidden="true" />
     )
   }
 
@@ -165,7 +165,7 @@ function ToastIcon({
 
   if (type === "error") {
     icon = (
-      <XCircleIcon className="text-destructive" aria-hidden="true" />
+      <XCircleIcon weight="fill" className="text-destructive" aria-hidden="true" />
     )
   }
 
@@ -182,7 +182,7 @@ function ToastIcon({
   return (
     <span
       data-slot="toast-icon"
-      className="shrink-0 [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4">
+      className="shrink-0 [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-5">
       {icon}
     </span>
   );
