@@ -43,11 +43,11 @@
 @layer components {
   .page-heading { font-family: var(--font-display); font-size: 1.5rem; font-weight: 600; line-height: 1.2; letter-spacing: -0.03em; }
   .page-deck { margin-top: .25rem; max-width: 62ch; color: var(--color-muted); font-size: .875rem; line-height: 1.55; }
-  .field-control { min-height: var(--control-height); width: 100%; border: 1px solid var(--color-rule-2); border-radius: var(--radius-m); outline: 2px solid transparent; outline-offset: 1px; background-color: var(--color-paper); color: var(--color-ink); padding: .5rem .75rem; font-size: .875rem; transition: background-color 120ms ease, border-color 120ms ease; }
+  .field-control { min-height: var(--control-height); width: 100%; border: 1px solid var(--color-rule-2); border-radius: .75rem; outline: 2px solid transparent; outline-offset: 1px; background-color: var(--color-paper); color: var(--color-ink); padding: .5rem .75rem; font-size: .875rem; transition: background-color 120ms ease, border-color 200ms ease, box-shadow 200ms ease; }
   .field-control::placeholder { color: var(--color-muted); }
-  /* A field in use gets a solid black edge 2px wide, never blue: its border
-     plus an outline laid flush against it, so the field does not grow. */
-  .field-control:focus-visible { border-color: var(--color-ink); outline: 1px solid var(--color-ink); outline-offset: 0; }
+  /* A field in use is drawn as the sidebar's Jump to box: its edge goes one
+     step darker and a soft grey halo rings it, never blue. */
+  .field-control:focus-visible { border-color: var(--color-rule); outline-color: transparent; box-shadow: 0 0 0 3px var(--color-wash); }
   .field-control:disabled { cursor: not-allowed; opacity: .55; }
   textarea.field-control { min-height: 6rem; resize: vertical; }
   .icon-button { display: inline-grid; min-width: 2.75rem; min-height: 2.75rem; place-items: center; border-radius: var(--radius-m); color: var(--color-neutral); }
