@@ -144,8 +144,8 @@ export default function Webhooks() {
   if (!hooks) return null;
 
   const formPanel = (
-    <form id={formId} onSubmit={save} className="rounded-2xl bg-[var(--color-blue-soft)] px-5 py-4">
-      <p className="mb-3 text-sm font-semibold text-[var(--color-blue-ink)]">
+    <form id={formId} onSubmit={save} className="rounded-2xl bg-[var(--color-paper-2)] px-5 py-4 shadow-[inset_0_0_0_1px_var(--color-hairline)]">
+      <p className="mb-3 text-sm font-semibold text-[var(--color-ink)]">
         {editing === 'new' ? 'New webhook' : `Editing ${editing?.name}`}
       </p>
       <div className="grid gap-4 xl:grid-cols-[13rem_minmax(0,1fr)]">
@@ -176,7 +176,7 @@ export default function Webhooks() {
             <label key={area.value} className="flex items-center gap-2.5 text-sm text-[var(--color-ink-2)]">
               <input
                 type="checkbox"
-                className="rounded border-[var(--color-rule)] accent-[var(--color-blue)]"
+                className="rounded border-[var(--color-rule)] accent-[var(--color-accent)]"
                 checked={form.areas.includes(area.value)}
                 onChange={() => toggleArea(area.value)}
               />
