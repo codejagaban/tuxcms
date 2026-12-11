@@ -291,11 +291,31 @@ contains `q`, newest first, each with its `id`, `title`, `slug`, `path`,
 ## Public content
 
 For a site built elsewhere (Next.js, Astro and the like) that uses TuxCMS only
-for its content. Everything here is read-only, needs no token, returns only
-what is published, and is throttled to 120 requests a minute per connection.
-Build pages from these at build time, or re-fetch every few minutes, rather
-than on every visit. Pages come from the [page endpoints](#pages), which are
-public too.
+for its content. Everything here is read-only, returns only what is
+published, and is throttled to 120 requests a minute per connection. Build
+pages from these at build time, or re-fetch every few minutes, rather than on
+every visit. Pages come from the [page endpoints](#pages), which are public
+too.
+
+**Every request needs an API key.** An admin makes one in the dashboard under
+Settings, API keys, and sees it once. Send it as a bearer token:
+
+```bash
+curl https://example.com/api/v1/public/posts \
+  -H "Authorization: Bearer tux_pub_..."
+```
+
+Without a key, or with a deleted one, the answer is `401`. There are two
+kinds:
+
+| Kind | Starts with | Reads |
+|------|-------------|-------|
+| Published content | `tux_pub_` | What is published. Safe to use in browser code. |
+| Preview | `tux_pre_` | The same, and drafts once preview is added. Keep it on a server. |
+
+Each key counts its requests and remembers when it was last used and, when a
+browser sends an `Origin` or `Referer`, which site used it. The dashboard and
+the control panel show this beside the key.
 
 **Pictures** come as an image object, so a site can write its own `srcset`:
 
@@ -838,8 +858,13 @@ repeated request gets `404`, as does every request to a site with no key.
 { "data": { "name": "Crystal", "url": "https://crystal.example", "release": "1322dda0 2026-11-29",
   "php": "8.3.14", "laravel": "12.0.0", "theme": "crystal", "last_published_at": "2026-11-29T10:00:00+00:00",
   "unpublished_changes": false, "pages": 12, "posts": 4, "people": 3, "enquiries_this_month": 9,
+  "api_keys": [{ "name": "acme.com", "kind": "content", "requests": 1240,
+    "last_used_at": "2026-11-29T09:58:00+00:00", "last_origin": "www.acme.com" }],
   "owner": "admin@codurou.com", "owner_signed_up": true, "checked_at": "2026-11-29T10:05:00+00:00" } }
 ```
+
+`api_keys` is how each of the site's API keys is used, most recently used
+first. The keys themselves never come through.
 
 #### POST /fleet/entry
 
