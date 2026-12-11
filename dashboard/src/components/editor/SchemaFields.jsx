@@ -1,4 +1,6 @@
 import { useId, useState } from 'react';
+import { Checkbox } from '@/components/shadcn/checkbox';
+import { Input } from '@/components/shadcn/input';
 import { Plus, CaretUp, CaretDown, CaretRight, X, ImageSquare } from '../../lib/icons';
 import MediaPicker from './MediaPicker';
 import { newValue, shownInPanel } from '../../lib/editorSchema';
@@ -51,7 +53,7 @@ function Control({ field, value, onChange, name, compact }) {
       );
     case 'number':
       return (
-        <input
+        <Input
           className={inputCls}
           type="number"
           step="any"
@@ -64,11 +66,9 @@ function Control({ field, value, onChange, name, compact }) {
     case 'boolean':
       // Sits inside a <label> on its own, so needs no name of its own.
       return (
-        <input
-          type="checkbox"
-          className="rounded border-[var(--color-rule)]"
+        <Checkbox
           checked={!!value}
-          onChange={(e) => onChange(e.target.checked)}
+          onCheckedChange={(checked) => onChange(checked)}
         />
       );
     case 'select':
@@ -92,7 +92,7 @@ function Control({ field, value, onChange, name, compact }) {
             // What the address points at, so a path is never the only clue.
             <img src={value} alt="" className="h-10 w-10 shrink-0 rounded-md object-cover" />
           )}
-          <input
+          <Input
             className={`${inputCls} min-w-0 flex-1`}
             value={value ?? ''}
             placeholder={placeholder ?? '/storage/… or https://…'}
@@ -119,7 +119,7 @@ function Control({ field, value, onChange, name, compact }) {
     default:
       // text and url: a url may be a path on the site, so it is not type="url".
       return (
-        <input
+        <Input
           className={inputCls}
           inputMode={field.type === 'url' ? 'url' : undefined}
           value={value ?? ''}

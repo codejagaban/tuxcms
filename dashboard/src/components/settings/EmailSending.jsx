@@ -1,4 +1,5 @@
 import { useEffect, useId, useState } from 'react';
+import { Input as InputControl } from '@/components/shadcn/input';
 import { toast } from '@/components/shadcn/toast';
 import { Button } from '@/components/shadcn/button';
 import { Spinner } from '@/components/shadcn/spinner';
@@ -28,13 +29,13 @@ const PasswordField = ({ label, visible, onToggle, error, ...props }) => {
     <div className="flex flex-col">
       <label htmlFor={id} className="mb-1.5 text-sm font-medium text-[var(--color-ink-2)]">{label}</label>
       <div className="relative">
-        <input
+        <InputControl
           id={id}
           type={visible ? 'text' : 'password'}
           spellCheck={false}
           aria-invalid={error ? 'true' : undefined}
           aria-describedby={error ? `${id}-error` : undefined}
-          className={`field-control pr-11 ${error ? 'border-[var(--color-danger)]' : ''}`}
+          className={`pr-11 ${error ? 'border-[var(--color-danger)]' : ''}`}
           {...props}
         />
         {onToggle && (

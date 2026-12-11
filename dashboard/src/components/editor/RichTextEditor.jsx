@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { Input } from '@/components/shadcn/input';
 import { EditorContent, useEditor, useEditorState } from '@tiptap/react';
 import StarterKit from '@tiptap/starter-kit';
 import Image from '@tiptap/extension-image';
@@ -161,10 +162,10 @@ export default function RichTextEditor({ value, onChange, placeholder = 'Start w
       {linking && (
         <form onSubmit={applyLink} className="rich-text-link">
           <label htmlFor="rich-text-link-address" className="text-[13px] font-medium text-[var(--color-ink-2)]">Link to</label>
-          <input
+          <Input
             id="rich-text-link-address"
             ref={linkInput}
-            className="field-control min-h-9 flex-1"
+            className="min-h-9 flex-1"
             value={href}
             onChange={(event) => setHref(event.target.value)}
             onKeyDown={(event) => {

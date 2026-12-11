@@ -1,4 +1,5 @@
 import { forwardRef, useId } from 'react';
+import { Input as InputControl } from '@/components/shadcn/input';
 
 const Input = forwardRef(
   (
@@ -25,15 +26,13 @@ const Input = forwardRef(
             {label}
           </label>
         )}
-        <input
+        <InputControl
           ref={ref}
           id={inputId}
           type={type}
           aria-invalid={error ? 'true' : undefined}
           aria-describedby={error ? errorId : undefined}
-          className={`field-control ${
-            error ? 'border-[var(--color-danger)]' : ''
-          } ${className}`}
+          className={className}
           {...props}
         />
         {error && (

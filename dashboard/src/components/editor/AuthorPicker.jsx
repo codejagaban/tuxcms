@@ -1,4 +1,5 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
+import { Input } from '@/components/shadcn/input';
 import { CaretDown, Plus, X } from '../../lib/icons';
 
 const clean = (raw) => raw.trim().replace(/\s+/g, ' ').slice(0, 100);
@@ -83,7 +84,7 @@ export default function AuthorPicker({ value, onChange, authors = [], onCreate, 
     <div className="relative">
       <label htmlFor={inputId} className="sr-only">{label}</label>
       <div className="relative">
-        <input
+        <Input
           id={inputId}
           ref={inputRef}
           role="combobox"
@@ -102,7 +103,7 @@ export default function AuthorPicker({ value, onChange, authors = [], onCreate, 
           onChange={(event) => { setQuery(event.target.value); setActive(0); }}
           onKeyDown={onKeyDown}
           placeholder={open && chosen ? chosen.name : authors.length ? 'Choose or add an author' : 'Add an author'}
-          className={`field-control ${chosen ? 'pr-16' : 'pr-9'}`}
+          className={`${chosen ? 'pr-16' : 'pr-9'}`}
         />
         <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[var(--color-muted)]">
           <CaretDown className="h-4 w-4" />

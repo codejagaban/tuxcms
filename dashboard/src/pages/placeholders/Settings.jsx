@@ -1,4 +1,6 @@
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/shadcn/tabs';
+import { Checkbox } from '@/components/shadcn/checkbox';
+import { Input as InputControl } from '@/components/shadcn/input';
 import { useState, useEffect, useRef } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { Plus, Trash } from '../../lib/icons';
@@ -418,8 +420,8 @@ const DirectoryField = ({ label, name, value, onChange, error }) => {
         {rows.length === 0 && <p className="text-sm text-[var(--color-muted)]">Using the theme's own links. Add a link to replace them.</p>}
         {rows.map((row, index) => (
           <div key={`${name}-${index}`} className="grid grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)_auto] items-center gap-2">
-            <input className="field-control text-sm" aria-label={`${label} link ${index + 1} label`} value={row.label || ''} onChange={(event) => update(index, 'label', event.target.value)} placeholder="Label" />
-            <input className="field-control text-sm" aria-label={`${label} link ${index + 1} URL`} value={row.url || ''} onChange={(event) => update(index, 'url', event.target.value)} placeholder="/contact/ or https://…" />
+            <InputControl className="text-sm" aria-label={`${label} link ${index + 1} label`} value={row.label || ''} onChange={(event) => update(index, 'label', event.target.value)} placeholder="Label" />
+            <InputControl className="text-sm" aria-label={`${label} link ${index + 1} URL`} value={row.url || ''} onChange={(event) => update(index, 'url', event.target.value)} placeholder="/contact/ or https://…" />
             <button type="button" className="icon-button" aria-label={`Remove ${row.label || 'link'}`} onClick={() => emit(rows.filter((_, rowIndex) => rowIndex !== index))}>
               <Trash className="h-4 w-4" />
             </button>
@@ -443,15 +445,14 @@ const Fields = ({ fields, settings, errors, onChange }) => (
         return (
           <div key={field.key} className={span}>
             <label className="flex items-start gap-2.5 text-sm text-[var(--color-ink-2)]">
-              <input
-                type="checkbox"
-                className="mt-0.5 rounded border-[var(--color-rule)]"
+              <Checkbox
+                className="mt-0.5"
                 name={field.key}
                 // On as the site reads it: anything but blank or 0.
                 checked={value !== '' && value !== '0'}
                 // Settings are stored as strings, so map the checked state
                 // onto the same {name, value} shape the text inputs emit.
-                onChange={(e) => onChange({ target: { name: field.key, value: e.target.checked ? '1' : '' } })}
+                onCheckedChange={(checked) => onChange({ target: { name: field.key, value: checked ? '1' : '' } })}
               />
               <span>{field.label}</span>
             </label>

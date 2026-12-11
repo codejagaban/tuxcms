@@ -1,4 +1,5 @@
 import { useId, useState } from 'react';
+import { Input } from '@/components/shadcn/input';
 import { toast } from '@/components/shadcn/toast';
 import { Copy, Eye, EyeSlash } from '../lib/icons';
 import { strongPassword } from '../lib/strongPassword';
@@ -86,7 +87,7 @@ export default function SetPasswordDialog({ person, self = false, where = null, 
               </button>
             </div>
             <div className="relative">
-              <input
+              <Input
                 id={fieldId}
                 type={visible ? 'text' : 'password'}
                 value={password}
@@ -98,7 +99,7 @@ export default function SetPasswordDialog({ person, self = false, where = null, 
                 spellCheck={false}
                 aria-invalid={error ? 'true' : undefined}
                 aria-describedby={`${fieldId}-help`}
-                className={`field-control ${password ? 'pr-20' : 'pr-11'} ${visible ? 'font-data' : ''} ${error ? 'border-[var(--color-danger)]' : ''}`}
+                className={`${password ? 'pr-20' : 'pr-11'} ${visible ? 'font-data' : ''} ${error ? 'border-[var(--color-danger)]' : ''}`}
               />
               {password && (
                 <button
@@ -125,7 +126,7 @@ export default function SetPasswordDialog({ person, self = false, where = null, 
               ? <p className="text-sm font-medium text-[var(--color-danger)]">{error}</p>
               : <p id={`${fieldId}-help`} className="text-xs text-[var(--color-muted)]">At least 8 characters.</p>}
             <label htmlFor={`${fieldId}-confirm`} className="block pt-3 text-sm font-medium text-[var(--color-ink-2)]">Confirm new password</label>
-            <input
+            <Input
               id={`${fieldId}-confirm`}
               type={visible ? 'text' : 'password'}
               value={confirmation}
@@ -135,7 +136,7 @@ export default function SetPasswordDialog({ person, self = false, where = null, 
               spellCheck={false}
               aria-invalid={mismatch ? 'true' : undefined}
               aria-describedby={mismatch ? `${fieldId}-mismatch` : undefined}
-              className={`field-control ${visible ? 'font-data' : ''} ${mismatch ? 'border-[var(--color-danger)]' : ''}`}
+              className={`${visible ? 'font-data' : ''} ${mismatch ? 'border-[var(--color-danger)]' : ''}`}
             />
             {mismatch && <p id={`${fieldId}-mismatch`} className="text-sm font-medium text-[var(--color-danger)]">The two passwords do not match.</p>}
           </DialogBody>

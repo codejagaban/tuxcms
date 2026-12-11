@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Checkbox } from '@/components/shadcn/checkbox';
 import { AnimatePresence, motion as Motion } from 'motion/react';
 import { Card } from '../ui/Card';
 import { Pagination } from '../ui/Table';
@@ -22,13 +23,11 @@ export default function InboxList({
     <Card className="overflow-hidden">
       <div className="flex min-h-14 flex-wrap items-center justify-between gap-2 border-b border-[var(--color-rule-2)] px-4 py-2.5 text-sm text-[var(--color-muted)]">
         <label className="flex items-center gap-3">
-          <input
-            type="checkbox"
+          <Checkbox
             aria-label={`Select every ${noun} on this page`}
-            className="h-4 w-4 accent-[var(--color-ink)]"
             checked={allTicked}
-            ref={(box) => { if (box) box.indeterminate = selected.length > 0 && !allTicked; }}
-            onChange={() => onToggleAll(allTicked ? [] : items.map((item) => item.id))}
+            indeterminate={selected.length > 0 && !allTicked}
+            onCheckedChange={() => onToggleAll(allTicked ? [] : items.map((item) => item.id))}
           />
           {selected.length > 0
             ? <span className="font-medium text-[var(--color-ink)]">{selected.length} selected</span>
@@ -68,12 +67,11 @@ export default function InboxList({
                   />
                 )}
               </AnimatePresence>
-              <input
-                type="checkbox"
+              <Checkbox
                 aria-label={`Select the ${noun} from ${title}`}
-                className="relative mt-1 h-4 w-4 shrink-0 accent-[var(--color-ink)]"
+                className="mt-1"
                 checked={ticked}
-                onChange={() => onToggle(item.id)}
+                onCheckedChange={() => onToggle(item.id)}
               />
               <button
                 type="button"

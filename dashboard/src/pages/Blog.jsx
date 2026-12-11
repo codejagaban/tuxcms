@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { Input } from '@/components/shadcn/input';
 import { Link, useNavigate } from 'react-router-dom';
 import { toast } from '@/components/shadcn/toast';
 import { IconBlog, PencilSimple, Plus, Trash } from '../lib/icons';
@@ -114,9 +115,9 @@ export default function Blog() {
             {tags.map((option) => <option key={option.slug} value={option.slug}>{option.name} ({option.posts_count})</option>)}
           </select>
         )}
-        <input
+        <Input
           type="search"
-          className={`field-control min-h-9 w-full sm:w-72 ${tags.length > 0 ? '' : 'sm:ml-auto'}`}
+          className={`min-h-9 w-full sm:w-72 ${tags.length > 0 ? '' : 'sm:ml-auto'}`}
           value={search}
           onChange={(event) => { setSearch(event.target.value); setPage(1); }}
           placeholder="Search posts"

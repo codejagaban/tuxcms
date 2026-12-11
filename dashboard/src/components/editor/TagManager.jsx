@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { Input } from '@/components/shadcn/input';
 import { toast } from '@/components/shadcn/toast';
 import { PencilSimple, Trash } from '../../lib/icons';
 import { postTagAPI, apiErrorMessage } from '../../lib/api';
@@ -86,14 +87,14 @@ export default function TagManager({ isOpen, onClose, onChanged }) {
               <li key={tag.slug} className="flex min-h-14 items-center gap-2 py-2">
                 {renaming?.slug === tag.slug ? (
                   <form onSubmit={rename} className="flex flex-1 items-center gap-2">
-                    <input
+                    <Input
                       autoFocus
                       value={renaming.name}
                       maxLength={50}
                       onChange={(event) => setRenaming({ ...renaming, name: event.target.value })}
                       onKeyDown={(event) => { if (event.key === 'Escape') { event.stopPropagation(); setRenaming(null); } }}
                       aria-label={`New name for ${tag.name}`}
-                      className="field-control min-h-9 flex-1"
+                      className="min-h-9 flex-1"
                     />
                     <Button type="submit" size="sm" disabled={busy}>Save</Button>
                     <Button type="button" size="sm" variant="outline" onClick={() => setRenaming(null)}>Cancel</Button>

@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { Input } from '@/components/shadcn/input';
 import { useNavigate, useParams } from 'react-router-dom';
 import { toast } from '@/components/shadcn/toast';
 import { ArrowLeft, ArrowUpRight, ClockCounterClockwise, DeviceMobile, Eye, GlobeHemisphereWest, Image as ImageIcon, Monitor, PencilSimpleLine, Trash } from '../lib/icons';
@@ -368,11 +369,11 @@ export default function PostEditor() {
                 <span className={fieldLabel}>Web address</span>
                 <div className="mt-1.5 flex items-center gap-1.5">
                   <span className="font-data shrink-0 text-[var(--color-muted)]">/blog/</span>
-                  <input
+                  <Input
                     name="slug" value={form.slug} maxLength={255}
                     onChange={(event) => { setSlugEdited(true); set('slug', slugify(event.target.value.replace(/\s+/g, '-')) || event.target.value.toLowerCase().replace(/[^a-z0-9-]/g, '')); }}
                     aria-invalid={error('slug') ? 'true' : undefined}
-                    className={`field-control font-data min-w-0 ${error('slug') ? 'border-[var(--color-danger)]' : ''}`}
+                    className={`font-data min-w-0 ${error('slug') ? 'border-[var(--color-danger)]' : ''}`}
                   />
                 </div>
                 {error('slug')
@@ -406,7 +407,7 @@ export default function PostEditor() {
                   <img src={form.cover_image} alt="" className="aspect-[16/10] w-full rounded-[var(--radius-m)] object-cover" />
                   <label className="block">
                     <span className={fieldLabel}>Description</span>
-                    <input name="cover_image_alt" value={form.cover_image_alt} onChange={change} maxLength={255} className="field-control mt-1.5" placeholder="What the picture shows" />
+                    <Input name="cover_image_alt" value={form.cover_image_alt} onChange={change} maxLength={255} className="mt-1.5" placeholder="What the picture shows" />
                     <p className={help}>Read aloud to people who cannot see the picture.</p>
                   </label>
                   <div className="flex gap-2">
@@ -440,7 +441,7 @@ export default function PostEditor() {
               <div className="mt-4 space-y-4">
                 <label className="block">
                   <span className={fieldLabel}>Search title</span>
-                  <input name="meta_title" value={form.meta_title} onChange={change} maxLength={255} className="field-control mt-1.5" placeholder={form.title || 'Uses the post title'} />
+                  <Input name="meta_title" value={form.meta_title} onChange={change} maxLength={255} className="mt-1.5" placeholder={form.title || 'Uses the post title'} />
                 </label>
                 <label className="block">
                   <span className={fieldLabel}>Search description</span>

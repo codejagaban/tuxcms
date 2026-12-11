@@ -1,4 +1,5 @@
 import { useEffect, useId, useState } from 'react';
+import { Checkbox } from '@/components/shadcn/checkbox';
 import { toast } from '@/components/shadcn/toast';
 import { Button } from '@/components/shadcn/button';
 import { Spinner } from '@/components/shadcn/spinner';
@@ -176,11 +177,9 @@ export default function Webhooks() {
         <div className="flex flex-wrap gap-x-6 gap-y-2">
           {AREAS.map((area) => (
             <label key={area.value} className="flex items-center gap-2.5 text-sm text-[var(--color-ink-2)]">
-              <input
-                type="checkbox"
-                className="rounded border-[var(--color-rule)] accent-[var(--color-accent)]"
+              <Checkbox
                 checked={form.areas.includes(area.value)}
-                onChange={() => toggleArea(area.value)}
+                onCheckedChange={() => toggleArea(area.value)}
               />
               {area.label}
             </label>

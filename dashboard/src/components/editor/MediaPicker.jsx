@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { Input } from '@/components/shadcn/input';
 import { ImageSquare, MagnifyingGlass, UploadSimple } from '../../lib/icons';
 import { toast } from '@/components/shadcn/toast';
 import { apiErrorMessage, mediaAPI } from '../../lib/api';
@@ -125,8 +126,8 @@ export default function MediaPicker({ isOpen, currentUrl = '', currentAlt = '', 
         <div className="flex flex-wrap items-end gap-3">
           <label className="min-w-0 flex-1">
             <span className="mb-1 block text-xs font-medium text-[var(--color-muted)]">Alternative text</span>
-            <input
-              className="field-control text-sm"
+            <Input
+              className="text-sm"
               value={altText}
               onChange={(event) => setAltText(event.target.value)}
               placeholder="Describe the image for screen readers"
@@ -142,9 +143,9 @@ export default function MediaPicker({ isOpen, currentUrl = '', currentAlt = '', 
         <label className="relative block">
           <span className="sr-only">Search the library</span>
           <MagnifyingGlass className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--color-muted)]" />
-          <input
+          <Input
             type="search"
-            className="field-control pl-9 text-sm"
+            className="pl-9 text-sm"
             value={query}
             onChange={(event) => setQuery(event.target.value)}
             placeholder={`Search ${images.length} ${images.length === 1 ? 'image' : 'images'} by name`}

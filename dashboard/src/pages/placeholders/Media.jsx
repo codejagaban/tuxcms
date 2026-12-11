@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { Input } from '@/components/shadcn/input';
 import { UploadSimple, Trash, Copy, File, ImageSquare, MusicNote, VideoCamera } from '../../lib/icons';
 import { toast } from '@/components/shadcn/toast';
 import { Button } from '@/components/shadcn/button';
@@ -346,11 +347,11 @@ const MediaDetailsModal = ({ isOpen, media, onClose, onCopyUrl, onDelete, format
           <div>
             <p className="text-xs font-medium text-[var(--color-muted)] uppercase">URL</p>
             <div className="flex items-center gap-2 mt-1">
-              <input
+              <Input
                 type="text"
                 value={media.url}
                 readOnly
-                className="flex-1 px-3 py-2 border border-[var(--color-rule)] rounded-lg text-sm bg-[var(--color-paper-2)]"
+                className="flex-1 text-sm bg-[var(--color-paper-2)]"
               />
               <Button variant="outline" size="sm" onClick={onCopyUrl}>
                 <Copy className="h-4 w-4" />

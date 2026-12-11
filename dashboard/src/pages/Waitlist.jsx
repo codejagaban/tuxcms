@@ -1,4 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
+import { Checkbox } from '@/components/shadcn/checkbox';
+import { Input } from '@/components/shadcn/input';
 import { toast } from '@/components/shadcn/toast';
 import { DownloadSimple, Trash } from '../lib/icons';
 import { apiErrorMessage, waitlistAPI } from '../lib/api';
@@ -179,9 +181,9 @@ export default function Waitlist() {
           value={view}
           onChange={setView}
         />
-        <input
+        <Input
           type="search"
-          className="field-control w-full sm:max-w-64"
+          className="w-full sm:max-w-64"
           aria-label="Search the waitlist"
           placeholder="Search by email or name"
           value={typed}
@@ -224,13 +226,12 @@ export default function Waitlist() {
           <Table>
             <TableHeader><TableRow>
               <TableHeadCell className="w-10">
-                <input
-                  type="checkbox"
+                <Checkbox
                   aria-label="Select every address on this page"
-                  className="block h-4 w-4 accent-[var(--color-ink)]"
+                  className="flex"
                   checked={allTicked}
-                  ref={(box) => { if (box) box.indeterminate = selected.length > 0 && !allTicked; }}
-                  onChange={() => setSelected(allTicked ? [] : signups.map((signup) => signup.id))}
+                  indeterminate={selected.length > 0 && !allTicked}
+                  onCheckedChange={() => setSelected(allTicked ? [] : signups.map((signup) => signup.id))}
                 />
               </TableHeadCell>
               <TableHeadCell>Email</TableHeadCell>
@@ -241,12 +242,11 @@ export default function Waitlist() {
             <TableBody>{signups.map((signup) => (
               <TableRow key={signup.id} className={selected.includes(signup.id) ? 'bg-[var(--color-hover)]' : ''}>
                 <TableCell className="w-10">
-                  <input
-                    type="checkbox"
+                  <Checkbox
                     aria-label={`Select ${signup.email}`}
-                    className="block h-4 w-4 accent-[var(--color-ink)]"
+                    className="flex"
                     checked={selected.includes(signup.id)}
-                    onChange={() => toggle(signup.id)}
+                    onCheckedChange={() => toggle(signup.id)}
                   />
                 </TableCell>
                 <TableCell className="min-w-56">

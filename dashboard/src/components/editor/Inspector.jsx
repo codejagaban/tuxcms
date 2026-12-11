@@ -1,4 +1,6 @@
 import { useMemo, useState } from 'react';
+import { Checkbox } from '@/components/shadcn/checkbox';
+import { Input } from '@/components/shadcn/input';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/shadcn/tabs';
 import { motion as Motion } from 'motion/react';
 import {
@@ -88,10 +90,10 @@ function PageTab({
     <div className="space-y-5">
       <div className="space-y-3">
         <Field label="Title">
-          <input className={inputCls} value={page.title || ''} onChange={(e) => updatePage({ title: e.target.value })} />
+          <Input className={inputCls} value={page.title || ''} onChange={(e) => updatePage({ title: e.target.value })} />
         </Field>
         <Field label="Slug">
-          <input className={inputCls} value={page.slug || ''} onChange={(e) => updatePage({ slug: e.target.value })} />
+          <Input className={inputCls} value={page.slug || ''} onChange={(e) => updatePage({ slug: e.target.value })} />
         </Field>
         <div className="grid grid-cols-2 gap-3">
           <Field label="Status">
@@ -102,29 +104,27 @@ function PageTab({
             </select>
           </Field>
           <Field label="Template">
-            <input className={inputCls} value={page.template || ''} onChange={(e) => updatePage({ template: e.target.value })} placeholder="default" />
+            <Input className={inputCls} value={page.template || ''} onChange={(e) => updatePage({ template: e.target.value })} placeholder="default" />
           </Field>
         </div>
         <label className="flex items-center gap-2 text-sm text-[var(--color-ink-2)]">
-          <input type="checkbox" className="rounded border-[var(--color-rule)]" checked={!!page.is_homepage} onChange={(e) => updatePage({ is_homepage: e.target.checked })} />
+          <Checkbox checked={!!page.is_homepage} onCheckedChange={(checked) => updatePage({ is_homepage: checked })} />
           Set as homepage
         </label>
 
         {/* Site navigation is derived from the page tree, so these two fields
             are the nav editor — there is no separate menu builder. */}
         <label className="flex items-center gap-2 text-sm text-[var(--color-ink-2)]">
-          <input
-            type="checkbox"
-            className="rounded border-[var(--color-rule)]"
+          <Checkbox
             checked={page.show_in_nav !== false}
-            onChange={(e) => updatePage({ show_in_nav: e.target.checked })}
+            onCheckedChange={(checked) => updatePage({ show_in_nav: checked })}
           />
           Show in site navigation
         </label>
 
         {page.show_in_nav !== false && !page.is_homepage && (
           <Field label="Navigation label">
-            <input
+            <Input
               className={inputCls}
               value={page.nav_label || ''}
               onChange={(e) => updatePage({ nav_label: e.target.value })}
@@ -263,7 +263,7 @@ function SectionTab({ selected, schema, loaded, labelOf, updateSection, updateDa
       <div className="flex items-center justify-between">
         <Badge variant="primary">{labelOf(selected.type)}</Badge>
         <label className="flex items-center gap-2 text-sm text-[var(--color-muted)]">
-          <input type="checkbox" className="rounded border-[var(--color-rule)]" checked={!!selected.is_visible} onChange={(e) => updateSection(selected._uid, { is_visible: e.target.checked })} />
+          <Checkbox checked={!!selected.is_visible} onCheckedChange={(checked) => updateSection(selected._uid, { is_visible: checked })} />
           Visible
         </label>
       </div>
@@ -291,22 +291,22 @@ function SeoTab({ seo, updateSeo }) {
   return (
     <div className="space-y-3">
       <Field label="Meta title">
-        <input className={inputCls} value={seo.meta_title || ''} onChange={f('meta_title')} />
+        <Input className={inputCls} value={seo.meta_title || ''} onChange={f('meta_title')} />
       </Field>
       <Field label="Meta description">
         <textarea className={`${inputCls} h-20 resize-none`} value={seo.meta_description || ''} onChange={f('meta_description')} />
       </Field>
       <Field label="Meta keywords">
-        <input className={inputCls} value={seo.meta_keywords || ''} onChange={f('meta_keywords')} placeholder="comma, separated" />
+        <Input className={inputCls} value={seo.meta_keywords || ''} onChange={f('meta_keywords')} placeholder="comma, separated" />
       </Field>
       <Field label="OG title">
-        <input className={inputCls} value={seo.og_title || ''} onChange={f('og_title')} />
+        <Input className={inputCls} value={seo.og_title || ''} onChange={f('og_title')} />
       </Field>
       <Field label="OG description">
         <textarea className={`${inputCls} h-16 resize-none`} value={seo.og_description || ''} onChange={f('og_description')} />
       </Field>
       <Field label="OG image URL">
-        <input className={inputCls} value={seo.og_image || ''} onChange={f('og_image')} placeholder="https://…" />
+        <Input className={inputCls} value={seo.og_image || ''} onChange={f('og_image')} placeholder="https://…" />
       </Field>
       <Field label="Robots">
         <select className={inputCls} value={seo.robots || 'index, follow'} onChange={f('robots')}>

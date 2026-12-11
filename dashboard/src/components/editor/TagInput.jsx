@@ -1,4 +1,5 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
+import { Input } from '@/components/shadcn/input';
 import { Plus, X } from '../../lib/icons';
 
 const clean = (raw) => raw.trim().replace(/\s+/g, ' ').slice(0, 50);
@@ -115,7 +116,7 @@ export default function TagInput({ value, onChange, suggestions = [], label = 'T
           ))}
         </ul>
       )}
-      <input
+      <Input
         id={inputId}
         ref={inputRef}
         role="combobox"
@@ -143,7 +144,7 @@ export default function TagInput({ value, onChange, suggestions = [], label = 'T
         }}
         onKeyDown={onKeyDown}
         placeholder={full ? `Up to ${max} tags` : suggestions.length ? 'Choose or create a tag' : 'Add a tag'}
-        className="field-control"
+        
       />
       {showList && (
         <ul
