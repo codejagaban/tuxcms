@@ -119,8 +119,9 @@ A theme is a directory of Blade views under
 
 Shopfront is the theme a new install starts with, and the demo uses it as
 TuxCMS's own product site. It is drawn with the dashboard's own tokens: the
-same paper and ink, light or dark to match the visitor's device, Uncut Sans and
-JetBrains Mono (both SIL Open Font License, bundled), and the dashboard's marker
+same paper and ink, light or dark to match the visitor's device, San Francisco
+on Apple devices and Inter (SIL Open Font License, bundled) elsewhere, and the
+dashboard's marker
 colours. Its front page shows a working copy of the page editor holding that
 very page: the words in its preview can be typed over, it switches between
 desktop and phone widths, and Publish runs a mock build. Nothing in it is

@@ -19,7 +19,6 @@
         <meta name="robots" content="{{ Site::isNoindex() ? 'noindex, nofollow' : 'index, follow' }}">
         <link rel="icon" href="/favicon.ico" sizes="any">
     @endisset
-    <link rel="preload" href="/themes/shopfront/fonts/UncutSans-Variable.woff2" as="font" type="font/woff2" crossorigin>
     {{-- Each asset carries its file's age, so a browser fetches it again
          after the theme changes instead of keeping an old copy. --}}
     @php $stylesheet = CssMinifier::themeStylesheet('shopfront'); @endphp
