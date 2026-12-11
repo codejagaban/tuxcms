@@ -9,14 +9,14 @@ import {
 
 /**
  * A dropdown of plain choices, on shadcn's select. `options` is a list of
- * { value, label, disabled, icon, tone }; `onValueChange` gets the chosen
- * value. An option with an icon shows it before its label, coloured by its
- * tone class, in the list and in the box once chosen. `id`, `aria-label` and `title` go on the
+ * { value, label, disabled, dot }; `onValueChange` gets the chosen value. An
+ * option with a dot (a background colour class) shows a small solid dot in
+ * that colour before its label, in the list and in the box once chosen. `id`, `aria-label` and `title` go on the
  * box itself, so a <label htmlFor> or a wrapping <label> names it.
  */
 const OptionLabel = ({ option }) => (
-  <span className="flex min-w-0 items-center gap-2.5">
-    {option.icon && <option.icon className={`size-[18px] shrink-0 ${option.tone || ''}`} />}
+  <span className="flex min-w-0 items-center gap-1.5">
+    {option.dot && <span aria-hidden="true" className={`size-2 shrink-0 rounded-full ${option.dot}`} />}
     <span className="truncate">{option.label}</span>
   </span>
 );
