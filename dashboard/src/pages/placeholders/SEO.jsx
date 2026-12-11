@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import toast from 'react-hot-toast';
-import Button from '../../components/ui/Button';
+import { Button } from '@/components/shadcn/button';
+import { Spinner } from '@/components/shadcn/spinner';
 import Input from '../../components/ui/Input';
 import { Skeleton, FormSkeleton } from '../../components/ui/Skeleton';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '../../components/ui/Card';
@@ -473,11 +474,9 @@ const SEO = () => {
               {/* Save Button */}
               <div className="flex gap-3">
                 <Button
-                  variant="primary"
                   onClick={handleSave}
-                  isLoading={isSaving}
-                  className="w-full"
-                >
+                  className="w-full" disabled={isSaving}
+                >{isSaving && <Spinner data-icon="inline-start" />}
                   Save SEO Changes
                 </Button>
               </div>

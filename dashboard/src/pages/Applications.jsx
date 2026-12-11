@@ -3,7 +3,8 @@ import { DownloadSimple, EnvelopeSimple, FileText } from '../lib/icons';
 import toast from 'react-hot-toast';
 import { apiErrorMessage, jobApplicationAPI } from '../lib/api';
 import { useConfirm } from '../lib/confirm';
-import Button from '../components/ui/Button';
+import { Button } from '@/components/shadcn/button';
+import { Spinner } from '@/components/shadcn/spinner';
 import FilterPills from '../components/ui/FilterPills';
 import InboxList from '../components/inbox/InboxList';
 import InboxReader from '../components/inbox/InboxReader';
@@ -203,11 +204,11 @@ export default function Applications() {
             summary={`${meta.total} ${meta.total === 1 ? 'application' : 'applications'}${held ? ' held' : ''}`}
             actions={selected.length > 0 ? (
               <>
-                <Button variant="dangerGhost" size="sm" isLoading={deleting === 'selected'} onClick={removeSelected}>Delete selected</Button>
-                <Button variant="icon" size="sm" onClick={() => setSelected([])}>Clear</Button>
+                <Button variant="destructive-outline" size="sm" onClick={removeSelected} disabled={deleting === 'selected'}>{(deleting === 'selected') && <Spinner data-icon="inline-start" />}Delete selected</Button>
+                <Button variant="ghost" size="sm" onClick={() => setSelected([])}>Clear</Button>
               </>
             ) : held && meta.held > 0 && (
-              <Button variant="dangerGhost" size="sm" isLoading={deleting === 'held'} onClick={removeHeld}>Delete all held</Button>
+              <Button variant="destructive-outline" size="sm" onClick={removeHeld} disabled={deleting === 'held'}>{(deleting === 'held') && <Spinner data-icon="inline-start" />}Delete all held</Button>
             )}
             meta={meta}
             onPage={load}
@@ -229,21 +230,20 @@ export default function Applications() {
               actions={(
                 <>
                   {current.delivery_status === 'spam' ? (
-                    <Button variant="secondary" size="sm" isLoading={releasing === current.id} onClick={() => release(current)}>
+                    <Button variant="outline" size="sm" onClick={() => release(current)} disabled={releasing === current.id}>{(releasing === current.id) && <Spinner data-icon="inline-start" />}
                       Not spam, send it
                     </Button>
                   ) : (
-                    <Button variant="secondary" size="sm" onClick={() => { window.location.href = `mailto:${current.email}`; }}>
+                    <Button variant="outline" size="sm" onClick={() => { window.location.href = `mailto:${current.email}`; }}>
                       Reply by email
                     </Button>
                   )}
                   <Button
-                    variant="dangerGhost"
+                    variant="destructive-outline"
                     size="sm"
                     aria-label={`Delete the application from ${current.name}`}
-                    isLoading={deleting === current.id}
-                    onClick={() => remove(current)}
-                  >
+                    onClick={() => remove(current)} disabled={deleting === current.id}
+                  >{(deleting === current.id) && <Spinner data-icon="inline-start" />}
                     Delete
                   </Button>
                 </>
@@ -251,7 +251,7 @@ export default function Applications() {
             >
               <MessageText text={current.cover_letter} empty="No cover letter." />
               <div className="mt-5">
-                <Button variant="ghost" size="sm" isLoading={downloading === current.id} onClick={() => download(current)}>
+                <Button variant="outline" size="sm" onClick={() => download(current)} disabled={downloading === current.id}>{(downloading === current.id) && <Spinner data-icon="inline-start" />}
                   {downloading !== current.id && <DownloadSimple className="h-4 w-4" weight="bold" />}
                   {current.cv_name || 'Download CV'}
                 </Button>

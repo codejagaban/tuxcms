@@ -3,7 +3,8 @@ import toast from 'react-hot-toast';
 import { IconSpam } from '../lib/icons';
 import { apiErrorMessage, deploymentAPI } from '../lib/api';
 import { useConfirm } from '../lib/confirm';
-import Button from '../components/ui/Button';
+import { Button } from '@/components/shadcn/button';
+import { Spinner } from '@/components/shadcn/spinner';
 import FilterPills from '../components/ui/FilterPills';
 import { Card } from '../components/ui/Card';
 import { ListSkeleton } from '../components/ui/Skeleton';
@@ -166,11 +167,11 @@ export default function Spam() {
             summary={`${shown.length} held${shown.length < (chosenSite ? chosenSite.total : totalHeld) ? ` of ${chosenSite ? chosenSite.total : totalHeld}` : ''}`}
             actions={selected.length > 0 ? (
               <>
-                <Button variant="dangerGhost" size="sm" isLoading={busy === 'selected'} onClick={removeSelected}>Delete selected</Button>
-                <Button variant="icon" size="sm" onClick={() => setSelected([])}>Clear</Button>
+                <Button variant="destructive-outline" size="sm" onClick={removeSelected} disabled={busy === 'selected'}>{(busy === 'selected') && <Spinner data-icon="inline-start" />}Delete selected</Button>
+                <Button variant="ghost" size="sm" onClick={() => setSelected([])}>Clear</Button>
               </>
             ) : (
-              <Button variant="dangerGhost" size="sm" isLoading={busy === 'all'} onClick={removeAll}>
+              <Button variant="destructive-outline" size="sm" onClick={removeAll} disabled={busy === 'all'}>{(busy === 'all') && <Spinner data-icon="inline-start" />}
                 {chosenSite ? 'Delete all held here' : 'Delete all, every site'}
               </Button>
             )}
@@ -192,16 +193,15 @@ export default function Spam() {
               note={current.spam_reason ? `Held as spam: ${current.spam_reason}.` : 'Held as spam.'}
               actions={(
                 <>
-                  <Button variant="secondary" size="sm" isLoading={busy === `release-${current.key}`} onClick={() => release(current)}>
+                  <Button variant="outline" size="sm" onClick={() => release(current)} disabled={busy === `release-${current.key}`}>{(busy === `release-${current.key}`) && <Spinner data-icon="inline-start" />}
                     Not spam, send it
                   </Button>
                   <Button
-                    variant="dangerGhost"
+                    variant="destructive-outline"
                     size="sm"
                     aria-label={`Delete the message from ${current.name}`}
-                    isLoading={busy === current.key}
-                    onClick={() => removeOne(current)}
-                  >
+                    onClick={() => removeOne(current)} disabled={busy === current.key}
+                  >{(busy === current.key) && <Spinner data-icon="inline-start" />}
                     Delete
                   </Button>
                 </>

@@ -6,7 +6,8 @@ import SetPasswordDialog from './SetPasswordDialog';
 import { apiErrorMessage, deploymentAPI, userAPI } from '../lib/api';
 import { useConfirm } from '../lib/confirm';
 import Badge from './ui/Badge';
-import Button from './ui/Button';
+import { Button } from '@/components/shadcn/button';
+import { Spinner } from '@/components/shadcn/spinner';
 import Input from './ui/Input';
 import { Card } from './ui/Card';
 import { ListSkeleton } from './ui/Skeleton';
@@ -208,12 +209,12 @@ export default function EveryonePanel({ meId }) {
                     {/* On a managed site every password can be set; here, the
                         overall admin's is theirs alone. */}
                     {(person.site_id != null || !person.is_owner || isMe) && (
-                      <Button variant="icon" size="icon" aria-label={`Set a password for ${person.name} on ${site?.name}`} title="Set password" onClick={() => setSettingPassword(person)}>
+                      <Button variant="ghost" size="icon" aria-label={`Set a password for ${person.name} on ${site?.name}`} title="Set password" onClick={() => setSettingPassword(person)}>
                         <Key className="h-4 w-4" />
                       </Button>
                     )}
                     {!locked && (
-                      <Button variant="iconDanger" size="icon" aria-label={`Remove ${person.name} from ${site?.name}`} isLoading={busy} onClick={() => remove(person)}>
+                      <Button variant="destructive-ghost" size="icon" aria-label={`Remove ${person.name} from ${site?.name}`} onClick={() => remove(person)} disabled={busy}>{busy && <Spinner data-icon="inline-start" />}
                         {!busy && <Trash className="h-4 w-4" />}
                       </Button>
                     )}
@@ -278,8 +279,8 @@ export default function EveryonePanel({ meId }) {
             </div>
           </ModalContent>
           <ModalFooter>
-            <Button type="button" variant="secondary" onClick={() => setAdding(false)}>Cancel</Button>
-            <Button type="submit" isLoading={submitting}>Add person</Button>
+            <Button type="button" variant="outline" onClick={() => setAdding(false)}>Cancel</Button>
+            <Button type="submit" disabled={submitting}>{submitting && <Spinner data-icon="inline-start" />}Add person</Button>
           </ModalFooter>
         </form>
       </Modal>

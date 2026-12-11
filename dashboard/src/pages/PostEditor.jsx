@@ -4,7 +4,8 @@ import toast from 'react-hot-toast';
 import { ArrowLeft, ArrowUpRight, ClockCounterClockwise, DeviceMobile, Eye, GlobeHemisphereWest, Image as ImageIcon, Monitor, PencilSimpleLine, Trash } from '../lib/icons';
 import { postAPI, postAuthorAPI, postTagAPI, siteAPI, apiErrorMessage } from '../lib/api';
 import { useAuth } from '../lib/auth';
-import Button from '../components/ui/Button';
+import { Button } from '@/components/shadcn/button';
+import { Spinner } from '@/components/shadcn/spinner';
 import Badge from '../components/ui/Badge';
 import { FormSkeleton } from '../components/ui/Skeleton';
 import RichTextEditor from '../components/editor/RichTextEditor';
@@ -281,16 +282,16 @@ export default function PostEditor() {
           )}
           {publisher ? (
             <>
-              <Button variant="secondary" disabled={!!busy || loading} isLoading={busy === 'draft'} onClick={() => save('draft')}>
+              <Button variant="outline" disabled={(busy === 'draft') || (!!busy || loading)} onClick={() => save('draft')}>{(busy === 'draft') && <Spinner data-icon="inline-start" />}
                 {live?.status === 'published' ? 'Unpublish' : 'Save draft'}
               </Button>
-              <Button disabled={!!busy || loading} isLoading={busy === 'publish'} onClick={() => save('published')}>
+              <Button disabled={(busy === 'publish') || (!!busy || loading)} onClick={() => save('published')}>{(busy === 'publish') && <Spinner data-icon="inline-start" />}
                 {busy !== 'publish' && <GlobeHemisphereWest className="h-4 w-4" weight="bold" />}
                 {primaryLabel}
               </Button>
             </>
           ) : (
-            <Button disabled={!!busy || loading} isLoading={!!busy} title="Save your changes for an editor or admin to publish" onClick={() => save(live?.status || 'draft')}>
+            <Button disabled={!!busy || (!!busy || loading)} title="Save your changes for an editor or admin to publish" onClick={() => save(live?.status || 'draft')}>{!!busy && <Spinner data-icon="inline-start" />}
               Save
             </Button>
           )}
@@ -409,8 +410,8 @@ export default function PostEditor() {
                     <p className={help}>Read aloud to people who cannot see the picture.</p>
                   </label>
                   <div className="flex gap-2">
-                    <Button variant="secondary" size="sm" onClick={() => setPickingCover(true)}>Change</Button>
-                    <Button variant="dangerGhost" size="sm" onClick={() => setForm((current) => ({ ...current, cover_image: '', cover_image_alt: '' }))}><Trash className="h-4 w-4" />Remove</Button>
+                    <Button variant="outline" size="sm" onClick={() => setPickingCover(true)}>Change</Button>
+                    <Button variant="destructive-outline" size="sm" onClick={() => setForm((current) => ({ ...current, cover_image: '', cover_image_alt: '' }))}><Trash className="h-4 w-4" />Remove</Button>
                   </div>
                 </>
               ) : (

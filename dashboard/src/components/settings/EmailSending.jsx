@@ -1,6 +1,7 @@
 import { useEffect, useId, useState } from 'react';
 import toast from 'react-hot-toast';
-import Button from '../ui/Button';
+import { Button } from '@/components/shadcn/button';
+import { Spinner } from '@/components/shadcn/spinner';
 import Input from '../ui/Input';
 import SettingsCard from './SettingsCard';
 import { apiErrorMessage, mailSettingsAPI } from '../../lib/api';
@@ -162,13 +163,13 @@ export default function EmailSending() {
       description="The mailbox this website sends its form emails from."
       footer={(
         <>
-          {saved && <Button variant="dangerGhost" onClick={remove} isLoading={busy === 'remove'}>Remove</Button>}
+          {saved && <Button variant="destructive-outline" onClick={remove} disabled={busy === 'remove'}>{(busy === 'remove') && <Spinner data-icon="inline-start" />}Remove</Button>}
           {(saved || state.server?.sends) && (
-            <Button variant="secondary" onClick={test} isLoading={busy === 'test'} title={`Sends to ${user?.email}`}>
+            <Button variant="outline" onClick={test} title={`Sends to ${user?.email}`} disabled={busy === 'test'}>{(busy === 'test') && <Spinner data-icon="inline-start" />}
               Send a test email to me
             </Button>
           )}
-          <Button variant="primary" onClick={save} isLoading={busy === 'save'}>Save</Button>
+          <Button onClick={save} disabled={busy === 'save'}>{(busy === 'save') && <Spinner data-icon="inline-start" />}Save</Button>
         </>
       )}
     >

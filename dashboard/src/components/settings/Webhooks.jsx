@@ -1,6 +1,7 @@
 import { useEffect, useId, useState } from 'react';
 import toast from 'react-hot-toast';
-import Button from '../ui/Button';
+import { Button } from '@/components/shadcn/button';
+import { Spinner } from '@/components/shadcn/spinner';
 import Input from '../ui/Input';
 import AddRow from './AddRow';
 import RowMenu from './RowMenu';
@@ -191,8 +192,8 @@ export default function Webhooks() {
         {errors.areas && <p className="mt-1.5 text-sm font-medium text-[var(--color-danger)]">{errors.areas}</p>}
       </fieldset>
       <div className="mt-4 flex justify-end gap-2">
-        <Button type="button" variant="secondary" onClick={close}>Cancel</Button>
-        <Button type="submit" variant="primary" isLoading={busy === 'save'}>{editing === 'new' ? 'Add the webhook' : 'Save'}</Button>
+        <Button type="button" variant="outline" onClick={close}>Cancel</Button>
+        <Button type="submit" disabled={busy === 'save'}>{(busy === 'save') && <Spinner data-icon="inline-start" />}{editing === 'new' ? 'Add the webhook' : 'Save'}</Button>
       </div>
     </form>
   );
@@ -215,7 +216,7 @@ export default function Webhooks() {
                   <p className="mt-0.5 truncate font-mono text-xs text-[var(--color-muted)]">{hook.url}</p>
                   <p className="mt-1 text-[13px]"><Outcome hook={hook} /></p>
                 </div>
-                <Button variant="secondary" size="sm" onClick={() => test(hook)} isLoading={busy === `test-${hook.id}`}>Test</Button>
+                <Button variant="outline" size="sm" onClick={() => test(hook)} disabled={busy === `test-${hook.id}`}>{(busy === `test-${hook.id}`) && <Spinner data-icon="inline-start" />}Test</Button>
                 <RowMenu
                   label={`Actions for the webhook ${hook.name}`}
                   items={[

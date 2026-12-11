@@ -2,7 +2,8 @@ import { useState, useEffect } from 'react';
 import { Plus, PencilSimple, Trash, FileText } from '../../lib/icons';
 import { Link } from 'react-router-dom';
 import toast from 'react-hot-toast';
-import Button from '../../components/ui/Button';
+import { Button } from '@/components/shadcn/button';
+import { Spinner } from '@/components/shadcn/spinner';
 import Input from '../../components/ui/Input';
 import Badge from '../../components/ui/Badge';
 import { ListSkeleton } from '../../components/ui/Skeleton';
@@ -120,7 +121,7 @@ const Pages = () => {
           <p className="page-deck">Find, edit, and check the publishing state of every page.</p>
         </div>
         <Link to="/dashboard/pages/create">
-          <Button variant="primary">
+          <Button>
             <Plus className="h-4 w-4" weight="bold" />
             New page
           </Button>
@@ -164,7 +165,7 @@ const Pages = () => {
               </p>
               {!searchTerm && (
                 <Link to="/dashboard/pages/create" className="mt-4 inline-block">
-                  <Button variant="primary">Create Page</Button>
+                  <Button>Create Page</Button>
                 </Link>
               )}
             </div>
@@ -193,7 +194,7 @@ const Pages = () => {
                     </div>
                   </div>
                   <Button
-                    variant="iconDanger"
+                    variant="destructive-ghost"
                     size="icon"
                     aria-label={`Delete ${page.title}`}
                     title="Delete"
@@ -247,12 +248,12 @@ const Pages = () => {
                   <TableCell>
                     <div className="flex items-center justify-end gap-1">
                       <Link to={`/dashboard/pages/${page.id}/edit`}>
-                        <Button variant="icon" size="icon" aria-label={`Edit ${page.title}`} title="Edit">
+                        <Button variant="ghost" size="icon" aria-label={`Edit ${page.title}`} title="Edit">
                           <PencilSimple className="h-4 w-4" weight="bold" />
                         </Button>
                       </Link>
                       <Button
-                        variant="iconDanger"
+                        variant="destructive-ghost"
                         size="icon"
                         aria-label={`Delete ${page.title}`}
                         title="Delete"
@@ -293,17 +294,16 @@ const Pages = () => {
         </ModalContent>
         <ModalFooter>
           <Button
-            variant="secondary"
+            variant="outline"
             onClick={handleCloseDeleteModal}
             disabled={isDeleting}
           >
             Cancel
           </Button>
           <Button
-            variant="danger"
-            onClick={handleConfirmDelete}
-            isLoading={isDeleting}
-          >
+            variant="destructive"
+            onClick={handleConfirmDelete} disabled={isDeleting}
+          >{isDeleting && <Spinner data-icon="inline-start" />}
             Delete
           </Button>
         </ModalFooter>

@@ -3,7 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import { IconBlog, PencilSimple, Plus, Trash } from '../lib/icons';
 import { postAPI, postTagAPI, apiErrorMessage } from '../lib/api';
-import Button from '../components/ui/Button';
+import { Button } from '@/components/shadcn/button';
 import FilterPills from '../components/ui/FilterPills';
 import Badge from '../components/ui/Badge';
 import { ListSkeleton } from '../components/ui/Skeleton';
@@ -89,8 +89,8 @@ export default function Blog() {
           <p className="page-deck">Write posts, keep them as drafts, then publish them to the blog on your website.</p>
         </div>
         <div className="flex flex-wrap gap-2">
-          <Button variant="secondary" onClick={() => setManagingAuthors(true)}>Authors</Button>
-          <Button variant="secondary" onClick={() => setManagingTags(true)}>Tags</Button>
+          <Button variant="outline" onClick={() => setManagingAuthors(true)}>Authors</Button>
+          <Button variant="outline" onClick={() => setManagingTags(true)}>Tags</Button>
           <Button onClick={() => navigate('/dashboard/blog/create')}><Plus className="h-4 w-4" weight="bold" />New post</Button>
         </div>
       </div>
@@ -155,7 +155,7 @@ export default function Blog() {
                       <span className="truncate text-xs text-[var(--color-muted)]">{state.when}</span>
                     </div>
                   </div>
-                  <Button variant="iconDanger" size="icon" aria-label={`Delete ${post.title}`} title="Delete" onClick={() => setDeleting(post)}>
+                  <Button variant="destructive-ghost" size="icon" aria-label={`Delete ${post.title}`} title="Delete" onClick={() => setDeleting(post)}>
                     <Trash className="h-4 w-4" />
                   </Button>
                 </div>
@@ -189,8 +189,8 @@ export default function Blog() {
                     <TableCell className="whitespace-nowrap text-[var(--color-ink-2)]">{state.when}</TableCell>
                     <TableCell>
                       <div className="flex justify-end gap-1">
-                        <Button variant="icon" size="icon" aria-label={`Edit ${post.title}`} title="Edit" onClick={() => navigate(`/dashboard/blog/${post.id}/edit`)}><PencilSimple className="h-4 w-4" /></Button>
-                        <Button variant="iconDanger" size="icon" aria-label={`Delete ${post.title}`} title="Delete" onClick={() => setDeleting(post)}><Trash className="h-4 w-4" /></Button>
+                        <Button variant="ghost" size="icon" aria-label={`Edit ${post.title}`} title="Edit" onClick={() => navigate(`/dashboard/blog/${post.id}/edit`)}><PencilSimple className="h-4 w-4" /></Button>
+                        <Button variant="destructive-ghost" size="icon" aria-label={`Delete ${post.title}`} title="Delete" onClick={() => setDeleting(post)}><Trash className="h-4 w-4" /></Button>
                       </div>
                     </TableCell>
                   </TableRow>
@@ -205,8 +205,8 @@ export default function Blog() {
         <div className="flex items-center justify-between gap-4 text-sm text-[var(--color-muted)]">
           <span>Page {meta.current_page} of {meta.last_page}</span>
           <div className="flex gap-2">
-            <Button variant="secondary" size="sm" disabled={meta.current_page <= 1} onClick={() => setPage((n) => n - 1)}>Newer</Button>
-            <Button variant="secondary" size="sm" disabled={meta.current_page >= meta.last_page} onClick={() => setPage((n) => n + 1)}>Older</Button>
+            <Button variant="outline" size="sm" disabled={meta.current_page <= 1} onClick={() => setPage((n) => n - 1)}>Newer</Button>
+            <Button variant="outline" size="sm" disabled={meta.current_page >= meta.last_page} onClick={() => setPage((n) => n + 1)}>Older</Button>
           </div>
         </div>
       )}
@@ -219,8 +219,8 @@ export default function Blog() {
           </p>
         </ModalContent>
         <ModalFooter>
-          <Button variant="secondary" onClick={() => setDeleting(null)}>Cancel</Button>
-          <Button variant="danger" onClick={remove}>Delete post</Button>
+          <Button variant="outline" onClick={() => setDeleting(null)}>Cancel</Button>
+          <Button variant="destructive" onClick={remove}>Delete post</Button>
         </ModalFooter>
       </Modal>
 

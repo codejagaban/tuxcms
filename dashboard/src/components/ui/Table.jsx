@@ -1,5 +1,5 @@
 import { CaretLeft, CaretRight } from '../../lib/icons';
-import Button from './Button';
+import { Button } from '@/components/shadcn/button';
 
 const Table = ({ className = '', children, ...props }) => {
   return (
@@ -78,7 +78,7 @@ const Pagination = ({
       </div>
       <div className="flex gap-2">
         <Button
-          variant="ghost"
+          variant="outline"
           size="sm"
           disabled={currentPage === 1}
           onClick={() => onPageChange(currentPage - 1)}
@@ -87,7 +87,7 @@ const Pagination = ({
           Previous
         </Button>
         <Button
-          variant="ghost"
+          variant="outline"
           size="sm"
           disabled={currentPage === totalPages}
           onClick={() => onPageChange(currentPage + 1)}

@@ -3,7 +3,8 @@ import toast from 'react-hot-toast';
 import { Copy, Eye, EyeSlash } from '../lib/icons';
 import { strongPassword } from '../lib/strongPassword';
 import { apiErrorMessage } from '../lib/api';
-import Button from './ui/Button';
+import { Button } from '@/components/shadcn/button';
+import { Spinner } from '@/components/shadcn/spinner';
 import { Modal, ModalContent, ModalFooter, ModalHeader, ModalTitle } from './ui/Modal';
 
 /**
@@ -139,8 +140,8 @@ export default function SetPasswordDialog({ person, self = false, where = null, 
             {mismatch && <p id={`${fieldId}-mismatch`} className="text-sm font-medium text-[var(--color-danger)]">The two passwords do not match.</p>}
           </ModalContent>
           <ModalFooter>
-            <Button type="button" variant="secondary" onClick={close}>Cancel</Button>
-            <Button type="submit" isLoading={busy}>{self ? 'Change password' : 'Set password'}</Button>
+            <Button type="button" variant="outline" onClick={close}>Cancel</Button>
+            <Button type="submit" disabled={busy}>{busy && <Spinner data-icon="inline-start" />}{self ? 'Change password' : 'Set password'}</Button>
           </ModalFooter>
         </form>
       )}

@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { ImageSquare, MagnifyingGlass, UploadSimple } from '../../lib/icons';
 import toast from 'react-hot-toast';
 import { apiErrorMessage, mediaAPI } from '../../lib/api';
-import Button from '../ui/Button';
+import { Button } from '@/components/shadcn/button';
 import Modal, { ModalContent, ModalFooter, ModalHeader, ModalTitle } from '../ui/Modal';
 import Spinner from '../ui/Spinner';
 
@@ -133,7 +133,7 @@ export default function MediaPicker({ isOpen, currentUrl = '', currentAlt = '', 
             />
           </label>
           <input ref={inputRef} type="file" accept="image/*" className="hidden" onChange={upload} />
-          <Button variant="secondary" onClick={() => inputRef.current?.click()} disabled={uploading}>
+          <Button variant="outline" onClick={() => inputRef.current?.click()} disabled={uploading}>
             <UploadSimple className="h-4 w-4" weight="bold" />
             {uploading ? 'Uploading…' : 'Upload image'}
           </Button>
@@ -195,8 +195,8 @@ export default function MediaPicker({ isOpen, currentUrl = '', currentAlt = '', 
       </ModalContent>
 
       <ModalFooter>
-        <Button variant="secondary" onClick={onClose}>Cancel</Button>
-        <Button variant="primary" disabled={!selected?.url || uploading} onClick={() => onSelect(selected.url, altText)}>
+        <Button variant="outline" onClick={onClose}>Cancel</Button>
+        <Button disabled={!selected?.url || uploading} onClick={() => onSelect(selected.url, altText)}>
           Use image
         </Button>
       </ModalFooter>

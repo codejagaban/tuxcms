@@ -3,7 +3,8 @@ import toast from 'react-hot-toast';
 import { DownloadSimple, Trash } from '../lib/icons';
 import { apiErrorMessage, waitlistAPI } from '../lib/api';
 import { useConfirm } from '../lib/confirm';
-import Button from '../components/ui/Button';
+import { Button } from '@/components/shadcn/button';
+import { Spinner } from '@/components/shadcn/spinner';
 import FilterPills from '../components/ui/FilterPills';
 import { Card } from '../components/ui/Card';
 import { ListSkeleton } from '../components/ui/Skeleton';
@@ -161,7 +162,7 @@ export default function Waitlist() {
           <h1 className="page-heading">Waitlist</h1>
           <p className="page-deck">The email addresses left in the website's waitlist form, newest first. Export them to write to everyone at once.</p>
         </div>
-        <Button onClick={exportCsv} isLoading={busy === 'export'} disabled={!meta.joined}>
+        <Button onClick={exportCsv} disabled={(busy === 'export') || !meta.joined}>{(busy === 'export') && <Spinner data-icon="inline-start" />}
           {busy !== 'export' && <DownloadSimple className="h-4 w-4" weight="bold" />}
           Export CSV
         </Button>
@@ -212,11 +213,11 @@ export default function Waitlist() {
             <div className="flex flex-wrap gap-2">
               {selected.length > 0 ? (
                 <>
-                  <Button variant="dangerGhost" size="sm" isLoading={busy === 'selected'} onClick={removeSelected}>Remove selected</Button>
-                  <Button variant="icon" size="sm" onClick={() => setSelected([])}>Clear</Button>
+                  <Button variant="destructive-outline" size="sm" onClick={removeSelected} disabled={busy === 'selected'}>{(busy === 'selected') && <Spinner data-icon="inline-start" />}Remove selected</Button>
+                  <Button variant="ghost" size="sm" onClick={() => setSelected([])}>Clear</Button>
                 </>
               ) : held && meta.held > 0 && (
-                <Button variant="dangerGhost" size="sm" isLoading={busy === 'held'} onClick={removeHeld}>Remove all held</Button>
+                <Button variant="destructive-outline" size="sm" onClick={removeHeld} disabled={busy === 'held'}>{(busy === 'held') && <Spinner data-icon="inline-start" />}Remove all held</Button>
               )}
             </div>
           </div>
@@ -259,11 +260,11 @@ export default function Waitlist() {
                 <TableCell className="whitespace-nowrap text-right">
                   <div className="flex items-center justify-end gap-1">
                     {held && (
-                      <Button variant="secondary" size="sm" isLoading={busy === `release-${signup.id}`} onClick={() => release(signup)}>
+                      <Button variant="outline" size="sm" onClick={() => release(signup)} disabled={busy === `release-${signup.id}`}>{(busy === `release-${signup.id}`) && <Spinner data-icon="inline-start" />}
                         Not spam, add it
                       </Button>
                     )}
-                    <Button variant="iconDanger" size="icon" aria-label={`Remove ${signup.email}`} title="Remove" isLoading={busy === `remove-${signup.id}`} onClick={() => remove(signup)}>
+                    <Button variant="destructive-ghost" size="icon" aria-label={`Remove ${signup.email}`} title="Remove" onClick={() => remove(signup)} disabled={busy === `remove-${signup.id}`}>{(busy === `remove-${signup.id}`) && <Spinner data-icon="inline-start" />}
                       {busy !== `remove-${signup.id}` && <Trash className="h-4 w-4" />}
                     </Button>
                   </div>

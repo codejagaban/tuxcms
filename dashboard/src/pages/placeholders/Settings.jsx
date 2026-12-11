@@ -3,7 +3,8 @@ import { useState, useEffect, useRef } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { Plus, Trash } from '../../lib/icons';
 import toast from 'react-hot-toast';
-import Button from '../../components/ui/Button';
+import { Button } from '@/components/shadcn/button';
+import { Spinner } from '@/components/shadcn/spinner';
 import Input from '../../components/ui/Input';
 import { Skeleton, FormSkeleton } from '../../components/ui/Skeleton';
 import { apiErrorMessage, enquiryAPI, settingsAPI } from '../../lib/api';
@@ -390,7 +391,7 @@ const Settings = () => {
                 description={group.description}
                 status={dirty ? 'Unsaved changes' : null}
                 footer={(
-                  <Button variant="primary" onClick={() => saveGroup(group.name, group.keys)} isLoading={savingGroups[group.name]}>
+                  <Button onClick={() => saveGroup(group.name, group.keys)} disabled={savingGroups[group.name]}>{savingGroups[group.name] && <Spinner data-icon="inline-start" />}
                     Save changes
                   </Button>
                 )}
@@ -434,7 +435,7 @@ const DirectoryField = ({ label, name, value, onChange, error }) => {
     <fieldset>
       <div className="mb-2 flex items-center justify-between gap-3">
         <legend className="text-sm font-medium text-[var(--color-ink-2)]">{label}</legend>
-        <Button type="button" variant="ghost" size="sm" onClick={() => emit([...rows, { label: '', url: '' }])}>
+        <Button type="button" variant="outline" size="sm" onClick={() => emit([...rows, { label: '', url: '' }])}>
           <Plus className="h-4 w-4" weight="bold" /> Add link
         </Button>
       </div>

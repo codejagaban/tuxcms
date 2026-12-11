@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { ArrowCounterClockwise, ClockCounterClockwise } from '../../lib/icons';
 import toast from 'react-hot-toast';
 import { pageAPI, postAPI } from '../../lib/api';
-import Button from '../ui/Button';
+import { Button } from '@/components/shadcn/button';
 import Modal, { ModalContent, ModalFooter, ModalHeader, ModalTitle } from '../ui/Modal';
 import Spinner from '../ui/Spinner';
 
@@ -51,7 +51,7 @@ export default function RevisionHistory({ isOpen, kind = 'page', pageId, onClose
                     {new Date(revision.created_at).toLocaleString()} {revision.author ? `by ${revision.author}` : ''}
                   </p>
                 </div>
-                <Button type="button" size="sm" variant="secondary" onClick={() => onRestore(revision.snapshot)}>
+                <Button type="button" size="sm" variant="outline" onClick={() => onRestore(revision.snapshot)}>
                   <ArrowCounterClockwise className="h-4 w-4" /> Restore
                 </Button>
               </li>
@@ -65,7 +65,7 @@ export default function RevisionHistory({ isOpen, kind = 'page', pageId, onClose
           </div>
         )}
       </ModalContent>
-      <ModalFooter><Button type="button" variant="secondary" onClick={onClose}>Close</Button></ModalFooter>
+      <ModalFooter><Button type="button" variant="outline" onClick={onClose}>Close</Button></ModalFooter>
     </Modal>
   );
 }

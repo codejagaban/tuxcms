@@ -6,7 +6,8 @@ import toast from 'react-hot-toast';
 import { apiErrorMessage, pageAPI, sectionTypeAPI, siteAPI } from '../lib/api';
 import { useAuth } from '../lib/auth';
 import { makeUid, createSection, setPath } from '../lib/editorSchema';
-import Button from '../components/ui/Button';
+import { Button } from '@/components/shadcn/button';
+import { Spinner as ButtonSpinner } from '@/components/shadcn/spinner';
 import Badge from '../components/ui/Badge';
 import Spinner from '../components/ui/Spinner';
 import Inspector from '../components/editor/Inspector';
@@ -348,7 +349,7 @@ export default function PageEditor() {
     return (
       <div className="flex h-dvh flex-col items-center justify-center gap-4 bg-[var(--color-paper)]">
         <p className="text-[var(--color-muted)]">Page not found.</p>
-        <Button variant="ghost" onClick={() => navigate('/dashboard/pages')}>Back to pages</Button>
+        <Button variant="outline" onClick={() => navigate('/dashboard/pages')}>Back to pages</Button>
       </div>
     );
   }
@@ -433,18 +434,16 @@ export default function PageEditor() {
               actually appears on the site. ⌘S still saves without publishing,
               for work you're not ready to make live. */}
           <Button
-            variant="primary"
             size="sm"
             onClick={() => save({ publish: publisher })}
-            isLoading={saving || publishing}
             title={
               !publisher
                 ? 'Save your changes for an editor or admin to publish'
                 : page.status === 'published'
                   ? 'Save and update the live site'
                   : 'Save, publish this page, and update the live site'
-            }
-          >
+            } disabled={saving || publishing}
+          >{(saving || publishing) && <ButtonSpinner data-icon="inline-start" />}
             {publisher && <GlobeHemisphereWest className="h-4 w-4" weight="bold" />}
             {publishing ? 'Publishing…' : saving ? 'Saving…' : publisher ? 'Publish' : 'Save'}
           </Button>
@@ -468,7 +467,7 @@ export default function PageEditor() {
                 <div className="flex h-full min-h-64 flex-col items-center justify-center gap-3 p-8 text-center">
                   <p className="font-medium text-[var(--color-ink)]">The page appears here once it is saved.</p>
                   <p className="max-w-sm text-sm text-[var(--color-muted)]">Give it a title in the panel, then save it to start editing it on the site.</p>
-                  <Button variant="primary" onClick={() => saveRef.current()} isLoading={saving}>Save page</Button>
+                  <Button onClick={() => saveRef.current()} disabled={saving}>{saving && <ButtonSpinner data-icon="inline-start" />}Save page</Button>
                 </div>
               ) : preview.id !== page.id
                 // Still fetching this page's render.
@@ -477,7 +476,7 @@ export default function PageEditor() {
                   <div role="alert" className="flex h-full min-h-64 flex-col items-center justify-center gap-3 p-8 text-center">
                     <p className="font-medium text-[var(--color-ink)]">The page could not be shown.</p>
                     <p className="max-w-sm text-sm text-[var(--color-muted)]">Your changes are safe. The panel still edits everything on the page.</p>
-                    <Button variant="secondary" onClick={() => setPreviewRevision(Date.now())}>Try again</Button>
+                    <Button variant="outline" onClick={() => setPreviewRevision(Date.now())}>Try again</Button>
                   </div>
                 ) : <SitePreview
                     revision={previewRevision}

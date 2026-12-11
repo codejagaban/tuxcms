@@ -1,6 +1,6 @@
 import { useCallback, useRef, useState } from 'react';
 import { ConfirmContext } from '../lib/confirm';
-import Button from './ui/Button';
+import { Button } from '@/components/shadcn/button';
 import { Modal, ModalContent, ModalFooter, ModalHeader, ModalTitle } from './ui/Modal';
 
 /**
@@ -42,8 +42,8 @@ export default function ConfirmProvider({ children }) {
           </ModalContent>
         )}
         <ModalFooter>
-          <Button type="button" variant="secondary" onClick={() => answer(false)}>{request?.cancelLabel}</Button>
-          <Button type="button" variant={request?.danger ? 'danger' : request?.go ? 'go' : 'primary'} onClick={() => answer(true)}>
+          <Button type="button" variant="outline" onClick={() => answer(false)}>{request?.cancelLabel}</Button>
+          <Button type="button" variant={request?.danger ? 'destructive' : request?.go ? 'go' : 'default'} onClick={() => answer(true)}>
             {request?.confirmLabel}
           </Button>
         </ModalFooter>

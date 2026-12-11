@@ -1,7 +1,8 @@
 import { useState, useEffect } from 'react';
 import { UploadSimple, Trash, Copy, File, ImageSquare, MusicNote, VideoCamera } from '../../lib/icons';
 import toast from 'react-hot-toast';
-import Button from '../../components/ui/Button';
+import { Button } from '@/components/shadcn/button';
+import { Spinner } from '@/components/shadcn/spinner';
 import { GridSkeleton } from '../../components/ui/Skeleton';
 import Modal, { ModalHeader, ModalTitle, ModalContent, ModalFooter } from '../../components/ui/Modal';
 import { Card, CardContent } from '../../components/ui/Card';
@@ -254,10 +255,10 @@ const Media = () => {
           </p>
         </ModalContent>
         <ModalFooter>
-          <Button variant="secondary" onClick={handleCloseDeleteModal} disabled={isDeleting}>
+          <Button variant="outline" onClick={handleCloseDeleteModal} disabled={isDeleting}>
             Cancel
           </Button>
-          <Button variant="danger" onClick={handleConfirmDelete} isLoading={isDeleting}>
+          <Button variant="destructive" onClick={handleConfirmDelete} disabled={isDeleting}>{isDeleting && <Spinner data-icon="inline-start" />}
             Delete
           </Button>
         </ModalFooter>
@@ -295,7 +296,7 @@ const MediaCard = ({ media, isImageMedia, onDelete, onViewDetails, onCopyUrl, ge
 
         <div className="flex items-center gap-2">
           <Button
-            variant="ghost"
+            variant="outline"
             size="sm"
             onClick={onCopyUrl}
             className="flex-1"
@@ -304,7 +305,7 @@ const MediaCard = ({ media, isImageMedia, onDelete, onViewDetails, onCopyUrl, ge
             Copy URL
           </Button>
           <Button
-            variant="iconDanger"
+            variant="destructive-ghost"
             size="icon"
             aria-label="Delete file"
             title="Delete"
@@ -355,7 +356,7 @@ const MediaDetailsModal = ({ isOpen, media, onClose, onCopyUrl, onDelete, format
                 readOnly
                 className="flex-1 px-3 py-2 border border-[var(--color-rule)] rounded-lg text-sm bg-[var(--color-paper-2)]"
               />
-              <Button variant="ghost" size="sm" onClick={onCopyUrl}>
+              <Button variant="outline" size="sm" onClick={onCopyUrl}>
                 <Copy className="h-4 w-4" />
               </Button>
             </div>
@@ -379,10 +380,10 @@ const MediaDetailsModal = ({ isOpen, media, onClose, onCopyUrl, onDelete, format
       </ModalContent>
 
       <ModalFooter>
-        <Button variant="secondary" onClick={onClose}>
+        <Button variant="outline" onClick={onClose}>
           Close
         </Button>
-        <Button variant="danger" onClick={onDelete}>
+        <Button variant="destructive" onClick={onDelete}>
           <Trash className="h-4 w-4" weight="bold" />
           Delete
         </Button>

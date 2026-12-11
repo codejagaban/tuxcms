@@ -4,7 +4,8 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { ArrowClockwise, ArrowUpRight, CaretRight, Copy, IconUsers, PencilSimpleLine, Plus, Trash } from '../lib/icons';
 import { apiErrorMessage, deploymentAPI } from '../lib/api';
 import { useConfirm } from '../lib/confirm';
-import Button from '../components/ui/Button';
+import { Button } from '@/components/shadcn/button';
+import { Spinner } from '@/components/shadcn/spinner';
 import Input from '../components/ui/Input';
 import { Card } from '../components/ui/Card';
 import { ListSkeleton } from '../components/ui/Skeleton';
@@ -404,7 +405,7 @@ export default function Deployments() {
                 ? panel.update.message
                 : <span>Release <span className="font-mono text-xs">{panel.latest.commit}</span> is out.</span>}
               {!updating(panel.update) && (
-                <Button variant="go" size="sm" onClick={updatePanel} isLoading={busy === 'self-update'}>Update this panel</Button>
+                <Button variant="go" size="sm" onClick={updatePanel} disabled={busy === 'self-update'}>{(busy === 'self-update') && <Spinner data-icon="inline-start" />}Update this panel</Button>
               )}
             </p>
           )}
@@ -414,17 +415,17 @@ export default function Deployments() {
         </div>
         <div className="flex flex-wrap items-center gap-2">
           {waitingCount > 0 && (
-            <Button variant="go" onClick={updateAll} isLoading={busy === 'update-all'}>
+            <Button variant="go" onClick={updateAll} disabled={busy === 'update-all'}>{(busy === 'update-all') && <Spinner data-icon="inline-start" />}
               {waitingCount === 1 ? 'Update 1 install' : `Update all ${waitingCount}`}
             </Button>
           )}
           {sites.length > 0 && (
-            <Button variant="icon" onClick={checkAll} isLoading={checkingAll} className="px-3">
+            <Button variant="ghost" onClick={checkAll} className="px-3" disabled={checkingAll}>{checkingAll && <Spinner data-icon="inline-start" />}
               {!checkingAll && <ArrowClockwise className="h-4 w-4" />}
               Check all
             </Button>
           )}
-          <Button onClick={startJoining} isLoading={joining === 'loading'}>
+          <Button onClick={startJoining} disabled={joining === 'loading'}>{(joining === 'loading') && <Spinner data-icon="inline-start" />}
             {joining !== 'loading' && <Plus className="h-4 w-4" weight="bold" />}
             Add site
           </Button>
@@ -513,16 +514,16 @@ export default function Deployments() {
         )}
         footer={selected && (
           <div className="flex items-center gap-2">
-            <Button onClick={() => open(selected)} isLoading={busy === `open-${selected.id}`}>
+            <Button onClick={() => open(selected)} disabled={busy === `open-${selected.id}`}>{(busy === `open-${selected.id}`) && <Spinner data-icon="inline-start" />}
               Open dashboard
               {busy !== `open-${selected.id}` && <ArrowUpRight className="h-3.5 w-3.5" />}
             </Button>
 
             <span className="ml-auto flex items-center gap-1">
-              <Button variant="icon" size="icon" aria-label={`Edit ${selected.name}`} title="Edit" onClick={() => startEditing(selected)}>
+              <Button variant="ghost" size="icon" aria-label={`Edit ${selected.name}`} title="Edit" onClick={() => startEditing(selected)}>
                 <PencilSimpleLine className="h-4 w-4" />
               </Button>
-              <Button variant="iconDanger" size="icon" aria-label={`Stop managing ${selected.name}`} title="Stop managing" isLoading={busy === `remove-${selected.id}`} onClick={() => remove(selected)}>
+              <Button variant="destructive-ghost" size="icon" aria-label={`Stop managing ${selected.name}`} title="Stop managing" onClick={() => remove(selected)} disabled={busy === `remove-${selected.id}`}>{(busy === `remove-${selected.id}`) && <Spinner data-icon="inline-start" />}
                 {busy !== `remove-${selected.id}` && <Trash className="h-4 w-4" />}
               </Button>
             </span>
@@ -539,7 +540,7 @@ export default function Deployments() {
                     {selected.error ? selected.error : `Checked ${ago(selected.checked_at) || 'never'}`}
                   </p>
                 </div>
-                <Button variant="icon" size="sm" className="px-3" onClick={() => check(selected)} isLoading={busy === `check-${selected.id}`}>
+                <Button variant="ghost" size="sm" className="px-3" onClick={() => check(selected)} disabled={busy === `check-${selected.id}`}>{(busy === `check-${selected.id}`) && <Spinner data-icon="inline-start" />}
                   {busy !== `check-${selected.id}` && <ArrowClockwise className="h-4 w-4" />}
                   Check now
                 </Button>
@@ -556,7 +557,7 @@ export default function Deployments() {
                   <div className="flex flex-wrap items-center gap-3">
                     <span className="font-mono text-xs">{panel.latest.commit}</span>
                     {!updating(s.update) && !selected.error && (
-                      <Button variant="go" size="sm" onClick={() => upgrade(selected)} isLoading={busy === `upgrade-${selected.id}`}>Update</Button>
+                      <Button variant="go" size="sm" onClick={() => upgrade(selected)} disabled={busy === `upgrade-${selected.id}`}>{(busy === `upgrade-${selected.id}`) && <Spinner data-icon="inline-start" />}Update</Button>
                     )}
                   </div>
                 </Fact>
@@ -605,7 +606,7 @@ export default function Deployments() {
                               <option key={role.name} value={role.name}>{role.name.charAt(0).toUpperCase() + role.name.slice(1)}</option>
                             ))}
                           </select>
-                          <Button variant="iconDanger" size="icon" aria-label={`Remove ${person.name}`} isLoading={busy === `person-${person.id}`} onClick={() => removePerson(person)}>
+                          <Button variant="destructive-ghost" size="icon" aria-label={`Remove ${person.name}`} onClick={() => removePerson(person)} disabled={busy === `person-${person.id}`}>{(busy === `person-${person.id}`) && <Spinner data-icon="inline-start" />}
                             {busy !== `person-${person.id}` && <Trash className="h-4 w-4" />}
                           </Button>
                         </>
@@ -673,7 +674,7 @@ export default function Deployments() {
             <code className="block min-w-0 flex-1 break-all rounded-md bg-[var(--color-paper-3)] px-3 py-2.5 font-mono text-xs leading-5 text-[var(--color-ink)]">
               {joining?.command}
             </code>
-            <Button variant="icon" size="icon" aria-label="Copy the command" onClick={copyCommand}>
+            <Button variant="ghost" size="icon" aria-label="Copy the command" onClick={copyCommand}>
               <Copy className="h-4 w-4" />
             </Button>
           </div>
@@ -682,7 +683,7 @@ export default function Deployments() {
           </p>
         </ModalContent>
         <ModalFooter>
-          <Button type="button" variant="icon" className="px-3" onClick={() => { setJoining(null); startEditing('new'); }}>Enter a key instead</Button>
+          <Button type="button" variant="ghost" className="px-3" onClick={() => { setJoining(null); startEditing('new'); }}>Enter a key instead</Button>
           <Button type="button" onClick={finishJoining}>Done</Button>
         </ModalFooter>
       </Modal>
@@ -713,8 +714,8 @@ export default function Deployments() {
             </div>
           </ModalContent>
           <ModalFooter>
-            <Button type="button" variant="secondary" onClick={() => setEditing(null)}>Cancel</Button>
-            <Button type="submit" isLoading={submitting}>{editing === 'new' ? 'Add site' : 'Save'}</Button>
+            <Button type="button" variant="outline" onClick={() => setEditing(null)}>Cancel</Button>
+            <Button type="submit" disabled={submitting}>{submitting && <Spinner data-icon="inline-start" />}{editing === 'new' ? 'Add site' : 'Save'}</Button>
           </ModalFooter>
         </form>
       </Modal>

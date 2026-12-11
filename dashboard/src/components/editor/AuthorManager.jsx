@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
 import { PencilSimple, Trash } from '../../lib/icons';
 import { postAuthorAPI, apiErrorMessage } from '../../lib/api';
-import Button from '../ui/Button';
+import { Button } from '@/components/shadcn/button';
 import Modal, { ModalContent, ModalFooter, ModalHeader, ModalTitle } from '../ui/Modal';
 import { ListSkeleton } from '../ui/Skeleton';
 import { useConfirm } from '../../lib/confirm';
@@ -91,16 +91,16 @@ export default function AuthorManager({ isOpen, onClose, onChanged }) {
                       className="field-control min-h-9 flex-1"
                     />
                     <Button type="submit" size="sm" disabled={busy}>Save</Button>
-                    <Button type="button" size="sm" variant="secondary" onClick={() => setRenaming(null)}>Cancel</Button>
+                    <Button type="button" size="sm" variant="outline" onClick={() => setRenaming(null)}>Cancel</Button>
                   </form>
                 ) : (
                   <>
                     <span className="min-w-0 flex-1 truncate text-sm font-medium text-[var(--color-ink)]">{author.name}</span>
                     <span className="shrink-0 text-[13px] text-[var(--color-muted)]">{author.posts_count} {author.posts_count === 1 ? 'post' : 'posts'}</span>
-                    <Button variant="icon" size="icon" aria-label={`Rename ${author.name}`} title="Rename" disabled={busy} onClick={() => setRenaming({ id: author.id, name: author.name })}>
+                    <Button variant="ghost" size="icon" aria-label={`Rename ${author.name}`} title="Rename" disabled={busy} onClick={() => setRenaming({ id: author.id, name: author.name })}>
                       <PencilSimple className="h-4 w-4" />
                     </Button>
-                    <Button variant="iconDanger" size="icon" aria-label={`Remove ${author.name}`} title="Remove" disabled={busy} onClick={() => remove(author)}>
+                    <Button variant="destructive-ghost" size="icon" aria-label={`Remove ${author.name}`} title="Remove" disabled={busy} onClick={() => remove(author)}>
                       <Trash className="h-4 w-4" />
                     </Button>
                   </>
@@ -110,7 +110,7 @@ export default function AuthorManager({ isOpen, onClose, onChanged }) {
           </ul>
         )}
       </ModalContent>
-      <ModalFooter><Button type="button" variant="secondary" onClick={onClose}>Done</Button></ModalFooter>
+      <ModalFooter><Button type="button" variant="outline" onClick={onClose}>Done</Button></ModalFooter>
     </Modal>
   );
 }

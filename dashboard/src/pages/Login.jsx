@@ -2,7 +2,8 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { useAuth } from '../lib/auth';
-import Button from '../components/ui/Button';
+import { Button } from '@/components/shadcn/button';
+import { Spinner } from '@/components/shadcn/spinner';
 import Input from '../components/ui/Input';
 
 const Login = () => {
@@ -88,10 +89,8 @@ const Login = () => {
 
             <Button
               type="submit"
-              variant="primary"
-              className="mt-2 w-full py-3"
-              isLoading={isLoading}
-            >
+              className="mt-2 w-full py-3" disabled={isLoading}
+            >{isLoading && <Spinner data-icon="inline-start" />}
               Sign in
             </Button>
           </form>
