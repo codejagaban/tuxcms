@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import SelectField from '@/components/ui/SelectField';
 import { toast } from '@/components/shadcn/toast';
 import { Button } from '@/components/shadcn/button';
 import { Spinner } from '@/components/shadcn/spinner';
@@ -379,23 +380,20 @@ const SEO = () => {
                 </CardHeader>
                 <CardContent className="space-y-4">
                   <div>
-                    <label className="mb-2 text-sm font-medium text-[var(--color-ink-2)] block">
+                    <label htmlFor="twitter-card" className="mb-2 text-sm font-medium text-[var(--color-ink-2)] block">
                       Card Type
                     </label>
-                    <select
+                    <SelectField
+                      id="twitter-card"
                       value={seoData.twitter_card}
-                      onChange={(e) =>
-                        setSeoData({ ...seoData, twitter_card: e.target.value })
-                      }
-                      className="field-control"
-                    >
-                      <option value="summary">Summary</option>
-                      <option value="summary_large_image">
-                        Summary Large Image
-                      </option>
-                      <option value="app">App</option>
-                      <option value="player">Player</option>
-                    </select>
+                      onValueChange={(twitterCard) => setSeoData({ ...seoData, twitter_card: twitterCard })}
+                      options={[
+                        { value: 'summary', label: 'Summary' },
+                        { value: 'summary_large_image', label: 'Summary Large Image' },
+                        { value: 'app', label: 'App' },
+                        { value: 'player', label: 'Player' },
+                      ]}
+                    />
                   </div>
 
                   <Input

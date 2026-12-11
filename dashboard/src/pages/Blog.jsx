@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import SelectField from '@/components/ui/SelectField';
 import { Input } from '@/components/shadcn/input';
 import { Link, useNavigate } from 'react-router-dom';
 import { toast } from '@/components/shadcn/toast';
@@ -105,15 +106,16 @@ export default function Blog() {
           onChange={(value) => { setStatus(value); setPage(1); }}
         />
         {tags.length > 0 && (
-          <select
-            className="field-control min-h-9 w-full sm:ml-auto sm:w-48"
+          <SelectField
+            className="min-h-9 w-full sm:ml-auto sm:w-48"
             value={tag}
-            onChange={(event) => { setTag(event.target.value); setPage(1); }}
+            onValueChange={(chosen) => { setTag(chosen); setPage(1); }}
             aria-label="Filter by tag"
-          >
-            <option value="">All tags</option>
-            {tags.map((option) => <option key={option.slug} value={option.slug}>{option.name} ({option.posts_count})</option>)}
-          </select>
+            options={[
+              { value: '', label: 'All tags' },
+              ...tags.map((option) => ({ value: option.slug, label: `${option.name} (${option.posts_count})` })),
+            ]}
+          />
         )}
         <Input
           type="search"

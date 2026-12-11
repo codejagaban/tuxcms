@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import SelectField from '@/components/ui/SelectField';
 import { toast } from '@/components/shadcn/toast';
 import { Key, Plus, Trash } from '../lib/icons';
 import { strongPassword } from '../lib/strongPassword';
@@ -134,19 +135,20 @@ export default function EveryonePanel({ meId }) {
           <p className="page-deck">Everyone who signs in, here and on every site you manage.</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <select
-            className="field-control max-w-64"
+          <SelectField
+            className="max-w-64"
             aria-label="Show people on"
             value={filter}
-            onChange={(event) => setFilter(event.target.value)}
-          >
-            <option value={ALL}>All sites ({people.length})</option>
-            {sites.map((site) => (
-              <option key={site.id ?? 'panel'} value={String(site.id ?? 'panel')} disabled={Boolean(site.error)}>
-                {site.name} ({site.error ? 'unreachable' : count(site)})
-              </option>
-            ))}
-          </select>
+            onValueChange={setFilter}
+            options={[
+              { value: ALL, label: `All sites (${people.length})` },
+              ...sites.map((site) => ({
+                value: String(site.id ?? 'panel'),
+                label: `${site.name} (${site.error ? 'unreachable' : count(site)})`,
+                disabled: Boolean(site.error),
+              })),
+            ]}
+          />
           <Button onClick={openAdd}>
             <Plus className="h-4 w-4" weight="bold" />
             Add person
@@ -194,15 +196,14 @@ export default function EveryonePanel({ meId }) {
                     {locked ? (
                       <span className="text-sm text-[var(--color-ink-2)]">{label(person.role)}</span>
                     ) : (
-                      <select
-                        className="field-control max-w-40"
+                      <SelectField
+                        className="max-w-40"
                         value={person.role}
                         disabled={busy}
                         aria-label={`Role for ${person.name} on ${site?.name}`}
-                        onChange={(event) => changeRole(person, event.target.value)}
-                      >
-                        {roles.map((role) => <option key={role.name} value={role.name}>{label(role.name)}</option>)}
-                      </select>
+                        onValueChange={(role) => changeRole(person, role)}
+                        options={roles.map((role) => ({ value: role.name, label: label(role.name) }))}
+                      />
                     )}
                   </TableCell>
                   <TableCell className="whitespace-nowrap text-right">
@@ -251,11 +252,12 @@ export default function EveryonePanel({ meId }) {
           <DialogBody className="space-y-4">
             <div className="flex flex-col">
               <label htmlFor="new-site" className="mb-1.5 text-sm font-medium text-[var(--color-ink-2)]">Site</label>
-              <select id="new-site" className="field-control" value={form.site} onChange={(e) => setForm({ ...form, site: e.target.value })}>
-                {sites.filter((site) => !site.error).map((site) => (
-                  <option key={site.id ?? 'panel'} value={String(site.id ?? 'panel')}>{site.name} ({host(site.url)})</option>
-                ))}
-              </select>
+              <SelectField
+                id="new-site"
+                value={form.site}
+                onValueChange={(site) => setForm({ ...form, site })}
+                options={sites.filter((site) => !site.error).map((site) => ({ value: String(site.id ?? 'panel'), label: `${site.name} (${host(site.url)})` }))}
+              />
             </div>
             <Input label="Name" value={form.name} error={errors.name} required onChange={(e) => setForm({ ...form, name: e.target.value })} />
             <Input label="Email" type="email" value={form.email} error={errors.email} required onChange={(e) => setForm({ ...form, email: e.target.value })} />
@@ -271,9 +273,12 @@ export default function EveryonePanel({ meId }) {
             </div>
             <div className="flex flex-col">
               <label htmlFor="new-person-role" className="mb-1.5 text-sm font-medium text-[var(--color-ink-2)]">Role</label>
-              <select id="new-person-role" className="field-control" value={form.role} onChange={(e) => setForm({ ...form, role: e.target.value })}>
-                {roles.map((role) => <option key={role.name} value={role.name}>{label(role.name)}</option>)}
-              </select>
+              <SelectField
+                id="new-person-role"
+                value={form.role}
+                onValueChange={(role) => setForm({ ...form, role })}
+                options={roles.map((role) => ({ value: role.name, label: label(role.name) }))}
+              />
               {/* Room for two lines, so switching roles never resizes the window. */}
               <p className="mt-1.5 min-h-[2lh] text-xs text-[var(--color-muted)]">{roles.find((role) => role.name === form.role)?.description}</p>
             </div>

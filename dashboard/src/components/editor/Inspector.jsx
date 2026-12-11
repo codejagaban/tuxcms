@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import SelectField from '@/components/ui/SelectField';
 import { Checkbox } from '@/components/shadcn/checkbox';
 import { Input } from '@/components/shadcn/input';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/shadcn/tabs';
@@ -97,11 +98,14 @@ function PageTab({
         </Field>
         <div className="grid grid-cols-2 gap-3">
           <Field label="Status">
-            <select className={inputCls} value={page.status || 'draft'} disabled={!publisher} title={publisher ? undefined : 'An editor or admin decides what is live'} onChange={(e) => updatePage({ status: e.target.value })}>
-              <option value="draft">Draft</option>
-              <option value="published">Published</option>
-              <option value="archived">Archived</option>
-            </select>
+            <SelectField
+              className="text-sm"
+              value={page.status || 'draft'}
+              disabled={!publisher}
+              title={publisher ? undefined : 'An editor or admin decides what is live'}
+              onValueChange={(status) => updatePage({ status })}
+              options={[{ value: 'draft', label: 'Draft' }, { value: 'published', label: 'Published' }, { value: 'archived', label: 'Archived' }]}
+            />
           </Field>
           <Field label="Template">
             <Input className={inputCls} value={page.template || ''} onChange={(e) => updatePage({ template: e.target.value })} placeholder="default" />
@@ -309,12 +313,12 @@ function SeoTab({ seo, updateSeo }) {
         <Input className={inputCls} value={seo.og_image || ''} onChange={f('og_image')} placeholder="https://…" />
       </Field>
       <Field label="Robots">
-        <select className={inputCls} value={seo.robots || 'index, follow'} onChange={f('robots')}>
-          <option>index, follow</option>
-          <option>noindex, follow</option>
-          <option>index, nofollow</option>
-          <option>noindex, nofollow</option>
-        </select>
+        <SelectField
+          className="text-sm"
+          value={seo.robots || 'index, follow'}
+          onValueChange={(robots) => updateSeo({ robots })}
+          options={['index, follow', 'noindex, follow', 'index, nofollow', 'noindex, nofollow'].map((value) => ({ value, label: value }))}
+        />
       </Field>
     </div>
   );

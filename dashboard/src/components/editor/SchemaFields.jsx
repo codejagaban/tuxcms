@@ -1,4 +1,5 @@
 import { useId, useState } from 'react';
+import SelectField from '@/components/ui/SelectField';
 import { Checkbox } from '@/components/shadcn/checkbox';
 import { Input } from '@/components/shadcn/input';
 import { Plus, CaretUp, CaretDown, CaretRight, X, ImageSquare } from '../../lib/icons';
@@ -73,17 +74,14 @@ function Control({ field, value, onChange, name, compact }) {
       );
     case 'select':
       return (
-        <select
-          className={inputCls}
+        <SelectField
+          className="text-sm"
           value={String(value ?? field.options[0]?.value ?? '')}
           aria-label={compact ? name : undefined}
           // An option's value may be a number; save it as one.
-          onChange={(e) => onChange(field.options.find((option) => String(option.value) === e.target.value)?.value ?? e.target.value)}
-        >
-          {field.options.map((option) => (
-            <option key={String(option.value)} value={String(option.value)}>{option.label}</option>
-          ))}
-        </select>
+          onValueChange={(chosen) => onChange(field.options.find((option) => String(option.value) === chosen)?.value ?? chosen)}
+          options={field.options.map((option) => ({ value: String(option.value), label: option.label }))}
+        />
       );
     case 'image':
       return (

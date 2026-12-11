@@ -1,4 +1,5 @@
 import Badge from './ui/Badge';
+import SelectField from '@/components/ui/SelectField';
 import { useCallback, useEffect, useState } from 'react';
 import { toast } from '@/components/shadcn/toast';
 import { Key, Plus, Trash } from '../lib/icons';
@@ -149,15 +150,14 @@ export default function PeopleManager({ api, meId = null, heading, deck }) {
                     {locked ? (
                       <span className="text-sm text-[var(--color-ink-2)]">{label(person.role)}</span>
                     ) : (
-                      <select
-                        className="field-control max-w-44"
+                      <SelectField
+                        className="max-w-44"
                         value={person.role}
                         disabled={saving === person.id}
                         aria-label={`Role for ${person.name}`}
-                        onChange={(event) => changeRole(person, event.target.value)}
-                      >
-                        {roles.map((role) => <option key={role.name} value={role.name}>{label(role.name)}</option>)}
-                      </select>
+                        onValueChange={(role) => changeRole(person, role)}
+                        options={roles.map((role) => ({ value: role.name, label: label(role.name) }))}
+                      />
                     )}
                   </TableCell>
                   <TableCell className="whitespace-nowrap text-right">
@@ -215,9 +215,12 @@ export default function PeopleManager({ api, meId = null, heading, deck }) {
             </div>
             <div className="flex flex-col">
               <label htmlFor="new-role" className="mb-1.5 text-sm font-medium text-[var(--color-ink-2)]">Role</label>
-              <select id="new-role" className="field-control" value={form.role} onChange={(e) => setForm({ ...form, role: e.target.value })}>
-                {roles.map((role) => <option key={role.name} value={role.name}>{label(role.name)}</option>)}
-              </select>
+              <SelectField
+                id="new-role"
+                value={form.role}
+                onValueChange={(role) => setForm({ ...form, role })}
+                options={roles.map((role) => ({ value: role.name, label: label(role.name) }))}
+              />
               {/* Room for two lines, so switching roles never resizes the window. */}
               <p className="mt-1.5 min-h-[2lh] text-xs text-[var(--color-muted)]">{roles.find((role) => role.name === form.role)?.description}</p>
             </div>

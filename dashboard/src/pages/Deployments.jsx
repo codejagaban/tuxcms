@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import SelectField from '@/components/ui/SelectField';
 import { toast } from '@/components/shadcn/toast';
 import { Link, useSearchParams } from 'react-router-dom';
 import { ArrowClockwise, ArrowUpRight, CaretRight, Copy, IconUsers, PencilSimpleLine, Plus, Trash } from '../lib/icons';
@@ -595,17 +596,15 @@ export default function Deployments() {
                         <span className="shrink-0 text-xs text-[var(--color-muted)]">Overall admin</span>
                       ) : (
                         <>
-                          <select
-                            className="field-control !min-h-8 w-28 shrink-0 !py-1 text-[13px]"
+                          <SelectField
+                            size="sm"
+                            className="w-28 shrink-0"
                             value={person.role}
                             disabled={busy === `person-${person.id}`}
                             aria-label={`Role for ${person.name}`}
-                            onChange={(event) => changeRole(person, event.target.value)}
-                          >
-                            {people.roles.map((role) => (
-                              <option key={role.name} value={role.name}>{role.name.charAt(0).toUpperCase() + role.name.slice(1)}</option>
-                            ))}
-                          </select>
+                            onValueChange={(role) => changeRole(person, role)}
+                            options={people.roles.map((role) => ({ value: role.name, label: role.name.charAt(0).toUpperCase() + role.name.slice(1) }))}
+                          />
                           <Button variant="destructive-ghost" size="icon" aria-label={`Remove ${person.name}`} onClick={() => removePerson(person)} disabled={busy === `person-${person.id}`}>{(busy === `person-${person.id}`) && <Spinner data-icon="inline-start" />}
                             {busy !== `person-${person.id}` && <Trash className="h-4 w-4" />}
                           </Button>

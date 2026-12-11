@@ -1,4 +1,5 @@
 import { useEffect, useId, useState } from 'react';
+import SelectField from '@/components/ui/SelectField';
 import { Input as InputControl } from '@/components/shadcn/input';
 import { toast } from '@/components/shadcn/toast';
 import { Button } from '@/components/shadcn/button';
@@ -179,9 +180,12 @@ export default function EmailSending() {
 
         <div>
           <label htmlFor="mail-provider" className="mb-1.5 block text-sm font-medium text-[var(--color-ink-2)]">Email provider</label>
-          <select id="mail-provider" className="field-control" value={provider} onChange={(event) => pick(event.target.value)}>
-            {PROVIDERS.map((item) => <option key={item.value} value={item.value}>{item.label}</option>)}
-          </select>
+          <SelectField
+            id="mail-provider"
+            value={provider}
+            onValueChange={pick}
+            options={PROVIDERS.map((item) => ({ value: item.value, label: item.label }))}
+          />
           <p className="mt-1 text-xs text-[var(--color-muted)]">{chosen.note}</p>
         </div>
 
@@ -191,10 +195,13 @@ export default function EmailSending() {
             <Input label="Port" name="port" type="number" value={form.port} onChange={change} error={errors.port} />
             <div>
               <label htmlFor="mail-security" className="mb-1.5 block text-sm font-medium text-[var(--color-ink-2)]">Security</label>
-              <select id="mail-security" name="security" className="field-control" value={form.security} onChange={change}>
-                <option value="starttls">STARTTLS</option>
-                <option value="ssl">SSL</option>
-              </select>
+              <SelectField
+                id="mail-security"
+                name="security"
+                value={form.security}
+                onValueChange={(security) => setForm((current) => ({ ...current, security }))}
+                options={[{ value: 'starttls', label: 'STARTTLS' }, { value: 'ssl', label: 'SSL' }]}
+              />
             </div>
           </div>
         )}
