@@ -1,6 +1,7 @@
 // shadcn's select, dressed as the dashboard's: the closed box is the same
-// field as a text box (black edge when in use), and the list opens as the
-// dashboard's menus do, a white panel with roomy rows and a tick by the choice.
+// field as a text box, with the same grey halo when open. The list opens just
+// below the box, never over it, as a white panel with a firmer edge and a
+// downward shadow so it reads as lifted above the fields it covers.
 import { Select as SelectPrimitive } from "@base-ui/react/select"
 import { cn } from "cn"
 import { CaretDownIcon, CheckIcon, CaretUpIcon } from "@phosphor-icons/react"
@@ -44,7 +45,7 @@ function SelectTrigger({
       data-slot="select-trigger"
       data-size={size}
       className={cn(
-        "field-control flex items-center justify-between gap-2 pr-3 text-left whitespace-nowrap select-none data-popup-open:border-[var(--color-ink)] data-popup-open:outline-1 data-popup-open:outline-offset-0 data-popup-open:outline-[var(--color-ink)] aria-invalid:border-[var(--color-danger)] data-placeholder:text-muted-foreground data-[size=sm]:min-h-8 data-[size=sm]:py-1 data-[size=sm]:text-[13px] *:data-[slot=select-value]:truncate [&_svg]:pointer-events-none [&_svg]:shrink-0",
+        "field-control flex items-center justify-between gap-2 pr-3 text-left whitespace-nowrap select-none data-popup-open:border-[var(--color-rule)] data-popup-open:shadow-[0_0_0_3px_var(--color-wash)] aria-invalid:border-[var(--color-danger)] data-placeholder:text-muted-foreground data-[size=sm]:min-h-8 data-[size=sm]:py-1 data-[size=sm]:text-[13px] *:data-[slot=select-value]:truncate [&_svg]:pointer-events-none [&_svg]:shrink-0",
         className
       )}
       {...props}
@@ -66,7 +67,7 @@ function SelectContent({
   sideOffset = 4,
   align = "center",
   alignOffset = 0,
-  alignItemWithTrigger = true,
+  alignItemWithTrigger = false,
   ...props
 }) {
   return (
@@ -82,7 +83,7 @@ function SelectContent({
         <SelectPrimitive.Popup
           data-slot="select-content"
           data-align-trigger={alignItemWithTrigger}
-          className={cn("relative isolate z-50 max-h-(--available-height) min-w-(--anchor-width) origin-(--transform-origin) overflow-x-hidden overflow-y-auto rounded-xl bg-popover p-1 text-popover-foreground shadow-[0_6px_16px_-6px_oklch(0%_0_0_/_0.18)] ring-1 ring-[var(--color-hairline)] duration-100 data-[align-trigger=true]:animate-none data-[side=bottom]:slide-in-from-top-2 data-[side=inline-end]:slide-in-from-left-2 data-[side=inline-start]:slide-in-from-right-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95", className )}
+          className={cn("relative isolate z-50 max-h-(--available-height) min-w-(--anchor-width) origin-(--transform-origin) overflow-x-hidden overflow-y-auto rounded-xl bg-popover p-1 text-popover-foreground shadow-[0_10px_24px_-10px_oklch(0%_0_0_/_0.28),0_2px_6px_-2px_oklch(0%_0_0_/_0.12)] ring-1 ring-[var(--color-rule)] duration-100 data-[align-trigger=true]:animate-none data-[side=bottom]:slide-in-from-top-2 data-[side=inline-end]:slide-in-from-left-2 data-[side=inline-start]:slide-in-from-right-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95", className )}
           {...props}
         >
           <SelectScrollUpButton />
