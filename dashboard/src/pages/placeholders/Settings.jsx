@@ -1,4 +1,4 @@
-import { motion as Motion } from 'motion/react';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/shadcn/tabs';
 import { useState, useEffect, useRef } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { Plus, Trash } from '../../lib/icons';
@@ -64,9 +64,8 @@ const Settings = () => {
   const hashTab = location.hash.replace(/^#/, '');
   const active = tabs.some((tab) => tab.id === hashTab) ? hashTab : tabs[0].id;
 
-  const openTab = (id, { focus = false } = {}) => {
+  const openTab = (id) => {
     navigate({ search: location.search, hash: id }, { replace: true });
-    if (focus) tabRefs.current[id]?.focus({ preventScroll: true });
   };
 
   // On a narrow screen the row scrolls sideways; keep the open tab in it,
@@ -320,15 +319,6 @@ const Settings = () => {
     }
   };
 
-  // Arrow keys move along the tabs, as they do in any tab strip.
-  const onTabKey = (event, index) => {
-    const last = tabs.length - 1;
-    const next = { ArrowRight: index === last ? 0 : index + 1, ArrowLeft: index === 0 ? last : index - 1, Home: 0, End: last }[event.key];
-    if (next === undefined) return;
-    event.preventDefault();
-    openTab(tabs[next].id, { focus: true });
-  };
-
   if (isLoading) {
     return (
       <div className="space-y-5">
@@ -343,42 +333,26 @@ const Settings = () => {
       <h1 className="page-heading">Settings</h1>
       <p className="page-deck">Manage identity, search defaults, contact details, and forms.</p>
 
-      <div role="tablist" aria-label="Settings" className="settings-tabs mt-5">
-        {tabs.map((tab, index) => (
-          <button
+      {/* The arrow keys move along the tabs and open each one as they go. */}
+      <Tabs value={active} onValueChange={openTab}>
+      <TabsList aria-label="Settings" activateOnFocus className="settings-tabs mt-5">
+        {tabs.map((tab) => (
+          <TabsTrigger
             key={tab.id}
+            value={tab.id}
             ref={(node) => { tabRefs.current[tab.id] = node; }}
-            type="button"
-            role="tab"
-            id={`settings-tab-${tab.id}`}
-            aria-controls={`settings-panel-${tab.id}`}
-            aria-selected={active === tab.id}
-            tabIndex={active === tab.id ? 0 : -1}
-            onClick={() => openTab(tab.id)}
-            onKeyDown={(event) => onTabKey(event, index)}
-            className="settings-tab"
           >
             {tab.label}
-            {/* One underline, which slides to the chosen tab like the sidebar's highlight. */}
-            {active === tab.id && (
-              <Motion.span
-                layoutId="settings-tab"
-                className="absolute inset-x-0 bottom-0 h-0.5 rounded-full bg-[var(--color-ink)]"
-                transition={{ type: 'spring', stiffness: 420, damping: 38 }}
-              />
-            )}
-          </button>
+          </TabsTrigger>
         ))}
-      </div>
+      </TabsList>
 
       {/* Every panel stays mounted, so edits in one tab survive a look at another. */}
       {tabs.map((tab) => (
-        <div
+        <TabsContent
           key={tab.id}
-          role="tabpanel"
-          id={`settings-panel-${tab.id}`}
-          aria-labelledby={`settings-tab-${tab.id}`}
-          hidden={active !== tab.id}
+          value={tab.id}
+          keepMounted
           className="space-y-5 pt-6"
         >
           {groups.filter((group) => group.tab === tab.id).map((group) => {
@@ -400,8 +374,9 @@ const Settings = () => {
               </SettingsCard>
             );
           })}
-        </div>
+        </TabsContent>
       ))}
+      </Tabs>
     </div>
   );
 };

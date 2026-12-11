@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/shadcn/tabs';
 import { motion as Motion } from 'motion/react';
 import {
   Plus, Trash, CaretUp, CaretDown, Eye, EyeSlash,
@@ -30,40 +31,20 @@ export default function Inspector({
   const types = useMemo(() => new Map((sectionTypes || []).map((type) => [type.type, type])), [sectionTypes]);
   const labelOf = (type) => types.get(type)?.label || type;
 
-  const tabBtn = (id, text) => (
-    <button
-      onClick={() => setTab(id)}
-      role="tab"
-      aria-selected={tab === id}
-      className={`relative flex-1 px-3 py-2.5 text-sm font-medium border-b-2 border-transparent transition-colors duration-200 ${
-        tab === id ? 'text-[var(--color-ink)]' : 'text-[var(--color-muted)] hover:text-[var(--color-ink-2)]'
-      }`}
-    >
-      {text}
-      {/* One underline, which slides to the chosen tab. */}
-      {tab === id && (
-        <Motion.span
-          layoutId="inspector-tab"
-          className="absolute inset-x-0 -bottom-0.5 h-0.5 bg-[var(--color-ink)]"
-          transition={{ type: 'spring', stiffness: 460, damping: 40 }}
-        />
-      )}
-    </button>
-  );
-
   return (
     <aside
       style={panelWidth ? { '--panel-w': `${panelWidth}px` } : undefined}
       className="relative flex h-full w-[var(--panel-w,clamp(22rem,30vw,28rem))] shrink-0 flex-col border-l border-[var(--color-rule-2)] bg-[var(--color-paper)] max-[767px]:fixed max-[767px]:inset-x-0 max-[767px]:bottom-0 max-[767px]:z-30 max-[767px]:h-[46dvh] max-[767px]:w-full max-[767px]:border-l-0 max-[767px]:border-t">
       <ResizeHandle width={panelWidth} onResize={setPanelWidth} />
-      <div className="flex border-b border-[var(--color-rule-2)]" role="tablist" aria-label="Editor controls">
-        {tabBtn('page', 'Page')}
-        {tabBtn('section', 'Section')}
-        {tabBtn('seo', 'SEO')}
-      </div>
+      <Tabs value={tab} onValueChange={setTab} className="min-h-0 flex-1">
+      <TabsList aria-label="Editor controls">
+        {[['page', 'Page'], ['section', 'Section'], ['seo', 'SEO']].map(([id, text]) => (
+          <TabsTrigger key={id} value={id} className="min-h-10 flex-1 px-3 pt-2.5 pb-2.5 text-sm">{text}</TabsTrigger>
+        ))}
+      </TabsList>
 
       <div className="flex-1 overflow-y-auto p-4">
-        {tab === 'page' && (
+        <TabsContent value="page">
           <PageTab
             page={page}
             selected={selected}
@@ -78,8 +59,8 @@ export default function Inspector({
             sectionTypes={sectionTypes}
             labelOf={labelOf}
           />
-        )}
-        {tab === 'section' && (
+        </TabsContent>
+        <TabsContent value="section">
           <SectionTab
             selected={selected}
             schema={selected ? types.get(selected.type) : null}
@@ -89,9 +70,10 @@ export default function Inspector({
             updateData={updateData}
             goToPage={() => setTab('page')}
           />
-        )}
-        {tab === 'seo' && <SeoTab seo={page.seo || {}} updateSeo={updateSeo} />}
+        </TabsContent>
+        <TabsContent value="seo"><SeoTab seo={page.seo || {}} updateSeo={updateSeo} /></TabsContent>
       </div>
+      </Tabs>
     </aside>
   );
 }
