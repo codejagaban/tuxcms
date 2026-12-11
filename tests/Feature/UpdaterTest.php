@@ -83,7 +83,8 @@ class UpdaterTest extends TestCase
         $this->assertSame("APP_KEY=secret\n", file_get_contents($this->site.'/.env'));
         $this->assertSame('photo', file_get_contents($this->site.'/storage/app/public/photo.jpg'));
         $this->assertSame('acme', file_get_contents($this->site.'/public/themes/acme/site.css'));
-        $this->assertSame("old11111 2026-11-01\n", file_get_contents($this->site.'.previous/RELEASE'));
+        // The old release is deleted once the new one has passed every step.
+        $this->assertDirectoryDoesNotExist($this->site.'.previous');
         $this->assertDirectoryDoesNotExist($this->site.'.next');
         Process::assertRan(fn (PendingProcess $process) => $process->command === ['php', '-q', 'artisan', 'migrate', '--force'] && $process->path === $this->site);
         Process::assertRan(fn (PendingProcess $process) => $process->command === ['php', '-q', 'artisan', 'site:build', '--quiet-progress']);

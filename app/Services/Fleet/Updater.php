@@ -28,7 +28,9 @@ use ZipArchive;
  *      every installed theme package back in;
  *   5. check the new code boots, then swap: <app> becomes <app>.previous and
  *      <app>.next becomes <app>, so the web root's path never changes;
- *   6. in the new code, migrate, cache and rebuild the site.
+ *   6. in the new code, migrate, cache and rebuild the site;
+ *   7. once all of that has passed, delete <app>.previous, so old copies do
+ *      not pile up on hosting that limits how many files an account holds.
  *
  * If a step after the swap fails, the old code is swapped back. A migration
  * that already ran cannot be undone automatically; the state says so.
@@ -233,6 +235,10 @@ class Updater
 
             return $this->record('failed', 'Rolled back to '.$from.': '.$e->getMessage().' Any migration that had already run was kept.', $from, $latest['commit']);
         }
+
+        // The new release passed every step, so the old code is no longer
+        // needed to roll back.
+        File::deleteDirectory($previous);
 
         return $this->record('done', "Updated from {$from} to {$latest['commit']}.", $from, $latest['commit']);
     }

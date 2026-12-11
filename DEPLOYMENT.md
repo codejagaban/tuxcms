@@ -309,10 +309,11 @@ request start a process, the update waits for the site's next
 3. copy over `.env` and `storage/app` (uploads and theme packages), and put the
    theme packages back in;
 4. check it boots, then swap: the app becomes `<app>.previous`;
-5. migrate, cache and rebuild the site.
+5. migrate, cache and rebuild the site;
+6. once all of that has passed, delete `<app>.previous`.
 
 If anything after the swap fails, the old code is swapped back (a migration
-that already ran is kept). The site's status on the Deployments screen shows
+that already ran is kept) and the new code is left as `<app>.failed` to look at. The site's status on the Deployments screen shows
 how the last update went. `php artisan tuxcms:update` runs one by hand, and
 `--check` says which release a site runs and which is the latest.
 
