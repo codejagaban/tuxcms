@@ -51,7 +51,7 @@ const FOLLOW_MS = 15 * 1000;
 /** One label and its value in the side panel. */
 const Fact = ({ label, children }) => (
   <div className="grid grid-cols-[8.5rem_1fr] gap-3 py-1.5 text-sm">
-    <dt className="text-[var(--color-muted)]">{label}</dt>
+    <dt className="text-[var(--color-muted)] [overflow-wrap:anywhere]">{label}</dt>
     <dd className="min-w-0 text-[var(--color-ink-2)]">{children}</dd>
   </div>
 );
@@ -633,6 +633,22 @@ export default function Deployments() {
               <Fact label="Blog posts">{s.posts ?? '—'}</Fact>
               <Fact label="Enquiries">{s.enquiries_this_month ?? 0} in the last 30 days</Fact>
             </Group>
+
+            {/* Sites built elsewhere that read content here, from the keys made in its Settings. */}
+            {Array.isArray(s.api_keys) && (
+              <Group title="API keys">
+                {s.api_keys.length === 0 ? (
+                  <p className="py-1.5 text-sm text-[var(--color-muted)]">None. No outside site reads content from it.</p>
+                ) : s.api_keys.map((key, index) => (
+                  <Fact key={`${key.name}-${index}`} label={key.name}>
+                    {key.last_used_at
+                      ? `${plural(key.requests, 'request')}, last ${ago(key.last_used_at)}${key.last_origin ? ` from ${key.last_origin}` : ''}`
+                      : 'Not used yet'}
+                    {key.kind === 'preview' && <span className="block text-xs text-[var(--color-muted)]">Preview key</span>}
+                  </Fact>
+                ))}
+              </Group>
+            )}
 
             <Group title="Site">
               <Fact label="Theme">{s.theme || 'Default'}</Fact>
