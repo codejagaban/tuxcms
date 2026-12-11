@@ -30,7 +30,9 @@ export default defineConfig([
     },
   },
   {
-    files: ['src/lib/auth.jsx'],
+    // shadcn/ui's generated files export their variant helpers (such as
+    // buttonVariants) next to each component, as shadcn intends.
+    files: ['src/lib/auth.jsx', 'src/components/shadcn/**/*.jsx'],
     rules: {
       'react-refresh/only-export-components': 'off',
     },
