@@ -56,7 +56,7 @@ const NewCount = ({ count }) => (
     initial={{ y: -3 }}
     animate={{ y: 0 }}
     transition={{ type: 'spring', stiffness: 600, damping: 30 }}
-    className="relative ml-auto grid h-4 min-w-4 place-items-center rounded-full bg-[var(--color-danger)] px-1 font-mono text-[10px] font-semibold leading-none text-[var(--color-paper)]"
+    className="relative ml-auto grid h-4 min-w-4 place-items-center rounded-full bg-[var(--color-danger)] px-1 font-mono text-[10px] font-medium leading-none text-[var(--color-paper)]"
     aria-hidden="true"
   >
     {count > 99 ? '99+' : count}
@@ -237,7 +237,7 @@ const DashboardLayout = () => {
               >
                 <List className="h-5 w-5" weight="bold" />
                 {totalNew > 0 && (
-                  <span className="absolute left-[1.625rem] top-2 grid h-3.5 min-w-3.5 place-items-center rounded-full bg-[var(--color-danger)] px-[3px] font-mono text-[9px] font-semibold leading-none text-[var(--color-paper)] ring-2 ring-[var(--color-paper)]" aria-hidden="true">
+                  <span className="absolute left-[1.625rem] top-2 grid h-3.5 min-w-3.5 place-items-center rounded-full bg-[var(--color-danger)] px-[3px] font-mono text-[9px] font-medium leading-none text-[var(--color-paper)] ring-2 ring-[var(--color-paper)]" aria-hidden="true">
                     {totalNew > 99 ? '99+' : totalNew}
                   </span>
                 )}
