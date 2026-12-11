@@ -124,7 +124,7 @@ test('the contact email is hidden with a tick, saved as 1 or blank', async ({ pa
   const puts = await serve(page);
   await page.goto('/dashboard/settings#contact');
 
-  const hide = page.getByLabel('Hide the contact email on the website');
+  const hide = page.getByRole('checkbox', { name: 'Hide the contact email on the website' });
   await expect(hide).not.toBeChecked();
   await hide.check();
   await page.getByRole('region', { name: 'Contact details' }).getByRole('button', { name: 'Save changes' }).click();

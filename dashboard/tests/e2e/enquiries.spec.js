@@ -107,7 +107,7 @@ test('every message on the page can be ticked at once, and cleared', async ({ pa
   await expect(page.getByText('3 selected')).toBeVisible();
   await page.getByRole('checkbox', { name: 'Select the enquiry from Real Person' }).uncheck();
   await expect(page.getByText('2 selected')).toBeVisible();
-  expect(await all.evaluate((box) => box.indeterminate)).toBe(true);
+  await expect(all).toHaveAttribute('aria-checked', 'mixed');
 
   await page.getByRole('button', { name: 'Clear' }).click();
   await expect(page.getByText('3 enquiries', { exact: true })).toBeVisible();
