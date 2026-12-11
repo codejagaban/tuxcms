@@ -1,53 +1,55 @@
-/* TuxCMS dashboard tokens · Hallmark custom theme */
+/* TuxCMS dashboard tokens. Every colour is a Tailwind CSS shade, copied
+   exactly from tailwindcss/theme.css and named beside it: greys are neutral,
+   red is rose, then green, blue and amber. */
 :root, [data-theme="light"] {
   /* Black and white, in the manner of Vercel: white
      surfaces, hairline grey rules, black actions, colour only for status. */
-  --color-paper: oklch(100% 0 0);
+  --color-paper: oklch(100% 0 0); /* white */
   /* The page the white panels sit on. */
-  --color-canvas: oklch(97% 0 0);
-  --color-paper-2: oklch(98.5% 0 0);
+  --color-canvas: oklch(97% 0 0); /* neutral-100 */
+  --color-paper-2: oklch(98.5% 0 0); /* neutral-50 */
   /* A row or item under the pointer. */
-  --color-hover: oklch(96% 0 0);
-  --color-paper-3: oklch(95.5% 0 0);
-  --color-ink: oklch(14.5% 0 0);
-  --color-ink-2: oklch(27% 0 0);
-  --color-muted: oklch(51% 0 0);
-  --color-neutral: oklch(40% 0 0);
-  --color-rule: oklch(83% 0 0);
-  --color-rule-2: oklch(92% 0 0);
-  --color-accent: oklch(14.5% 0 0);
-  --color-accent-strong: oklch(30% 0 0);
-  --color-accent-ink: oklch(100% 0 0);
-  --color-focus: oklch(57% 0.2 255);
-  --color-danger: oklch(55% 0.21 12);
-  --color-danger-soft: oklch(96% 0.025 12);
-  --color-success: oklch(64% 0.17 150);
-  --color-success-soft: oklch(95.5% 0.05 152);
-  --color-success-ink: oklch(42% 0.12 152);
+  --color-hover: oklch(97% 0 0); /* neutral-100 */
+  --color-paper-3: oklch(97% 0 0); /* neutral-100 */
+  --color-ink: oklch(14.5% 0 0); /* neutral-950 */
+  --color-ink-2: oklch(26.9% 0 0); /* neutral-800 */
+  --color-muted: oklch(55.6% 0 0); /* neutral-500 */
+  --color-neutral: oklch(43.9% 0 0); /* neutral-600 */
+  --color-rule: oklch(87% 0 0); /* neutral-300 */
+  --color-rule-2: oklch(92.2% 0 0); /* neutral-200 */
+  --color-accent: oklch(14.5% 0 0); /* neutral-950 */
+  --color-accent-strong: oklch(26.9% 0 0); /* neutral-800 */
+  --color-accent-ink: oklch(100% 0 0); /* white */
+  --color-focus: oklch(62.3% 0.214 259.815); /* blue-500 */
+  --color-danger: oklch(58.6% 0.253 17.585); /* rose-600 */
+  --color-danger-soft: oklch(96.9% 0.015 12.422); /* rose-50 */
+  --color-success: oklch(62.7% 0.194 149.214); /* green-600 */
+  --color-success-soft: oklch(96.2% 0.044 156.743); /* green-100 */
+  --color-success-ink: oklch(44.8% 0.119 151.328); /* green-800 */
   /* A green call to act, such as Update: the same green as the Published
      and Sent labels, a little deeper on hover. */
   --color-go: var(--color-success-soft);
-  --color-go-strong: oklch(91.5% 0.075 152);
+  --color-go-strong: oklch(92.5% 0.084 155.995); /* green-200 */
   --color-go-ink: var(--color-success-ink);
-  --color-warn-soft: oklch(95.5% 0.06 88);
-  --color-warn-ink: oklch(46% 0.1 65);
-  --color-danger-ink: oklch(48% 0.18 12);
-  --color-blue-soft: oklch(95.5% 0.03 250);
-  --color-blue-ink: oklch(46% 0.16 255);
+  --color-warn-soft: oklch(98.7% 0.022 95.277); /* amber-50 */
+  --color-warn-ink: oklch(55.5% 0.163 48.998); /* amber-700 */
+  --color-danger-ink: oklch(51.4% 0.222 16.935); /* rose-700 */
+  --color-blue-soft: oklch(97% 0.014 254.604); /* blue-50 */
+  --color-blue-ink: oklch(48.8% 0.243 264.376); /* blue-700 */
   /* Small touches of colour: icons and markers, never whole surfaces. */
-  --color-blue: oklch(58% 0.19 255);
-  --color-rose: oklch(62% 0.2 12);
-  --color-amber: oklch(70% 0.16 65);
-  --color-warn: oklch(75% 0.16 75);
+  --color-blue: oklch(54.6% 0.245 262.881); /* blue-600 */
+  --color-rose: oklch(64.5% 0.246 16.439); /* rose-500 */
+  --color-amber: oklch(66.6% 0.179 58.318); /* amber-600 */
+  --color-warn: oklch(76.9% 0.188 70.08); /* amber-500 */
   /* The dark panel on the sign-in screen; dark in both modes. */
-  --color-stage: oklch(14.5% 0 0);
+  --color-stage: oklch(14.5% 0 0); /* neutral-950 */
   /* A see-through tint for hover on glass, and the hairline under the bar. */
   --color-wash: oklch(0% 0 0 / .05);
   --color-hairline: oklch(0% 0 0 / .06);
   /* Panels: the same glass as dark mode, in light. A sheen bright at the
      top left that falls away towards the grey of the page, inside an edge
      that fades the same way. No shadow: the edge and the sheen lift it. */
-  --surface-fill: linear-gradient(140deg, oklch(100% 0 0) 0%, oklch(99.2% 0 0) 42%, oklch(97.9% 0 0) 100%) padding-box, linear-gradient(140deg, oklch(0% 0 0 / .1) 0%, oklch(0% 0 0 / .065) 55%, oklch(0% 0 0 / .05) 100%) border-box;
+  --surface-fill: linear-gradient(140deg, oklch(100% 0 0) 0%, oklch(98.5% 0 0) 42%, oklch(97% 0 0) 100%) padding-box, linear-gradient(140deg, oklch(0% 0 0 / .1) 0%, oklch(0% 0 0 / .065) 55%, oklch(0% 0 0 / .05) 100%) border-box;
   /* The header band of a table. */
   --surface-head: oklch(0% 0 0 / .022);
   --surface-edge: transparent;
@@ -55,10 +57,10 @@
   --glass-bar: oklch(97% 0 0 / .58);
   /* Menus that float over the page. */
   --glass-panel: oklch(100% 0 0 / .8);
-  --glass-rail: linear-gradient(165deg, oklch(100% 0 0 / .96) 0%, oklch(98.6% 0 0 / .86) 38%, oklch(97% 0 0 / .76) 100%);
+  --glass-rail: linear-gradient(165deg, oklch(100% 0 0 / .96) 0%, oklch(98.5% 0 0 / .86) 38%, oklch(97% 0 0 / .76) 100%);
   --glass-rail-edge: inset -1px 0 0 oklch(100% 0 0 / .9), 1px 0 0 oklch(0% 0 0 / .05);
   --glass-chip-edge: 0 0 0 1px oklch(0% 0 0 / .05), 0 1px 2px oklch(0% 0 0 / .05);
-  --canvas: oklch(97% 0 0);
+  --canvas: oklch(97% 0 0); /* neutral-100 */
   /* San Francisco on Apple devices, with nothing downloaded; Inter, the
      closest open typeface, everywhere else. */
   --font-display: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
@@ -88,51 +90,51 @@
    Declared after the light set so it wins on the root element. */
 [data-theme="dark"] {
   color-scheme: dark;
-  --color-paper: oklch(17.5% 0 0);
-  --color-canvas: oklch(0% 0 0);
-  --color-paper-2: oklch(19.5% 0 0);
+  --color-paper: oklch(14.5% 0 0); /* neutral-950 */
+  --color-canvas: oklch(0% 0 0); /* black */
+  --color-paper-2: oklch(20.5% 0 0); /* neutral-900 */
   --color-hover: oklch(100% 0 0 / .05);
-  --color-paper-3: oklch(23.5% 0 0);
-  --color-ink: oklch(97% 0 0);
-  --color-ink-2: oklch(88% 0 0);
-  --color-muted: oklch(64% 0 0);
-  --color-neutral: oklch(76% 0 0);
-  --color-rule: oklch(34% 0 0);
-  --color-rule-2: oklch(25.5% 0 0);
-  --color-accent: oklch(100% 0 0);
-  --color-accent-strong: oklch(87% 0 0);
-  --color-accent-ink: oklch(0% 0 0);
-  --color-focus: oklch(68% 0.15 240);
-  --color-danger: oklch(66% 0.2 12);
-  --color-danger-soft: oklch(27% 0.07 12);
-  --color-danger-ink: oklch(82% 0.11 12);
-  --color-success: oklch(72% 0.17 150);
-  --color-success-soft: oklch(27% 0.055 152);
-  --color-success-ink: oklch(84% 0.13 152);
+  --color-paper-3: oklch(26.9% 0 0); /* neutral-800 */
+  --color-ink: oklch(97% 0 0); /* neutral-100 */
+  --color-ink-2: oklch(87% 0 0); /* neutral-300 */
+  --color-muted: oklch(70.8% 0 0); /* neutral-400 */
+  --color-neutral: oklch(70.8% 0 0); /* neutral-400 */
+  --color-rule: oklch(37.1% 0 0); /* neutral-700 */
+  --color-rule-2: oklch(26.9% 0 0); /* neutral-800 */
+  --color-accent: oklch(100% 0 0); /* white */
+  --color-accent-strong: oklch(87% 0 0); /* neutral-300 */
+  --color-accent-ink: oklch(0% 0 0); /* black */
+  --color-focus: oklch(70.7% 0.165 254.624); /* blue-400 */
+  --color-danger: oklch(64.5% 0.246 16.439); /* rose-500 */
+  --color-danger-soft: oklch(27.1% 0.105 12.094); /* rose-950 */
+  --color-danger-ink: oklch(81% 0.117 11.638); /* rose-300 */
+  --color-success: oklch(72.3% 0.219 149.579); /* green-500 */
+  --color-success-soft: oklch(26.6% 0.065 152.934); /* green-950 */
+  --color-success-ink: oklch(87.1% 0.15 154.449); /* green-300 */
   --color-go: var(--color-success-soft);
-  --color-go-strong: oklch(32% 0.07 152);
+  --color-go-strong: oklch(39.3% 0.095 152.535); /* green-900 */
   --color-go-ink: var(--color-success-ink);
-  --color-warn-soft: oklch(28% 0.055 80);
-  --color-warn-ink: oklch(85% 0.12 82);
-  --color-blue-soft: oklch(25% 0.05 240);
-  --color-blue-ink: oklch(80% 0.1 240);
-  --color-blue: oklch(68% 0.15 240);
-  --color-rose: oklch(72% 0.17 12);
-  --color-amber: oklch(79% 0.15 70);
-  --color-warn: oklch(81% 0.15 80);
-  --color-stage: oklch(0% 0 0);
+  --color-warn-soft: oklch(27.9% 0.077 45.635); /* amber-950 */
+  --color-warn-ink: oklch(87.9% 0.169 91.605); /* amber-300 */
+  --color-blue-soft: oklch(28.2% 0.091 267.935); /* blue-950 */
+  --color-blue-ink: oklch(80.9% 0.105 251.813); /* blue-300 */
+  --color-blue: oklch(70.7% 0.165 254.624); /* blue-400 */
+  --color-rose: oklch(71.2% 0.194 13.428); /* rose-400 */
+  --color-amber: oklch(76.9% 0.188 70.08); /* amber-500 */
+  --color-warn: oklch(82.8% 0.189 84.429); /* amber-400 */
+  --color-stage: oklch(0% 0 0); /* black */
   --color-wash: oklch(100% 0 0 / .07);
   --color-hairline: oklch(100% 0 0 / .08);
   /* Panels carry a soft sheen: lit at the top left, falling away to the
      black of the page, inside an edge that fades the same way. */
-  --surface-fill: linear-gradient(140deg, oklch(17.5% 0 0) 0%, oklch(11% 0 0) 42%, oklch(5% 0 0) 100%) padding-box, linear-gradient(140deg, oklch(100% 0 0 / .17) 0%, oklch(100% 0 0 / .07) 55%, oklch(100% 0 0 / .05) 100%) border-box;
+  --surface-fill: linear-gradient(140deg, oklch(20.5% 0 0) 0%, oklch(14.5% 0 0) 42%, oklch(0% 0 0) 100%) padding-box, linear-gradient(140deg, oklch(100% 0 0 / .17) 0%, oklch(100% 0 0 / .07) 55%, oklch(100% 0 0 / .05) 100%) border-box;
   --surface-head: oklch(100% 0 0 / .035);
   --surface-edge: transparent;
   --surface-shadow: none;
   --glass-bar: oklch(0% 0 0 / .52);
-  --glass-panel: oklch(11% 0 0 / .78);
-  --glass-rail: linear-gradient(150deg, oklch(13% 0 0 / .8) 0%, oklch(5% 0 0 / .72) 40%, oklch(0% 0 0 / .66) 100%);
+  --glass-panel: oklch(14.5% 0 0 / .78);
+  --glass-rail: linear-gradient(150deg, oklch(14.5% 0 0 / .8) 0%, oklch(0% 0 0 / .72) 40%, oklch(0% 0 0 / .66) 100%);
   --glass-rail-edge: inset -1px 0 0 oklch(100% 0 0 / .06), 1px 0 0 oklch(0% 0 0 / .4);
   --glass-chip-edge: 0 0 0 1px oklch(100% 0 0 / .07), 0 1px 2px oklch(0% 0 0 / .35);
-  --canvas: oklch(0% 0 0);
+  --canvas: oklch(0% 0 0); /* black */
 }
