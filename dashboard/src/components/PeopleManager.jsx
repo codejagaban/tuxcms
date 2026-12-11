@@ -1,6 +1,6 @@
 import Badge from './ui/Badge';
 import { useCallback, useEffect, useState } from 'react';
-import toast from 'react-hot-toast';
+import { toast } from '@/components/shadcn/toast';
 import { Key, Plus, Trash } from '../lib/icons';
 import { strongPassword } from '../lib/strongPassword';
 import SetPasswordDialog from './SetPasswordDialog';
@@ -45,7 +45,7 @@ export default function PeopleManager({ api, meId = null, heading, deck }) {
       setPeople(response.data.data || []);
       setRoles(response.data.roles || []);
     } catch (error) {
-      toast.error(apiErrorMessage(error, 'Could not load the people who sign in'));
+      toast.add({ type: 'error', title: apiErrorMessage(error, 'Could not load the people who sign in') });
     } finally {
       setLoading(false);
     }
@@ -58,9 +58,9 @@ export default function PeopleManager({ api, meId = null, heading, deck }) {
     try {
       const response = await api.update(person.id, { role });
       setPeople((all) => all.map((p) => (p.id === person.id ? response.data.data : p)));
-      toast.success(`${person.name} is now ${role === 'admin' ? 'an' : 'a'} ${role}`);
+      toast.add({ type: 'success', title: `${person.name} is now ${role === 'admin' ? 'an' : 'a'} ${role}` });
     } catch (error) {
-      toast.error(apiErrorMessage(error, 'Could not change that role'));
+      toast.add({ type: 'error', title: apiErrorMessage(error, 'Could not change that role') });
     } finally {
       setSaving(null);
     }
@@ -81,9 +81,9 @@ export default function PeopleManager({ api, meId = null, heading, deck }) {
     try {
       await api.remove(person.id);
       setPeople((all) => all.filter((p) => p.id !== person.id));
-      toast.success(`Removed ${person.name}`);
+      toast.add({ type: 'success', title: `Removed ${person.name}` });
     } catch (error) {
-      toast.error(apiErrorMessage(error, 'Could not remove them'));
+      toast.add({ type: 'error', title: apiErrorMessage(error, 'Could not remove them') });
     } finally {
       setSaving(null);
     }
@@ -96,13 +96,13 @@ export default function PeopleManager({ api, meId = null, heading, deck }) {
     try {
       const response = await api.create(form);
       setPeople((all) => [...all, response.data.data].sort((a, b) => a.name.localeCompare(b.name)));
-      toast.success(`Added ${form.name}. Pass on their password; they can sign in now.`);
+      toast.add({ type: 'success', title: `Added ${form.name}. Pass on their password; they can sign in now.` });
       setAdding(false);
       setForm(blank);
       setShowStart(false);
     } catch (error) {
       setErrors(Object.fromEntries(Object.entries(error.response?.data?.errors || {}).map(([key, value]) => [key, value[0]])));
-      if (!error.response?.data?.errors) toast.error(apiErrorMessage(error, 'Could not add them'));
+      if (!error.response?.data?.errors) toast.add({ type: 'error', title: apiErrorMessage(error, 'Could not add them') });
     } finally {
       setSubmitting(false);
     }

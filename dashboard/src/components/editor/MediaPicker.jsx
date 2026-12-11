@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ImageSquare, MagnifyingGlass, UploadSimple } from '../../lib/icons';
-import toast from 'react-hot-toast';
+import { toast } from '@/components/shadcn/toast';
 import { apiErrorMessage, mediaAPI } from '../../lib/api';
 import { Button } from '@/components/shadcn/button';
 import { Dialog, DialogBody, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/shadcn/dialog';
@@ -51,7 +51,7 @@ export default function MediaPicker({ isOpen, currentUrl = '', currentAlt = '', 
     try {
       setImages(await loadLibrary());
     } catch (error) {
-      toast.error(apiErrorMessage(error, 'Could not load the media library'));
+      toast.add({ type: 'error', title: apiErrorMessage(error, 'Could not load the media library') });
     } finally {
       setLoading(false);
     }
@@ -77,9 +77,9 @@ export default function MediaPicker({ isOpen, currentUrl = '', currentAlt = '', 
       setImages((existing) => [item, ...existing.filter((image) => image.id !== item.id)]);
       setSelected(item);
       if (!altText) setAltText(file.name.replace(/\.[^.]+$/, '').replace(/[-_]+/g, ' '));
-      toast.success('Image uploaded');
+      toast.add({ type: 'success', title: 'Image uploaded' });
     } catch (error) {
-      toast.error(apiErrorMessage(error, 'Image upload failed'));
+      toast.add({ type: 'error', title: apiErrorMessage(error, 'Image upload failed') });
     } finally {
       setUploading(false);
     }

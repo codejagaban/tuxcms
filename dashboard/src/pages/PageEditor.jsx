@@ -2,7 +2,7 @@ import { motion as Motion } from 'motion/react';
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { ArrowLeft, Monitor, DeviceMobile, GlobeHemisphereWest, ClockCounterClockwise } from '../lib/icons';
-import toast from 'react-hot-toast';
+import { toast } from '@/components/shadcn/toast';
 import { apiErrorMessage, pageAPI, sectionTypeAPI, siteAPI } from '../lib/api';
 import { useAuth } from '../lib/auth';
 import { makeUid, createSection, setPath } from '../lib/editorSchema';
@@ -144,7 +144,7 @@ export default function PageEditor() {
         }
       } catch (e) {
         console.error(e);
-        toast.error('Could not load this page');
+        toast.add({ type: 'error', title: 'Could not load this page' });
       } finally {
         if (active) setLoading(false);
       }
@@ -222,9 +222,9 @@ export default function PageEditor() {
       setPreviewRevision(Date.now());
       // Let the Publish button refresh its "pending changes" state.
       window.dispatchEvent(new Event('tuxcms:published'));
-      toast.success('Published to the live site');
+      toast.add({ type: 'success', title: 'Published to the live site' });
     } catch (e) {
-      toast.error(apiErrorMessage(e, 'Saved, but publishing failed'));
+      toast.add({ type: 'error', title: apiErrorMessage(e, 'Saved, but publishing failed') });
     } finally {
       setPublishing(false);
     }
@@ -270,7 +270,7 @@ export default function PageEditor() {
 
       if (isNew) {
         const res = await pageAPI.create(payload);
-        if (!silent) toast.success('Page created');
+        if (!silent) toast.add({ type: 'success', title: 'Page created' });
         setDirty(false);
         setLastSavedAt(new Date());
         navigate(`/dashboard/pages/${res.data.data.id}/edit`, { replace: true });
@@ -290,7 +290,7 @@ export default function PageEditor() {
         setSelectedUid(sections[prevIdx]?._uid || sections[0]?._uid || null);
         setDirty(false);
         setLastSavedAt(new Date());
-        if (!silent) toast.success('Changes saved');
+        if (!silent) toast.add({ type: 'success', title: 'Changes saved' });
       }
 
       // Only publish once the save actually succeeded.
@@ -301,7 +301,7 @@ export default function PageEditor() {
       }
     } catch (e) {
       console.error(e);
-      toast.error(apiErrorMessage(e, silent ? 'Autosave failed' : 'Save failed'));
+      toast.add({ type: 'error', title: apiErrorMessage(e, silent ? 'Autosave failed' : 'Save failed') });
     } finally {
       setSaving(false);
     }
@@ -541,7 +541,7 @@ export default function PageEditor() {
           setSelectedUid(sections[0]?._uid || null);
           setDirty(true);
           setHistoryOpen(false);
-          toast.success('Earlier version restored. Review it, then publish.');
+          toast.add({ type: 'success', title: 'Earlier version restored. Review it, then publish.' });
         }}
       />
     </div>

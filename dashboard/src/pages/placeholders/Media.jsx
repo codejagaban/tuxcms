@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { UploadSimple, Trash, Copy, File, ImageSquare, MusicNote, VideoCamera } from '../../lib/icons';
-import toast from 'react-hot-toast';
+import { toast } from '@/components/shadcn/toast';
 import { Button } from '@/components/shadcn/button';
 import { Spinner } from '@/components/shadcn/spinner';
 import { GridSkeleton } from '../../components/ui/Skeleton';
@@ -43,7 +43,7 @@ const Media = () => {
     } catch (error) {
       console.error('Error fetching media:', error);
       if (error.response?.status !== 400) {
-        toast.error('Failed to load media');
+        toast.add({ type: 'error', title: 'Failed to load media' });
       }
     } finally {
       setIsLoading(false);
@@ -57,10 +57,10 @@ const Media = () => {
       try {
         setIsUploading(true);
         await mediaAPI.upload(file);
-        toast.success(`${file.name} uploaded successfully`);
+        toast.add({ type: 'success', title: `${file.name} uploaded successfully` });
       } catch (error) {
         console.error('Error uploading file:', error);
-        toast.error(`Failed to upload ${file.name}`);
+        toast.add({ type: 'error', title: `Failed to upload ${file.name}` });
       }
     }
 
@@ -103,13 +103,13 @@ const Media = () => {
     try {
       setIsDeleting(true);
       await mediaAPI.delete(deleteModal.mediaId);
-      toast.success('Media deleted successfully');
+      toast.add({ type: 'success', title: 'Media deleted successfully' });
       setDeleteModal({ isOpen: false, mediaId: null, mediaName: '' });
       setCurrentPage(1);
       fetchMedia();
     } catch (error) {
       console.error('Error deleting media:', error);
-      toast.error('Failed to delete media');
+      toast.add({ type: 'error', title: 'Failed to delete media' });
     } finally {
       setIsDeleting(false);
     }
@@ -121,7 +121,7 @@ const Media = () => {
 
   const copyToClipboard = (url) => {
     navigator.clipboard.writeText(url);
-    toast.success('URL copied to clipboard');
+    toast.add({ type: 'success', title: 'URL copied to clipboard' });
   };
 
   const formatFileSize = (bytes) => {

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import toast from 'react-hot-toast';
+import { toast } from '@/components/shadcn/toast';
 import { IconBlog, PencilSimple, Plus, Trash } from '../lib/icons';
 import { postAPI, postTagAPI, apiErrorMessage } from '../lib/api';
 import { Button } from '@/components/shadcn/button';
@@ -50,7 +50,7 @@ export default function Blog() {
       setPosts(response.data.data || []);
       setMeta(response.data.meta || { current_page: 1, last_page: 1, total: 0 });
     } catch (error) {
-      toast.error(apiErrorMessage(error, 'Could not load posts'));
+      toast.add({ type: 'error', title: apiErrorMessage(error, 'Could not load posts') });
     } finally {
       setLoading(false);
     }
@@ -71,11 +71,11 @@ export default function Blog() {
   const remove = async () => {
     try {
       await postAPI.delete(deleting.id);
-      toast.success('Post deleted');
+      toast.add({ type: 'success', title: 'Post deleted' });
       setDeleting(null);
       await load();
     } catch (error) {
-      toast.error(apiErrorMessage(error, 'Could not delete post'));
+      toast.add({ type: 'error', title: apiErrorMessage(error, 'Could not delete post') });
     }
   };
 

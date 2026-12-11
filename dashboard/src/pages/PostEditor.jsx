@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import toast from 'react-hot-toast';
+import { toast } from '@/components/shadcn/toast';
 import { ArrowLeft, ArrowUpRight, ClockCounterClockwise, DeviceMobile, Eye, GlobeHemisphereWest, Image as ImageIcon, Monitor, PencilSimpleLine, Trash } from '../lib/icons';
 import { postAPI, postAuthorAPI, postTagAPI, siteAPI, apiErrorMessage } from '../lib/api';
 import { useAuth } from '../lib/auth';
@@ -84,7 +84,7 @@ export default function PostEditor() {
         : [...current, author].sort((a, b) => a.name.localeCompare(b.name))));
       return author;
     } catch (failure) {
-      toast.error(apiErrorMessage(failure, 'Could not add the author'));
+      toast.add({ type: 'error', title: apiErrorMessage(failure, 'Could not add the author') });
       return null;
     }
   };
@@ -100,7 +100,7 @@ export default function PostEditor() {
         if (cancelled) return;
         setForm(fromServer(post)); setSaved(fromServer(post)); setLive(post);
       } catch {
-        toast.error('Could not load this post');
+        toast.add({ type: 'error', title: 'Could not load this post' });
         navigate('/dashboard/blog');
       } finally {
         if (!cancelled) setLoading(false);
@@ -153,18 +153,18 @@ export default function PostEditor() {
         try {
           await siteAPI.build();
           window.dispatchEvent(new Event('tuxcms:published'));
-          toast.success(status === 'published' ? 'Published to the live site' : 'Taken off the live site');
+          toast.add({ type: 'success', title: status === 'published' ? 'Published to the live site' : 'Taken off the live site' });
         } catch (error) {
-          toast.error(apiErrorMessage(error, 'Saved, but publishing failed'));
+          toast.add({ type: 'error', title: apiErrorMessage(error, 'Saved, but publishing failed') });
         }
       } else {
-        toast.success('Draft saved');
+        toast.add({ type: 'success', title: 'Draft saved' });
       }
 
       if (isNew) navigate(`/dashboard/blog/${post.id}/edit`, { replace: true });
     } catch (error) {
       setErrors(error.response?.data?.errors || {});
-      toast.error(apiErrorMessage(error, 'Could not save the post'));
+      toast.add({ type: 'error', title: apiErrorMessage(error, 'Could not save the post') });
     } finally {
       setBusy('');
     }
@@ -467,7 +467,7 @@ export default function PostEditor() {
           setSlugEdited(true);
           setMode('write');
           setHistoryOpen(false);
-          toast.success('Earlier version restored. Review it, then save.');
+          toast.add({ type: 'success', title: 'Earlier version restored. Review it, then save.' });
         }}
       />
       <MediaPicker

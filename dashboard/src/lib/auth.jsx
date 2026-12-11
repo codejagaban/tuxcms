@@ -1,7 +1,7 @@
 import { createContext, useContext, useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { authAPI } from './api';
-import toast from 'react-hot-toast';
+import { toast } from '@/components/shadcn/toast';
 import { BootScreen } from '../components/ui/Skeleton';
 
 const AuthContext = createContext();
@@ -64,7 +64,7 @@ export const AuthProvider = ({ children }) => {
       return response.data;
     } catch (error) {
       const message = error.response?.data?.message || 'Login failed';
-      toast.error(message);
+      toast.add({ type: 'error', title: message });
       throw error;
     }
   };
@@ -83,7 +83,7 @@ export const AuthProvider = ({ children }) => {
       localStorage.removeItem('user');
 
       navigate('/login');
-      toast.success('Logged out successfully');
+      toast.add({ type: 'success', title: 'Logged out successfully' });
     }
   };
 

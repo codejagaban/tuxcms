@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import toast from 'react-hot-toast';
+import { toast } from '@/components/shadcn/toast';
 import { DownloadSimple, Trash } from '../lib/icons';
 import { apiErrorMessage, waitlistAPI } from '../lib/api';
 import { useConfirm } from '../lib/confirm';
@@ -57,7 +57,7 @@ export default function Waitlist() {
       setMeta(response.data.meta);
       setSelected([]);
     } catch (error) {
-      toast.error(apiErrorMessage(error, 'Could not load the waitlist'));
+      toast.add({ type: 'error', title: apiErrorMessage(error, 'Could not load the waitlist') });
     } finally {
       setLoading(false);
     }
@@ -73,7 +73,7 @@ export default function Waitlist() {
     try {
       save(await waitlistAPI.exportCsv(), 'waitlist.csv');
     } catch (error) {
-      toast.error(apiErrorMessage(error, 'Could not export the waitlist'));
+      toast.add({ type: 'error', title: apiErrorMessage(error, 'Could not export the waitlist') });
     } finally {
       setBusy(null);
     }
@@ -84,10 +84,10 @@ export default function Waitlist() {
     setBusy(`release-${signup.id}`);
     try {
       const response = await waitlistAPI.release(signup.id);
-      toast.success(response.data.message);
+      toast.add({ type: 'success', title: response.data.message });
       await reload(1);
     } catch (error) {
-      toast.error(apiErrorMessage(error, 'Could not add this address'));
+      toast.add({ type: 'error', title: apiErrorMessage(error, 'Could not add this address') });
     } finally {
       setBusy(null);
     }
@@ -103,10 +103,10 @@ export default function Waitlist() {
     setBusy(`remove-${signup.id}`);
     try {
       await waitlistAPI.remove(signup.id);
-      toast.success('Removed.');
+      toast.add({ type: 'success', title: 'Removed.' });
       await reload(1);
     } catch (error) {
-      toast.error(apiErrorMessage(error, 'Could not remove this address'));
+      toast.add({ type: 'error', title: apiErrorMessage(error, 'Could not remove this address') });
     } finally {
       setBusy(null);
     }
@@ -123,10 +123,10 @@ export default function Waitlist() {
     setBusy('selected');
     try {
       const response = await waitlistAPI.removeMany(selected);
-      toast.success(response.data.message);
+      toast.add({ type: 'success', title: response.data.message });
       await reload(count);
     } catch (error) {
-      toast.error(apiErrorMessage(error, 'Could not remove those addresses'));
+      toast.add({ type: 'error', title: apiErrorMessage(error, 'Could not remove those addresses') });
     } finally {
       setBusy(null);
     }
@@ -143,10 +143,10 @@ export default function Waitlist() {
     setBusy('held');
     try {
       const response = await waitlistAPI.removeHeld();
-      toast.success(response.data.message);
+      toast.add({ type: 'success', title: response.data.message });
       await load();
     } catch (error) {
-      toast.error(apiErrorMessage(error, 'Could not remove the held addresses'));
+      toast.add({ type: 'error', title: apiErrorMessage(error, 'Could not remove the held addresses') });
     } finally {
       setBusy(null);
     }

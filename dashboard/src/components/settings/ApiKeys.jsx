@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import toast from 'react-hot-toast';
+import { toast } from '@/components/shadcn/toast';
 import DocsRow from './DocsRow';
 import StackedCard from './StackedCard';
 import { KeyGlyph, Mark } from './marks';
@@ -27,7 +27,7 @@ export default function ApiKeys() {
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     } catch {
-      toast.error('Could not copy. Select the key and copy it by hand.');
+      toast.add({ type: 'error', title: 'Could not copy. Select the key and copy it by hand.' });
     }
   };
 

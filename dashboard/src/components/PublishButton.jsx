@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
 import { GlobeHemisphereWest, Check, CircleNotch, WarningCircle } from '../lib/icons';
-import toast from 'react-hot-toast';
+import { toast } from '@/components/shadcn/toast';
 import { siteAPI } from '../lib/api';
 
 /**
@@ -46,16 +46,16 @@ export default function PublishButton() {
       const { pages, webhooks = [] } = res.data.data;
       if (webhooks.some((hook) => !hook.ok)) {
         // Published, but a site built elsewhere did not take its rebuild call.
-        toast.error(res.data.message, { duration: 8000 });
+        toast.add({ type: 'error', title: res.data.message, timeout: 8000 });
       } else if (webhooks.length) {
-        toast.success(res.data.message);
+        toast.add({ type: 'success', title: res.data.message });
       } else {
-        toast.success(`Published ${pages} ${pages === 1 ? 'page' : 'pages'}`);
+        toast.add({ type: 'success', title: `Published ${pages} ${pages === 1 ? 'page' : 'pages'}` });
       }
       await refresh();
     } catch (error) {
       setFailed(true);
-      toast.error(error.response?.data?.message || 'Publish failed');
+      toast.add({ type: 'error', title: error.response?.data?.message || 'Publish failed' });
     } finally {
       setPublishing(false);
     }

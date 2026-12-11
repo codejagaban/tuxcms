@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Plus, PencilSimple, Trash, FileText } from '../../lib/icons';
 import { Link } from 'react-router-dom';
-import toast from 'react-hot-toast';
+import { toast } from '@/components/shadcn/toast';
 import { Button } from '@/components/shadcn/button';
 import { Spinner } from '@/components/shadcn/spinner';
 import Input from '../../components/ui/Input';
@@ -53,7 +53,7 @@ const Pages = () => {
     } catch (error) {
       console.error('Error fetching pages:', error);
       if (error.response?.status !== 400) {
-        toast.error('Failed to load pages');
+        toast.add({ type: 'error', title: 'Failed to load pages' });
       }
     } finally {
       setIsLoading(false);
@@ -72,13 +72,13 @@ const Pages = () => {
     try {
       setIsDeleting(true);
       await pageAPI.delete(deleteModal.pageId);
-      toast.success('Page deleted successfully');
+      toast.add({ type: 'success', title: 'Page deleted successfully' });
       setDeleteModal({ isOpen: false, pageId: null, pageTitle: '' });
       setCurrentPage(1);
       fetchPages();
     } catch (error) {
       console.error('Error deleting page:', error);
-      toast.error('Failed to delete page');
+      toast.add({ type: 'error', title: 'Failed to delete page' });
     } finally {
       setIsDeleting(false);
     }

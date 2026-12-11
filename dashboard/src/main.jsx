@@ -1,7 +1,7 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { BrowserRouter } from 'react-router-dom'
-import { Toaster } from 'react-hot-toast'
+import { Toaster } from '@/components/shadcn/toast'
 import { MotionConfig } from 'motion/react'
 import { AuthProvider } from './lib/auth'
 import ConfirmProvider from './components/ConfirmProvider'
@@ -24,21 +24,8 @@ createRoot(document.getElementById('root')).render(
             <App />
           </ConfirmProvider>
         </MotionConfig>
-        <Toaster
-          position="top-right"
-          reverseOrder={false}
-          gutter={8}
-          toastOptions={{
-            duration: 4000,
-            style: {
-              background: 'var(--color-paper)',
-              color: 'var(--color-ink)',
-              border: '1px solid var(--color-rule-2)',
-              borderRadius: '8px',
-              boxShadow: '0 10px 15px -3px rgba(0, 0, 0, 0.1)',
-            },
-          }}
-        />
+        {/* Messages stay four seconds unless a call asks for longer. */}
+        <Toaster timeout={4000} />
       </AuthProvider>
     </BrowserRouter>
   </StrictMode>,

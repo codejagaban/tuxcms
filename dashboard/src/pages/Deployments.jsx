@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import toast from 'react-hot-toast';
+import { toast } from '@/components/shadcn/toast';
 import { Link, useSearchParams } from 'react-router-dom';
 import { ArrowClockwise, ArrowUpRight, CaretRight, Copy, IconUsers, PencilSimpleLine, Plus, Trash } from '../lib/icons';
 import { apiErrorMessage, deploymentAPI } from '../lib/api';
@@ -111,9 +111,9 @@ export default function Deployments() {
     try {
       const response = await deploymentAPI.people(selectedId).update(person.id, { role });
       setPeople((current) => ({ ...current, list: current.list.map((p) => (p.id === person.id ? response.data.data : p)) }));
-      toast.success(`${person.name} is now ${role === 'admin' ? 'an' : 'a'} ${role}`);
+      toast.add({ type: 'success', title: `${person.name} is now ${role === 'admin' ? 'an' : 'a'} ${role}` });
     } catch (error) {
-      toast.error(apiErrorMessage(error, 'Could not change that role'));
+      toast.add({ type: 'error', title: apiErrorMessage(error, 'Could not change that role') });
     } finally {
       setBusy(null);
     }
@@ -130,9 +130,9 @@ export default function Deployments() {
     try {
       await deploymentAPI.people(selectedId).remove(person.id);
       setPeople((current) => ({ ...current, list: current.list.filter((p) => p.id !== person.id) }));
-      toast.success(`Removed ${person.name}`);
+      toast.add({ type: 'success', title: `Removed ${person.name}` });
     } catch (error) {
-      toast.error(apiErrorMessage(error, 'Could not remove them'));
+      toast.add({ type: 'error', title: apiErrorMessage(error, 'Could not remove them') });
     } finally {
       setBusy(null);
     }
@@ -144,7 +144,7 @@ export default function Deployments() {
       setSites(response.data.data || []);
       setPanel(response.data.panel || null);
     } catch (error) {
-      toast.error(apiErrorMessage(error, 'Could not load the deployments'));
+      toast.add({ type: 'error', title: apiErrorMessage(error, 'Could not load the deployments') });
     } finally {
       setLoading(false);
     }
@@ -189,10 +189,10 @@ export default function Deployments() {
       const response = await deploymentAPI.checkAll();
       setSites(response.data.data || []);
       const down = (response.data.data || []).filter((s) => s.error).length;
-      if (down) toast.error(`${plural(down, 'site')} could not be reached`);
-      else toast.success('Every site answered');
+      if (down) toast.add({ type: 'error', title: `${plural(down, 'site')} could not be reached` });
+      else toast.add({ type: 'success', title: 'Every site answered' });
     } catch (error) {
-      toast.error(apiErrorMessage(error, 'Could not check the sites'));
+      toast.add({ type: 'error', title: apiErrorMessage(error, 'Could not check the sites') });
     } finally {
       setCheckingAll(false);
     }
@@ -203,9 +203,9 @@ export default function Deployments() {
     try {
       const response = await deploymentAPI.check(site.id);
       replace(response.data.data);
-      if (response.data.data.error) toast.error(`${site.name}: ${response.data.data.error}`);
+      if (response.data.data.error) toast.add({ type: 'error', title: `${site.name}: ${response.data.data.error}` });
     } catch (error) {
-      toast.error(apiErrorMessage(error, 'Could not check that site'));
+      toast.add({ type: 'error', title: apiErrorMessage(error, 'Could not check that site') });
     } finally {
       setBusy(null);
     }
@@ -225,10 +225,10 @@ export default function Deployments() {
       } else {
         window.location.href = url;
       }
-      if (created) toast.success(`Made the overall admin account on ${site.name}`);
+      if (created) toast.add({ type: 'success', title: `Made the overall admin account on ${site.name}` });
     } catch (error) {
       tab?.close();
-      toast.error(apiErrorMessage(error, `Could not open ${site.name}`));
+      toast.add({ type: 'error', title: apiErrorMessage(error, `Could not open ${site.name}`) });
     } finally {
       setBusy(null);
     }
@@ -246,9 +246,9 @@ export default function Deployments() {
       await deploymentAPI.remove(site.id);
       setSelectedId(null);
       setSites((all) => all.filter((s) => s.id !== site.id));
-      toast.success(`${site.name} is no longer managed here`);
+      toast.add({ type: 'success', title: `${site.name} is no longer managed here` });
     } catch (error) {
-      toast.error(apiErrorMessage(error, 'Could not remove it'));
+      toast.add({ type: 'error', title: apiErrorMessage(error, 'Could not remove it') });
     } finally {
       setBusy(null);
     }
@@ -262,16 +262,16 @@ export default function Deployments() {
       setJoining(response.data.data);
     } catch (error) {
       setJoining(null);
-      toast.error(apiErrorMessage(error, 'Could not make a join code'));
+      toast.add({ type: 'error', title: apiErrorMessage(error, 'Could not make a join code') });
     }
   };
 
   const copyCommand = async () => {
     try {
       await navigator.clipboard.writeText(joining.command);
-      toast.success('Copied the command');
+      toast.add({ type: 'success', title: 'Copied the command' });
     } catch {
-      toast.error('Could not copy; select the command and copy it yourself');
+      toast.add({ type: 'error', title: 'Could not copy; select the command and copy it yourself' });
     }
   };
 
@@ -294,9 +294,9 @@ export default function Deployments() {
     try {
       const response = await deploymentAPI.upgrade(site.id);
       replace(response.data.data);
-      toast.success(`${site.name} is updating`);
+      toast.add({ type: 'success', title: `${site.name} is updating` });
     } catch (error) {
-      toast.error(apiErrorMessage(error, `Could not ask ${site.name} to update`));
+      toast.add({ type: 'error', title: apiErrorMessage(error, `Could not ask ${site.name} to update`) });
     } finally {
       setBusy(null);
     }
@@ -313,9 +313,9 @@ export default function Deployments() {
     try {
       const response = await deploymentAPI.selfUpdate();
       setPanel((current) => ({ ...current, update: response.data.data }));
-      toast.success('This panel is updating; reload in a minute or two');
+      toast.add({ type: 'success', title: 'This panel is updating; reload in a minute or two' });
     } catch (error) {
-      toast.error(apiErrorMessage(error, 'Could not queue the update'));
+      toast.add({ type: 'error', title: apiErrorMessage(error, 'Could not queue the update') });
     } finally {
       setBusy(null);
     }
@@ -346,11 +346,11 @@ export default function Deployments() {
       setSites(data || []);
       if (panelUpdate) setPanel((current) => ({ ...current, update: panelUpdate }));
       const started = asked.length + (panelUpdate ? 1 : 0);
-      if (started) toast.success(`${plural(started, 'install')} updating${panelUpdate ? '; reload in a minute or two' : ''}`);
-      else if (failed.length === 0) toast.success('Everything is already up to date');
-      failed.forEach((site) => toast.error(`${site.name} could not be asked to update: ${site.message}`));
+      if (started) toast.add({ type: 'success', title: `${plural(started, 'install')} updating${panelUpdate ? '; reload in a minute or two' : ''}` });
+      else if (failed.length === 0) toast.add({ type: 'success', title: 'Everything is already up to date' });
+      failed.forEach((site) => toast.add({ type: 'error', title: `${site.name} could not be asked to update: ${site.message}` }));
     } catch (error) {
-      toast.error(apiErrorMessage(error, 'Could not start the updates'));
+      toast.add({ type: 'error', title: apiErrorMessage(error, 'Could not start the updates') });
     } finally {
       setBusy(null);
     }
@@ -370,16 +370,16 @@ export default function Deployments() {
       if (editing === 'new') {
         const response = await deploymentAPI.create(form);
         setSites((all) => [...all, response.data.data].sort((a, b) => a.name.localeCompare(b.name)));
-        toast.success(`${form.name} is in the panel. Use People to add who signs in there.`);
+        toast.add({ type: 'success', title: `${form.name} is in the panel. Use People to add who signs in there.` });
       } else {
         const response = await deploymentAPI.update(editing.id, form);
         replace(response.data.data);
-        toast.success(`Saved ${form.name}`);
+        toast.add({ type: 'success', title: `Saved ${form.name}` });
       }
       setEditing(null);
     } catch (error) {
       setErrors(Object.fromEntries(Object.entries(error.response?.data?.errors || {}).map(([key, value]) => [key, value[0]])));
-      if (!error.response?.data?.errors) toast.error(apiErrorMessage(error, 'Could not save it'));
+      if (!error.response?.data?.errors) toast.add({ type: 'error', title: apiErrorMessage(error, 'Could not save it') });
     } finally {
       setSubmitting(false);
     }

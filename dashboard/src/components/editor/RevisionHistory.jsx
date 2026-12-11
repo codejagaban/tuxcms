@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { ArrowCounterClockwise, ClockCounterClockwise } from '../../lib/icons';
-import toast from 'react-hot-toast';
+import { toast } from '@/components/shadcn/toast';
 import { pageAPI, postAPI } from '../../lib/api';
 import { Button } from '@/components/shadcn/button';
 import { Dialog, DialogBody, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/shadcn/dialog';
@@ -22,7 +22,7 @@ export default function RevisionHistory({ isOpen, kind = 'page', pageId, onClose
     let active = true;
     subject.load(pageId)
       .then((response) => { if (active) setRevisions(response.data.data || []); })
-      .catch(() => toast.error(`Could not load the ${kind} history`))
+      .catch(() => toast.add({ type: 'error', title: `Could not load the ${kind} history` }))
       .finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
     // subject follows kind.

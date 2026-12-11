@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import toast from 'react-hot-toast';
+import { toast } from '@/components/shadcn/toast';
 import { Key, Plus, Trash } from '../lib/icons';
 import { strongPassword } from '../lib/strongPassword';
 import SetPasswordDialog from './SetPasswordDialog';
@@ -50,7 +50,7 @@ export default function EveryonePanel({ meId }) {
       setSites(response.data.sites || []);
       setRoles(response.data.roles || []);
     } catch (error) {
-      toast.error(apiErrorMessage(error, 'Could not load the people on your sites'));
+      toast.add({ type: 'error', title: apiErrorMessage(error, 'Could not load the people on your sites') });
     } finally {
       setLoading(false);
     }
@@ -70,9 +70,9 @@ export default function EveryonePanel({ meId }) {
     try {
       const response = await apiFor(person.site_id).update(person.id, { role });
       setPeople((all) => all.map((p) => (keyOf(p) === keyOf(person) ? { ...response.data.data, site_id: person.site_id } : p)));
-      toast.success(`${person.name} is now ${role === 'admin' ? 'an' : 'a'} ${role} on ${siteOf(person.site_id)?.name}`);
+      toast.add({ type: 'success', title: `${person.name} is now ${role === 'admin' ? 'an' : 'a'} ${role} on ${siteOf(person.site_id)?.name}` });
     } catch (error) {
-      toast.error(apiErrorMessage(error, 'Could not change that role'));
+      toast.add({ type: 'error', title: apiErrorMessage(error, 'Could not change that role') });
     } finally {
       setSaving(null);
     }
@@ -90,9 +90,9 @@ export default function EveryonePanel({ meId }) {
     try {
       await apiFor(person.site_id).remove(person.id);
       setPeople((all) => all.filter((p) => keyOf(p) !== keyOf(person)));
-      toast.success(`Removed ${person.name} from ${site}`);
+      toast.add({ type: 'success', title: `Removed ${person.name} from ${site}` });
     } catch (error) {
-      toast.error(apiErrorMessage(error, 'Could not remove them'));
+      toast.add({ type: 'error', title: apiErrorMessage(error, 'Could not remove them') });
     } finally {
       setSaving(null);
     }
@@ -113,12 +113,12 @@ export default function EveryonePanel({ meId }) {
     try {
       const response = await apiFor(siteId).create(person);
       setPeople((all) => [...all, { ...response.data.data, site_id: siteId }]);
-      toast.success(`Added ${person.name} to ${siteOf(siteId)?.name}. Pass on their password; they can sign in now.`);
+      toast.add({ type: 'success', title: `Added ${person.name} to ${siteOf(siteId)?.name}. Pass on their password; they can sign in now.` });
       setAdding(false);
       setShowStart(false);
     } catch (error) {
       setErrors(Object.fromEntries(Object.entries(error.response?.data?.errors || {}).map(([key, value]) => [key, value[0]])));
-      if (!error.response?.data?.errors) toast.error(apiErrorMessage(error, 'Could not add them'));
+      if (!error.response?.data?.errors) toast.add({ type: 'error', title: apiErrorMessage(error, 'Could not add them') });
     } finally {
       setSubmitting(false);
     }

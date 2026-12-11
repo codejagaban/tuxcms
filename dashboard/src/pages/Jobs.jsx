@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Briefcase, PencilSimple, Plus, Trash } from '../lib/icons';
-import toast from 'react-hot-toast';
+import { toast } from '@/components/shadcn/toast';
 import { jobAPI, apiErrorMessage } from '../lib/api';
 import { Button } from '@/components/shadcn/button';
 import { Spinner } from '@/components/shadcn/spinner';
@@ -28,7 +28,7 @@ export default function Jobs() {
 
   const load = async () => {
     try { setLoading(true); setJobs((await jobAPI.list()).data.data || []); }
-    catch (error) { toast.error(apiErrorMessage(error, 'Could not load jobs')); }
+    catch (error) { toast.add({ type: 'error', title: apiErrorMessage(error, 'Could not load jobs') }); }
     finally { setLoading(false); }
   };
   useEffect(() => { load(); }, []);
@@ -48,14 +48,14 @@ export default function Jobs() {
     const payload = { ...form, ...Object.fromEntries(listFields.map((field) => [field, fromLines(form[field])])), published_at: form.published_at || null, closes_at: form.closes_at || null, application_email: form.application_email || null };
     try {
       if (editing.id) await jobAPI.update(editing.id, payload); else await jobAPI.create(payload);
-      toast.success(editing.id ? 'Job updated' : 'Job created'); setEditing(null); await load();
-    } catch (error) { toast.error(apiErrorMessage(error, 'Could not save job')); }
+      toast.add({ type: 'success', title: editing.id ? 'Job updated' : 'Job created' }); setEditing(null); await load();
+    } catch (error) { toast.add({ type: 'error', title: apiErrorMessage(error, 'Could not save job') }); }
     finally { setSaving(false); }
   };
 
   const remove = async () => {
-    try { await jobAPI.delete(deleting.id); toast.success('Job deleted'); setDeleting(null); await load(); }
-    catch (error) { toast.error(apiErrorMessage(error, 'Could not delete job')); }
+    try { await jobAPI.delete(deleting.id); toast.add({ type: 'success', title: 'Job deleted' }); setDeleting(null); await load(); }
+    catch (error) { toast.add({ type: 'error', title: apiErrorMessage(error, 'Could not delete job') }); }
   };
 
   return <div className="space-y-6">

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import toast from 'react-hot-toast';
+import { toast } from '@/components/shadcn/toast';
 import { PencilSimple, Trash } from '../../lib/icons';
 import { postAuthorAPI, apiErrorMessage } from '../../lib/api';
 import { Button } from '@/components/shadcn/button';
@@ -24,7 +24,7 @@ export default function AuthorManager({ isOpen, onClose, onChanged }) {
     let active = true;
     postAuthorAPI.list()
       .then((response) => { if (active) setAuthors(response.data.data || []); })
-      .catch((error) => toast.error(apiErrorMessage(error, 'Could not load the authors')))
+      .catch((error) => toast.add({ type: 'error', title: apiErrorMessage(error, 'Could not load the authors') }))
       .finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
   }, [isOpen]);
@@ -37,7 +37,7 @@ export default function AuthorManager({ isOpen, onClose, onChanged }) {
       onChanged?.();
       return true;
     } catch (error) {
-      toast.error(apiErrorMessage(error, failure));
+      toast.add({ type: 'error', title: apiErrorMessage(error, failure) });
       return false;
     } finally {
       setBusy(false);
@@ -52,7 +52,7 @@ export default function AuthorManager({ isOpen, onClose, onChanged }) {
 
     if (await attempt(() => postAuthorAPI.rename(renaming.id, name), 'Could not rename the author')) {
       setRenaming(null);
-      toast.success('Author renamed');
+      toast.add({ type: 'success', title: 'Author renamed' });
     }
   };
 
@@ -61,7 +61,7 @@ export default function AuthorManager({ isOpen, onClose, onChanged }) {
       : author.posts_count === 1 ? 'Their post stays, with no author.'
         : `Their ${author.posts_count} posts stay, with no author.`;
     if (!(await confirm({ title: `Remove “${author.name}” from the authors?`, message: posts, confirmLabel: 'Remove', danger: true }))) return;
-    if (await attempt(() => postAuthorAPI.delete(author.id), 'Could not remove the author')) toast.success('Author removed');
+    if (await attempt(() => postAuthorAPI.delete(author.id), 'Could not remove the author')) toast.add({ type: 'success', title: 'Author removed' });
   };
 
   return (

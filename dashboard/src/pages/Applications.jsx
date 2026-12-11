@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { DownloadSimple, EnvelopeSimple, FileText } from '../lib/icons';
-import toast from 'react-hot-toast';
+import { toast } from '@/components/shadcn/toast';
 import { apiErrorMessage, jobApplicationAPI } from '../lib/api';
 import { useConfirm } from '../lib/confirm';
 import { Button } from '@/components/shadcn/button';
@@ -39,7 +39,7 @@ export default function Applications() {
       setSelected([]);
       setMeta(response.data.meta || { current_page: 1, last_page: 1, total: 0 });
     } catch (error) {
-      toast.error(apiErrorMessage(error, 'Could not load applications'));
+      toast.add({ type: 'error', title: apiErrorMessage(error, 'Could not load applications') });
     } finally {
       setLoading(false);
     }
@@ -57,10 +57,10 @@ export default function Applications() {
         item.id === application.id ? { ...item, delivery_status: status, spam_reason: null } : item
       )));
       setMeta((current) => ({ ...current, held: Math.max((current.held || 1) - 1, 0) }));
-      if (status === 'sent') toast.success(response.data.message);
-      else toast.error(response.data.message);
+      if (status === 'sent') toast.add({ type: 'success', title: response.data.message });
+      else toast.add({ type: 'error', title: response.data.message });
     } catch (error) {
-      toast.error(apiErrorMessage(error, 'Could not send this on'));
+      toast.add({ type: 'error', title: apiErrorMessage(error, 'Could not send this on') });
     } finally {
       setReleasing(null);
     }
@@ -79,7 +79,7 @@ export default function Applications() {
       link.remove();
       URL.revokeObjectURL(url);
     } catch (error) {
-      toast.error(apiErrorMessage(error, 'Could not download this CV'));
+      toast.add({ type: 'error', title: apiErrorMessage(error, 'Could not download this CV') });
     } finally {
       setDownloading(null);
     }
@@ -102,9 +102,9 @@ export default function Applications() {
         total: Math.max((current.total || 1) - 1, 0),
         held: application.delivery_status === 'spam' ? Math.max((current.held || 1) - 1, 0) : current.held,
       }));
-      toast.success('Deleted.');
+      toast.add({ type: 'success', title: 'Deleted.' });
     } catch (error) {
-      toast.error(apiErrorMessage(error, 'Could not delete this application'));
+      toast.add({ type: 'error', title: apiErrorMessage(error, 'Could not delete this application') });
     } finally {
       setDeleting(null);
     }
@@ -122,10 +122,10 @@ export default function Applications() {
     setDeleting('held');
     try {
       const response = await jobApplicationAPI.removeHeld();
-      toast.success(response.data.message);
+      toast.add({ type: 'success', title: response.data.message });
       await load();
     } catch (error) {
-      toast.error(apiErrorMessage(error, 'Could not delete the held applications'));
+      toast.add({ type: 'error', title: apiErrorMessage(error, 'Could not delete the held applications') });
     } finally {
       setDeleting(null);
     }
@@ -145,12 +145,12 @@ export default function Applications() {
     setDeleting('selected');
     try {
       const response = await jobApplicationAPI.removeMany(selected);
-      toast.success(response.data.message);
+      toast.add({ type: 'success', title: response.data.message });
       // Step back a page when this one is now empty.
       const emptied = count >= applications.length && meta.current_page > 1;
       await load(emptied ? meta.current_page - 1 : meta.current_page);
     } catch (error) {
-      toast.error(apiErrorMessage(error, 'Could not delete those applications'));
+      toast.add({ type: 'error', title: apiErrorMessage(error, 'Could not delete those applications') });
     } finally {
       setDeleting(null);
     }

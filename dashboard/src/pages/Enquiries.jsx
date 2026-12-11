@@ -1,6 +1,6 @@
 import { Fragment, useCallback, useEffect, useRef, useState } from 'react';
 import { ChatText } from '../lib/icons';
-import toast from 'react-hot-toast';
+import { toast } from '@/components/shadcn/toast';
 import { apiErrorMessage, enquiryAPI } from '../lib/api';
 import { useConfirm } from '../lib/confirm';
 import { Button } from '@/components/shadcn/button';
@@ -54,7 +54,7 @@ export default function Enquiries() {
       setSelected([]);
       setMeta(response.data.meta || { current_page: 1, last_page: 1, total: 0 });
     } catch (error) {
-      toast.error(apiErrorMessage(error, 'Could not load enquiries'));
+      toast.add({ type: 'error', title: apiErrorMessage(error, 'Could not load enquiries') });
     } finally {
       setLoading(false);
     }
@@ -72,10 +72,10 @@ export default function Enquiries() {
         item.id === enquiry.id ? { ...item, delivery_status: status, spam_reason: null } : item
       )));
       setMeta((current) => ({ ...current, held: Math.max((current.held || 1) - 1, 0) }));
-      if (status === 'sent') toast.success(response.data.message);
-      else toast.error(response.data.message);
+      if (status === 'sent') toast.add({ type: 'success', title: response.data.message });
+      else toast.add({ type: 'error', title: response.data.message });
     } catch (error) {
-      toast.error(apiErrorMessage(error, 'Could not send this on'));
+      toast.add({ type: 'error', title: apiErrorMessage(error, 'Could not send this on') });
     } finally {
       setReleasing(null);
     }
@@ -98,9 +98,9 @@ export default function Enquiries() {
         total: Math.max((current.total || 1) - 1, 0),
         held: enquiry.delivery_status === 'spam' ? Math.max((current.held || 1) - 1, 0) : current.held,
       }));
-      toast.success('Deleted.');
+      toast.add({ type: 'success', title: 'Deleted.' });
     } catch (error) {
-      toast.error(apiErrorMessage(error, 'Could not delete this enquiry'));
+      toast.add({ type: 'error', title: apiErrorMessage(error, 'Could not delete this enquiry') });
     } finally {
       setDeleting(null);
     }
@@ -118,10 +118,10 @@ export default function Enquiries() {
     setDeleting('held');
     try {
       const response = await enquiryAPI.removeHeld();
-      toast.success(response.data.message);
+      toast.add({ type: 'success', title: response.data.message });
       await load();
     } catch (error) {
-      toast.error(apiErrorMessage(error, 'Could not delete the held enquiries'));
+      toast.add({ type: 'error', title: apiErrorMessage(error, 'Could not delete the held enquiries') });
     } finally {
       setDeleting(null);
     }
@@ -141,12 +141,12 @@ export default function Enquiries() {
     setDeleting('selected');
     try {
       const response = await enquiryAPI.removeMany(selected);
-      toast.success(response.data.message);
+      toast.add({ type: 'success', title: response.data.message });
       // Step back a page when this one is now empty.
       const emptied = count >= enquiries.length && meta.current_page > 1;
       await load(emptied ? meta.current_page - 1 : meta.current_page);
     } catch (error) {
-      toast.error(apiErrorMessage(error, 'Could not delete those enquiries'));
+      toast.add({ type: 'error', title: apiErrorMessage(error, 'Could not delete those enquiries') });
     } finally {
       setDeleting(null);
     }

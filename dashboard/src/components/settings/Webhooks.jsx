@@ -1,5 +1,5 @@
 import { useEffect, useId, useState } from 'react';
-import toast from 'react-hot-toast';
+import { toast } from '@/components/shadcn/toast';
 import { Button } from '@/components/shadcn/button';
 import { Spinner } from '@/components/shadcn/spinner';
 import Input from '../ui/Input';
@@ -94,11 +94,11 @@ export default function Webhooks() {
       const response = isNew ? await webhooksAPI.create(form) : await webhooksAPI.update(editing.id, form);
       if (isNew) setHooks((current) => [...current, response.data.data]);
       else replace(response.data.data);
-      toast.success(response.data.message);
+      toast.add({ type: 'success', title: response.data.message });
       close();
     } catch (error) {
       setErrors(Object.fromEntries(Object.entries(error.response?.data?.errors || {}).map(([field, value]) => [field.replace(/\..*/, ''), value[0]])));
-      toast.error(apiErrorMessage(error, 'Could not save the webhook'));
+      toast.add({ type: 'error', title: apiErrorMessage(error, 'Could not save the webhook') });
     } finally {
       setBusy(null);
     }
@@ -109,10 +109,10 @@ export default function Webhooks() {
     try {
       const response = await webhooksAPI.test(hook.id);
       replace(response.data.data);
-      toast.success(response.data.message);
+      toast.add({ type: 'success', title: response.data.message });
     } catch (error) {
       if (error.response?.data?.data) replace(error.response.data.data);
-      toast.error(apiErrorMessage(error, 'The test call failed'), { duration: 8000 });
+      toast.add({ type: 'error', title: apiErrorMessage(error, 'The test call failed'), timeout: 8000 });
     } finally {
       setBusy(null);
     }
@@ -130,9 +130,9 @@ export default function Webhooks() {
       const response = await webhooksAPI.remove(hook.id);
       setHooks((current) => current.filter((item) => item.id !== hook.id));
       if (editing?.id === hook.id) close();
-      toast.success(response.data.message);
+      toast.add({ type: 'success', title: response.data.message });
     } catch (error) {
-      toast.error(apiErrorMessage(error, 'Could not remove the webhook'));
+      toast.add({ type: 'error', title: apiErrorMessage(error, 'Could not remove the webhook') });
     } finally {
       setBusy(null);
     }

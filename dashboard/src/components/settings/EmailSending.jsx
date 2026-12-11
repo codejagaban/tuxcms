@@ -1,5 +1,5 @@
 import { useEffect, useId, useState } from 'react';
-import toast from 'react-hot-toast';
+import { toast } from '@/components/shadcn/toast';
 import { Button } from '@/components/shadcn/button';
 import { Spinner } from '@/components/shadcn/spinner';
 import Input from '../ui/Input';
@@ -104,10 +104,10 @@ export default function EmailSending() {
       const server = provider === 'other' ? {} : { host: preset.host, port: preset.port, security: preset.security };
       const response = await mailSettingsAPI.save({ ...form, ...server, port: Number(server.port ?? form.port) || 0 });
       take(response.data.data);
-      toast.success(response.data.message);
+      toast.add({ type: 'success', title: response.data.message });
     } catch (error) {
       setErrors(Object.fromEntries(Object.entries(error.response?.data?.errors || {}).map(([key, value]) => [key, value[0]])));
-      toast.error(apiErrorMessage(error, 'Could not save email sending'));
+      toast.add({ type: 'error', title: apiErrorMessage(error, 'Could not save email sending') });
     } finally {
       setBusy(null);
     }
@@ -117,9 +117,9 @@ export default function EmailSending() {
     setBusy('test');
     try {
       const response = await mailSettingsAPI.test();
-      toast.success(response.data.message);
+      toast.add({ type: 'success', title: response.data.message });
     } catch (error) {
-      toast.error(apiErrorMessage(error, 'The test email could not be sent'), { duration: 8000 });
+      toast.add({ type: 'error', title: apiErrorMessage(error, 'The test email could not be sent'), timeout: 8000 });
     } finally {
       setBusy(null);
     }
@@ -139,9 +139,9 @@ export default function EmailSending() {
       setConfirmation('');
       setProvider('google');
       take(response.data.data);
-      toast.success(response.data.message);
+      toast.add({ type: 'success', title: response.data.message });
     } catch (error) {
-      toast.error(apiErrorMessage(error, 'Could not remove the mailbox'));
+      toast.add({ type: 'error', title: apiErrorMessage(error, 'Could not remove the mailbox') });
     } finally {
       setBusy(null);
     }

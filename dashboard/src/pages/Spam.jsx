@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import toast from 'react-hot-toast';
+import { toast } from '@/components/shadcn/toast';
 import { IconSpam } from '../lib/icons';
 import { apiErrorMessage, deploymentAPI } from '../lib/api';
 import { useConfirm } from '../lib/confirm';
@@ -47,7 +47,7 @@ export default function Spam() {
       setSites(response.data.sites || []);
       setSelected([]);
     } catch (error) {
-      toast.error(apiErrorMessage(error, 'Could not gather the spam from your sites'));
+      toast.add({ type: 'error', title: apiErrorMessage(error, 'Could not gather the spam from your sites') });
     } finally {
       setLoading(false);
     }
@@ -73,11 +73,11 @@ export default function Spam() {
     try {
       const response = await action();
       const failed = response.data.failed || [];
-      if (failed.length) toast.error(`${response.data.message} ${failed.join(' ')}`, { duration: 8000 });
-      else toast.success(response.data.message);
+      if (failed.length) toast.add({ type: 'error', title: `${response.data.message} ${failed.join(' ')}`, timeout: 8000 });
+      else toast.add({ type: 'success', title: response.data.message });
       await load();
     } catch (error) {
-      toast.error(apiErrorMessage(error, fallback), { duration: 8000 });
+      toast.add({ type: 'error', title: apiErrorMessage(error, fallback), timeout: 8000 });
     } finally {
       setBusy(null);
     }

@@ -2,7 +2,7 @@ import { motion as Motion } from 'motion/react';
 import { useState, useEffect, useRef } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { Plus, Trash } from '../../lib/icons';
-import toast from 'react-hot-toast';
+import { toast } from '@/components/shadcn/toast';
 import { Button } from '@/components/shadcn/button';
 import { Spinner } from '@/components/shadcn/spinner';
 import Input from '../../components/ui/Input';
@@ -115,7 +115,7 @@ const Settings = () => {
     } catch (error) {
       console.error('Error fetching settings:', error);
       if (error.response?.status !== 400) {
-        toast.error('Failed to load settings');
+        toast.add({ type: 'error', title: 'Failed to load settings' });
       }
     } finally {
       setIsLoading(false);
@@ -300,7 +300,7 @@ const Settings = () => {
 
       await settingsAPI.update(dataToSave);
       setSaved((prev) => ({ ...prev, ...dataToSave }));
-      toast.success(`${groupName} settings updated successfully`);
+      toast.add({ type: 'success', title: `${groupName} settings updated successfully` });
     } catch (error) {
       console.error('Error saving settings:', error);
       // A field the server turned down says so beside the field, and its tab opens.
@@ -314,7 +314,7 @@ const Settings = () => {
         const tab = failing.map(tabOfKey).find(Boolean);
         if (tab && tab !== active) openTab(tab);
       }
-      toast.error(apiErrorMessage(error, `Failed to save ${groupName} settings`));
+      toast.add({ type: 'error', title: apiErrorMessage(error, `Failed to save ${groupName} settings`) });
     } finally {
       setSavingGroups((prev) => ({ ...prev, [groupName]: false }));
     }

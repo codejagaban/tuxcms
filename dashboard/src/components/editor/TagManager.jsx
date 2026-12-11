@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import toast from 'react-hot-toast';
+import { toast } from '@/components/shadcn/toast';
 import { PencilSimple, Trash } from '../../lib/icons';
 import { postTagAPI, apiErrorMessage } from '../../lib/api';
 import { Button } from '@/components/shadcn/button';
@@ -24,7 +24,7 @@ export default function TagManager({ isOpen, onClose, onChanged }) {
     let active = true;
     postTagAPI.list()
       .then((response) => { if (active) setTags(response.data.data || []); })
-      .catch((error) => toast.error(apiErrorMessage(error, 'Could not load the tags')))
+      .catch((error) => toast.add({ type: 'error', title: apiErrorMessage(error, 'Could not load the tags') }))
       .finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
   }, [isOpen]);
@@ -37,7 +37,7 @@ export default function TagManager({ isOpen, onClose, onChanged }) {
       onChanged?.();
       return true;
     } catch (error) {
-      toast.error(apiErrorMessage(error, failure));
+      toast.add({ type: 'error', title: apiErrorMessage(error, failure) });
       return false;
     } finally {
       setBusy(false);
@@ -59,14 +59,14 @@ export default function TagManager({ isOpen, onClose, onChanged }) {
 
     if (await attempt(() => postTagAPI.rename(renaming.slug, name), 'Could not rename the tag')) {
       setRenaming(null);
-      toast.success(other ? `Merged into “${other.name}”` : 'Tag renamed');
+      toast.add({ type: 'success', title: other ? `Merged into “${other.name}”` : 'Tag renamed' });
     }
   };
 
   const remove = async (tag) => {
     const posts = tag.posts_count === 1 ? 'Its post stays' : `Its ${tag.posts_count} posts stay`;
     if (!(await confirm({ title: `Delete the tag “${tag.name}”?`, message: `${posts}, without it.`, confirmLabel: 'Delete', danger: true }))) return;
-    if (await attempt(() => postTagAPI.delete(tag.slug), 'Could not delete the tag')) toast.success('Tag deleted');
+    if (await attempt(() => postTagAPI.delete(tag.slug), 'Could not delete the tag')) toast.add({ type: 'success', title: 'Tag deleted' });
   };
 
   return (

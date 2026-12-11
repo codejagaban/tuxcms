@@ -1,5 +1,5 @@
 import { useId, useState } from 'react';
-import toast from 'react-hot-toast';
+import { toast } from '@/components/shadcn/toast';
 import { Copy, Eye, EyeSlash } from '../lib/icons';
 import { strongPassword } from '../lib/strongPassword';
 import { apiErrorMessage } from '../lib/api';
@@ -33,9 +33,9 @@ export default function SetPasswordDialog({ person, self = false, where = null, 
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(password);
-      toast.success('Password copied');
+      toast.add({ type: 'success', title: 'Password copied' });
     } catch {
-      toast.error('Could not copy. Select the password and copy it instead.');
+      toast.add({ type: 'error', title: 'Could not copy. Select the password and copy it instead.' });
     }
   };
 
@@ -49,12 +49,12 @@ export default function SetPasswordDialog({ person, self = false, where = null, 
     setBusy(true);
     try {
       await save(password);
-      toast.success(self ? 'Your password is changed' : `New password set for ${person.name}. Pass it on to them.`);
+      toast.add({ type: 'success', title: self ? 'Your password is changed' : `New password set for ${person.name}. Pass it on to them.` });
       close();
     } catch (failure) {
       const message = failure.response?.data?.errors?.password?.[0];
       if (message) setError(message);
-      else toast.error(apiErrorMessage(failure, 'Could not set the password'));
+      else toast.add({ type: 'error', title: apiErrorMessage(failure, 'Could not set the password') });
     } finally {
       setBusy(false);
     }

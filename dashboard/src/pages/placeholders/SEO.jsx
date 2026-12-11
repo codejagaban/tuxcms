@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import toast from 'react-hot-toast';
+import { toast } from '@/components/shadcn/toast';
 import { Button } from '@/components/shadcn/button';
 import { Spinner } from '@/components/shadcn/spinner';
 import Input from '../../components/ui/Input';
@@ -52,7 +52,7 @@ const SEO = () => {
     } catch (error) {
       console.error('Error fetching pages:', error);
       if (error.response?.status !== 400) {
-        toast.error('Failed to load pages');
+        toast.add({ type: 'error', title: 'Failed to load pages' });
       }
     } finally {
       setIsLoading(false);
@@ -97,7 +97,7 @@ const SEO = () => {
     } catch (error) {
       console.error('Error fetching page SEO:', error);
       if (error.response?.status !== 400) {
-        toast.error('Failed to load SEO data');
+        toast.add({ type: 'error', title: 'Failed to load SEO data' });
       }
     }
   };
@@ -109,7 +109,7 @@ const SEO = () => {
 
   const handleSave = async () => {
     if (!selectedPageId) {
-      toast.error('Please select a page');
+      toast.add({ type: 'error', title: 'Please select a page' });
       return;
     }
 
@@ -122,7 +122,7 @@ const SEO = () => {
           ? JSON.parse(seoData.schema_markup)
           : null;
       } catch {
-        toast.error('Schema markup must be valid JSON');
+        toast.add({ type: 'error', title: 'Schema markup must be valid JSON' });
         return;
       }
 
@@ -133,10 +133,10 @@ const SEO = () => {
       // The list's mark for this page follows what was just saved.
       const saved = response.data.data;
       setPages((current) => current.map((page) => (page.id === selectedPageId ? { ...page, seo: saved } : page)));
-      toast.success('SEO data updated successfully');
+      toast.add({ type: 'success', title: 'SEO data updated successfully' });
     } catch (error) {
       console.error('Error saving SEO data:', error);
-      toast.error('Failed to save SEO data');
+      toast.add({ type: 'error', title: 'Failed to save SEO data' });
     } finally {
       setIsSaving(false);
     }
