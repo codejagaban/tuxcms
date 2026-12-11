@@ -320,7 +320,7 @@ const DashboardLayout = () => {
                       onBlur={() => { setHoveredPath(null); setTip(null); }}
                       aria-current={active ? 'page' : undefined}
                       className={`relative mb-0.5 flex h-11 items-center whitespace-nowrap rounded-xl text-sm transition-colors duration-200 ${
-                        rail ? 'mx-auto w-11 justify-center' : 'gap-3 px-3'
+                        rail ? 'mx-auto w-11 justify-center' : 'gap-2.5 px-3'
                       } ${
                         active || fresh > 0 ? 'font-medium text-[var(--color-ink)]' : 'text-[var(--color-muted)] hover:text-[var(--color-ink)]'
                       }`}
