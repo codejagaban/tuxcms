@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { PAGE_STATUS_OPTIONS } from '@/components/ui/statusOptions';
 import SelectField from '@/components/ui/SelectField';
 import { Checkbox } from '@/components/shadcn/checkbox';
 import { Input } from '@/components/shadcn/input';
@@ -104,7 +105,7 @@ function PageTab({
               disabled={!publisher}
               title={publisher ? undefined : 'An editor or admin decides what is live'}
               onValueChange={(status) => updatePage({ status })}
-              options={[{ value: 'draft', label: 'Draft' }, { value: 'published', label: 'Published' }, { value: 'archived', label: 'Archived' }]}
+              options={PAGE_STATUS_OPTIONS}
             />
           </Field>
           <Field label="Template">
