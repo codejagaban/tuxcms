@@ -2,6 +2,7 @@
 
 namespace App\Support;
 
+use App\Models\ApiKey;
 use App\Models\Enquiry;
 use App\Models\Page;
 use App\Models\Post;
@@ -185,6 +186,14 @@ class Fleet
             'posts' => Post::count(),
             'people' => User::count(),
             'enquiries_this_month' => Enquiry::where('created_at', '>=', now()->subDays(30))->count(),
+            // Which outside sites read content here, and how much. Never the keys.
+            'api_keys' => ApiKey::latest('last_used_at')->get()->map(fn (ApiKey $key) => [
+                'name' => $key->name,
+                'kind' => $key->kind,
+                'requests' => $key->requests,
+                'last_used_at' => $key->last_used_at?->toAtomString(),
+                'last_origin' => $key->last_origin,
+            ])->all(),
             'owner' => $owner,
             'owner_signed_up' => $owner !== null && User::whereRaw('lower(email) = ?', [$owner])->exists(),
             // The last update, or the one waiting for the site's cron.
