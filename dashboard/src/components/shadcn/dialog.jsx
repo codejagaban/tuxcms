@@ -1,3 +1,4 @@
+import * as React from "react"
 // shadcn's dialog, dressed as the dashboard's: a header strip with the title,
 // a body, and a grey footer for the actions, over the dimmed glass veil.
 // It opens with a short fade and closes at once, so nothing empties on the way out.
@@ -53,10 +54,21 @@ function DialogContent({
   showCloseButton = true,
   ...props
 }) {
+  const popupRef = React.useRef(null)
+  // Start in the first field when there is one; otherwise on the close
+  // button, so a stray Enter never presses an action such as Restore.
+  const initialFocus = () =>
+    popupRef.current?.querySelector(
+      "input:not([disabled]), select:not([disabled]), textarea:not([disabled])"
+    ) ||
+    popupRef.current?.querySelector('[data-slot="dialog-close"]') ||
+    true
   return (
     <DialogPortal>
       <DialogOverlay />
       <DialogPrimitive.Popup
+        ref={popupRef}
+        initialFocus={initialFocus}
         data-slot="dialog-content"
         className={cn(
           "fixed top-1/2 left-1/2 z-50 flex max-h-[90dvh] w-[calc(100%-2rem)] max-w-lg -translate-x-1/2 -translate-y-1/2 flex-col overflow-y-auto rounded-lg border border-input bg-popover text-popover-foreground shadow-[0_12px_28px_oklch(18%_0.01_95_/_0.14)] duration-200 outline-none data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95",
@@ -73,7 +85,7 @@ function DialogContent({
             }
           >
             <XIcon weight="bold" className="size-5" />
-            <span className="sr-only">Close</span>
+            <span className="sr-only">Close dialog</span>
           </DialogPrimitive.Close>
         )}
       </DialogPrimitive.Popup>
