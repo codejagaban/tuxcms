@@ -52,6 +52,10 @@ if [[ ! -s "$DB_DATABASE" ]]; then
     touch "$DB_DATABASE"
     php artisan migrate --seed --force
     php artisan db:seed --class=DemoContentSeeder --force
+else
+    # A demo database from an earlier run lacks any table added since, and the
+    # dashboard's requests for it fail. Bring it up to date on every start.
+    php artisan migrate --force
 fi
 
 php artisan site:build --quiet-progress
