@@ -14,6 +14,12 @@ class SeoResource extends JsonResource
             'meta_title' => $this->meta_title,
             'meta_description' => $this->meta_description,
             'meta_keywords' => $this->meta_keywords,
+            // A blank title or description is filled from the page itself, so
+            // say which of the two somebody actually wrote.
+            'written' => [
+                'title' => filled($this->getRawOriginal('meta_title')),
+                'description' => filled($this->getRawOriginal('meta_description')),
+            ],
             'og_title' => $this->og_title,
             'og_description' => $this->og_description,
             'og_image' => $this->og_image,

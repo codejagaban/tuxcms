@@ -129,6 +129,26 @@ class PageApiTest extends TestCase
             ->assertJsonPath('data.seo.meta_title', 'New Page — SEO');
     }
 
+    public function test_search_details_say_which_parts_were_written(): void
+    {
+        Sanctum::actingAs($this->editor());
+
+        $page = Page::factory()->create(['title' => 'About', 'excerpt' => 'Who we are.', 'status' => 'published']);
+        $page->updateSeo(['meta_title' => 'About us']);
+
+        // The description is filled from the page, and is marked as not written.
+        $this->getJson("/api/v1/pages/{$page->id}/seo")
+            ->assertOk()
+            ->assertJsonPath('data.meta_description', 'Who we are.')
+            ->assertJsonPath('data.written.title', true)
+            ->assertJsonPath('data.written.description', false);
+
+        $this->putJson("/api/v1/pages/{$page->id}/seo", ['meta_title' => null, 'meta_description' => 'A short note on us.'])
+            ->assertOk()
+            ->assertJsonPath('data.written.title', false)
+            ->assertJsonPath('data.written.description', true);
+    }
+
     public function test_updating_a_page_replaces_its_sections(): void
     {
         Sanctum::actingAs($this->editor());
