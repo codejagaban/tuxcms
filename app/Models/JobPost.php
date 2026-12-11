@@ -33,8 +33,8 @@ class JobPost extends Model
 
     protected static function booted(): void
     {
-        static::saved(fn () => PublishState::markChanged());
-        static::deleted(fn () => PublishState::markChanged());
+        static::saved(fn () => PublishState::markChanged('jobs'));
+        static::deleted(fn () => PublishState::markChanged('jobs'));
     }
 
     public function author(): BelongsTo

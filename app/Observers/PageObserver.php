@@ -47,12 +47,12 @@ class PageObserver
             $this->repathDescendants($page);
         }
 
-        PublishState::markChanged();
+        PublishState::markChanged('pages');
     }
 
     public function deleted(Page $page): void
     {
-        PublishState::markChanged();
+        PublishState::markChanged('pages');
     }
 
     /** Recursively recompute paths for everything beneath this page. */

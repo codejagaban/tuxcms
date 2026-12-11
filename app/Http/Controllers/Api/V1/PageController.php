@@ -246,7 +246,7 @@ class PageController extends Controller
         }
 
         $page->load(['sections', 'seo', 'author']);
-        PublishState::markChanged();
+        PublishState::markChanged('pages');
 
         return response()->json([
             'data' => new PageResource($page),
@@ -279,7 +279,7 @@ class PageController extends Controller
         });
 
         $page->load(['sections', 'seo', 'author']);
-        PublishState::markChanged();
+        PublishState::markChanged('pages');
 
         return response()->json([
             'data' => new PageResource($page),
@@ -372,7 +372,7 @@ class PageController extends Controller
     public function destroy(Page $page): JsonResponse
     {
         $page->delete();
-        PublishState::markChanged();
+        PublishState::markChanged('pages');
 
         return response()->json([
             'message' => 'Page deleted successfully.',

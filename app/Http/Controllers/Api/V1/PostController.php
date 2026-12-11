@@ -222,7 +222,7 @@ class PostController extends Controller
             $tag->save();
         });
 
-        PublishState::markChanged();
+        PublishState::markChanged('posts');
 
         return $this->tags();
     }
@@ -231,7 +231,7 @@ class PostController extends Controller
     public function deleteTag(string $slug): JsonResponse
     {
         $this->blogTag($slug)->delete();
-        PublishState::markChanged();
+        PublishState::markChanged('posts');
 
         return response()->json(null, 204);
     }
@@ -248,7 +248,7 @@ class PostController extends Controller
     {
         if (array_key_exists('tags', $data)) {
             $post->syncTagsWithType(array_values(array_filter(array_map('trim', $data['tags'] ?? []))), Post::TAG_TYPE);
-            PublishState::markChanged();
+            PublishState::markChanged('posts');
         }
     }
 

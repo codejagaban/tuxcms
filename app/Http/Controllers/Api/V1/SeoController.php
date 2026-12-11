@@ -43,7 +43,7 @@ class SeoController extends Controller
         ]);
 
         $seo = $page->updateSeo($validated);
-        PublishState::markChanged();
+        PublishState::markChanged('pages');
 
         return response()->json([
             'data' => new SeoResource($seo),

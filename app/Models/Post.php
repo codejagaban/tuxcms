@@ -57,8 +57,8 @@ class Post extends Model
                 $post->excerpt = $post->excerptFromBody();
             }
         });
-        static::saved(fn () => PublishState::markChanged());
-        static::deleted(fn () => PublishState::markChanged());
+        static::saved(fn () => PublishState::markChanged('posts'));
+        static::deleted(fn () => PublishState::markChanged('posts'));
     }
 
     /**

@@ -44,7 +44,7 @@ class AuthorController extends Controller
     {
         $name = $this->name($request, $author);
         $author->update(['name' => $name]);
-        PublishState::markChanged();
+        PublishState::markChanged('posts');
 
         return response()->json(['data' => $this->shape($author->loadCount('posts'))]);
     }
@@ -53,7 +53,7 @@ class AuthorController extends Controller
     public function destroy(Author $author): Response
     {
         $author->delete();
-        PublishState::markChanged();
+        PublishState::markChanged('posts');
 
         return response()->noContent();
     }
