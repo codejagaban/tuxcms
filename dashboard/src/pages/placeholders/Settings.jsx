@@ -19,7 +19,6 @@ const CORE_KEYS = [
   'contact_email', 'hide_contact_email', 'enquiry_email', 'contact_phone', 'contact_phone_2', 'whatsapp_number', 'whatsapp_message', 'contact_address', 'company_number',
   'footer_intro', 'footer_support_email',
   'privacy_url', 'terms_url', 'cookie_url',
-  'google_reviews_url', 'chatwoot_website_token', 'chatwoot_base_url', 'tawk_property_id', 'umami_website_id', 'umami_script_url',
   'forms_use_web3forms', 'web3forms_access_key',
 ];
 
@@ -29,7 +28,7 @@ const SETTINGS_TABS = [
   { id: 'general', label: 'General' },
   { id: 'seo', label: 'SEO & social' },
   { id: 'contact', label: 'Contact & email' },
-  { id: 'forms', label: 'Forms & integrations' },
+  { id: 'forms', label: 'Forms' },
   { id: 'theme', label: 'Theme' },
 ];
 
@@ -243,21 +242,6 @@ const Settings = () => {
           help: 'Messages then skip the inbox and its spam filter, and arrive only by email. Needs a Web3Forms key.',
         },
         { key: 'web3forms_access_key', label: 'Web3Forms access key', placeholder: 'xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx' },
-      ],
-    },
-    {
-      // Third-party services: each loads on the live site only once its id is set.
-      tab: 'forms',
-      name: 'Integrations',
-      title: 'Integrations',
-      description: 'Live chat, privacy-friendly analytics and Google reviews. Leave a field blank to keep that service off.',
-      fields: [
-        { key: 'google_reviews_url', label: 'Google review link', placeholder: 'https://g.page/r/.../review' },
-        { key: 'chatwoot_website_token', label: 'Chatwoot website token', placeholder: 'Live chat', half: true },
-        { key: 'chatwoot_base_url', label: 'Chatwoot URL', placeholder: 'https://app.chatwoot.com', half: true },
-        { key: 'tawk_property_id', label: 'Tawk.to property / widget id', placeholder: 'Used when Chatwoot is blank' },
-        { key: 'umami_website_id', label: 'Umami website id', placeholder: 'Analytics', half: true },
-        { key: 'umami_script_url', label: 'Umami script URL', placeholder: 'https://cloud.umami.is/script.js', half: true },
       ],
     },
     {

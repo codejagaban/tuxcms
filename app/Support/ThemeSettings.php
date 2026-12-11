@@ -25,8 +25,7 @@ class ThemeSettings
         'web3forms_access_key', 'forms_use_web3forms', 'social_facebook', 'social_twitter', 'social_instagram', 'social_linkedin',
         'social_tiktok', 'contact_email', 'hide_contact_email', 'contact_phone', 'contact_phone_2', 'contact_address',
         'company_number', 'whatsapp_number', 'whatsapp_message', 'enquiry_email', 'footer_intro',
-        'footer_support_email', 'privacy_url', 'terms_url', 'cookie_url', 'google_reviews_url',
-        'chatwoot_website_token', 'chatwoot_base_url', 'tawk_property_id', 'umami_website_id', 'umami_script_url',
+        'footer_support_email', 'privacy_url', 'terms_url', 'cookie_url',
     ];
 
     /**
