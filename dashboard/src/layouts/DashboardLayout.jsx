@@ -305,7 +305,7 @@ const DashboardLayout = () => {
                 {/* Folded, a gap stands in for the group's name. */}
                 {rail
                   ? <div className="h-4" />
-                  : <div className="flex h-9 items-end px-3 pb-1.5 text-xs text-[var(--color-muted)] opacity-60" aria-hidden="true">{group.name}</div>}
+                  : <div className="flex h-8 items-end px-3 pb-1.5 text-xs text-[var(--color-muted)] opacity-60" aria-hidden="true">{group.name}</div>}
                 {group.items.map((item) => {
                   const Icon = item.icon;
                   const active = isActive(item.path);
@@ -319,8 +319,8 @@ const DashboardLayout = () => {
                       onFocus={(event) => { setHoveredPath(item.path); showTip(event, item.label); }}
                       onBlur={() => { setHoveredPath(null); setTip(null); }}
                       aria-current={active ? 'page' : undefined}
-                      className={`relative mb-0.5 flex h-11 items-center whitespace-nowrap rounded-xl text-sm transition-colors duration-200 ${
-                        rail ? 'mx-auto w-11 justify-center' : 'gap-2.5 px-3'
+                      className={`relative mb-px flex h-9 items-center whitespace-nowrap rounded-[0.625rem] text-sm transition-colors duration-200 ${
+                        rail ? 'mx-auto w-9 justify-center' : 'gap-2.5 px-3'
                       } ${
                         active || fresh > 0 ? 'font-medium text-[var(--color-ink)]' : 'text-[var(--color-muted)] hover:text-[var(--color-ink)]'
                       }`}
@@ -331,7 +331,7 @@ const DashboardLayout = () => {
                       {active && (
                         <Motion.span
                           layoutId="rail-current"
-                          className="absolute inset-0 rounded-xl bg-[var(--color-paper-3)]"
+                          className="absolute inset-0 rounded-[0.625rem] bg-[var(--color-paper-3)]"
                           transition={{ type: 'spring', stiffness: 420, damping: 38 }}
                         />
                       )}
@@ -339,7 +339,7 @@ const DashboardLayout = () => {
                         {hoveredPath === item.path && !active && (
                           <Motion.span
                             layoutId="rail-hover"
-                            className="absolute inset-0 rounded-xl bg-[var(--color-wash)]"
+                            className="absolute inset-0 rounded-[0.625rem] bg-[var(--color-wash)]"
                             initial={{ opacity: 0 }}
                             animate={{ opacity: 1 }}
                             exit={{ opacity: 0 }}
@@ -353,7 +353,7 @@ const DashboardLayout = () => {
                         {fresh > 0 && <span className="sr-only">, {fresh} new</span>}
                       </span>
                       {fresh > 0 && (rail
-                        ? <span className="absolute right-2 top-2 h-2 w-2 rounded-full bg-[var(--color-danger)] ring-2 ring-[var(--color-paper)]" aria-hidden="true" />
+                        ? <span className="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-[var(--color-danger)] ring-2 ring-[var(--color-paper)]" aria-hidden="true" />
                         : <NewCount count={fresh} />)}
                     </Link>
                   );
