@@ -20,7 +20,7 @@ export default function DocsRow({ title, subtitle, children }) {
       >
         <span
           aria-hidden="true"
-          className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-[color-mix(in_srgb,oklch(74%_0.1_215)_18%,var(--color-paper))] text-[oklch(60%_0.1_215)]"
+          className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-[var(--color-paper-3)] text-[var(--color-ink-2)]"
         >
           <BookOpen className="h-5 w-5" />
         </span>
