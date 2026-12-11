@@ -79,6 +79,8 @@ Route::prefix('v1')->group(function () {
         Route::get('posts/{slug}', [Headless\PostController::class, 'show'])->name('posts.show');
         Route::get('post-tags', [Headless\PostController::class, 'tags'])->name('posts.tags');
         Route::get('post-authors', [Headless\PostController::class, 'authors'])->name('posts.authors');
+        Route::get('jobs', [Headless\JobController::class, 'index'])->name('jobs.index');
+        Route::get('jobs/{slug}', [Headless\JobController::class, 'show'])->name('jobs.show');
     });
     // Signed proof that a form page was opened; see App\Support\SpamFilter.
     Route::get('form-token', fn () => response()->json(['token' => \App\Support\SpamFilter::issueToken()])
