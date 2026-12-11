@@ -102,7 +102,8 @@ test('the blog list shows tags and filters by one', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'Blog', exact: true })).toBeVisible();
   await expect(page.getByRole('cell', { name: 'Studio' })).toBeVisible();
 
-  await page.getByLabel('Filter by tag').selectOption('process');
+  await page.getByRole('combobox', { name: 'Filter by tag' }).click();
+  await page.getByRole('option', { name: /^Process/ }).click();
   await expect.poll(() => listed.at(-1)?.tag).toBe('process');
 });
 

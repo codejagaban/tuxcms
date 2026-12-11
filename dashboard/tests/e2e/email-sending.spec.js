@@ -48,7 +48,7 @@ test('an admin saves a Google mailbox, tests it, and the password is never shown
 
   await expect(page.getByTestId('email-status')).toContainText('Not set up yet');
   // Google is the default, and fills in its own server.
-  await expect(page.getByLabel('Email provider', { exact: true })).toHaveValue('google');
+  await expect(page.getByRole('combobox', { name: 'Email provider', exact: true })).toHaveText(/Google/);
   await expect(page.getByLabel('Mail server', { exact: true })).toHaveCount(0);
 
   await page.getByLabel('Mailbox', { exact: true }).fill('info@horeblimited.co.uk');
@@ -109,10 +109,12 @@ test('another provider asks for its server, and a saved mailbox can be removed',
   const calls = await serve(page);
   await page.goto('/dashboard/settings#contact');
 
-  await page.getByLabel('Email provider', { exact: true }).selectOption('other');
+  await page.getByRole('combobox', { name: 'Email provider', exact: true }).click();
+  await page.getByRole('option', { name: 'Other' }).click();
   await page.getByLabel('Mail server', { exact: true }).fill('mail.example.net');
   await page.getByLabel('Port', { exact: true }).fill('465');
-  await page.getByLabel('Security', { exact: true }).selectOption('ssl');
+  await page.getByRole('combobox', { name: 'Security', exact: true }).click();
+  await page.getByRole('option', { name: 'SSL', exact: true }).click();
   await page.getByLabel('Mailbox', { exact: true }).fill('website@example.net');
   await page.getByLabel('Password', { exact: true }).fill('secret');
   await page.getByLabel('Confirm password', { exact: true }).fill('secret');
