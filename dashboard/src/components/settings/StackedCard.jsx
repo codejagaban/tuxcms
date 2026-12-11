@@ -18,16 +18,3 @@ export default function StackedCard({ title, mark, description, children }) {
     </section>
   );
 }
-
-/** The key mark: a small filled square in the card's colour, the key in white. */
-export function KeyMark({ tone, children }) {
-  return (
-    <span
-      aria-hidden="true"
-      className="grid h-6 w-6 shrink-0 place-items-center rounded-[7px] text-white"
-      style={{ background: tone }}
-    >
-      {children}
-    </span>
-  );
-}

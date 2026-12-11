@@ -5,6 +5,7 @@ import Input from '../ui/Input';
 import AddRow from './AddRow';
 import RowMenu from './RowMenu';
 import StackedCard from './StackedCard';
+import { HookGlyph, Mark } from './marks';
 import { apiErrorMessage, webhooksAPI } from '../../lib/api';
 import { CaretRight, PencilSimple, Trash } from '../../lib/icons';
 import { useConfirm } from '../../lib/confirm';
@@ -199,6 +200,7 @@ export default function Webhooks() {
   return (
     <StackedCard
       title="Webhooks"
+      mark={<Mark tone="var(--color-success)" glyph={HookGlyph} />}
       description="Publish calls these addresses, such as a Vercel or Netlify deploy hook, so a site built elsewhere rebuilds with the new content."
     >
       <div className="space-y-3">

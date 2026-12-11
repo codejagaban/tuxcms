@@ -4,9 +4,10 @@ import Button from '../ui/Button';
 import Input from '../ui/Input';
 import AddRow from './AddRow';
 import RowMenu from './RowMenu';
-import StackedCard, { KeyMark } from './StackedCard';
+import StackedCard from './StackedCard';
+import { KeyGlyph, Mark } from './marks';
 import { apiErrorMessage, apiKeysAPI } from '../../lib/api';
-import { CaretRight, Check, Copy, Key, Trash } from '../../lib/icons';
+import { CaretRight, Check, Copy, Trash } from '../../lib/icons';
 import { useConfirm } from '../../lib/confirm';
 
 // The two kinds of key, each with its own card and colour: blue is safe to
@@ -146,7 +147,7 @@ export default function ApiKeys() {
           <StackedCard
             key={group.kind}
             title={group.title}
-            mark={<KeyMark tone={group.tone}><Key className="h-3.5 w-3.5" /></KeyMark>}
+            mark={<Mark tone={group.tone} glyph={KeyGlyph} />}
             description={group.description}
           >
             <div className="space-y-3">
