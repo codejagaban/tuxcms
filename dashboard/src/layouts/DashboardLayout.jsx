@@ -305,7 +305,7 @@ const DashboardLayout = () => {
                 {/* Folded, a gap stands in for the group's name. */}
                 {rail
                   ? <div className="h-4" />
-                  : <div className="flex h-9 items-end px-3 pb-1.5 text-xs text-[var(--color-muted)] opacity-50" aria-hidden="true">{group.name}</div>}
+                  : <div className="flex h-9 items-end px-3 pb-1.5 text-xs text-[var(--color-muted)] opacity-60" aria-hidden="true">{group.name}</div>}
                 {group.items.map((item) => {
                   const Icon = item.icon;
                   const active = isActive(item.path);
