@@ -43,8 +43,15 @@ export default function PublishButton() {
     setFailed(false);
     try {
       const res = await siteAPI.build();
-      const { pages } = res.data.data;
-      toast.success(`Published ${pages} ${pages === 1 ? 'page' : 'pages'}`);
+      const { pages, webhooks = [] } = res.data.data;
+      if (webhooks.some((hook) => !hook.ok)) {
+        // Published, but a site built elsewhere did not take its rebuild call.
+        toast.error(res.data.message, { duration: 8000 });
+      } else if (webhooks.length) {
+        toast.success(res.data.message);
+      } else {
+        toast.success(`Published ${pages} ${pages === 1 ? 'page' : 'pages'}`);
+      }
       await refresh();
     } catch (error) {
       setFailed(true);

@@ -237,6 +237,15 @@ export const apiKeysAPI = {
   remove: (id) => api.delete(`/api-keys/${id}`),
 };
 
+// The addresses Publish calls so sites built elsewhere rebuild (admins).
+export const webhooksAPI = {
+  list: () => api.get('/webhooks'),
+  create: (data) => api.post('/webhooks', data),
+  update: (id, data) => api.put(`/webhooks/${id}`, data),
+  remove: (id) => api.delete(`/webhooks/${id}`),
+  test: (id) => api.post(`/webhooks/${id}/test`),
+};
+
 // Settings endpoints
 export const settingsAPI = {
   /**

@@ -10,6 +10,7 @@ import { apiErrorMessage, enquiryAPI, settingsAPI } from '../../lib/api';
 import { useAuth } from '../../lib/auth';
 import ApiKeys from '../../components/settings/ApiKeys';
 import EmailSending from '../../components/settings/EmailSending';
+import Webhooks from '../../components/settings/Webhooks';
 import SettingsCard from '../../components/settings/SettingsCard';
 
 // The settings every site has, whatever its theme.
@@ -31,7 +32,7 @@ const SETTINGS_TABS = [
   { id: 'contact', label: 'Contact & email' },
   { id: 'forms', label: 'Forms' },
   { id: 'theme', label: 'Theme' },
-  { id: 'api', label: 'API keys', needs: 'manage settings' },
+  { id: 'api', label: 'API & webhooks', needs: 'manage settings' },
 ];
 
 const Settings = () => {
@@ -235,6 +236,8 @@ const Settings = () => {
     ...(can('manage settings') ? [{ tab: 'contact', name: 'Email', custom: <EmailSending /> }] : []),
     // Keys for a site built elsewhere to read content with (admins only).
     ...(can('manage settings') ? [{ tab: 'api', name: 'API keys', custom: <ApiKeys /> }] : []),
+    // The addresses Publish calls so those sites rebuild.
+    ...(can('manage settings') ? [{ tab: 'api', name: 'Webhooks', custom: <Webhooks /> }] : []),
     {
       tab: 'forms',
       name: 'Forms',

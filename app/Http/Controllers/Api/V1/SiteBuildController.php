@@ -77,7 +77,7 @@ class SiteBuildController extends Controller
 
         $names = implode(', ', array_column($failed, 'name'));
 
-        return "Site published, but {$names} did not take the rebuild call. See Settings, Webhooks.";
+        return "Site published, but {$names} did not take the rebuild call. See Settings, API & webhooks.";
     }
 
     /** Whether anything has changed since the last publish. */

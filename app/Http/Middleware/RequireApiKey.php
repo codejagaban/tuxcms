@@ -20,7 +20,7 @@ class RequireApiKey
 
         if (! $key) {
             return response()->json([
-                'message' => 'An API key is needed. Make one in the dashboard under Settings, API keys, and send it as "Authorization: Bearer <key>".',
+                'message' => 'An API key is needed. Make one in the dashboard under Settings, API & webhooks, and send it as "Authorization: Bearer <key>".',
             ], 401);
         }
 
