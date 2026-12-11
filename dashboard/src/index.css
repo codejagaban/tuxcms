@@ -45,8 +45,9 @@
   .page-deck { margin-top: .25rem; max-width: 62ch; color: var(--color-muted); font-size: .875rem; line-height: 1.55; }
   .field-control { min-height: var(--control-height); width: 100%; border: 1px solid var(--color-rule-2); border-radius: var(--radius-m); outline: 2px solid transparent; outline-offset: 1px; background-color: var(--color-paper); color: var(--color-ink); padding: .5rem .75rem; font-size: .875rem; transition: background-color 120ms ease, border-color 120ms ease; }
   .field-control::placeholder { color: var(--color-muted); }
-  /* A field in use gets a solid black edge, never blue. */
-  .field-control:focus-visible { border-color: var(--color-ink); outline-color: transparent; }
+  /* A field in use gets a solid black edge 2px wide, never blue: its border
+     plus an outline laid flush against it, so the field does not grow. */
+  .field-control:focus-visible { border-color: var(--color-ink); outline: 1px solid var(--color-ink); outline-offset: 0; }
   .field-control:disabled { cursor: not-allowed; opacity: .55; }
   textarea.field-control { min-height: 6rem; resize: vertical; }
   /* Dropdowns draw the dashboard's own arrow, with room to breathe, instead
