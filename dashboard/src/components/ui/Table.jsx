@@ -3,7 +3,9 @@ import Button from './Button';
 
 const Table = ({ className = '', children, ...props }) => {
   return (
-    <div className="overflow-x-auto rounded-[inherit]">
+    // One flat sheet: no tinted heading band and no fill behind the rows, only
+    // a hairline between them.
+    <div className="overflow-x-auto rounded-[inherit] bg-[var(--color-paper)]">
       <table
         className={`w-full text-left text-sm text-[var(--color-neutral)] ${className}`}
         {...props}
@@ -17,7 +19,7 @@ const Table = ({ className = '', children, ...props }) => {
 const TableHeader = ({ className = '', children, ...props }) => {
   return (
     <thead
-      className={`border-b border-[var(--color-rule-2)] bg-[var(--surface-head)] text-[13px] font-medium text-[var(--color-muted)] [&_tr:hover]:bg-transparent ${className}`}
+      className={`border-b border-[var(--color-rule-2)] text-[13px] text-[var(--color-muted)] [&_tr:hover]:bg-transparent ${className}`}
       {...props}
     >
       {children}
@@ -47,7 +49,7 @@ const TableRow = ({ className = '', children, ...props }) => {
 const TableCell = ({ className = '', children, isHeader = false, ...props }) => {
   const Tag = isHeader ? 'th' : 'td';
   return (
-    <Tag className={`px-4 ${isHeader ? 'h-10 font-medium' : 'h-12 py-3'} ${className}`} {...props}>
+    <Tag className={`px-5 ${isHeader ? 'h-11 font-normal' : 'h-14 py-3'} ${className}`} {...props}>
       {children}
     </Tag>
   );
