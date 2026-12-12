@@ -23,7 +23,7 @@ class PostResource extends JsonResource
             'slug' => $this->slug,
             'title' => $this->title,
             'excerpt' => $this->summary(),
-            'body' => $this->when($request->routeIs('headless.posts.show'), fn () => $this->body),
+            'body' => $this->when($request->routeIs('headless.posts.show', 'headless.preview.post'), fn () => $this->body),
             'cover' => PublicImage::from($this->cover_image, $this->cover_image_alt),
             'tags' => $this->tags->where('type', Post::TAG_TYPE)
                 ->map(fn ($tag) => ['name' => $tag->name, 'slug' => $tag->slug])->values()->all(),

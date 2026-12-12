@@ -90,6 +90,13 @@ Route::prefix('v1')->group(function () {
         Route::get('media', [Headless\MediaController::class, 'lookup'])->name('media.lookup');
         Route::get('media/{id}', [Headless\MediaController::class, 'show'])->whereNumber('id')->name('media.show');
     });
+    // Drafts, for the preview key only, which stays on the other site's
+    // server. Never kept by a cache: a draft changes with every save.
+    Route::prefix('public/preview')->name('headless.preview.')->middleware(['throttle:120,1', 'api.key:preview', 'cache.headers:no_store;private'])->group(function () {
+        Route::get('verify', [Headless\PreviewController::class, 'verify'])->name('verify');
+        Route::get('pages', [Headless\PreviewController::class, 'page'])->name('page');
+        Route::get('posts/{slug}', [Headless\PreviewController::class, 'post'])->name('post');
+    });
     // Signed proof that a form page was opened; see App\Support\SpamFilter.
     Route::get('form-token', fn () => response()->json(['token' => \App\Support\SpamFilter::issueToken()])
         ->header('Cache-Control', 'no-store'))
@@ -187,6 +194,10 @@ Route::prefix('v1')->group(function () {
         Route::get('settings/grouped', [SettingController::class, 'getGrouped']);
         Route::get('theme-settings', [SettingController::class, 'themeSettings']);
         Route::get('settings/{key}', [SettingController::class, 'show']);
+        // "Preview on site": a link that opens a draft on the site built elsewhere.
+        Route::post('pages/{page}/preview-link', [\App\Http\Controllers\Api\V1\PreviewLinkController::class, 'page']);
+        Route::post('posts/{post}/preview-link', [\App\Http\Controllers\Api\V1\PreviewLinkController::class, 'post']);
+
         Route::middleware('can:manage settings')->group(function () {
             Route::put('settings', [SettingController::class, 'updateMany']);
             Route::post('settings', [SettingController::class, 'store']);
