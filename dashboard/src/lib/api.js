@@ -88,6 +88,7 @@ export const cloudAPI = {
   invite: (data) => api.post('/site/invites', data),
   withdraw: (id) => api.delete(`/site/invites/${id}`),
   exportSite: () => api.get('/site/export', { responseType: 'blob' }),
+  usage: () => api.get('/site/usage'),
   deleteSite: (name) => api.delete('/site', { data: { name } }),
 };
 

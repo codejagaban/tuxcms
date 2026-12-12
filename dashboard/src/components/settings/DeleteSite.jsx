@@ -1,10 +1,10 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Button } from '@/components/shadcn/button';
 import { Spinner } from '@/components/shadcn/spinner';
 import { toast } from '@/components/shadcn/toast';
 import { Input as InputControl } from '@/components/shadcn/input';
 import SettingsCard from './SettingsCard';
-import { DownloadSimple, Trash, Warning } from '../../lib/icons';
+import { DownloadSimple, Gauge, Trash, Warning } from '../../lib/icons';
 import { reopenDashboard, useAuth } from '../../lib/auth';
 import { apiErrorMessage, cloudAPI } from '../../lib/api';
 
@@ -20,6 +20,11 @@ export default function DeleteSite() {
   const [typed, setTyped] = useState('');
   const [deleting, setDeleting] = useState(false);
   const [error, setError] = useState('');
+  const [usage, setUsage] = useState(null);
+
+  useEffect(() => {
+    cloudAPI.usage().then((res) => setUsage(res.data.data)).catch(() => {});
+  }, []);
 
   const download = async () => {
     setExporting(true);
@@ -55,6 +60,21 @@ export default function DeleteSite() {
 
   return (
     <div className="space-y-5">
+      {usage && (
+        <SettingsCard
+          title="Usage"
+          icon={Gauge}
+          tone="sky"
+          description="What this site holds against what it may hold. Delete what you no longer need to make room."
+        >
+          <dl className="grid gap-x-8 gap-y-4 sm:grid-cols-3">
+            <Measure label="Uploads" used={bytes(usage.storage.used)} limit={bytes(usage.storage.limit)} />
+            <Measure label="Pages" used={usage.pages.used} limit={usage.pages.limit} />
+            <Measure label="Posts" used={usage.posts.used} limit={usage.posts.limit} />
+          </dl>
+        </SettingsCard>
+      )}
+
       <SettingsCard
         title="Export"
         icon={DownloadSimple}
@@ -88,3 +108,21 @@ export default function DeleteSite() {
     </div>
   );
 }
+
+function Measure({ label, used, limit }) {
+  return (
+    <div>
+      <dt className="text-sm text-[var(--color-muted)]">{label}</dt>
+      <dd className="mt-1 text-sm text-[var(--color-ink)]">
+        <span className="text-base font-semibold tabular-nums">{used}</span>
+        <span className="text-[var(--color-muted)]"> of {limit}</span>
+      </dd>
+    </div>
+  );
+}
+
+const bytes = (value) => {
+  if (value >= 1024 ** 3) return `${(value / 1024 ** 3).toFixed(1)} GB`;
+  if (value >= 1024 ** 2) return `${Math.round(value / 1024 ** 2)} MB`;
+  return `${Math.round(value / 1024)} KB`;
+};

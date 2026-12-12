@@ -100,6 +100,7 @@ test('an admin exports the site, and deletes it only with its name typed', async
   let deleted;
   await api(page, me(), (path, request, route) => {
     if (path === '/settings') return route.fulfill({ json: { data: [] } });
+    if (path === '/site/usage') return route.fulfill({ json: { data: { storage: { used: 52428800, limit: 1073741824 }, pages: { used: 12, limit: 200 }, posts: { used: 40, limit: 1000 } } } });
     if (path === '/site/export') return route.fulfill({ headers: { 'content-disposition': 'attachment; filename="fieldwork-studio-tuxcms-export-2026-12-12.json"' }, contentType: 'application/json', body: '{}' });
     if (path === '/site' && request.method() === 'DELETE') { deleted = request.postDataJSON(); return route.fulfill({ status: 204 }); }
     return null;
@@ -107,6 +108,8 @@ test('an admin exports the site, and deletes it only with its name typed', async
   await page.goto('/dashboard/settings#site');
   await expect(page.getByRole('tab', { name: 'Theme' })).toHaveCount(0);
   await page.getByRole('tab', { name: 'Site' }).click();
+  await expect(page.getByText('50 MB')).toBeVisible();
+  await expect(page.getByText('of 1.0 GB')).toBeVisible();
   const download = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Download the export' }).click();
   expect((await download).suggestedFilename()).toBe('fieldwork-studio-tuxcms-export-2026-12-12.json');
