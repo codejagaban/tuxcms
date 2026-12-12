@@ -9,7 +9,7 @@ import RowMenu from './RowMenu';
 import StackedCard from './StackedCard';
 import DocsRow from './DocsRow';
 import { apiErrorMessage, webhooksAPI } from '../../lib/api';
-import { CaretRight, PencilSimple, Trash, Webhook } from '../../lib/icons';
+import { CaretRight, FloppyDisk, PaperPlane, PencilSimple, Plus, Trash, Webhook } from '../../lib/icons';
 import { useConfirm } from '../../lib/confirm';
 import { ActionLabel, DoneNote } from '../ui/Done';
 import { useDone } from '../../lib/useDone';
@@ -204,7 +204,7 @@ export default function Webhooks() {
       <DialogFooter>
         <Button type="button" variant="outline" onClick={close}>Cancel</Button>
         <Button type="submit" disabled={busy === 'save'}>
-          <ActionLabel label={editing === 'new' ? 'Add webhook' : 'Save'} busy={busy === 'save'} onAccent />
+          <ActionLabel icon={editing === 'new' ? Plus : FloppyDisk} label={editing === 'new' ? 'Add webhook' : 'Save'} busy={busy === 'save'} onAccent />
         </Button>
       </DialogFooter>
     </form>
@@ -231,7 +231,7 @@ export default function Webhooks() {
                   <p className="mt-1 text-[13px]"><Outcome hook={hook} /></p>
                 </div>
                 <Button variant="outline" size="sm" onClick={() => test(hook)} disabled={busy === `test-${hook.id}`}>
-                  <ActionLabel label="Test" busy={busy === `test-${hook.id}`} done={tested === hook.id ? 'Sent' : null} doneWords={['Sent']} />
+                  <ActionLabel icon={PaperPlane} label="Test" busy={busy === `test-${hook.id}`} done={tested === hook.id ? 'Sent' : null} doneWords={['Sent']} />
                 </Button>
                 <RowMenu
                   label={`Actions for the webhook ${hook.name}`}

@@ -1,7 +1,7 @@
 import { motion as Motion } from 'motion/react';
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { ArrowLeft, Monitor, DeviceMobile, GlobeHemisphereWest, ClockCounterClockwise } from '../lib/icons';
+import { ArrowLeft, ClockCounterClockwise, DeviceMobile, FloppyDisk, GlobeHemisphereWest, Monitor } from '../lib/icons';
 import { ActionLabel, DoneNote } from '../components/ui/Done';
 import { useDone } from '../lib/useDone';
 import { useSiteStatus } from '../lib/useSiteStatus';
@@ -455,7 +455,7 @@ export default function PageEditor() {
             } disabled={saving || publishing || (publisher && !dirty && nothingToPublish && page.status === 'published' && !done)}
 >
             <ActionLabel
-              icon={publisher ? GlobeHemisphereWest : null}
+              icon={publisher ? GlobeHemisphereWest : FloppyDisk}
               label={publisher ? 'Publish' : 'Save'}
               busy={saving || publishing}
               busyLabel={publisher ? 'Publish' : 'Saving…'}

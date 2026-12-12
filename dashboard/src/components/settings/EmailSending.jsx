@@ -6,7 +6,7 @@ import { Button } from '@/components/shadcn/button';
 import Input from '../ui/Input';
 import SettingsCard from './SettingsCard';
 import { apiErrorMessage, mailSettingsAPI } from '../../lib/api';
-import { Eye, EyeSlash, MailSend } from '../../lib/icons';
+import { Eye, EyeSlash, FloppyDisk, MailSend, Trash } from '../../lib/icons';
 import { useAuth } from '../../lib/auth';
 import { useConfirm } from '../../lib/confirm';
 import { ActionLabel, DoneNote } from '../ui/Done';
@@ -172,14 +172,14 @@ export default function EmailSending() {
       footer={(
         <>
           <DoneNote>{note}</DoneNote>
-          {mailbox && <Button variant="destructive-outline" onClick={remove} disabled={busy === 'remove'}><ActionLabel label="Remove" busy={busy === 'remove'} /></Button>}
+          {mailbox && <Button variant="destructive-outline" onClick={remove} disabled={busy === 'remove'}><ActionLabel icon={Trash} label="Remove" busy={busy === 'remove'} /></Button>}
           {(mailbox || state.server?.sends) && (
             <Button variant="outline" onClick={test} title={`Sends to ${user?.email}`} disabled={busy === 'test'}>
-              <ActionLabel label="Send a test email to me" busy={busy === 'test'} />
+              <ActionLabel icon={MailSend} label="Send a test email to me" busy={busy === 'test'} />
             </Button>
           )}
           <Button onClick={save} disabled={busy === 'save'}>
-            <ActionLabel label="Save" busy={busy === 'save'} done={saved} doneWords={['Saved']} onAccent />
+            <ActionLabel icon={FloppyDisk} label="Save" busy={busy === 'save'} done={saved} doneWords={['Saved']} onAccent />
           </Button>
         </>
       )}

@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Input } from '@/components/shadcn/input';
 import { useNavigate, useParams } from 'react-router-dom';
 import { toast } from '@/components/shadcn/toast';
-import { ArrowLeft, ArrowUpRight, ClockCounterClockwise, DeviceMobile, Eye, GlobeHemisphereWest, Image as ImageIcon, Monitor, PencilSimpleLine, Trash } from '../lib/icons';
+import { ArrowLeft, ArrowUpRight, ClockCounterClockwise, DeviceMobile, Eye, EyeSlash, FloppyDisk, GlobeHemisphereWest, Image as ImageIcon, Monitor, PencilSimpleLine, Trash } from '../lib/icons';
 import { postAPI, postAuthorAPI, postTagAPI, siteAPI, apiErrorMessage } from '../lib/api';
 import { useAuth } from '../lib/auth';
 import { Button } from '@/components/shadcn/button';
@@ -293,6 +293,7 @@ export default function PostEditor() {
             <>
               <Button variant="outline" disabled={!!busy || loading} onClick={() => save('draft')}>
                 <ActionLabel
+                  icon={live?.status === 'published' ? EyeSlash : FloppyDisk}
                   label={live?.status === 'published' ? 'Unpublish' : 'Save draft'}
                   busy={busy === 'draft'}
                   busyLabel="Saving…"
@@ -313,7 +314,7 @@ export default function PostEditor() {
             </>
           ) : (
             <Button disabled={!!busy || loading} title="Save your changes for an editor or admin to publish" onClick={() => save(live?.status || 'draft')}>
-              <ActionLabel label="Save" busy={!!busy} busyLabel="Saving…" done={primaryDone} doneWords={['Saved']} onAccent />
+              <ActionLabel icon={FloppyDisk} label="Save" busy={!!busy} busyLabel="Saving…" done={primaryDone} doneWords={['Saved']} onAccent />
             </Button>
           )}
         </div>

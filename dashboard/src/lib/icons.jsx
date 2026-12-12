@@ -42,6 +42,8 @@ import {
   Image01Icon,
   Image02Icon,
   InboxIcon,
+  FloppyDiskIcon,
+  SentIcon,
   JusticeScale01Icon,
   Share08Icon,
   ContactBookIcon,
@@ -203,6 +205,10 @@ export const FormEdit = icon(TaskEdit01Icon);
 export const LayoutBottom = icon(LayoutBottomIcon);
 export const MailSend = icon(MailSend01Icon);
 export const Webhook = icon(WebhookIcon);
+
+// Resting icons for action buttons.
+export const FloppyDisk = icon(FloppyDiskIcon);
+export const PaperPlane = icon(SentIcon);
 export const Warning = icon(Alert02Icon);
 export const IconDashboard = icon(DashboardSquare01Icon);
 export const IconPages = icon(Files02Icon);

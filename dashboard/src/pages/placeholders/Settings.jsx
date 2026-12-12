@@ -3,7 +3,7 @@ import { Checkbox } from '@/components/shadcn/checkbox';
 import { Input as InputControl } from '@/components/shadcn/input';
 import { useState, useEffect, useRef } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { ContactBook, FormEdit, GlobeHemisphereWest, LayoutBottom, MagnifyingGlass, Plus, Scale, Share, Trash } from '../../lib/icons';
+import { ContactBook, FloppyDisk, FormEdit, GlobeHemisphereWest, LayoutBottom, MagnifyingGlass, Plus, Scale, Share, Trash } from '../../lib/icons';
 import { toast } from '@/components/shadcn/toast';
 import { Button } from '@/components/shadcn/button';
 import { ActionLabel } from '../../components/ui/Done';
@@ -387,7 +387,7 @@ const Settings = () => {
                 status={dirty ? 'Unsaved changes' : null}
                 footer={(
                   <Button onClick={() => saveGroup(group.name, group.keys)} disabled={savingGroups[group.name]}>
-                    <ActionLabel label="Save changes" busyLabel="Saving…" busy={savingGroups[group.name]} done={savedGroup === group.name && 'Saved'} doneWords={['Saved']} onAccent />
+                    <ActionLabel icon={FloppyDisk} label="Save changes" busyLabel="Saving…" busy={savingGroups[group.name]} done={savedGroup === group.name && 'Saved'} doneWords={['Saved']} onAccent />
                   </Button>
                 )}
               >

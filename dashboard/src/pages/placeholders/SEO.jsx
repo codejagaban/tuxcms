@@ -4,6 +4,7 @@ import { toast } from '@/components/shadcn/toast';
 import { Button } from '@/components/shadcn/button';
 import { ActionLabel } from '../../components/ui/Done';
 import { useDone } from '../../lib/useDone';
+import { FloppyDisk } from '../../lib/icons';
 import Input from '../../components/ui/Input';
 import { Skeleton, FormSkeleton } from '../../components/ui/Skeleton';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '../../components/ui/Card';
@@ -478,7 +479,7 @@ const SEO = () => {
                   onClick={handleSave}
                   className="w-full" disabled={isSaving}
                 >
-                  <ActionLabel label="Save SEO Changes" busyLabel="Saving…" busy={isSaving} done={saved} doneWords={['Saved']} onAccent />
+                  <ActionLabel icon={FloppyDisk} label="Save SEO Changes" busyLabel="Saving…" busy={isSaving} done={saved} doneWords={['Saved']} onAccent />
                 </Button>
               </div>
             </>
