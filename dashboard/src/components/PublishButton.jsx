@@ -1,42 +1,26 @@
-import { useState, useEffect, useCallback } from 'react';
-import { GlobeHemisphereWest, Check, CircleNotch, WarningCircle } from '../lib/icons';
+import { useState } from 'react';
+import { GlobeHemisphereWest, Check, WarningCircle } from '../lib/icons';
+import { ActionIcon, StableLabel } from './ui/Done';
+import { useDone } from '../lib/useDone';
 import { toast } from '@/components/shadcn/toast';
 import { siteAPI } from '../lib/api';
+import { useSiteStatus } from '../lib/useSiteStatus';
 
 /**
  * Publishes the site by regenerating the static HTML.
  *
  * Shows real state — pending change count, last publish time, failures — so
  * an editor can tell whether what they see in the dashboard is actually live.
+ * The button reports its own result: its globe turns into a spinner while it
+ * works, then it reads Published with a green tick for a moment. Only a
+ * failure needs a message of its own. With nothing waiting to go live it
+ * rests, and wakes when a change is saved.
  */
 export default function PublishButton() {
-  const [status, setStatus] = useState(null);
+  const { status, refresh, nothingToPublish } = useSiteStatus();
   const [publishing, setPublishing] = useState(false);
   const [failed, setFailed] = useState(false);
-
-  const refresh = useCallback(async () => {
-    try {
-      const res = await siteAPI.status();
-      setStatus(res.data.data);
-    } catch {
-      // A status failure shouldn't block editing; the button still works.
-    }
-  }, []);
-
-  useEffect(() => {
-    refresh();
-
-    // No timer: the status is asked for again when a save republishes, and
-    // when someone comes back to the tab, in case another person published.
-    const onReturn = () => { if (document.visibilityState === 'visible') refresh(); };
-    window.addEventListener('tuxcms:published', refresh);
-    document.addEventListener('visibilitychange', onReturn);
-
-    return () => {
-      window.removeEventListener('tuxcms:published', refresh);
-      document.removeEventListener('visibilitychange', onReturn);
-    };
-  }, [refresh]);
+  const [done, flashDone] = useDone();
 
   const publish = async () => {
     setPublishing(true);
@@ -47,10 +31,8 @@ export default function PublishButton() {
       if (webhooks.some((hook) => !hook.ok)) {
         // Published, but a site built elsewhere did not take its rebuild call.
         toast.add({ type: 'error', title: res.data.message, timeout: 8000 });
-      } else if (webhooks.length) {
-        toast.add({ type: 'success', title: res.data.message });
       } else {
-        toast.add({ type: 'success', title: `Published ${pages} ${pages === 1 ? 'page' : 'pages'}` });
+        flashDone(`Published ${pages} ${pages === 1 ? 'page' : 'pages'}`);
       }
       await refresh();
     } catch (error) {
@@ -79,7 +61,11 @@ export default function PublishButton() {
 
   if (publishing) {
     label = 'Publishing…';
-  } else if (failed) {
+  } else if (done) {
+    label = 'Published';
+  }
+
+  if (failed) {
     detail = 'Last publish failed';
   } else if (pending > 0) {
     detail = `${pending} ${pending === 1 ? 'change' : 'changes'} pending`;
@@ -106,15 +92,12 @@ export default function PublishButton() {
 
       <button
         onClick={publish}
-        disabled={publishing}
+        disabled={publishing || (nothingToPublish && !failed && !done)}
+        title={done || (nothingToPublish && !failed ? 'Everything is live. Publish wakes up when something changes.' : undefined)}
         className="inline-flex min-h-9 items-center gap-2 whitespace-nowrap rounded-full bg-[var(--color-accent)] px-4 py-1.5 text-sm font-medium text-[var(--color-accent-ink)] transition-colors hover:bg-[var(--color-accent-strong)] active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60"
       >
-        {publishing ? (
-          <CircleNotch className="h-4 w-4 animate-spin" weight="bold" />
-        ) : (
-          <GlobeHemisphereWest className="h-4 w-4" weight="bold" />
-        )}
-        {label}
+        <ActionIcon busy={publishing} done={done} icon={GlobeHemisphereWest} onAccent className="size-4" />
+        <StableLabel words={['Publish', 'Publishing…', 'Published']} current={label} />
       </button>
     </div>
   );

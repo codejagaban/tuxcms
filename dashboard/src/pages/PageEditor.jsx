@@ -2,6 +2,9 @@ import { motion as Motion } from 'motion/react';
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { ArrowLeft, Monitor, DeviceMobile, GlobeHemisphereWest, ClockCounterClockwise } from '../lib/icons';
+import { ActionIcon, StableLabel } from '../components/ui/Done';
+import { useDone } from '../lib/useDone';
+import { useSiteStatus } from '../lib/useSiteStatus';
 import { toast } from '@/components/shadcn/toast';
 import { apiErrorMessage, pageAPI, sectionTypeAPI, siteAPI } from '../lib/api';
 import { useAuth } from '../lib/auth';
@@ -65,6 +68,10 @@ export default function PageEditor() {
   const [dirty, setDirty] = useState(false);
   const [device, setDevice] = useState(() => window.innerWidth < 768 ? 'mobile' : 'desktop');
   const [publishing, setPublishing] = useState(false);
+  // What the save button just did ('Saved' or 'Published'), shown in it.
+  const [done, flashDone] = useDone();
+  // Publish rests when there is nothing new: no edits here, nothing waiting.
+  const { nothingToPublish } = useSiteStatus();
   const [previewRevision, setPreviewRevision] = useState(() => Date.now());
   // Which page the render below is for, and its markup, or that it could not
   // be fetched.
@@ -222,13 +229,13 @@ export default function PageEditor() {
       setPreviewRevision(Date.now());
       // Let the Publish button refresh its "pending changes" state.
       window.dispatchEvent(new Event('tuxcms:published'));
-      toast.add({ type: 'success', title: 'Published to the live site' });
+      flashDone('Published');
     } catch (e) {
       toast.add({ type: 'error', title: apiErrorMessage(e, 'Saved, but publishing failed') });
     } finally {
       setPublishing(false);
     }
-  }, []);
+  }, [flashDone]);
 
   // ── Save ────────────────────────────────────────────────
   /**
@@ -290,7 +297,7 @@ export default function PageEditor() {
         setSelectedUid(sections[prevIdx]?._uid || sections[0]?._uid || null);
         setDirty(false);
         setLastSavedAt(new Date());
-        if (!silent) toast.add({ type: 'success', title: 'Changes saved' });
+        if (!silent && !publish) flashDone('Saved');
       }
 
       // Only publish once the save actually succeeded.
@@ -305,7 +312,7 @@ export default function PageEditor() {
     } finally {
       setSaving(false);
     }
-  }, [page, saving, isNew, id, selectedUid, navigate, runPublish]);
+  }, [page, saving, isNew, id, selectedUid, navigate, runPublish, flashDone]);
 
   // Cmd/Ctrl+S to save
   const saveRef = useRef(save);
@@ -442,10 +449,13 @@ export default function PageEditor() {
                 : page.status === 'published'
                   ? 'Save and update the live site'
                   : 'Save, publish this page, and update the live site'
-            } disabled={saving || publishing}
-          >{(saving || publishing) && <ButtonSpinner data-icon="inline-start" />}
-            {publisher && <GlobeHemisphereWest className="h-4 w-4" weight="bold" />}
-            {publishing ? 'Publishing…' : saving ? 'Saving…' : publisher ? 'Publish' : 'Save'}
+            } disabled={saving || publishing || (publisher && !dirty && nothingToPublish && page.status === 'published' && !done)}
+>
+            <ActionIcon busy={saving || publishing} done={done} icon={publisher ? GlobeHemisphereWest : null} onAccent />
+            <StableLabel
+              words={publisher ? ['Publish', 'Saving…', 'Publishing…', 'Published', 'Saved'] : ['Save', 'Saving…', 'Saved']}
+              current={publishing ? 'Publishing…' : saving ? 'Saving…' : done || (publisher ? 'Publish' : 'Save')}
+            />
           </Button>
         </div>
       </header>
