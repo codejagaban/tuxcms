@@ -29,6 +29,7 @@ use App\Http\Middleware\ChooseSite;
 use App\Http\Middleware\EnsureCloud;
 use App\Http\Middleware\EnsureFleetPanel;
 use App\Http\Middleware\VerifyFleetSignature;
+use App\Support\CurrentSite;
 use App\Support\InboxReads;
 use App\Support\SpamFilter;
 use Illuminate\Support\Facades\Route;
@@ -43,6 +44,9 @@ Route::prefix('v1')->group(function () {
     // Each account allows five failed tries a minute from one connection
     // (AuthController); this wider limit stops one connection guessing
     // across many accounts.
+    // What the sign-in screen offers: in TuxCMS Cloud, signing up.
+    Route::get('auth/options', fn () => response()->json(['data' => ['cloud' => CurrentSite::cloud()]]))
+        ->middleware('throttle:60,1');
     Route::post('auth/login', [AuthController::class, 'login'])
         ->middleware('throttle:20,1');
     // The one-time code the control panel hands the overall admin.

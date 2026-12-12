@@ -37,6 +37,13 @@ class CloudSignUpTest extends TestCase
         $this->getJson('/api/v1/invites/anything')->assertNotFound();
     }
 
+    public function test_the_sign_in_screen_is_told_whether_it_may_offer_sign_up(): void
+    {
+        $this->getJson('/api/v1/auth/options')->assertOk()->assertJsonPath('data.cloud', true);
+        config(['tuxcms.cloud' => false]);
+        $this->getJson('/api/v1/auth/options')->assertOk()->assertJsonPath('data.cloud', false);
+    }
+
     public function test_a_new_account_confirms_its_email_before_making_a_site(): void
     {
         app(CurrentSite::class)->forget();
