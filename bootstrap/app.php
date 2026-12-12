@@ -3,6 +3,7 @@
 use App\Http\Middleware\ChooseSite;
 use App\Http\Middleware\EnsureJsonResponse;
 use App\Http\Middleware\RequireApiKey;
+use App\Http\Middleware\ServeCloudHosts;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -31,6 +32,9 @@ return Application::configure(basePath: dirname(__DIR__))
             before: SubstituteBindings::class,
             prepend: RequireApiKey::class,
         );
+
+        // TuxCMS Cloud's own addresses are matched before anything else.
+        $middleware->prepend(ServeCloudHosts::class);
 
         $middleware->api(prepend: [
             EnsureJsonResponse::class,

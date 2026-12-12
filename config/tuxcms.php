@@ -19,6 +19,15 @@ return [
     // What one site may use in TuxCMS Cloud, so one customer cannot slow or
     // fill the app for the rest. A self-hosted install has no limits. See
     // App\Support\Limits.
+    // TuxCMS Cloud's own addresses, both served by this one app: the
+    // dashboard (app.tuxcms.com, opening on /admin/) and the API without its
+    // /api prefix (api.tuxcms.com/v1/...). Unset, the install answers only
+    // on APP_URL, as a self-hosted one does. See App\Http\Middleware\ServeCloudHosts.
+    'hosts' => [
+        'app' => env('TUXCMS_APP_HOST'),
+        'api' => env('TUXCMS_API_HOST'),
+    ],
+
     'limits' => [
         // Requests to the API, the forms included, per site per minute.
         'requests_per_minute' => (int) env('TUXCMS_LIMIT_REQUESTS', 600),
