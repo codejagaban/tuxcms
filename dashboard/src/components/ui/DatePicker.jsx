@@ -1,4 +1,5 @@
-import { useEffect, useId, useRef, useState } from 'react';
+import { useState } from 'react';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/shadcn/popover';
 import { DayPicker } from 'react-day-picker';
 import { enGB } from 'react-day-picker/locale';
 import { CalendarBlank, CaretLeft, CaretRight } from '../../lib/icons';
@@ -27,87 +28,74 @@ const classNames = {
 
 /**
  * A date, chosen from a calendar. The field shows the day written out; a
- * click opens the month, with the arrows (and the arrow keys) to move
- * through it, Today, and Clear when empty is allowed.
+ * click opens the month in a popover (its own layer, so a dialog or card
+ * never clips it), with the arrows (and the arrow keys) to move through it,
+ * Today, and Clear when empty is allowed. A click away or Escape closes it.
  */
 export default function DatePicker({ value, onChange, label, placeholder = 'Choose a date', clearable = true, noFuture = false }) {
   // With noFuture, the days after today cannot be chosen or browsed to.
   const latest = noFuture ? new Date() : undefined;
   const [open, setOpen] = useState(false);
   const [month, setMonth] = useState(() => fromDay(value) || new Date());
-  const box = useRef(null);
-  const trigger = useRef(null);
-  const panelId = useId();
 
-  // A click anywhere else, or Escape, closes the calendar.
-  useEffect(() => {
-    if (!open) return undefined;
-    const away = (event) => { if (!box.current?.contains(event.target)) setOpen(false); };
-    const escape = (event) => {
-      if (event.key === 'Escape') { setOpen(false); trigger.current?.focus(); }
-    };
-    document.addEventListener('mousedown', away);
-    document.addEventListener('keydown', escape);
-    return () => { document.removeEventListener('mousedown', away); document.removeEventListener('keydown', escape); };
-  }, [open]);
+  const change = (next) => {
+    // Opening shows the month of the chosen day, or this month.
+    if (next) setMonth(fromDay(value) || new Date());
+    setOpen(next);
+  };
 
   const choose = (day) => {
     onChange(day);
     setOpen(false);
-    trigger.current?.focus();
-  };
-
-  const toggle = () => {
-    // Opening shows the month of the chosen day, or this month.
-    if (!open) setMonth(fromDay(value) || new Date());
-    setOpen((current) => !current);
   };
 
   return (
-    <div ref={box} className="relative">
-      <button
-        ref={trigger}
-        type="button"
-        onClick={toggle}
-        aria-haspopup="dialog"
-        aria-expanded={open}
-        aria-controls={open ? panelId : undefined}
-        aria-label={`${label}: ${value ? spelled(value) : 'not set'}`}
-        className="field-control date-picker__field"
+    <Popover open={open} onOpenChange={change}>
+      <PopoverTrigger
+        render={(
+          <button
+            type="button"
+            aria-label={`${label}: ${value ? spelled(value) : 'not set'}`}
+            className="field-control date-picker__field w-full"
+          />
+        )}
       >
         <CalendarBlank className="h-[18px] w-[18px] shrink-0 text-[var(--color-muted)]" />
         <span className={value ? 'text-[var(--color-ink)]' : 'text-[var(--color-muted)]'}>{value ? spelled(value) : placeholder}</span>
-      </button>
+      </PopoverTrigger>
 
-      {open && (
-        <div id={panelId} role="dialog" aria-label={label} className="date-picker__panel glass-panel enter-drop">
-          <DayPicker
-            mode="single"
-            locale={enGB}
-            autoFocus
-            month={month}
-            onMonthChange={setMonth}
-            selected={fromDay(value)}
-            onSelect={(date) => date && choose(toDay(date))}
-            disabled={latest ? { after: latest } : undefined}
-            endMonth={latest}
-            showOutsideDays
-            fixedWeeks
-            classNames={classNames}
-            components={{
-              Chevron: ({ orientation }) => (orientation === 'left'
-                ? <CaretLeft className="h-4 w-4" weight="bold" />
-                : <CaretRight className="h-4 w-4" weight="bold" />),
-            }}
-          />
-          <div className="mt-2 flex items-center justify-between border-t border-[var(--color-rule-2)] pt-2">
-            <button type="button" className="date-picker__action" onClick={() => choose(toDay(new Date()))}>Today</button>
-            {clearable && value && (
-              <button type="button" className="date-picker__action text-[var(--color-muted)]" onClick={() => choose('')}>Clear</button>
-            )}
-          </div>
+      <PopoverContent
+        align="start"
+        sideOffset={6}
+        aria-label={label}
+        className="date-picker__panel glass-panel w-[18.75rem] gap-0 rounded-[var(--radius-l)] p-3 text-[var(--color-ink)] ring-0"
+      >
+        <DayPicker
+          mode="single"
+          locale={enGB}
+          autoFocus
+          month={month}
+          onMonthChange={setMonth}
+          selected={fromDay(value)}
+          onSelect={(date) => date && choose(toDay(date))}
+          disabled={latest ? { after: latest } : undefined}
+          endMonth={latest}
+          showOutsideDays
+          fixedWeeks
+          classNames={classNames}
+          components={{
+            Chevron: ({ orientation }) => (orientation === 'left'
+              ? <CaretLeft className="h-4 w-4" strokeWidth={2.25} />
+              : <CaretRight className="h-4 w-4" strokeWidth={2.25} />),
+          }}
+        />
+        <div className="mt-2 flex items-center justify-between border-t border-[var(--color-rule-2)] pt-2">
+          <button type="button" className="date-picker__action" onClick={() => choose(toDay(new Date()))}>Today</button>
+          {clearable && value && (
+            <button type="button" className="date-picker__action text-[var(--color-muted)]" onClick={() => choose('')}>Clear</button>
+          )}
         </div>
-      )}
-    </div>
+      </PopoverContent>
+    </Popover>
   );
 }

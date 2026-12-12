@@ -129,7 +129,7 @@
 .tag-token button:hover { background: var(--color-paper-3); color: var(--color-danger); }
 .date-picker__field { display: flex; align-items: center; gap: .625rem; text-align: left; cursor: pointer; }
 .date-picker__field:hover { background: var(--color-paper-2); }
-.date-picker__panel { position: absolute; left: 0; top: 100%; z-index: 30; margin-top: .375rem; width: 18.75rem; padding: .75rem; border: 1px solid var(--color-rule-2); border-radius: var(--radius-l); box-shadow: 0 8px 18px oklch(14.5% 0 0 / 0.08); }
+.date-picker__panel { border: 1px solid var(--color-rule-2); border-radius: var(--radius-l); box-shadow: 0 8px 18px oklch(14.5% 0 0 / 0.08); }
 .date-picker__step { display: grid; width: 2.25rem; height: 2.25rem; place-items: center; border-radius: 999px; color: var(--color-ink-2); transition: background-color 120ms ease; }
 .date-picker__step:hover { background: var(--color-paper-3); }
 .date-picker__day-button { display: grid; width: 2.375rem; height: 2.375rem; margin: 1px auto; place-items: center; border-radius: 999px; font-size: .8125rem; font-variant-numeric: tabular-nums; color: var(--color-ink); transition: background-color 120ms ease, color 120ms ease; }
