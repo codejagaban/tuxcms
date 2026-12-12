@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\Author;
 use App\Models\Page;
 use App\Models\Post;
+use App\Models\Site;
 use App\Models\User;
 use App\Services\Site\SiteBuilder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -86,16 +87,19 @@ class AuthorTest extends TestCase
         $migration->down();
 
         $ada = User::factory()->create(['name' => 'Ada Writer']);
+        $site = Site::value('id');
         DB::table('posts')->insert([
-            ['title' => 'One', 'slug' => 'one', 'status' => 'draft', 'author_id' => $ada->id, 'created_at' => now(), 'updated_at' => now()],
-            ['title' => 'Two', 'slug' => 'two', 'status' => 'draft', 'author_id' => $ada->id, 'created_at' => now(), 'updated_at' => now()],
-            ['title' => 'Three', 'slug' => 'three', 'status' => 'draft', 'author_id' => null, 'created_at' => now(), 'updated_at' => now()],
+            ['site_id' => $site, 'title' => 'One', 'slug' => 'one', 'status' => 'draft', 'author_id' => $ada->id, 'created_at' => now(), 'updated_at' => now()],
+            ['site_id' => $site, 'title' => 'Two', 'slug' => 'two', 'status' => 'draft', 'author_id' => $ada->id, 'created_at' => now(), 'updated_at' => now()],
+            ['site_id' => $site, 'title' => 'Three', 'slug' => 'three', 'status' => 'draft', 'author_id' => null, 'created_at' => now(), 'updated_at' => now()],
         ]);
 
         $migration->up();
 
-        $this->assertSame(['Ada Writer'], Author::pluck('name')->all());
-        $this->assertSame(['Ada Writer', 'Ada Writer', null], Post::orderBy('id')->get()->map(fn (Post $post) => $post->author?->name)->all());
-        $this->assertSame([$ada->id, $ada->id, null], Post::orderBy('id')->pluck('created_by')->all());
+        // The authors table is back to how that migration left it, before
+        // authors belonged to a site, so it is read directly.
+        $this->assertSame(['Ada Writer'], DB::table('authors')->pluck('name')->all());
+        $this->assertSame(['Ada Writer', 'Ada Writer', null], DB::table('posts')->leftJoin('authors', 'authors.id', '=', 'posts.author_id')->orderBy('posts.id')->pluck('authors.name')->all());
+        $this->assertSame([$ada->id, $ada->id, null], DB::table('posts')->orderBy('id')->pluck('created_by')->all());
     }
 }

@@ -2,16 +2,17 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\BelongsToSite;
+use App\Services\Media\ResponsiveImages;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Spatie\MediaLibrary\HasMedia;
-use App\Services\Media\ResponsiveImages;
 use Spatie\MediaLibrary\InteractsWithMedia;
 use Spatie\MediaLibrary\MediaCollections\Models\Media;
 
 class PageSection extends Model implements HasMedia
 {
-    use HasFactory, InteractsWithMedia;
+    use BelongsToSite, HasFactory, InteractsWithMedia;
 
     /**
      * Editing a section is editing the page.
@@ -59,7 +60,6 @@ class PageSection extends Model implements HasMedia
      * - pricing: Pricing cards
      * - custom: Custom HTML/component block
      */
-
     public function page()
     {
         return $this->belongsTo(Page::class);

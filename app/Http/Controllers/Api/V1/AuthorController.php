@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
 use App\Models\Author;
+use App\Support\CurrentSite;
 use App\Support\PublishState;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -63,7 +64,7 @@ class AuthorController extends Controller
         $request->merge(['name' => trim(preg_replace('/\s+/', ' ', (string) $request->input('name')))]);
 
         return $request->validate([
-            'name' => ['required', 'string', 'max:100', Rule::unique('authors', 'name')->ignore($author)],
+            'name' => ['required', 'string', 'max:100', Rule::unique('authors', 'name')->where('site_id', app(CurrentSite::class)->id())->ignore($author)],
         ], [
             'name.unique' => 'There is already an author with that name.',
         ])['name'];

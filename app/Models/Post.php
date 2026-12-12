@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\BelongsToSite;
 use App\Support\PublishState;
 use App\Support\RichText;
 use Illuminate\Database\Eloquent\Builder;
@@ -14,7 +15,7 @@ use Spatie\Tags\HasTags;
 
 class Post extends Model
 {
-    use HasTags, SoftDeletes;
+    use BelongsToSite, HasTags, SoftDeletes;
 
     /** The tag type that keeps blog tags apart from any other tags. */
     public const TAG_TYPE = 'blog';

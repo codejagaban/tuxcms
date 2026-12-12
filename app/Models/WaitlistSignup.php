@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\BelongsToSite;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 
@@ -11,6 +12,8 @@ use Illuminate\Database\Eloquent\Model;
  */
 class WaitlistSignup extends Model
 {
+    use BelongsToSite;
+
     protected $fillable = ['email', 'name', 'source', 'spam_reason'];
 
     public function scopeHeld(Builder $query): void

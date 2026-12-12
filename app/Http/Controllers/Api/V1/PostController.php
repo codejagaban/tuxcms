@@ -10,6 +10,7 @@ use App\Models\Post;
 use App\Models\PostRevision;
 use App\Services\Content\PostRevisionService;
 use App\Services\Site\SiteBuilder;
+use App\Support\CurrentSite;
 use App\Support\PublishState;
 use App\Support\RichText;
 use Carbon\CarbonInterface;
@@ -154,6 +155,7 @@ class PostController extends Controller
         $counts = DB::table('taggables')
             ->join('posts', 'posts.id', '=', 'taggables.taggable_id')
             ->where('taggables.taggable_type', (new Post)->getMorphClass())
+            ->where('posts.site_id', app(CurrentSite::class)->id())
             ->whereNull('posts.deleted_at')
             ->groupBy('taggables.tag_id')
             ->pluck(DB::raw('count(*)'), 'taggables.tag_id');

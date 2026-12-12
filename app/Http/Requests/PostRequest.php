@@ -2,9 +2,9 @@
 
 namespace App\Http\Requests;
 
-use App\Rules\PublishersSetStatus;
-
 use App\Models\Post;
+use App\Rules\PublishersSetStatus;
+use App\Support\CurrentSite;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -21,7 +21,7 @@ class PostRequest extends FormRequest
 
         return [
             'title' => ['required', 'string', 'max:255'],
-            'slug' => ['nullable', 'string', 'max:255', 'alpha_dash', Rule::notIn(Post::RESERVED_SLUGS), Rule::unique('posts', 'slug')->ignore($post)],
+            'slug' => ['nullable', 'string', 'max:255', 'alpha_dash', Rule::notIn(Post::RESERVED_SLUGS), Rule::unique('posts', 'slug')->where('site_id', app(CurrentSite::class)->id())->ignore($post)],
             'excerpt' => ['nullable', 'string', 'max:500'],
             'body' => ['nullable', 'string'],
             'cover_image' => ['nullable', 'string', 'max:2048'],

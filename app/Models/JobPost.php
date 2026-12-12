@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\BelongsToSite;
 use App\Support\PublishState;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -10,7 +11,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 
 class JobPost extends Model
 {
-    use SoftDeletes;
+    use BelongsToSite, SoftDeletes;
 
     protected $fillable = [
         'title', 'slug', 'location', 'job_type', 'hours', 'salary',

@@ -2,12 +2,15 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\BelongsToSite;
+use App\Services\Media\ResponsiveImages;
+use App\Support\CurrentSite;
 use App\Traits\HasSeo;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Collection;
 use Spatie\MediaLibrary\HasMedia;
-use App\Services\Media\ResponsiveImages;
 use Spatie\MediaLibrary\InteractsWithMedia;
 use Spatie\MediaLibrary\MediaCollections\Models\Media;
 use Spatie\Sluggable\HasSlug;
@@ -15,7 +18,7 @@ use Spatie\Sluggable\SlugOptions;
 
 class Page extends Model implements HasMedia
 {
-    use HasFactory, HasSlug, HasSeo, InteractsWithMedia, SoftDeletes;
+    use BelongsToSite, HasFactory, HasSeo, HasSlug, InteractsWithMedia, SoftDeletes;
 
     protected $fillable = [
         'title',
@@ -51,7 +54,8 @@ class Page extends Model implements HasMedia
             // unique(parent_id, slug) constraint. Without this scope Spatie
             // would suffix globally and turn /about/design into /about/design-1
             // just because /services/design already exists.
-            ->extraScope(fn ($builder) => $builder->where('parent_id', $this->parent_id))
+            // Spatie looks across every site, so the site is part of the scope.
+            ->extraScope(fn ($builder) => $builder->where('site_id', $this->site_id ?? app(CurrentSite::class)->id())->where('parent_id', $this->parent_id))
             ->doNotGenerateSlugsOnUpdate();
     }
 
@@ -158,7 +162,7 @@ class Page extends Model implements HasMedia
             $parent = $parent->parent;
         }
 
-        return '/' . $segments->implode('/');
+        return '/'.$segments->implode('/');
     }
 
     /** The label to show in navigation. */
@@ -168,7 +172,7 @@ class Page extends Model implements HasMedia
     }
 
     /** Ancestor chain, root first — used for breadcrumbs. */
-    public function ancestors(): \Illuminate\Support\Collection
+    public function ancestors(): Collection
     {
         $chain = collect();
         $parent = $this->parent;

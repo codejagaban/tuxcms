@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Support\CurrentSite;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -18,7 +19,7 @@ class JobPostRequest extends FormRequest
 
         return [
             'title' => ['required', 'string', 'max:255'],
-            'slug' => ['required', 'string', 'max:255', 'alpha_dash', Rule::unique('job_posts', 'slug')->ignore($job)],
+            'slug' => ['required', 'string', 'max:255', 'alpha_dash', Rule::unique('job_posts', 'slug')->where('site_id', app(CurrentSite::class)->id())->ignore($job)],
             'location' => ['nullable', 'string', 'max:255'],
             'job_type' => ['nullable', 'string', 'max:100'],
             'hours' => ['nullable', 'string', 'max:100'],

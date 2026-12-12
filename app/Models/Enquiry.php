@@ -2,11 +2,14 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\BelongsToSite;
 use App\Support\EnquiryKinds;
 use Illuminate\Database\Eloquent\Model;
 
 class Enquiry extends Model
 {
+    use BelongsToSite;
+
     protected $fillable = [
         'type', 'name', 'organisation', 'email', 'phone', 'message',
         'details', 'delivery_status', 'emailed_at', 'spam_reason',

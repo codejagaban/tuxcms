@@ -3,12 +3,14 @@
 namespace Tests\Feature;
 
 use App\Models\Enquiry;
+use App\Models\Site;
 use App\Models\User;
 use App\Models\WaitlistSignup;
 use App\Support\InvalidThemeManifest;
 use App\Support\SpamFilter;
 use App\Support\ThemeManifest;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\View;
@@ -224,7 +226,7 @@ class WaitlistTest extends TestCase
     {
         Schema::drop('waitlist_signups');
         $row = fn (array $with) => array_merge([
-            'type' => 'waitlist', 'name' => 'Waitlist', 'delivery_status' => 'sent', 'spam_reason' => null,
+            'site_id' => Site::value('id'), 'type' => 'waitlist', 'name' => 'Waitlist', 'delivery_status' => 'sent', 'spam_reason' => null,
             'created_at' => '2026-12-05 08:00:00', 'updated_at' => '2026-12-05 08:00:00',
         ], $with);
         Enquiry::insert([
@@ -240,12 +242,14 @@ class WaitlistTest extends TestCase
         (require database_path('migrations/2026_12_06_000001_create_waitlist_signups_table.php'))->up();
 
         $this->assertSame(['pat@example.com'], Enquiry::pluck('email')->all());
+        // The list is as that migration made it, before signups belonged to
+        // a site, so it is read directly.
         $this->assertSame(
             ['ada@example.com' => null, 'bot@example.com' => 'Sent without opening the form page', 'twice@example.com' => null],
-            WaitlistSignup::orderBy('email')->pluck('spam_reason', 'email')->all()
+            DB::table('waitlist_signups')->orderBy('email')->pluck('spam_reason', 'email')->all()
         );
-        $ada = WaitlistSignup::firstWhere('email', 'ada@example.com');
+        $ada = DB::table('waitlist_signups')->where('email', 'ada@example.com')->first();
         $this->assertNull($ada->name);
-        $this->assertSame('2026-12-05 08:00:00', $ada->created_at->toDateTimeString());
+        $this->assertSame('2026-12-05 08:00:00', (string) $ada->created_at);
     }
 }
