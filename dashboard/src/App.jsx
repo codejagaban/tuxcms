@@ -6,6 +6,7 @@ import DashboardLayout from './layouts/DashboardLayout';
 import Login from './pages/Login';
 import Enter from './pages/Enter';
 import { Skeleton, ListSkeleton } from './components/ui/Skeleton';
+import FieldCaret from './components/ui/FieldCaret';
 
 const Dashboard = lazyPage(() => import('./pages/Dashboard'));
 const Pages = lazyPage(() => import('./pages/placeholders/Pages'));
@@ -37,6 +38,8 @@ function App() {
   useEffect(() => { preloadPages(); }, []);
   return (
     <>
+      {/* The gliding text cursor in every text field. */}
+      <FieldCaret />
       <Routes>
         {/* Public Routes — there is no public registration */}
         <Route path="/login" element={<Login />} />
