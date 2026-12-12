@@ -328,7 +328,7 @@ const DashboardLayout = () => {
                           />
                         )}
                       </AnimatePresence>
-                      <Icon className={`relative h-5 w-5 shrink-0 transition-colors duration-200 ${active ? 'text-[var(--color-dash)]' : ''}`} />
+                      <Icon className={`relative h-5 w-5 shrink-0 transition-colors duration-200 ${active ? 'text-[var(--color-blue)]' : ''}`} />
                       <span className={rail ? 'sr-only' : 'relative'}>
                         {item.label}
                         {fresh > 0 && <span className="sr-only">, {fresh} new</span>}
