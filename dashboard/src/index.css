@@ -24,6 +24,12 @@
   html, body { min-width: 320px; overflow-x: clip; }
   html { scroll-behavior: smooth; }
   body { margin: 0; background: var(--color-canvas); color: var(--color-ink); }
+  /* Anything you can click shows the hand. Tailwind's reset gives buttons
+     the arrow, and menus, lists and tabs are buttons in all but name. */
+  button:not(:disabled), [role="button"]:not([aria-disabled="true"]), [role="menuitem"], [role="menuitemradio"],
+  [role="menuitemcheckbox"], [role="option"], [role="tab"], [role="checkbox"], [role="switch"], [role="radio"],
+  select, summary, label:has(input:not(:disabled)) { cursor: pointer; }
+  button:disabled, [aria-disabled="true"] { cursor: not-allowed; }
   /* Titles take the display face; h3 and h4 are the dashboard's small group
      labels ("Sections", "Release"), set in the text face like the rest. */
   h1, h2 { font-family: var(--font-display); overflow-wrap: anywhere; min-width: 0; }
