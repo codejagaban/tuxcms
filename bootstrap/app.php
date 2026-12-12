@@ -21,10 +21,15 @@ return Application::configure(basePath: dirname(__DIR__))
             'api.key' => RequireApiKey::class,
         ]);
 
-        // The site is chosen before route models are found, so they come from it.
+        // The site is chosen (by the account or the API key) before route models
+        // are found, so they come from it.
         $middleware->prependToPriorityList(
             before: SubstituteBindings::class,
             prepend: ChooseSite::class,
+        );
+        $middleware->prependToPriorityList(
+            before: SubstituteBindings::class,
+            prepend: RequireApiKey::class,
         );
 
         $middleware->api(prepend: [

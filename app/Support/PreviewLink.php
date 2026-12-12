@@ -7,7 +7,7 @@ namespace App\Support;
  *
  * The other site's /api/draft route must not switch on draft mode for anyone
  * who finds the address, so the link carries a token naming the path and when
- * it runs out, signed with the app key. The site checks it with TuxCMS, using
+ * it runs out and the site it is for, signed with the app key. The site checks it with TuxCMS, using
  * its preview key, before it shows a draft.
  */
 class PreviewLink
@@ -17,7 +17,7 @@ class PreviewLink
 
     public static function token(string $path, ?int $expires = null): string
     {
-        $payload = self::encode(json_encode(['p' => $path, 'e' => $expires ?? time() + self::LIFETIME]));
+        $payload = self::encode(json_encode(['p' => $path, 'e' => $expires ?? time() + self::LIFETIME, 's' => app(CurrentSite::class)->id()]));
 
         return $payload.'.'.self::sign($payload);
     }
@@ -36,6 +36,13 @@ class PreviewLink
 
         $data = json_decode(self::decode($payload), true);
         if (! is_array($data) || ! is_string($data['p'] ?? null) || ! is_int($data['e'] ?? null) || $data['e'] < time()) {
+            return null;
+        }
+
+        // A link opens drafts only on the site it was made on. Links from before
+        // sites name none; they run out within the hour, and never count in the cloud.
+        $site = $data['s'] ?? null;
+        if ($site === null ? CurrentSite::cloud() : $site !== app(CurrentSite::class)->id()) {
             return null;
         }
 

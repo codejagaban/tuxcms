@@ -73,13 +73,16 @@ Route::prefix('v1')->group(function () {
     // ════════════════════════════════════════════════════════
     // Public reads
     // ════════════════════════════════════════════════════════
-    Route::get('pages', [PageController::class, 'index']);
-    Route::get('pages/tree', [PageController::class, 'tree']);
-    Route::get('pages/homepage', [PageController::class, 'homepage']);
-    Route::get('pages/resolve', [PageController::class, 'resolveByPath']);
-    Route::get('pages/{slugOrId}', [PageController::class, 'show']);
+    // Open on a self-hosted install; in TuxCMS Cloud the API key names the site.
+    Route::middleware('api.key:open')->group(function () {
+        Route::get('pages', [PageController::class, 'index']);
+        Route::get('pages/tree', [PageController::class, 'tree']);
+        Route::get('pages/homepage', [PageController::class, 'homepage']);
+        Route::get('pages/resolve', [PageController::class, 'resolveByPath']);
+        Route::get('pages/{slugOrId}', [PageController::class, 'show']);
 
-    Route::get('search', [SearchController::class, 'search']);
+        Route::get('search', [SearchController::class, 'search']);
+    });
 
     // For a site built elsewhere (Next.js, Astro): published content only,
     // for a request that carries one of the site's API keys. A caller may
@@ -103,17 +106,19 @@ Route::prefix('v1')->group(function () {
         Route::get('pages', [Headless\PreviewController::class, 'page'])->name('page');
         Route::get('posts/{slug}', [Headless\PreviewController::class, 'post'])->name('post');
     });
-    // Signed proof that a form page was opened; see App\Support\SpamFilter.
-    Route::get('form-token', fn () => response()->json(['token' => SpamFilter::issueToken()])
-        ->header('Cache-Control', 'no-store'))
-        ->middleware('throttle:30,1');
-    Route::post('job-applications', [JobApplicationController::class, 'store'])
-        ->middleware('throttle:5,1');
-    Route::post('enquiries', [EnquiryController::class, 'store'])
-        ->middleware('throttle:5,1');
-    // The waitlist form, on a site whose theme has one.
-    Route::post('waitlist', [WaitlistController::class, 'store'])
-        ->middleware('throttle:5,1');
+    Route::middleware('api.key:open')->group(function () {
+        // Signed proof that a form page was opened; see App\Support\SpamFilter.
+        Route::get('form-token', fn () => response()->json(['token' => SpamFilter::issueToken()])
+            ->header('Cache-Control', 'no-store'))
+            ->middleware('throttle:30,1');
+        Route::post('job-applications', [JobApplicationController::class, 'store'])
+            ->middleware('throttle:5,1');
+        Route::post('enquiries', [EnquiryController::class, 'store'])
+            ->middleware('throttle:5,1');
+        // The waitlist form, on a site whose theme has one.
+        Route::post('waitlist', [WaitlistController::class, 'store'])
+            ->middleware('throttle:5,1');
+    });
 
     // ════════════════════════════════════════════════════════
     // Authenticated management

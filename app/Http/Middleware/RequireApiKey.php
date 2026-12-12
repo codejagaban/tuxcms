@@ -3,6 +3,7 @@
 namespace App\Http\Middleware;
 
 use App\Models\ApiKey;
+use App\Support\CurrentSite;
 use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -12,12 +13,22 @@ use Symfony\Component\HttpFoundation\Response;
  * site's API keys, sent as "Authorization: Bearer tux_...". Each use is
  * counted on the key. `api.key:preview` takes only the preview key, which
  * reads drafts.
+ *
+ * The key also says which site is asking: its content is the content served.
+ * `api.key:open` is for the forms and page reads that work without a key on
+ * a self-hosted install; in TuxCMS Cloud they need one too, to know the site.
  */
 class RequireApiKey
 {
+    public const OPEN = 'open';
+
     public function handle(Request $request, Closure $next, ?string $kind = null): Response
     {
         $key = ApiKey::findByPlain($request->bearerToken());
+
+        if (! $key && $kind === self::OPEN && ! CurrentSite::cloud()) {
+            return $next($request);
+        }
 
         if (! $key) {
             return response()->json([
@@ -33,6 +44,7 @@ class RequireApiKey
             ], 403);
         }
 
+        app(CurrentSite::class)->set($key->site_id);
         $key->recordUse(self::callingSite($request));
         $request->attributes->set('api_key', $key);
 
