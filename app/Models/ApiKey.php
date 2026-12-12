@@ -6,13 +6,21 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Str;
 
 /**
- * The site's public key: read-only, for a site built elsewhere. It is looked
- * up by its SHA-256 hash, and also kept encrypted, because it is meant for
- * browser code and must be copyable again from the dashboard.
+ * A read-only key for a site built elsewhere, looked up by its SHA-256 hash.
+ *
+ * The public key reads published content. It is meant for browser code, so it
+ * is also kept encrypted and can be copied again from the dashboard.
+ *
+ * The preview key reads drafts too. It belongs on the other site's server, so
+ * only its hash is kept: it is shown once, when it is made or replaced.
  */
 class ApiKey extends Model
 {
-    protected $fillable = ['name', 'created_by'];
+    public const PUBLIC = 'public';
+
+    public const PREVIEW = 'preview';
+
+    protected $fillable = ['name', 'kind', 'created_by'];
 
     protected $hidden = ['hash', 'secret'];
 
@@ -30,14 +38,15 @@ class ApiKey extends Model
      *
      * @return array{0: self, 1: string}
      */
-    public static function issue(string $name, ?int $createdBy = null): array
+    public static function issue(string $name, ?int $createdBy = null, string $kind = self::PUBLIC): array
     {
-        $plain = 'tux_pub_'.Str::random(40);
+        $plain = ($kind === self::PREVIEW ? 'tux_prv_' : 'tux_pub_').Str::random(40);
 
-        $key = new self(['name' => $name, 'created_by' => $createdBy]);
+        $key = new self(['name' => $name, 'kind' => $kind, 'created_by' => $createdBy]);
         $key->prefix = substr($plain, 0, 12);
         $key->hash = hash('sha256', $plain);
-        $key->secret = $plain;
+        // Only the public key can be shown again.
+        $key->secret = $kind === self::PUBLIC ? $plain : null;
         $key->save();
 
         return [$key, $plain];
@@ -46,8 +55,33 @@ class ApiKey extends Model
     /** The site's public key, made the first time anyone asks for it. */
     public static function publicKey(): self
     {
-        return static::whereNotNull('secret')->oldest('id')->first()
+        return static::where('kind', self::PUBLIC)->whereNotNull('secret')->oldest('id')->first()
             ?? self::issue('Public key')[0];
+    }
+
+    /** The site's preview key, if one has been made. */
+    public static function previewKey(): ?self
+    {
+        return static::where('kind', self::PREVIEW)->latest('id')->first();
+    }
+
+    /**
+     * Make a new preview key and switch off the one before it, at once.
+     *
+     * @return array{0: self, 1: string}
+     */
+    public static function replacePreviewKey(?int $createdBy = null): array
+    {
+        return \Illuminate\Support\Facades\DB::transaction(function () use ($createdBy) {
+            static::where('kind', self::PREVIEW)->delete();
+
+            return self::issue('Preview key', $createdBy, self::PREVIEW);
+        });
+    }
+
+    public function isPreview(): bool
+    {
+        return $this->kind === self::PREVIEW;
     }
 
     public static function findByPlain(?string $plain): ?self

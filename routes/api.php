@@ -199,6 +199,8 @@ Route::prefix('v1')->group(function () {
             Route::post('mail-settings/test', [MailSettingController::class, 'test'])->middleware('throttle:5,1');
             // The keys sites built elsewhere read content with.
             Route::get('api-keys', [ApiKeyController::class, 'index']);
+            // A new preview key, shown once; the one before stops working.
+            Route::post('api-keys/preview', [ApiKeyController::class, 'replacePreview'])->middleware('throttle:10,1');
             // The addresses Publish calls so sites built elsewhere rebuild.
             Route::get('webhooks', [WebhookController::class, 'index']);
             Route::post('webhooks', [WebhookController::class, 'store']);
