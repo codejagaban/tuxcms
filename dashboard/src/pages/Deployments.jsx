@@ -12,6 +12,8 @@ import { Card } from '../components/ui/Card';
 import { ListSkeleton } from '../components/ui/Skeleton';
 import Sheet from '../components/ui/Sheet';
 import { Dialog, DialogBody, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/shadcn/dialog';
+import { ActionIcon, ActionLabel, DoneNote } from '../components/ui/Done';
+import { useDone } from '../lib/useDone';
 
 const blank = { name: '', url: '', key: '' };
 
@@ -88,6 +90,13 @@ export default function Deployments() {
   const [submitting, setSubmitting] = useState(false);
   const [joining, setJoining] = useState(null); // null, 'loading' or the code
   const refreshedOnLoad = useRef(false);
+  // Results whose button has gone (a dialog closed, a site removed, an update
+  // started) are told beside Add site; a person changed, beside Add a person.
+  const [pageDone, flashPage] = useDone();
+  const [peopleDone, flashPeople] = useDone();
+  const [checked, flashChecked] = useDone();
+  const [opened, flashOpened] = useDone();
+  const [copied, flashCopied] = useDone();
 
   const selected = useMemo(() => sites.find((site) => site.id === selectedId) || null, [sites, selectedId]);
 
@@ -112,7 +121,7 @@ export default function Deployments() {
     try {
       const response = await deploymentAPI.people(selectedId).update(person.id, { role });
       setPeople((current) => ({ ...current, list: current.list.map((p) => (p.id === person.id ? response.data.data : p)) }));
-      toast.add({ type: 'success', title: `${person.name} is now ${role === 'admin' ? 'an' : 'a'} ${role}` });
+      flashPeople(`${person.name} is now ${role === 'admin' ? 'an' : 'a'} ${role}`, 4000);
     } catch (error) {
       toast.add({ type: 'error', title: apiErrorMessage(error, 'Could not change that role') });
     } finally {
@@ -131,7 +140,7 @@ export default function Deployments() {
     try {
       await deploymentAPI.people(selectedId).remove(person.id);
       setPeople((current) => ({ ...current, list: current.list.filter((p) => p.id !== person.id) }));
-      toast.add({ type: 'success', title: `Removed ${person.name}` });
+      flashPeople(`Removed ${person.name}`, 4000);
     } catch (error) {
       toast.add({ type: 'error', title: apiErrorMessage(error, 'Could not remove them') });
     } finally {
@@ -191,7 +200,7 @@ export default function Deployments() {
       setSites(response.data.data || []);
       const down = (response.data.data || []).filter((s) => s.error).length;
       if (down) toast.add({ type: 'error', title: `${plural(down, 'site')} could not be reached` });
-      else toast.add({ type: 'success', title: 'Every site answered' });
+      else flashChecked('Checked');
     } catch (error) {
       toast.add({ type: 'error', title: apiErrorMessage(error, 'Could not check the sites') });
     } finally {
@@ -226,7 +235,7 @@ export default function Deployments() {
       } else {
         window.location.href = url;
       }
-      if (created) toast.add({ type: 'success', title: `Made the overall admin account on ${site.name}` });
+      if (created) flashOpened(`Made the overall admin account on ${site.name}`, 5000);
     } catch (error) {
       tab?.close();
       toast.add({ type: 'error', title: apiErrorMessage(error, `Could not open ${site.name}`) });
@@ -247,7 +256,7 @@ export default function Deployments() {
       await deploymentAPI.remove(site.id);
       setSelectedId(null);
       setSites((all) => all.filter((s) => s.id !== site.id));
-      toast.add({ type: 'success', title: `${site.name} is no longer managed here` });
+      flashPage(`${site.name} is no longer managed here`, 4000);
     } catch (error) {
       toast.add({ type: 'error', title: apiErrorMessage(error, 'Could not remove it') });
     } finally {
@@ -270,7 +279,7 @@ export default function Deployments() {
   const copyCommand = async () => {
     try {
       await navigator.clipboard.writeText(joining.command);
-      toast.add({ type: 'success', title: 'Copied the command' });
+      flashCopied('Copied');
     } catch {
       toast.add({ type: 'error', title: 'Could not copy; select the command and copy it yourself' });
     }
@@ -295,7 +304,6 @@ export default function Deployments() {
     try {
       const response = await deploymentAPI.upgrade(site.id);
       replace(response.data.data);
-      toast.add({ type: 'success', title: `${site.name} is updating` });
     } catch (error) {
       toast.add({ type: 'error', title: apiErrorMessage(error, `Could not ask ${site.name} to update`) });
     } finally {
@@ -314,7 +322,7 @@ export default function Deployments() {
     try {
       const response = await deploymentAPI.selfUpdate();
       setPanel((current) => ({ ...current, update: response.data.data }));
-      toast.add({ type: 'success', title: 'This panel is updating; reload in a minute or two' });
+      flashPage('This panel is updating; reload in a minute or two', 6000);
     } catch (error) {
       toast.add({ type: 'error', title: apiErrorMessage(error, 'Could not queue the update') });
     } finally {
@@ -347,8 +355,8 @@ export default function Deployments() {
       setSites(data || []);
       if (panelUpdate) setPanel((current) => ({ ...current, update: panelUpdate }));
       const started = asked.length + (panelUpdate ? 1 : 0);
-      if (started) toast.add({ type: 'success', title: `${plural(started, 'install')} updating${panelUpdate ? '; reload in a minute or two' : ''}` });
-      else if (failed.length === 0) toast.add({ type: 'success', title: 'Everything is already up to date' });
+      if (started) flashPage(`${plural(started, 'install')} updating${panelUpdate ? '; reload in a minute or two' : ''}`, panelUpdate ? 6000 : 4000);
+      else if (failed.length === 0) flashPage('Everything is already up to date', 4000);
       failed.forEach((site) => toast.add({ type: 'error', title: `${site.name} could not be asked to update: ${site.message}` }));
     } catch (error) {
       toast.add({ type: 'error', title: apiErrorMessage(error, 'Could not start the updates') });
@@ -371,11 +379,11 @@ export default function Deployments() {
       if (editing === 'new') {
         const response = await deploymentAPI.create(form);
         setSites((all) => [...all, response.data.data].sort((a, b) => a.name.localeCompare(b.name)));
-        toast.add({ type: 'success', title: `${form.name} is in the panel. Use People to add who signs in there.` });
+        flashPage(`${form.name} is in the panel. Use People to add who signs in there.`, 6000);
       } else {
         const response = await deploymentAPI.update(editing.id, form);
         replace(response.data.data);
-        toast.add({ type: 'success', title: `Saved ${form.name}` });
+        flashPage(`Saved ${form.name}`, 4000);
       }
       setEditing(null);
     } catch (error) {
@@ -414,16 +422,16 @@ export default function Deployments() {
             <p className="mt-2 max-w-2xl text-sm text-[var(--color-danger)]">This panel&rsquo;s last update failed: {panel.update.message}</p>
           )}
         </div>
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex min-w-0 flex-wrap items-center gap-2">
+          <DoneNote className="mr-1">{pageDone}</DoneNote>
           {waitingCount > 0 && (
             <Button variant="go" onClick={updateAll} disabled={busy === 'update-all'}>{(busy === 'update-all') && <Spinner data-icon="inline-start" />}
               {waitingCount === 1 ? 'Update 1 install' : `Update all ${waitingCount}`}
             </Button>
           )}
           {sites.length > 0 && (
-            <Button variant="ghost" onClick={checkAll} className="px-3" disabled={checkingAll}>{checkingAll && <Spinner data-icon="inline-start" />}
-              {!checkingAll && <ArrowClockwise className="h-4 w-4" />}
-              Check all
+            <Button variant="ghost" onClick={checkAll} className="px-3" disabled={checkingAll}>
+              <ActionLabel icon={ArrowClockwise} label="Check all" busy={checkingAll} done={checked} doneWords={['Checked']} />
             </Button>
           )}
           <Button onClick={startJoining} disabled={joining === 'loading'}>{(joining === 'loading') && <Spinner data-icon="inline-start" />}
@@ -519,6 +527,7 @@ export default function Deployments() {
               Open dashboard
               {busy !== `open-${selected.id}` && <ArrowUpRight className="h-3.5 w-3.5" />}
             </Button>
+            <DoneNote>{opened}</DoneNote>
 
             <span className="ml-auto flex items-center gap-1">
               <Button variant="ghost" size="icon" aria-label={`Edit ${selected.name}`} title="Edit" onClick={() => startEditing(selected)}>
@@ -614,9 +623,12 @@ export default function Deployments() {
                   ))}
                 </ul>
               )}
-              <Link to={`/dashboard/deployments/${selected.id}/people`} className="mt-2 inline-flex items-center gap-1.5 text-xs font-medium text-[var(--color-blue-ink)] hover:underline">
-                <Plus className="h-3.5 w-3.5" /> Add a person
-              </Link>
+              <div className="mt-2 flex min-w-0 items-center gap-3">
+                <Link to={`/dashboard/deployments/${selected.id}/people`} className="inline-flex shrink-0 items-center gap-1.5 text-xs font-medium text-[var(--color-blue-ink)] hover:underline">
+                  <Plus className="h-3.5 w-3.5" /> Add a person
+                </Link>
+                <DoneNote className="text-xs">{peopleDone}</DoneNote>
+              </div>
             </section>
 
             <Group title="Publishing">
@@ -673,8 +685,8 @@ export default function Deployments() {
             <code className="block min-w-0 flex-1 break-all rounded-md bg-[var(--color-paper-3)] px-3 py-2.5 font-mono text-xs leading-5 text-[var(--color-ink)]">
               {joining?.command}
             </code>
-            <Button variant="ghost" size="icon" aria-label="Copy the command" onClick={copyCommand}>
-              <Copy className="h-4 w-4" />
+            <Button variant="ghost" size="icon" aria-label={copied ? 'Command copied' : 'Copy the command'} title={copied || 'Copy'} onClick={copyCommand}>
+              <ActionIcon done={copied} icon={Copy} className="h-4 w-4" />
             </Button>
           </div>
           <p className="text-xs leading-5 text-[var(--color-muted)]">

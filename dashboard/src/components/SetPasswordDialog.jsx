@@ -2,6 +2,8 @@ import { useId, useState } from 'react';
 import { Input } from '@/components/shadcn/input';
 import { toast } from '@/components/shadcn/toast';
 import { Copy, Eye, EyeSlash } from '../lib/icons';
+import { ActionIcon } from './ui/Done';
+import { useDone } from '../lib/useDone';
 import { strongPassword } from '../lib/strongPassword';
 import { apiErrorMessage } from '../lib/api';
 import { Button } from '@/components/shadcn/button';
@@ -10,9 +12,11 @@ import { Dialog, DialogBody, DialogContent, DialogDescription, DialogFooter, Dia
 
 /**
  * Set a new password for one person. `save(password)` sends it; `self` says
- * the person is the one signed in, who stays signed in here.
+ * the person is the one signed in, who stays signed in here. The dialog
+ * closes when it is saved, so `onDone(sentence, hold)` hands the result to
+ * the screen behind it to show beside its own button.
  */
-export default function SetPasswordDialog({ person, self = false, where = null, onClose, save }) {
+export default function SetPasswordDialog({ person, self = false, where = null, onClose, save, onDone = () => {} }) {
   const [password, setPassword] = useState('');
   // Typed a second time, to catch a slip before it is saved.
   const [confirmation, setConfirmation] = useState('');
@@ -20,6 +24,7 @@ export default function SetPasswordDialog({ person, self = false, where = null, 
   const [visible, setVisible] = useState(false);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  const [copied, flashCopied] = useDone();
   const fieldId = useId();
 
   const close = () => {
@@ -34,7 +39,7 @@ export default function SetPasswordDialog({ person, self = false, where = null, 
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(password);
-      toast.add({ type: 'success', title: 'Password copied' });
+      flashCopied('Copied');
     } catch {
       toast.add({ type: 'error', title: 'Could not copy. Select the password and copy it instead.' });
     }
@@ -50,7 +55,8 @@ export default function SetPasswordDialog({ person, self = false, where = null, 
     setBusy(true);
     try {
       await save(password);
-      toast.add({ type: 'success', title: self ? 'Your password is changed' : `New password set for ${person.name}. Pass it on to them.` });
+      if (self) onDone('Your password is changed', 5000);
+      else onDone(`New password set for ${person.name}. Pass it on to them.`, 6000);
       close();
     } catch (failure) {
       const message = failure.response?.data?.errors?.password?.[0];
@@ -105,11 +111,11 @@ export default function SetPasswordDialog({ person, self = false, where = null, 
                 <button
                   type="button"
                   onClick={copy}
-                  aria-label="Copy the password"
-                  title="Copy"
+                  aria-label={copied ? 'Password copied' : 'Copy the password'}
+                  title={copied || 'Copy'}
                   className="absolute right-10 top-1/2 grid h-8 w-8 -translate-y-1/2 place-items-center rounded-full text-[var(--color-muted)] transition-colors hover:bg-[var(--color-paper-3)] hover:text-[var(--color-ink)]"
                 >
-                  <Copy className="h-4 w-4" />
+                  <ActionIcon done={copied} icon={Copy} className="h-4 w-4" />
                 </button>
               )}
               <button

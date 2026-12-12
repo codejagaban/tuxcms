@@ -5,6 +5,8 @@ import { toast } from '@/components/shadcn/toast';
 import { Key, Plus, Trash } from '../lib/icons';
 import { strongPassword } from '../lib/strongPassword';
 import SetPasswordDialog from './SetPasswordDialog';
+import { DoneNote } from './ui/Done';
+import { useDone } from '../lib/useDone';
 import { apiErrorMessage } from '../lib/api';
 import { useConfirm } from '../lib/confirm';
 import { Button } from '@/components/shadcn/button';
@@ -39,6 +41,7 @@ export default function PeopleManager({ api, meId = null, heading, deck }) {
   const [submitting, setSubmitting] = useState(false);
   const [settingPassword, setSettingPassword] = useState(null);
   const [showStart, setShowStart] = useState(false);
+  const [done, flash] = useDone();
 
   const load = useCallback(async () => {
     try {
@@ -59,7 +62,7 @@ export default function PeopleManager({ api, meId = null, heading, deck }) {
     try {
       const response = await api.update(person.id, { role });
       setPeople((all) => all.map((p) => (p.id === person.id ? response.data.data : p)));
-      toast.add({ type: 'success', title: `${person.name} is now ${role === 'admin' ? 'an' : 'a'} ${role}` });
+      flash(`${person.name} is now ${role === 'admin' ? 'an' : 'a'} ${role}`, 4000);
     } catch (error) {
       toast.add({ type: 'error', title: apiErrorMessage(error, 'Could not change that role') });
     } finally {
@@ -82,7 +85,7 @@ export default function PeopleManager({ api, meId = null, heading, deck }) {
     try {
       await api.remove(person.id);
       setPeople((all) => all.filter((p) => p.id !== person.id));
-      toast.add({ type: 'success', title: `Removed ${person.name}` });
+      flash(`Removed ${person.name}`, 4000);
     } catch (error) {
       toast.add({ type: 'error', title: apiErrorMessage(error, 'Could not remove them') });
     } finally {
@@ -97,7 +100,7 @@ export default function PeopleManager({ api, meId = null, heading, deck }) {
     try {
       const response = await api.create(form);
       setPeople((all) => [...all, response.data.data].sort((a, b) => a.name.localeCompare(b.name)));
-      toast.add({ type: 'success', title: `Added ${form.name}. Pass on their password; they can sign in now.` });
+      flash(`Added ${form.name}. Pass on their password; they can sign in now.`, 6000);
       setAdding(false);
       setForm(blank);
       setShowStart(false);
@@ -118,10 +121,13 @@ export default function PeopleManager({ api, meId = null, heading, deck }) {
           {heading}
           {deck && <p className="page-deck">{deck}</p>}
         </div>
-        <Button onClick={() => setAdding(true)}>
-          <Plus className="h-4 w-4" weight="bold" />
-          Add person
-        </Button>
+        <div className="flex min-w-0 items-center gap-3">
+          <DoneNote>{done}</DoneNote>
+          <Button onClick={() => setAdding(true)}>
+            <Plus className="h-4 w-4" weight="bold" />
+            Add person
+          </Button>
+        </div>
       </div>
 
       {loading ? (
@@ -194,6 +200,7 @@ export default function PeopleManager({ api, meId = null, heading, deck }) {
         person={settingPassword}
         self={settingPassword?.id === meId}
         onClose={() => setSettingPassword(null)}
+        onDone={flash}
         save={(password) => api.update(settingPassword.id, { password })}
       />
 

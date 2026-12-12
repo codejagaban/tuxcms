@@ -4,6 +4,8 @@ import { toast } from '@/components/shadcn/toast';
 import { Key, Plus, Trash } from '../lib/icons';
 import { strongPassword } from '../lib/strongPassword';
 import SetPasswordDialog from './SetPasswordDialog';
+import { DoneNote } from './ui/Done';
+import { useDone } from '../lib/useDone';
 import { apiErrorMessage, deploymentAPI, userAPI } from '../lib/api';
 import { useConfirm } from '../lib/confirm';
 import Badge from './ui/Badge';
@@ -43,6 +45,7 @@ export default function EveryonePanel({ meId }) {
   const [submitting, setSubmitting] = useState(false);
   const [settingPassword, setSettingPassword] = useState(null);
   const [showStart, setShowStart] = useState(false);
+  const [done, flash] = useDone();
 
   const load = useCallback(async () => {
     try {
@@ -71,7 +74,7 @@ export default function EveryonePanel({ meId }) {
     try {
       const response = await apiFor(person.site_id).update(person.id, { role });
       setPeople((all) => all.map((p) => (keyOf(p) === keyOf(person) ? { ...response.data.data, site_id: person.site_id } : p)));
-      toast.add({ type: 'success', title: `${person.name} is now ${role === 'admin' ? 'an' : 'a'} ${role} on ${siteOf(person.site_id)?.name}` });
+      flash(`${person.name} is now ${role === 'admin' ? 'an' : 'a'} ${role} on ${siteOf(person.site_id)?.name}`, 4000);
     } catch (error) {
       toast.add({ type: 'error', title: apiErrorMessage(error, 'Could not change that role') });
     } finally {
@@ -91,7 +94,7 @@ export default function EveryonePanel({ meId }) {
     try {
       await apiFor(person.site_id).remove(person.id);
       setPeople((all) => all.filter((p) => keyOf(p) !== keyOf(person)));
-      toast.add({ type: 'success', title: `Removed ${person.name} from ${site}` });
+      flash(`Removed ${person.name} from ${site}`, 4000);
     } catch (error) {
       toast.add({ type: 'error', title: apiErrorMessage(error, 'Could not remove them') });
     } finally {
@@ -114,7 +117,7 @@ export default function EveryonePanel({ meId }) {
     try {
       const response = await apiFor(siteId).create(person);
       setPeople((all) => [...all, { ...response.data.data, site_id: siteId }]);
-      toast.add({ type: 'success', title: `Added ${person.name} to ${siteOf(siteId)?.name}. Pass on their password; they can sign in now.` });
+      flash(`Added ${person.name} to ${siteOf(siteId)?.name}. Pass on their password; they can sign in now.`, 6000);
       setAdding(false);
       setShowStart(false);
     } catch (error) {
@@ -134,7 +137,8 @@ export default function EveryonePanel({ meId }) {
           <h1 className="page-heading">Users</h1>
           <p className="page-deck">Everyone who signs in, here and on every site you manage.</p>
         </div>
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex min-w-0 flex-wrap items-center gap-2">
+          <DoneNote className="mr-1">{done}</DoneNote>
           <SelectField
             className="max-w-64"
             aria-label="Show people on"
@@ -243,6 +247,7 @@ export default function EveryonePanel({ meId }) {
         self={settingPassword != null && settingPassword.site_id == null && settingPassword.id === meId}
         where={settingPassword ? siteOf(settingPassword.site_id)?.name : null}
         onClose={() => setSettingPassword(null)}
+        onDone={flash}
         save={(password) => apiFor(settingPassword.site_id).update(settingPassword.id, { password })}
       />
 
