@@ -1,5 +1,5 @@
 import { cn } from "cn"
-import { SpinnerIcon } from "@phosphor-icons/react"
+import { CircleNotch as SpinnerIcon } from "@/lib/icons"
 
 function Spinner({
   className,

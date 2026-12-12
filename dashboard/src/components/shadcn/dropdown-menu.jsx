@@ -2,7 +2,7 @@
 // faint edge and a tight shadow, roomy rows, and red only for removing.
 import { Menu as MenuPrimitive } from "@base-ui/react/menu"
 import { cn } from "cn"
-import { CaretRightIcon, CheckIcon } from "@phosphor-icons/react"
+import { CaretRight as CaretRightIcon, Check as CheckIcon } from "@/lib/icons"
 
 function DropdownMenu({
   ...props

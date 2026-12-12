@@ -4,7 +4,7 @@ import { Toast as ToastPrimitive } from "@base-ui/react/toast"
 import { cn } from "cn"
 
 import { Button } from "@/components/shadcn/button"
-import { XIcon, CheckCircleIcon, InfoIcon, WarningIcon, XCircleIcon, SpinnerIcon } from "@phosphor-icons/react"
+import { X as XIcon, CheckCircle as CheckCircleIcon, Info as InfoIcon, Warning as WarningIcon, XCircle as XCircleIcon, CircleNotch as SpinnerIcon } from "@/lib/icons"
 
 const toast = ToastPrimitive.createToastManager()
 
@@ -147,7 +147,7 @@ function ToastIcon({
 
   if (type === "success") {
     icon = (
-      <CheckCircleIcon weight="fill" className="text-[var(--color-success)]" aria-hidden="true" />
+      <CheckCircleIcon className="text-[var(--color-success)]" aria-hidden="true" />
     )
   }
 
@@ -165,7 +165,7 @@ function ToastIcon({
 
   if (type === "error") {
     icon = (
-      <XCircleIcon weight="fill" className="text-destructive" aria-hidden="true" />
+      <XCircleIcon className="text-destructive" aria-hidden="true" />
     )
   }
 

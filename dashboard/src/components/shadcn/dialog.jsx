@@ -6,7 +6,7 @@ import { Dialog as DialogPrimitive } from "@base-ui/react/dialog"
 import { cn } from "cn"
 
 import { Button } from "@/components/shadcn/button"
-import { XIcon } from "@phosphor-icons/react"
+import { X as XIcon } from "@/lib/icons"
 
 function Dialog({
   ...props
@@ -84,7 +84,7 @@ function DialogContent({
               <Button variant="ghost" size="icon" className="absolute top-5 right-4" />
             }
           >
-            <XIcon weight="bold" className="size-5" />
+            <XIcon strokeWidth={2.25} className="size-5" />
             <span className="sr-only">Close dialog</span>
           </DialogPrimitive.Close>
         )}

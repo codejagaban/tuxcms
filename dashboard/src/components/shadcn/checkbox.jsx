@@ -1,6 +1,6 @@
 import { Checkbox as CheckboxPrimitive } from "@base-ui/react/checkbox"
 import { cn } from "cn"
-import { CheckIcon, MinusIcon } from "@phosphor-icons/react"
+import { Check as CheckIcon, Minus as MinusIcon } from "@/lib/icons"
 
 // shadcn's checkbox, dressed as the dashboard's: a small square that fills
 // with ink when ticked, and shows a dash when only some of a list is ticked.
@@ -18,7 +18,7 @@ function Checkbox({ className, ...props }) {
         data-slot="checkbox-indicator"
         className="grid place-content-center text-current [&>svg]:size-3"
       >
-        {props.indeterminate ? <MinusIcon weight="bold" /> : <CheckIcon weight="bold" />}
+        {props.indeterminate ? <MinusIcon strokeWidth={2.25} /> : <CheckIcon strokeWidth={2.25} />}
       </CheckboxPrimitive.Indicator>
     </CheckboxPrimitive.Root>
   )

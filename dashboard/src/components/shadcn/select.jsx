@@ -4,7 +4,7 @@
 // downward shadow so it reads as lifted above the fields it covers.
 import { Select as SelectPrimitive } from "@base-ui/react/select"
 import { cn } from "cn"
-import { CaretDownIcon, CheckIcon, CaretUpIcon } from "@phosphor-icons/react"
+import { CaretDown as CaretDownIcon, Check as CheckIcon, CaretUp as CaretUpIcon } from "@/lib/icons"
 
 const Select = SelectPrimitive.Root
 
@@ -53,7 +53,7 @@ function SelectTrigger({
       {children}
       <SelectPrimitive.Icon
         render={
-          <CaretDownIcon weight="bold" className="pointer-events-none size-3.5 text-muted-foreground" />
+          <CaretDownIcon strokeWidth={2.25} className="pointer-events-none size-3.5 text-muted-foreground" />
         }
       />
     </SelectPrimitive.Trigger>
@@ -130,7 +130,7 @@ function SelectItem({
           <span className="pointer-events-none absolute right-3 flex size-4 items-center justify-center" />
         }
       >
-        <CheckIcon weight="bold" className="pointer-events-none size-3.5" />
+        <CheckIcon strokeWidth={2.25} className="pointer-events-none size-3.5" />
       </SelectPrimitive.ItemIndicator>
     </SelectPrimitive.Item>
   )
