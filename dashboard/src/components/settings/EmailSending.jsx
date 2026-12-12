@@ -3,13 +3,14 @@ import SelectField from '@/components/ui/SelectField';
 import { Input as InputControl } from '@/components/shadcn/input';
 import { toast } from '@/components/shadcn/toast';
 import { Button } from '@/components/shadcn/button';
-import { Spinner } from '@/components/shadcn/spinner';
 import Input from '../ui/Input';
 import SettingsCard from './SettingsCard';
 import { apiErrorMessage, mailSettingsAPI } from '../../lib/api';
 import { Eye, EyeSlash } from '../../lib/icons';
 import { useAuth } from '../../lib/auth';
 import { useConfirm } from '../../lib/confirm';
+import { ActionLabel, DoneNote } from '../ui/Done';
+import { useDone } from '../../lib/useDone';
 
 // The common mail services, so nobody has to look up a server and port.
 const PROVIDERS = [
@@ -71,6 +72,9 @@ export default function EmailSending() {
   // The password typed a second time, to catch a slip before it is saved.
   const [confirmation, setConfirmation] = useState('');
   const [showPassword, setShowPassword] = useState(false);
+  const [saved, flashSaved] = useDone();
+  // What a test or a removal says, beside the buttons: the test names who it went to.
+  const [note, flashNote] = useDone();
 
   const take = (data) => {
     setState(data);
@@ -106,7 +110,7 @@ export default function EmailSending() {
       const server = provider === 'other' ? {} : { host: preset.host, port: preset.port, security: preset.security };
       const response = await mailSettingsAPI.save({ ...form, ...server, port: Number(server.port ?? form.port) || 0 });
       take(response.data.data);
-      toast.add({ type: 'success', title: response.data.message });
+      flashSaved('Saved');
     } catch (error) {
       setErrors(Object.fromEntries(Object.entries(error.response?.data?.errors || {}).map(([key, value]) => [key, value[0]])));
       toast.add({ type: 'error', title: apiErrorMessage(error, 'Could not save email sending') });
@@ -119,7 +123,7 @@ export default function EmailSending() {
     setBusy('test');
     try {
       const response = await mailSettingsAPI.test();
-      toast.add({ type: 'success', title: response.data.message });
+      flashNote(response.data.message, 5000);
     } catch (error) {
       toast.add({ type: 'error', title: apiErrorMessage(error, 'The test email could not be sent'), timeout: 8000 });
     } finally {
@@ -141,7 +145,7 @@ export default function EmailSending() {
       setConfirmation('');
       setProvider('google');
       take(response.data.data);
-      toast.add({ type: 'success', title: response.data.message });
+      flashNote(response.data.message, 4000);
     } catch (error) {
       toast.add({ type: 'error', title: apiErrorMessage(error, 'Could not remove the mailbox') });
     } finally {
@@ -151,10 +155,10 @@ export default function EmailSending() {
 
   if (!state) return null;
 
-  const saved = state.mailbox;
+  const mailbox = state.mailbox;
   const chosen = PROVIDERS.find((item) => item.value === provider);
-  const status = saved
-    ? `Sending from ${saved.from_address || saved.username} through ${saved.host}.`
+  const status = mailbox
+    ? `Sending from ${mailbox.from_address || mailbox.username} through ${mailbox.host}.`
     : state.server?.sends
       ? `Using this server's own mail setup${state.server.host ? ` (${state.server.host})` : ''}. Save a mailbox here to use your own instead.`
       : 'Not set up yet. Form messages are kept in Enquiries, but nobody is emailed about them.';
@@ -165,18 +169,21 @@ export default function EmailSending() {
       description="The mailbox this website sends its form emails from."
       footer={(
         <>
-          {saved && <Button variant="destructive-outline" onClick={remove} disabled={busy === 'remove'}>{(busy === 'remove') && <Spinner data-icon="inline-start" />}Remove</Button>}
-          {(saved || state.server?.sends) && (
-            <Button variant="outline" onClick={test} title={`Sends to ${user?.email}`} disabled={busy === 'test'}>{(busy === 'test') && <Spinner data-icon="inline-start" />}
-              Send a test email to me
+          <DoneNote>{note}</DoneNote>
+          {mailbox && <Button variant="destructive-outline" onClick={remove} disabled={busy === 'remove'}><ActionLabel label="Remove" busy={busy === 'remove'} /></Button>}
+          {(mailbox || state.server?.sends) && (
+            <Button variant="outline" onClick={test} title={`Sends to ${user?.email}`} disabled={busy === 'test'}>
+              <ActionLabel label="Send a test email to me" busy={busy === 'test'} />
             </Button>
           )}
-          <Button onClick={save} disabled={busy === 'save'}>{(busy === 'save') && <Spinner data-icon="inline-start" />}Save</Button>
+          <Button onClick={save} disabled={busy === 'save'}>
+            <ActionLabel label="Save" busy={busy === 'save'} done={saved} doneWords={['Saved']} onAccent />
+          </Button>
         </>
       )}
     >
       <div className="space-y-4">
-        <p className={`text-sm ${saved || state.server?.sends ? 'text-[var(--color-ink-2)]' : 'text-[var(--color-danger)]'}`} data-testid="email-status">{status}</p>
+        <p className={`text-sm ${mailbox || state.server?.sends ? 'text-[var(--color-ink-2)]' : 'text-[var(--color-danger)]'}`} data-testid="email-status">{status}</p>
 
         <div>
           <label htmlFor="mail-provider" className="mb-1.5 block text-sm font-medium text-[var(--color-ink-2)]">Email provider</label>
@@ -214,7 +221,7 @@ export default function EmailSending() {
             autoComplete="new-password"
             value={form.password}
             onChange={change}
-            placeholder={saved ? 'Saved. Leave blank to keep it' : ''}
+            placeholder={mailbox ? 'Saved. Leave blank to keep it' : ''}
             error={errors.password}
             visible={showPassword}
             onToggle={() => setShowPassword((current) => !current)}

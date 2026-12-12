@@ -2,7 +2,6 @@ import { useEffect, useId, useState } from 'react';
 import { Checkbox } from '@/components/shadcn/checkbox';
 import { toast } from '@/components/shadcn/toast';
 import { Button } from '@/components/shadcn/button';
-import { Spinner } from '@/components/shadcn/spinner';
 import Input from '../ui/Input';
 import AddRow from './AddRow';
 import RowMenu from './RowMenu';
@@ -11,6 +10,8 @@ import DocsRow from './DocsRow';
 import { apiErrorMessage, webhooksAPI } from '../../lib/api';
 import { CaretRight, PencilSimple, Trash } from '../../lib/icons';
 import { useConfirm } from '../../lib/confirm';
+import { ActionLabel, DoneNote } from '../ui/Done';
+import { useDone } from '../../lib/useDone';
 
 const AREAS = [
   { value: 'pages', label: 'Pages and the menu' },
@@ -67,6 +68,10 @@ export default function Webhooks() {
   const [form, setForm] = useState(EMPTY);
   const [errors, setErrors] = useState({});
   const [busy, setBusy] = useState(null);
+  // A save or removal closes what did it, so it is told under the Add row.
+  const [note, flashNote] = useDone();
+  // The webhook whose Test just answered.
+  const [tested, flashTested] = useDone();
 
   useEffect(() => {
     webhooksAPI.list().then((response) => setHooks(response.data.data)).catch(() => setHooks([]));
@@ -95,7 +100,7 @@ export default function Webhooks() {
       const response = isNew ? await webhooksAPI.create(form) : await webhooksAPI.update(editing.id, form);
       if (isNew) setHooks((current) => [...current, response.data.data]);
       else replace(response.data.data);
-      toast.add({ type: 'success', title: response.data.message });
+      flashNote(response.data.message, 5000);
       close();
     } catch (error) {
       setErrors(Object.fromEntries(Object.entries(error.response?.data?.errors || {}).map(([field, value]) => [field.replace(/\..*/, ''), value[0]])));
@@ -110,7 +115,7 @@ export default function Webhooks() {
     try {
       const response = await webhooksAPI.test(hook.id);
       replace(response.data.data);
-      toast.add({ type: 'success', title: response.data.message });
+      flashTested(hook.id);
     } catch (error) {
       if (error.response?.data?.data) replace(error.response.data.data);
       toast.add({ type: 'error', title: apiErrorMessage(error, 'The test call failed'), timeout: 8000 });
@@ -131,7 +136,7 @@ export default function Webhooks() {
       const response = await webhooksAPI.remove(hook.id);
       setHooks((current) => current.filter((item) => item.id !== hook.id));
       if (editing?.id === hook.id) close();
-      toast.add({ type: 'success', title: response.data.message });
+      flashNote(response.data.message, 5000);
     } catch (error) {
       toast.add({ type: 'error', title: apiErrorMessage(error, 'Could not remove the webhook') });
     } finally {
@@ -192,7 +197,9 @@ export default function Webhooks() {
       </fieldset>
       <div className="mt-4 flex justify-end gap-2">
         <Button type="button" variant="outline" onClick={close}>Cancel</Button>
-        <Button type="submit" disabled={busy === 'save'}>{(busy === 'save') && <Spinner data-icon="inline-start" />}{editing === 'new' ? 'Add the webhook' : 'Save'}</Button>
+        <Button type="submit" disabled={busy === 'save'}>
+          <ActionLabel label={editing === 'new' ? 'Add the webhook' : 'Save'} busy={busy === 'save'} onAccent />
+        </Button>
       </div>
     </form>
   );
@@ -215,7 +222,9 @@ export default function Webhooks() {
                   <p className="mt-0.5 truncate font-mono text-xs text-[var(--color-muted)]">{hook.url}</p>
                   <p className="mt-1 text-[13px]"><Outcome hook={hook} /></p>
                 </div>
-                <Button variant="outline" size="sm" onClick={() => test(hook)} disabled={busy === `test-${hook.id}`}>{(busy === `test-${hook.id}`) && <Spinner data-icon="inline-start" />}Test</Button>
+                <Button variant="outline" size="sm" onClick={() => test(hook)} disabled={busy === `test-${hook.id}`}>
+                  <ActionLabel label="Test" busy={busy === `test-${hook.id}`} done={tested === hook.id ? 'Sent' : null} doneWords={['Sent']} />
+                </Button>
                 <RowMenu
                   label={`Actions for the webhook ${hook.name}`}
                   items={[
@@ -231,6 +240,7 @@ export default function Webhooks() {
         {editing === 'new' ? formPanel : (
           <AddRow onClick={() => open(null)}>Add webhook</AddRow>
         )}
+        <DoneNote className="px-1">{note}</DoneNote>
 
       </div>
 
