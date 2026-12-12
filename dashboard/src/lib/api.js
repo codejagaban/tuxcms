@@ -243,7 +243,7 @@ export const apiKeysAPI = {
   list: () => api.get('/api-keys'),
   // A new preview key, shown only in this answer; the old one stops working.
   replacePreview: () => api.post('/api-keys/preview'),
-  savePreviewSite: (url) => api.put('/api-keys/preview-site', { url }),
+  savePreviewSites: (urls) => api.put('/api-keys/preview-sites', { urls }),
 };
 
 // The addresses Publish calls so sites built elsewhere rebuild (admins).

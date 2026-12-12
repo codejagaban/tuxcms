@@ -7,7 +7,7 @@ import { ActionLabel } from '../ui/Done';
 import { useDone } from '../../lib/useDone';
 import { useConfirm } from '../../lib/confirm';
 import { apiErrorMessage, apiKeysAPI } from '../../lib/api';
-import { Check, Copy, Eye, FloppyDisk, Plus, Refresh } from '../../lib/icons';
+import { Check, Copy, Eye, FloppyDisk, Plus, Refresh, Trash } from '../../lib/icons';
 
 // "today", "yesterday" or the date, which is all a key's history needs.
 const day = (iso) => {
@@ -27,9 +27,11 @@ const day = (iso) => {
 export default function PreviewKey() {
   const confirm = useConfirm();
   const [state, setState] = useState(undefined);
-  const [site, setSite] = useState('');
-  const [savedSite, setSavedSite] = useState('');
-  const [siteError, setSiteError] = useState(null);
+  // The addresses as typed; the last row is always empty to add another.
+  const [sites, setSites] = useState(['']);
+  const [savedSites, setSavedSites] = useState([]);
+  const [siteErrors, setSiteErrors] = useState({});
+  const [added, setAdded] = useState(false);
   const [busy, setBusy] = useState(null);
   const [fresh, setFresh] = useState(null);
   const [copied, setCopied] = useState(false);
@@ -38,23 +40,43 @@ export default function PreviewKey() {
   useEffect(() => {
     apiKeysAPI.list().then((response) => {
       setState(response.data.preview);
-      setSite(response.data.preview_site_url || '');
-      setSavedSite(response.data.preview_site_url || '');
+      setSites(response.data.preview_sites.length ? response.data.preview_sites : ['']);
+      setSavedSites(response.data.preview_sites);
     }).catch(() => setState(null));
   }, []);
 
-  const saveSite = async () => {
+  const clean = (list) => list.map((url) => url.trim().replace(/\/+$/, '')).filter(Boolean);
+
+  const editSite = (index, value) => {
+    setSites((current) => current.map((url, i) => (i === index ? value : url)));
+    setSiteErrors((current) => ({ ...current, [index]: undefined }));
+  };
+
+  const removeSite = (index) => {
+    setSites((current) => (current.length > 1 ? current.filter((_, i) => i !== index) : ['']));
+    setSiteErrors({});
+  };
+
+  const saveSites = async () => {
     setBusy('site');
-    setSiteError(null);
+    setSiteErrors({});
+    // Errors come back by position in what was sent, so send the rows as they are.
+    const rows = sites.map((url) => url.trim());
     try {
-      const response = await apiKeysAPI.savePreviewSite(site.trim());
-      setSite(response.data.preview_site_url);
-      setSavedSite(response.data.preview_site_url);
+      const response = await apiKeysAPI.savePreviewSites(rows.filter(Boolean));
+      setSites(response.data.preview_sites.length ? response.data.preview_sites : ['']);
+      setSavedSites(response.data.preview_sites);
       flash('site');
     } catch (error) {
-      const message = error.response?.data?.errors?.url?.[0];
-      if (message) setSiteError(message);
-      else toast.add({ type: 'error', title: apiErrorMessage(error, 'Could not save the address') });
+      const errors = error.response?.data?.errors || {};
+      const filled = rows.map((url, index) => [url, index]).filter(([url]) => url);
+      const byRow = {};
+      Object.entries(errors).forEach(([key, [message]]) => {
+        const sent = key.match(/^urls\.(\d+)$/);
+        if (sent && filled[sent[1]]) byRow[filled[sent[1]][1]] = message;
+      });
+      if (Object.keys(byRow).length) setSiteErrors(byRow);
+      else toast.add({ type: 'error', title: apiErrorMessage(error, 'Could not save the addresses') });
     } finally {
       setBusy(null);
     }
@@ -93,7 +115,7 @@ export default function PreviewKey() {
 
   if (state === undefined) return null;
 
-  const siteChanged = site.trim().replace(/\/+$/, '') !== savedSite;
+  const sitesChanged = clean(sites).join('\n') !== savedSites.join('\n');
 
   return (
     <StackedCard
@@ -102,22 +124,47 @@ export default function PreviewKey() {
       tone="teal"
       description="Lets your site show editors a draft before it is published. Keep it on your site's server, never in browser code: it reads drafts."
     >
-      <div className="flex items-start gap-2.5">
-        <Input
-          label="Your site's address"
-          placeholder="https://www.example.com"
-          name="preview_site_url"
-          type="url"
-          value={site}
-          onChange={(event) => { setSite(event.target.value); setSiteError(null); }}
-          error={siteError}
-          containerClassName="min-w-0 flex-1"
-        />
-        <Button type="button" className="mt-[1.625rem] h-10 shrink-0" onClick={saveSite} disabled={busy === 'site' || (!siteChanged && done !== 'site')}>
+      <fieldset>
+        <legend className="mb-1.5 text-sm font-medium text-[var(--color-ink-2)]">Your sites</legend>
+        <div className="flex flex-col gap-2">
+          {sites.map((url, index) => (
+            <div key={index} className="flex items-start gap-1.5">
+              <Input
+                aria-label={`Site address ${index + 1}`}
+                placeholder={index === 0 ? 'https://www.example.com' : 'https://staging.example.com'}
+                type="url"
+                value={url}
+                onChange={(event) => editSite(index, event.target.value)}
+                error={siteErrors[index]}
+                autoFocus={added && index === sites.length - 1}
+                containerClassName="min-w-0 flex-1"
+              />
+              {(sites.length > 1 || url) && (
+                <button
+                  type="button"
+                  onClick={() => removeSite(index)}
+                  aria-label={`Remove ${url || 'this address'}`}
+                  title="Remove"
+                  className="grid size-10 shrink-0 place-items-center rounded-full text-[var(--color-muted)] transition-colors hover:bg-[var(--color-paper-3)] hover:text-[var(--color-danger)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-focus)]"
+                >
+                  <Trash className="size-[18px]" />
+                </button>
+              )}
+            </div>
+          ))}
+        </div>
+      </fieldset>
+      <p className="mt-2 text-xs leading-5 text-[var(--color-muted)]">&ldquo;Preview on site&rdquo; in the page and post editors opens drafts on these, such as your live site and a staging copy.</p>
+      <div className="mt-3 flex flex-wrap items-center gap-2">
+        <Button type="button" className="h-10" onClick={saveSites} disabled={busy === 'site' || (!sitesChanged && done !== 'site')}>
           <ActionLabel icon={FloppyDisk} label="Save" busy={busy === 'site'} done={done === 'site' && 'Saved'} doneWords={['Saved']} onAccent />
         </Button>
+        {sites.length < 10 && sites[sites.length - 1].trim() !== '' && (
+          <Button type="button" variant="ghost" className="h-10" onClick={() => { setSites((current) => [...current, '']); setAdded(true); }}>
+            <Plus className="size-4" /> Add a site
+          </Button>
+        )}
       </div>
-      <p className="mt-1 text-xs leading-5 text-[var(--color-muted)]">&ldquo;Preview on site&rdquo; in the page and post editors opens drafts here.</p>
 
       <div className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-[var(--color-paper-2)] py-2 pl-5 pr-2">
         {state ? (
