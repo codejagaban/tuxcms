@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\BelongsToSite;
 use Illuminate\Database\Eloquent\Model;
 
 /**
@@ -10,6 +11,8 @@ use Illuminate\Database\Eloquent\Model;
  */
 class Webhook extends Model
 {
+    use BelongsToSite;
+
     /** The areas a webhook can follow; "site" changes reach every webhook. */
     public const AREAS = ['pages', 'posts', 'jobs'];
 

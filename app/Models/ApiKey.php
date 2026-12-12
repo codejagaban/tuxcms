@@ -2,7 +2,9 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\BelongsToSite;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
 /**
@@ -16,6 +18,8 @@ use Illuminate\Support\Str;
  */
 class ApiKey extends Model
 {
+    use BelongsToSite;
+
     public const PUBLIC = 'public';
 
     public const PREVIEW = 'preview';
@@ -72,7 +76,7 @@ class ApiKey extends Model
      */
     public static function replacePreviewKey(?int $createdBy = null): array
     {
-        return \Illuminate\Support\Facades\DB::transaction(function () use ($createdBy) {
+        return DB::transaction(function () use ($createdBy) {
             static::where('kind', self::PREVIEW)->delete();
 
             return self::issue('Preview key', $createdBy, self::PREVIEW);
@@ -90,7 +94,8 @@ class ApiKey extends Model
             return null;
         }
 
-        return static::where('hash', hash('sha256', $plain))->first();
+        // Looked up on every site: the key is what says which site is asking.
+        return static::withoutGlobalScope('site')->where('hash', hash('sha256', $plain))->first();
     }
 
     /**
@@ -105,6 +110,6 @@ class ApiKey extends Model
         }
 
         // One UPDATE, so two requests at once cannot lose a count.
-        static::whereKey($this->id)->increment('requests', 1, $values);
+        static::withoutGlobalScope('site')->whereKey($this->id)->increment('requests', 1, $values);
     }
 }
