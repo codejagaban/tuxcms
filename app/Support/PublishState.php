@@ -23,6 +23,7 @@ class PublishState
         $now = now()->toAtomString();
         Setting::set(self::CHANGED_KEY, $now, 'system');
         Setting::set(self::CHANGED_KEY.':'.$area, $now, 'system');
+        EdgeCache::forget();
     }
 
     /**

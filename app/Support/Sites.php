@@ -87,6 +87,8 @@ class Sites
      */
     public static function delete(Site $site): void
     {
+        EdgeCache::forget($site->id);
+
         $files = app(CurrentSite::class)->run($site, fn () => JobApplication::query()->pluck('cv_path')->filter()->all());
 
         // Through the media library, so each upload's copies go too.

@@ -23,6 +23,8 @@ class RequireApiKey
 {
     public const OPEN = 'open';
 
+    public const SITE_HEADER = 'X-TuxCMS-Site';
+
     public function handle(Request $request, Closure $next, ?string $kind = null): Response
     {
         $key = ApiKey::findByPlain($request->bearerToken());
@@ -53,7 +55,15 @@ class RequireApiKey
         $key->recordUse(self::callingSite($request));
         $request->attributes->set('api_key', $key);
 
-        return $next($request);
+        $response = $next($request);
+
+        // Tells the Cloudflare Worker in front of the cloud API whose answer
+        // this is, so it can keep it under that site's cache version.
+        if (CurrentSite::cloud()) {
+            $response->headers->set(self::SITE_HEADER, (string) $key->site_id);
+        }
+
+        return $response;
     }
 
     /** The host of the site that made the request, when the request names one. */

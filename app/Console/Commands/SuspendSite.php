@@ -3,6 +3,7 @@
 namespace App\Console\Commands;
 
 use App\Models\Site;
+use App\Support\EdgeCache;
 use Illuminate\Console\Command;
 
 /**
@@ -26,6 +27,7 @@ class SuspendSite extends Command
         }
 
         $site->forceFill(['suspended_at' => $this->option('lift') ? null : now()])->save();
+        EdgeCache::forget($site->id);
         $this->info($this->option('lift') ? "{$site->name} answers again." : "{$site->name} is suspended.");
 
         return self::SUCCESS;

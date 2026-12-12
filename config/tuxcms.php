@@ -37,6 +37,16 @@ return [
         'posts' => (int) env('TUXCMS_LIMIT_POSTS', 1000),
     ],
 
+    // TuxCMS Cloud: the Cloudflare Worker in front of the API keeps public
+    // answers, and reads each site's cache version from this KV namespace.
+    // A change to a site writes a new version, so its kept answers go. Unset,
+    // nothing is written. See App\Support\EdgeCache and cloudflare/README.md.
+    'edge' => [
+        'account' => env('CLOUDFLARE_ACCOUNT_ID'),
+        'namespace' => env('CLOUDFLARE_KV_NAMESPACE_ID'),
+        'token' => env('CLOUDFLARE_API_TOKEN'),
+    ],
+
     // The control panel that manages every deployment. See App\Support\Fleet.
     'fleet' => [
         // This install's secret, made with `php artisan fleet:key`. The panel
