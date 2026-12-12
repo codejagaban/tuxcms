@@ -4,7 +4,7 @@ namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
 use App\Models\ApiKey;
-use App\Models\Setting;
+use App\Support\PreviewSites;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -29,25 +29,26 @@ class ApiKeyController extends Controller
                 'created_at' => $key->created_at?->toAtomString(),
             ],
             'preview' => $preview ? $this->previewInfo($preview) : null,
-            'preview_site_url' => (string) Setting::getString('preview_site_url'),
+            'preview_sites' => PreviewSites::all(),
         ]);
     }
 
     /**
-     * The address of the site built elsewhere, which "Preview on site" opens.
-     * It is not part of the website, so saving it leaves nothing to publish.
+     * The addresses of the sites built elsewhere, which "Preview on site"
+     * opens. They are not part of the website, so saving them leaves nothing
+     * to publish.
      */
-    public function updatePreviewSite(Request $request): JsonResponse
+    public function updatePreviewSites(Request $request): JsonResponse
     {
-        $url = $request->validate([
-            'url' => ['nullable', 'url:https,http', 'max:255'],
+        $urls = $request->validate([
+            'urls' => ['present', 'array', 'max:'.PreviewSites::MAX],
+            'urls.*' => ['nullable', 'string', 'url:https,http', 'max:255'],
         ], [
-            'url.url' => 'Enter the full address, starting with https://.',
-        ])['url'] ?? '';
+            'urls.max' => 'Add up to '.PreviewSites::MAX.' addresses.',
+            'urls.*.url' => 'Enter the full address, starting with https://.',
+        ])['urls'];
 
-        Setting::set('preview_site_url', rtrim((string) $url, '/'), 'general');
-
-        return response()->json(['preview_site_url' => (string) Setting::getString('preview_site_url')]);
+        return response()->json(['preview_sites' => PreviewSites::save($urls)]);
     }
 
     /** Makes a new preview key and switches the old one off. The key shows only here. */

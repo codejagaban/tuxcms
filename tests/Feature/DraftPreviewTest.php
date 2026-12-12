@@ -98,15 +98,31 @@ class DraftPreviewTest extends TestCase
             ->assertJsonMissingPath('preview.key');
     }
 
-    public function test_the_site_address_is_saved_without_leaving_anything_to_publish(): void
+    public function test_the_site_addresses_are_saved_without_leaving_anything_to_publish(): void
     {
         Sanctum::actingAs(User::factory()->role('admin')->create());
         \App\Support\PublishState::markPublished(now()->subMinute());
 
-        $this->putJson('/api/v1/api-keys/preview-site', ['url' => 'not an address'])->assertUnprocessable();
-        $this->putJson('/api/v1/api-keys/preview-site', ['url' => 'https://acme.test/'])->assertOk()
-            ->assertJsonPath('preview_site_url', 'https://acme.test');
-        $this->getJson('/api/v1/api-keys')->assertJsonPath('preview_site_url', 'https://acme.test');
+        $this->putJson('/api/v1/api-keys/preview-sites', ['urls' => ['not an address']])->assertUnprocessable()
+            ->assertJsonValidationErrors('urls.0');
+        $this->putJson('/api/v1/api-keys/preview-sites', ['urls' => ['https://acme.test/', '', 'https://staging.acme.test', 'https://acme.test']])
+            ->assertOk()
+            ->assertExactJson(['preview_sites' => ['https://acme.test', 'https://staging.acme.test']]);
+        $this->getJson('/api/v1/api-keys')->assertJsonPath('preview_sites', ['https://acme.test', 'https://staging.acme.test']);
+        $this->getJson('/api/v1/auth/me')->assertJsonPath('data.preview_sites.1', 'https://staging.acme.test');
         $this->assertFalse(\App\Support\PublishState::hasPendingChanges());
+    }
+
+    public function test_a_preview_link_opens_on_the_site_chosen_or_the_first(): void
+    {
+        Sanctum::actingAs(User::factory()->role('author')->create());
+        $page = Page::factory()->create(['slug' => 'about', 'status' => 'draft']);
+        Setting::set('preview_site_url', "https://acme.test\nhttps://staging.acme.test", 'general');
+
+        $this->postJson("/api/v1/pages/{$page->id}/preview-link", ['site' => 'https://staging.acme.test'])
+            ->assertJsonPath('data.url', fn ($url) => str_starts_with($url, 'https://staging.acme.test/api/draft?'));
+        // An address that is not one of the sites is never used.
+        $this->postJson("/api/v1/pages/{$page->id}/preview-link", ['site' => 'https://evil.test'])
+            ->assertJsonPath('data.url', fn ($url) => str_starts_with($url, 'https://acme.test/api/draft?'));
     }
 }
