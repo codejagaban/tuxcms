@@ -146,6 +146,8 @@ Route::prefix('v1')->group(function () {
             Route::get('inbox/counts', [InboxController::class, 'counts']);
             Route::post('inbox/{box}/seen', [InboxController::class, 'seen'])
                 ->whereIn('box', InboxController::BOXES);
+            Route::match(['post', 'delete'], 'inbox/{box}/{id}/read', [InboxController::class, 'read'])
+                ->whereIn('box', \App\Support\InboxReads::BOXES)->whereNumber('id');
             Route::get('job-applications', [JobApplicationController::class, 'index']);
             Route::get('job-applications/{application}/cv', [JobApplicationController::class, 'download']);
             Route::get('enquiries', [EnquiryController::class, 'index']);

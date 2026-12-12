@@ -8,6 +8,7 @@ use App\Models\Enquiry;
 use App\Models\Setting;
 use App\Support\EnquiryKinds;
 use App\Support\FormReply;
+use App\Support\InboxReads;
 use App\Support\SpamFilter;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -267,8 +268,12 @@ class EnquiryController extends Controller
             ->latest()
             ->paginate(min(max($request->integer('per_page', 20), 1), 100));
 
+        $unread = InboxReads::unreadIds($enquiries->items(), $request->user(), 'enquiries');
+
         return response()->json([
             'data' => collect($enquiries->items())->map(fn (Enquiry $enquiry) => [
+                // Not opened yet by the person looking.
+                'unread' => in_array($enquiry->id, $unread, true),
                 'id' => $enquiry->id,
                 'type' => $enquiry->type,
                 'type_label' => $enquiry->typeLabel(),

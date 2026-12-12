@@ -7,6 +7,7 @@ use App\Mail\JobApplicationReceived;
 use App\Models\JobApplication;
 use App\Models\JobPost;
 use App\Models\Setting;
+use App\Support\InboxReads;
 use App\Support\SpamFilter;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -156,7 +157,10 @@ class JobApplicationController extends Controller
             ->when($request->boolean('held'), fn ($q) => $q->where('delivery_status', 'spam'))
             ->latest()->paginate(min(max($request->integer('per_page', 20), 1), 100));
 
+        $unread = InboxReads::unreadIds($applications->items(), $request->user(), 'applications');
         $data = collect($applications->items())->map(fn (JobApplication $application) => [
+            // Not opened yet by the person looking.
+            'unread' => in_array($application->id, $unread, true),
             'id' => $application->id,
             'name' => $application->name,
             'email' => $application->email,

@@ -11,7 +11,8 @@ use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;
 
 /**
- * The sidebar's counts of what arrived since each screen was last opened.
+ * The sidebar's counts, and which enquiries and applications each person
+ * has not read yet.
  */
 class InboxCountsTest extends TestCase
 {
@@ -56,6 +57,44 @@ class InboxCountsTest extends TestCase
         Sanctum::actingAs($other = $this->editor());
         $other->forceFill(['created_at' => now()->subDays(2)])->save();
         $this->getJson('/api/v1/inbox/counts')->assertJsonPath('data.enquiries', 4);
+    }
+
+    public function test_a_message_stays_unread_until_that_person_opens_it(): void
+    {
+        Sanctum::actingAs($user = $this->editor());
+        $this->travel(1)->minutes();
+        $first = $this->enquiry(['name' => 'First']);
+        $second = $this->enquiry(['name' => 'Second']);
+        $application = $this->application();
+
+        $unread = fn () => collect($this->getJson('/api/v1/enquiries')->assertOk()->json('data'))->pluck('unread', 'name')->all();
+        $this->assertEquals(['Second' => true, 'First' => true], $unread());
+
+        $this->postJson("/api/v1/inbox/enquiries/{$first->id}/read")->assertOk();
+        $this->assertEquals(['Second' => true, 'First' => false], $unread());
+        $this->getJson('/api/v1/inbox/counts')->assertJsonPath('data.enquiries', 1);
+        // Opening it again changes nothing.
+        $this->postJson("/api/v1/inbox/enquiries/{$first->id}/read")->assertOk();
+
+        $this->deleteJson("/api/v1/inbox/enquiries/{$first->id}/read")->assertOk();
+        $this->getJson('/api/v1/inbox/counts')->assertJsonPath('data.enquiries', 2);
+
+        $this->postJson("/api/v1/inbox/applications/{$application->id}/read")->assertOk();
+        $this->assertFalse($this->getJson('/api/v1/job-applications')->json('data.0.unread'));
+        $this->getJson('/api/v1/inbox/counts')->assertJsonPath('data.applications', 0);
+
+        // Marking all read reads everything so far.
+        $this->postJson('/api/v1/inbox/enquiries/seen')->assertOk();
+        $this->assertEquals(['Second' => false, 'First' => false], $unread());
+
+        // Someone else has still read none of them.
+        Sanctum::actingAs($this->editor());
+        $this->travelTo($second->created_at->copy()->subMinute());
+        $other = $this->editor();
+        $this->travelBack();
+        Sanctum::actingAs($other);
+        $this->getJson('/api/v1/inbox/counts')->assertJsonPath('data.enquiries', 2);
+        $this->postJson('/api/v1/inbox/waitlist/1/read')->assertNotFound();
     }
 
     public function test_the_waitlist_counts_only_on_a_site_that_keeps_one(): void
