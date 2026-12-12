@@ -14,8 +14,8 @@ import { tags as t } from '@lezer/highlight';
  * teal, inline code pink; code inside a fence is coloured by its language.
  */
 const highlight = HighlightStyle.define([
-  { tag: [t.heading1, t.heading2, t.heading3, t.heading4, t.heading5, t.heading6], color: 'var(--code-key)', fontWeight: '700' },
-  { tag: t.strong, color: 'var(--color-ink)', fontWeight: '700' },
+  { tag: [t.heading1, t.heading2, t.heading3, t.heading4, t.heading5, t.heading6], color: 'var(--code-key)', fontWeight: '600' },
+  { tag: t.strong, color: 'var(--color-ink)', fontWeight: '600' },
   { tag: t.emphasis, fontStyle: 'italic' },
   { tag: t.strikethrough, textDecoration: 'line-through' },
   { tag: t.link, color: 'var(--code-string)' },

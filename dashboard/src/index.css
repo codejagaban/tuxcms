@@ -21,9 +21,6 @@
 @font-face { font-family: "JetBrains Mono"; src: url("./assets/fonts/JetBrainsMono-Variable.woff2") format("woff2"); font-weight: 100 800; font-display: swap; }
 
 @layer base {
-  /* Mono text is finely smoothed, so light-on-dark code does not thicken on a
-     Mac. */
-  code, pre, kbd, samp, .font-mono, .rich-text-markdown .cm-content { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
   :root { font-family: var(--font-body); color: var(--color-ink); background: var(--color-paper); font-synthesis: none; }
   html, body { min-width: 320px; overflow-x: clip; }
   html { scroll-behavior: smooth; }
