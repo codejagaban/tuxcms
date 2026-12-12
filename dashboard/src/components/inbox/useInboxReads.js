@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useState } from 'react';
 import { toast } from '@/components/shadcn/toast';
 import { apiErrorMessage, inboxAPI } from '../../lib/api';
 
@@ -8,21 +8,22 @@ export const INBOX_CHANGED = 'tux:inbox-changed';
 const changed = () => window.dispatchEvent(new Event(INBOX_CHANGED));
 
 /**
- * What the signed-in person has read in an inbox. The message open in the
- * reading pane counts as read once it is shown; "Mark all read" reads the
- * rest. `setItems` is the screen's own list, updated in place.
+ * What the signed-in person has read in an inbox. A message is read once they
+ * click it in the list: the one the reading pane shows on its own when the
+ * screen opens stays unread, so new messages are not passed over unseen.
+ * "Mark all read" reads the rest. `setItems` is the screen's own list,
+ * updated in place.
  */
-export function useInboxReads(box, current, setItems) {
+export function useInboxReads(box, items, setItems) {
   const [marking, setMarking] = useState(false);
 
-  useEffect(() => {
-    if (!current?.unread) return;
-    const { id } = current;
-    setItems((items) => items.map((item) => (item.id === id ? { ...item, unread: false } : item)));
+  const markRead = useCallback((id) => {
+    if (!items.find((item) => item.id === id)?.unread) return;
+    setItems((current) => current.map((item) => (item.id === id ? { ...item, unread: false } : item)));
     inboxAPI.read(box, id).then(changed).catch(() => {
       // Left unread on the server; the next load shows it so again.
     });
-  }, [box, current, setItems]);
+  }, [box, items, setItems]);
 
   const markAllRead = async () => {
     setMarking(true);
@@ -37,5 +38,5 @@ export function useInboxReads(box, current, setItems) {
     }
   };
 
-  return { markAllRead, marking };
+  return { markRead, markAllRead, marking };
 }

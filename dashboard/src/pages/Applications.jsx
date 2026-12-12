@@ -161,12 +161,13 @@ export default function Applications() {
   };
 
   // On a narrow screen the pane sits under the list, so bring it into view.
+  const { markRead, markAllRead, marking } = useInboxReads('applications', applications, setApplications);
   const open = (id) => {
     setOpenId(id);
+    markRead(id);
     if (window.innerWidth < 1024) requestAnimationFrame(() => reader.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
   };
   const current = applications.find((item) => item.id === openId) || applications[0];
-  const { markAllRead, marking } = useInboxReads('applications', current, setApplications);
   const unreadHere = applications.filter((item) => item.unread).length;
 
   return (

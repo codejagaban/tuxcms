@@ -157,12 +157,13 @@ export default function Enquiries() {
   };
 
   // On a narrow screen the pane sits under the list, so bring it into view.
+  const { markRead, markAllRead, marking } = useInboxReads('enquiries', enquiries, setEnquiries);
   const open = (id) => {
     setOpenId(id);
+    markRead(id);
     if (window.innerWidth < 1024) requestAnimationFrame(() => reader.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
   };
   const current = enquiries.find((item) => item.id === openId) || enquiries[0];
-  const { markAllRead, marking } = useInboxReads('enquiries', current, setEnquiries);
   const unreadHere = enquiries.filter((item) => item.unread).length;
 
   return (
