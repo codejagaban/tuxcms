@@ -1,0 +1,17 @@
+// The Worker in front of the TuxCMS Cloud API. See README.md.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "tuxcms-edge-cache",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": false,
+  // Every request to the API passes through the Worker.
+  "routes": [{ "pattern": "api.tuxcms.com/*", "zone_name": "tuxcms.com" }],
+  // Each site's cache version, written by the app when the site changes.
+  // Replace the id with the namespace's, from `npx wrangler kv namespace create VERSIONS`.
+  "kv_namespaces": [{ "binding": "VERSIONS", "id": "REPLACE_WITH_KV_NAMESPACE_ID" }],
+  "vars": {
+    // How long a public answer is kept when nothing changes, in seconds.
+    "CACHE_SECONDS": "300"
+  }
+}
