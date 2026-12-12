@@ -15,6 +15,7 @@ import { apiErrorMessage, enquiryAPI, settingsAPI } from '../../lib/api';
 import { useAuth } from '../../lib/auth';
 import EmailSending from '../../components/settings/EmailSending';
 import SettingsCard from '../../components/settings/SettingsCard';
+import DeleteSite from '../../components/settings/DeleteSite';
 
 // The settings every site has, whatever its theme.
 const CORE_KEYS = [
@@ -33,11 +34,13 @@ const SETTINGS_TABS = [
   { id: 'general', label: 'General' },
   { id: 'seo', label: 'SEO & social' },
   { id: 'contact', label: 'Contact & forms' },
-  { id: 'theme', label: 'Theme' },
+  { id: 'theme', label: 'Theme', selfHosted: true },
+  // TuxCMS Cloud: exporting and deleting the site, for its admins.
+  { id: 'site', label: 'Site', cloud: true, admin: true },
 ];
 
 const Settings = () => {
-  const { can } = useAuth();
+  const { can, user } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
   const tabRefs = useRef({});
@@ -62,7 +65,10 @@ const Settings = () => {
   const [savedGroup, flashSaved] = useDone();
 
   // Tabs a person cannot use are not shown to them.
-  const tabs = SETTINGS_TABS.filter((tab) => !tab.needs || can(tab.needs));
+  const tabs = SETTINGS_TABS.filter((tab) => (!tab.needs || can(tab.needs))
+    && !(tab.selfHosted && user?.cloud)
+    && (!tab.cloud || user?.cloud)
+    && (!tab.admin || user?.role === 'admin'));
   // Forms joined Contact; an old #forms link still lands there.
   const hashTab = location.hash.replace(/^#/, '').replace(/^forms$/, 'contact');
   // Keys and webhooks moved to a page of their own.
@@ -252,7 +258,9 @@ const Settings = () => {
       ],
     },
     // The mailbox form emails go out from (admins only). It saves on its own.
-    ...(can('manage settings') ? [{ tab: 'contact', name: 'Email', custom: <EmailSending /> }] : []),
+    // In the cloud every site sends through TuxCMS, so there is none to set.
+    ...(can('manage settings') && !user?.cloud ? [{ tab: 'contact', name: 'Email', custom: <EmailSending /> }] : []),
+    ...(user?.cloud && user?.role === 'admin' ? [{ tab: 'site', name: 'Site', custom: <DeleteSite /> }] : []),
     // Keys for a site built elsewhere to read content with (admins only).
     // The addresses Publish calls so those sites rebuild.
     {
