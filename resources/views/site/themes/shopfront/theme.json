@@ -1,4 +1,13 @@
 {
+  "settings": {
+    "docs_url": {
+      "label": "Documentation link",
+      "type": "url",
+      "group": "Menu",
+      "help": "Adds a Docs link to the menu and the footer. Leave it empty to hide the link.",
+      "placeholder": "https://docs.example.com"
+    }
+  },
   "sections": {
     "pricing": {
       "label": "Pricing",

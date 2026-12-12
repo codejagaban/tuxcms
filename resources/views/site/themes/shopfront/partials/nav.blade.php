@@ -1,4 +1,4 @@
-@php use App\Support\Site; $name = Site::name(); @endphp
+@php use App\Support\Site; $name = Site::name(); $docs = \App\Models\Setting::getString('docs_url'); @endphp
 {{-- Navigation comes from the page tree. Both menus are <details>, so they
      open with no JavaScript on a fully static site. --}}
 <header class="bar">
@@ -28,6 +28,9 @@
                         </details>
                     @endif
                 @endforeach
+                @if (filled($docs))
+                    <a href="{{ $docs }}">Docs</a>
+                @endif
             </nav>
 
             <details class="bar__menu">
@@ -39,6 +42,9 @@
                             <a href="{{ $child['url'] }}" class="is-child" @if ($child['active'] ?? false) aria-current="page" @endif>{{ $child['label'] }}</a>
                         @endforeach
                     @endforeach
+                    @if (filled($docs))
+                        <a href="{{ $docs }}">Docs</a>
+                    @endif
                 </nav>
             </details>
         @endif

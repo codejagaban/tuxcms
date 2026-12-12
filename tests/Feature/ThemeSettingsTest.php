@@ -79,7 +79,10 @@ class ThemeSettingsTest extends TestCase
     {
         config(['site.theme' => 'shopfront']);
 
-        $this->assertSame([], $this->getJson('/api/v1/theme-settings')->json('data'));
+        $keys = collect($this->getJson('/api/v1/theme-settings')->json('data'))->flatMap(fn ($group) => array_column($group['fields'], 'key'));
+
+        $this->assertNotContains('promo_banner', $keys);
+        $this->assertContains('docs_url', $keys);
     }
 
     public function test_a_theme_setting_is_saved_like_any_other(): void

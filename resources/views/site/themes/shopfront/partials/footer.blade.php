@@ -4,6 +4,7 @@
     $social = Site::socialLinks();
     $legal = Site::legalLinks();
     $support = \App\Models\Setting::getString('footer_support_email');
+    $docs = \App\Models\Setting::getString('docs_url');
 @endphp
 {{-- The footer of the Automation SaaS template: on a quiet band, the name,
      a line about the site and its social links on the left; three columns
@@ -31,6 +32,9 @@
                             @foreach ($navigation as $item)
                                 <li><a href="{{ $item['url'] }}">{{ $item['label'] }}</a></li>
                             @endforeach
+                            @if (filled($docs))
+                                <li><a href="{{ $docs }}">Docs</a></li>
+                            @endif
                         </ul>
                     </div>
                 @endif

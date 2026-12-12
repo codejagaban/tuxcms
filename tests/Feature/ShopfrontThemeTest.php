@@ -260,4 +260,17 @@ class ShopfrontThemeTest extends TestCase
             $this->assertStringNotContainsString('/themes/crystal/', $html, $file);
         }
     }
+
+    public function test_the_documentation_link_joins_the_menu_and_footer_once_set(): void
+    {
+        Page::create(['title' => 'Home', 'status' => 'published', 'is_homepage' => true]);
+
+        app(SiteBuilder::class)->build();
+        $this->assertStringNotContainsString('>Docs</a>', $this->contents('index.html'));
+
+        \App\Models\Setting::set('docs_url', 'https://docs.example.test', 'general');
+        app(SiteBuilder::class)->build();
+
+        $this->assertSame(3, substr_count($this->contents('index.html'), '<a href="https://docs.example.test">Docs</a>'));
+    }
 }
