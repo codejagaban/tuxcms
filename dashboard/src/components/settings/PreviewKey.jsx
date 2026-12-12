@@ -11,7 +11,14 @@ import { useConfirm } from '../../lib/confirm';
 import { apiErrorMessage, apiKeysAPI } from '../../lib/api';
 import { Check, Copy, Eye, FloppyDisk, Plus, Refresh } from '../../lib/icons';
 
-const day = (iso) => (iso ? new Date(iso).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' }) : null);
+// "today", "yesterday" or the date, which is all a key's history needs.
+const day = (iso) => {
+  const date = new Date(iso);
+  const days = Math.round((new Date().setHours(0, 0, 0, 0) - new Date(iso).setHours(0, 0, 0, 0)) / 86400000);
+  if (days === 0) return 'today';
+  if (days === 1) return 'yesterday';
+  return `on ${date.toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' })}`;
+};
 
 const DRAFT_ROUTE = `// app/api/draft/route.ts
 import { draftMode } from 'next/headers';
@@ -138,11 +145,16 @@ export default function PreviewKey() {
       <p className="mt-1 text-xs leading-5 text-[var(--color-muted)]">&ldquo;Preview on site&rdquo; in the page and post editors opens drafts here.</p>
 
       <div className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-[var(--color-paper-2)] py-2 pl-5 pr-2">
-        <p className="text-sm text-[var(--color-ink-2)]">
-          {state
-            ? <>Key <span className="font-mono text-[var(--color-ink)]">{state.prefix}…</span> made {day(state.created_at)}{state.last_used_at ? `, last used ${day(state.last_used_at)}` : ', not used yet'}.</>
-            : 'No preview key yet.'}
-        </p>
+        {state ? (
+          <div className="min-w-0">
+            <p className="truncate font-mono text-sm text-[var(--color-ink)]">{state.prefix}…</p>
+            <p className="mt-0.5 text-xs leading-5 text-[var(--color-muted)]">
+              Made {day(state.created_at)}. {state.last_used_at ? `Last used ${day(state.last_used_at)}.` : 'Not used yet.'}
+            </p>
+          </div>
+        ) : (
+          <p className="text-sm text-[var(--color-ink-2)]">No preview key yet.</p>
+        )}
         <Button type="button" variant="outline" className="h-10 shrink-0" onClick={replace} disabled={busy === 'key'}>
           <ActionLabel icon={state ? Refresh : Plus} label={state ? 'Replace key' : 'Make preview key'} busy={busy === 'key'} />
         </Button>
