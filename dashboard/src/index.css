@@ -21,6 +21,10 @@
 @font-face { font-family: "JetBrains Mono"; src: url("./assets/fonts/JetBrainsMono-Variable.woff2") format("woff2"); font-weight: 100 800; font-display: swap; }
 
 @layer base {
+  /* JetBrains Mono's sturdy strokes read heavy, most of all light on dark on
+     a Mac, so mono text sits a touch lighter and finely smoothed. A weight
+     utility such as font-medium still wins. */
+  code, pre, kbd, samp, .font-mono, .rich-text-markdown .cm-content { font-weight: 350; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
   :root { font-family: var(--font-body); color: var(--color-ink); background: var(--color-paper); font-synthesis: none; }
   html, body { min-width: 320px; overflow-x: clip; }
   html { scroll-behavior: smooth; }
