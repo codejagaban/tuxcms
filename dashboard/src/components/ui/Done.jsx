@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from 'react';
 import { Check, CircleNotch } from '../../lib/icons';
 
 /*
@@ -83,7 +84,27 @@ export function StableLabel({ words, current }) {
  *     <ActionLabel label="Save" busy={saving} busyLabel="Saving…" done={done} doneWords={['Saved']} onAccent />
  *   </Button>
  */
-export function ActionLabel({ icon: Icon, label, busy = false, busyLabel, done, doneWords, onAccent = false }) {
+// A local save can take a few milliseconds; the spinner always shows this
+// long so the work reads as happening before the tick.
+const MIN_BUSY = 600;
+
+export function ActionLabel({ icon: Icon, label, busy: working = false, busyLabel, done, doneWords, onAccent = false }) {
+  // Keep the spinner up for MIN_BUSY after the work began, even if it ended sooner.
+  const [wasWorking, setWasWorking] = useState(working);
+  const [holding, setHolding] = useState(false);
+  if (working !== wasWorking) {
+    setWasWorking(working);
+    if (!working) setHolding(true);
+  }
+  const startedAt = useRef(0);
+  useEffect(() => { if (working) startedAt.current = Date.now(); }, [working]);
+  useEffect(() => {
+    if (!holding) return undefined;
+    const timer = setTimeout(() => setHolding(false), Math.max(0, MIN_BUSY - (Date.now() - startedAt.current)));
+    return () => clearTimeout(timer);
+  }, [holding]);
+  const busy = working || holding;
+
   const tick = onAccent ? 'text-[var(--color-success-on-accent)]' : 'text-[var(--color-success)]';
   const words = doneWords || (done ? [done] : []);
   const states = [
