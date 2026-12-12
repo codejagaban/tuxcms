@@ -8,7 +8,7 @@ import RowMenu from './RowMenu';
 import StackedCard from './StackedCard';
 import DocsRow from './DocsRow';
 import { apiErrorMessage, webhooksAPI } from '../../lib/api';
-import { CaretRight, PencilSimple, Trash } from '../../lib/icons';
+import { CaretRight, PencilSimple, Trash, Webhook } from '../../lib/icons';
 import { useConfirm } from '../../lib/confirm';
 import { ActionLabel, DoneNote } from '../ui/Done';
 import { useDone } from '../../lib/useDone';
@@ -207,6 +207,7 @@ export default function Webhooks() {
   return (
     <StackedCard
       title="Webhooks"
+      icon={Webhook}
       description="Tell a site built elsewhere when you publish, so it rebuilds with the new content."
     >
       <div className="space-y-3">

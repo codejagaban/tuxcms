@@ -42,6 +42,13 @@ import {
   Image01Icon,
   Image02Icon,
   InboxIcon,
+  JusticeScale01Icon,
+  Share08Icon,
+  ContactBookIcon,
+  TaskEdit01Icon,
+  LayoutBottomIcon,
+  MailSend01Icon,
+  WebhookIcon,
   InformationCircleIcon,
   Alert02Icon,
   InboxDownloadIcon,
@@ -187,6 +194,15 @@ export const VideoCamera = icon(Video01Icon);
 export const WarningCircle = icon(AlertCircleIcon);
 export const X = icon(Cancel01Icon);
 export const Info = icon(InformationCircleIcon);
+
+// Settings sections.
+export const Scale = icon(JusticeScale01Icon);
+export const Share = icon(Share08Icon);
+export const ContactBook = icon(ContactBookIcon);
+export const FormEdit = icon(TaskEdit01Icon);
+export const LayoutBottom = icon(LayoutBottomIcon);
+export const MailSend = icon(MailSend01Icon);
+export const Webhook = icon(WebhookIcon);
 export const Warning = icon(Alert02Icon);
 export const IconDashboard = icon(DashboardSquare01Icon);
 export const IconPages = icon(Files02Icon);

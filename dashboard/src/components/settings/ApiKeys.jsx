@@ -2,9 +2,8 @@ import { useEffect, useState } from 'react';
 import { toast } from '@/components/shadcn/toast';
 import DocsRow from './DocsRow';
 import StackedCard from './StackedCard';
-import { KeyGlyph, Mark } from './marks';
 import { apiKeysAPI } from '../../lib/api';
-import { Check, Copy } from '../../lib/icons';
+import { Check, Copy, Key } from '../../lib/icons';
 
 const SAMPLE = `curl ${window.location.origin}/api/v1/public/posts \\
   -H "Authorization: Bearer tux_pub_…"`;
@@ -36,7 +35,7 @@ export default function ApiKeys() {
   return (
     <StackedCard
       title="Public key"
-      mark={<Mark tone="var(--color-blue)" glyph={KeyGlyph} />}
+      icon={Key}
       description="Your public key lets a website built elsewhere, such as a Next.js site, read what is published here. It only reads, so it can be safely used in your frontend code."
     >
       {key ? (

@@ -6,7 +6,7 @@ import { Button } from '@/components/shadcn/button';
 import Input from '../ui/Input';
 import SettingsCard from './SettingsCard';
 import { apiErrorMessage, mailSettingsAPI } from '../../lib/api';
-import { Eye, EyeSlash } from '../../lib/icons';
+import { Eye, EyeSlash, MailSend } from '../../lib/icons';
 import { useAuth } from '../../lib/auth';
 import { useConfirm } from '../../lib/confirm';
 import { ActionLabel, DoneNote } from '../ui/Done';
@@ -166,6 +166,7 @@ export default function EmailSending() {
   return (
     <SettingsCard
       title="Email sending"
+      icon={MailSend}
       description="The mailbox this website sends its form emails from."
       footer={(
         <>
