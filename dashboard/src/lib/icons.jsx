@@ -73,8 +73,7 @@ import {
   News01Icon,
   NoteEditIcon,
   PenTool03Icon,
-  PencilEdit01Icon,
-  PencilEdit02Icon,
+  Edit04Icon,
   PlusSignIcon,
   Queue02Icon,
   QuoteDownIcon,
@@ -178,8 +177,8 @@ export const MapPin = icon(Location01Icon);
 export const Monitor = icon(ComputerIcon);
 export const MusicNote = icon(MusicNote01Icon);
 export const PenNib = icon(PenTool03Icon);
-export const PencilSimple = icon(PencilEdit02Icon);
-export const PencilSimpleLine = icon(PencilEdit01Icon);
+export const PencilSimple = icon(Edit04Icon);
+export const PencilSimpleLine = icon(Edit04Icon);
 export const Phone = icon(CallIcon);
 export const Plus = icon(PlusSignIcon);
 export const Question = icon(HelpCircleIcon);
@@ -231,7 +230,7 @@ export const IconDeployments = icon(ServerStack02Icon);
 export const IconUpdate = icon(SystemUpdate01Icon);
 export const IconPublished = icon(Globe02Icon);
 export const IconDrafts = icon(NoteEditIcon);
-export const IconEdit = icon(PencilEdit02Icon);
+export const IconEdit = icon(Edit04Icon);
 export const IconDelete = icon(Delete02Icon);
 
 // Drawn for this dashboard, because no library mark carries its state.
