@@ -187,7 +187,10 @@ export const enquiryAPI = {
 // last opened, and marking one of those screens as seen.
 export const inboxAPI = {
   counts: () => api.get('/inbox/counts'),
+  // For the waitlist: the screen was opened. For enquiries and applications:
+  // everything so far is read.
   seen: (box) => api.post(`/inbox/${box}/seen`),
+  read: (box, id) => api.post(`/inbox/${box}/${id}/read`),
 };
 
 export const waitlistAPI = {

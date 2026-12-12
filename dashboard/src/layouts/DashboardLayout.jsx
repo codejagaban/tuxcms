@@ -27,6 +27,7 @@ import { useAuth } from '../lib/auth';
 import { useAppearance } from '../lib/theme';
 import PublishButton from '../components/PublishButton';
 import { inboxAPI } from '../lib/api';
+import { INBOX_CHANGED } from '../components/inbox/useInboxReads';
 
 // An item with `need` shows only to roles that hold that permission; the
 // rest can be read by anyone who signs in. Deployments shows only to the
@@ -141,9 +142,9 @@ const DashboardLayout = () => {
   // The item under the pointer, so a soft highlight can follow it down the rail.
   const [hoveredPath, setHoveredPath] = useState(null);
 
-  // New enquiries, applications and sign-ups, counted from when this person
-  // last opened each screen. The screen they are on is marked as seen first,
-  // so its own count never shows while they are looking at it.
+  // The enquiries and applications this person has not read, and the
+  // sign-ups since they last opened the waitlist. The waitlist is marked as
+  // seen while it is open; the other two count down as messages are opened.
   const readsInbox = can('read inbox');
   const [counts, setCounts] = useState({});
   const openBox = navItems.find((item) => item.box && location.pathname === item.path)?.box;
@@ -152,7 +153,7 @@ const DashboardLayout = () => {
     let live = true;
     const refresh = async () => {
       try {
-        if (openBox) await inboxAPI.seen(openBox);
+        if (openBox === 'waitlist') await inboxAPI.seen(openBox);
         const res = await inboxAPI.counts();
         if (live) setCounts(res.data.data || {});
       } catch {
@@ -163,14 +164,16 @@ const DashboardLayout = () => {
     refresh();
     const timer = setInterval(onReturn, COUNTS_MS);
     document.addEventListener('visibilitychange', onReturn);
+    window.addEventListener(INBOX_CHANGED, refresh);
     return () => {
       live = false;
       clearInterval(timer);
       document.removeEventListener('visibilitychange', onReturn);
+      window.removeEventListener(INBOX_CHANGED, refresh);
     };
   }, [readsInbox, openBox]);
 
-  const newCount = (item) => (item.box && item.box !== openBox ? counts[item.box] || 0 : 0);
+  const newCount = (item) => (item.box && !(item.box === 'waitlist' && item.box === openBox) ? counts[item.box] || 0 : 0);
   const totalNew = visibleItems.reduce((sum, item) => sum + newCount(item), 0);
 
   // It also closes when the page changes. Reading the new path during the
@@ -336,7 +339,7 @@ const DashboardLayout = () => {
                       <Icon className={`relative h-5 w-5 shrink-0 transition-colors duration-200 ${active ? 'text-[var(--color-blue)]' : ''}`} />
                       <span className={rail ? 'sr-only' : 'relative'}>
                         {item.label}
-                        {fresh > 0 && <span className="sr-only">, {fresh} new</span>}
+                        {fresh > 0 && <span className="sr-only">, {fresh} {item.box === 'waitlist' ? 'new' : 'unread'}</span>}
                       </span>
                       {fresh > 0 && (rail
                         ? <span className="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-[var(--color-danger)] ring-2 ring-[var(--color-paper)]" aria-hidden="true" />

@@ -9,6 +9,7 @@ import { Button } from '@/components/shadcn/button';
 import { Spinner } from '@/components/shadcn/spinner';
 import FilterPills from '../components/ui/FilterPills';
 import InboxList from '../components/inbox/InboxList';
+import { useInboxReads } from '../components/inbox/useInboxReads';
 import InboxReader from '../components/inbox/InboxReader';
 import MessageText from '../components/inbox/MessageText';
 import { Card } from '../components/ui/Card';
@@ -165,6 +166,8 @@ export default function Applications() {
     if (window.innerWidth < 1024) requestAnimationFrame(() => reader.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
   };
   const current = applications.find((item) => item.id === openId) || applications[0];
+  const { markAllRead, marking } = useInboxReads('applications', current, setApplications);
+  const unreadHere = applications.filter((item) => item.unread).length;
 
   return (
     <div className="space-y-6">
@@ -213,8 +216,10 @@ export default function Applications() {
                 <Button variant="destructive-outline" size="sm" onClick={removeSelected} disabled={deleting === 'selected'}>{(deleting === 'selected') && <Spinner data-icon="inline-start" />}Delete selected</Button>
                 <Button variant="ghost" size="sm" onClick={() => setSelected([])}>Clear</Button>
               </>
-            ) : held && meta.held > 0 && (
+            ) : held ? (meta.held > 0 && (
               <Button variant="destructive-outline" size="sm" onClick={removeHeld} disabled={deleting === 'held'}>{(deleting === 'held') && <Spinner data-icon="inline-start" />}Delete all held</Button>
+            )) : unreadHere > 0 && (
+              <Button variant="ghost" size="sm" onClick={markAllRead} disabled={marking}>{marking && <Spinner data-icon="inline-start" />}Mark all read</Button>
             )}
             meta={meta}
             onPage={load}
