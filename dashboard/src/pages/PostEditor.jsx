@@ -305,7 +305,6 @@ export default function PostEditor() {
                   icon={GlobeHemisphereWest}
                   label={primaryLabel}
                   busy={busy === 'publish'}
-                  busyLabel="Publishing…"
                   done={primaryDone}
                   doneWords={['Published', 'Updated']}
                   onAccent

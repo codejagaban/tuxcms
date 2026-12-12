@@ -89,7 +89,7 @@ export default function PublishButton() {
         title={done || (nothingToPublish && !failed ? 'Everything is live. Publish wakes up when something changes.' : undefined)}
         className="inline-flex min-h-9 items-center gap-2 whitespace-nowrap rounded-full bg-[var(--color-accent)] px-4 py-1.5 text-sm font-medium text-[var(--color-accent-ink)] transition-colors hover:bg-[var(--color-accent-strong)] active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60"
       >
-        <ActionLabel icon={GlobeHemisphereWest} label="Publish" busy={publishing} busyLabel="Publishing…" done={done && 'Published'} doneWords={['Published']} onAccent />
+        <ActionLabel icon={GlobeHemisphereWest} label="Publish" busy={publishing} done={done && 'Published'} doneWords={['Published']} onAccent />
       </button>
     </div>
   );

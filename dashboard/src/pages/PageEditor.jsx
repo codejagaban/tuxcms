@@ -458,7 +458,7 @@ export default function PageEditor() {
               icon={publisher ? GlobeHemisphereWest : null}
               label={publisher ? 'Publish' : 'Save'}
               busy={saving || publishing}
-              busyLabel={publisher ? 'Publishing…' : 'Saving…'}
+              busyLabel={publisher ? 'Publish' : 'Saving…'}
               done={done}
               doneWords={publisher ? ['Published', 'Saved'] : ['Saved']}
               onAccent
