@@ -80,7 +80,9 @@ export function StableLabel({ words, current }) {
  * hears), a green tick and word when it is done. Every one
  * of those is laid in the same spot and only the current one shows, so the
  * button is always as wide as its widest state and never pushes what is
- * beside it, whether or not it has an icon at rest.
+ * beside it, whether or not it has an icon at rest. Changing state is a
+ * short crossfade: the old state fades and shrinks a touch as the new one
+ * settles in, so nothing pops.
  *
  *   <Button onClick={save} disabled={saving}>
  *     <ActionLabel label="Save" busy={saving} busyLabel="Saving…" done={done} doneWords={['Saved']} onAccent />
@@ -131,7 +133,7 @@ export function ActionLabel({ icon: Icon, label, busy: working = false, busyLabe
         <span
           key={state.key}
           aria-hidden={!state.on}
-          className={`col-start-1 row-start-1 inline-flex items-center justify-center ${state.key.startsWith('done') ? 'gap-1.5' : 'gap-2'} ${state.on ? '' : 'invisible'}`}
+          className={`col-start-1 row-start-1 inline-flex items-center justify-center transition-[opacity,scale,filter] duration-200 ease-out motion-reduce:transition-none ${state.key.startsWith('done') ? 'gap-1.5' : 'gap-2'} ${state.on ? 'scale-100 opacity-100 blur-0' : 'pointer-events-none scale-90 opacity-0 blur-[2px]'}`}
         >
           {state.mark}
           {state.word}
