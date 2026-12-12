@@ -6,7 +6,8 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import { Plus, Trash } from '../../lib/icons';
 import { toast } from '@/components/shadcn/toast';
 import { Button } from '@/components/shadcn/button';
-import { Spinner } from '@/components/shadcn/spinner';
+import { ActionIcon, StableLabel } from '../../components/ui/Done';
+import { useDone } from '../../lib/useDone';
 import Input from '../../components/ui/Input';
 import { Skeleton, FormSkeleton } from '../../components/ui/Skeleton';
 import { apiErrorMessage, enquiryAPI, settingsAPI } from '../../lib/api';
@@ -60,6 +61,8 @@ const Settings = () => {
 
   const [isLoading, setIsLoading] = useState(true);
   const [savingGroups, setSavingGroups] = useState({});
+  // The group whose Save button just worked, shown in that button.
+  const [savedGroup, flashSaved] = useDone();
 
   // Tabs a person cannot use are not shown to them.
   const tabs = SETTINGS_TABS.filter((tab) => !tab.needs || can(tab.needs));
@@ -301,7 +304,7 @@ const Settings = () => {
 
       await settingsAPI.update(dataToSave);
       setSaved((prev) => ({ ...prev, ...dataToSave }));
-      toast.add({ type: 'success', title: `${groupName} settings updated successfully` });
+      flashSaved(groupName);
     } catch (error) {
       console.error('Error saving settings:', error);
       // A field the server turned down says so beside the field, and its tab opens.
@@ -367,8 +370,9 @@ const Settings = () => {
                 description={group.description}
                 status={dirty ? 'Unsaved changes' : null}
                 footer={(
-                  <Button onClick={() => saveGroup(group.name, group.keys)} disabled={savingGroups[group.name]}>{savingGroups[group.name] && <Spinner data-icon="inline-start" />}
-                    Save changes
+                  <Button onClick={() => saveGroup(group.name, group.keys)} disabled={savingGroups[group.name]}>
+                    <ActionIcon busy={savingGroups[group.name]} done={savedGroup === group.name} onAccent />
+                    <StableLabel words={['Save changes', 'Saved']} current={savedGroup === group.name ? 'Saved' : 'Save changes'} />
                   </Button>
                 )}
               >

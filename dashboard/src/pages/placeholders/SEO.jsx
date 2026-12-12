@@ -2,7 +2,8 @@ import { useState, useEffect } from 'react';
 import SelectField from '@/components/ui/SelectField';
 import { toast } from '@/components/shadcn/toast';
 import { Button } from '@/components/shadcn/button';
-import { Spinner } from '@/components/shadcn/spinner';
+import { ActionIcon, StableLabel } from '../../components/ui/Done';
+import { useDone } from '../../lib/useDone';
 import Input from '../../components/ui/Input';
 import { Skeleton, FormSkeleton } from '../../components/ui/Skeleton';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '../../components/ui/Card';
@@ -108,6 +109,8 @@ const SEO = () => {
     fetchPageSEO(pageId);
   };
 
+  const [saved, flashSaved] = useDone();
+
   const handleSave = async () => {
     if (!selectedPageId) {
       toast.add({ type: 'error', title: 'Please select a page' });
@@ -134,7 +137,7 @@ const SEO = () => {
       // The list's mark for this page follows what was just saved.
       const saved = response.data.data;
       setPages((current) => current.map((page) => (page.id === selectedPageId ? { ...page, seo: saved } : page)));
-      toast.add({ type: 'success', title: 'SEO data updated successfully' });
+      flashSaved('Saved');
     } catch (error) {
       console.error('Error saving SEO data:', error);
       toast.add({ type: 'error', title: 'Failed to save SEO data' });
@@ -474,8 +477,9 @@ const SEO = () => {
                 <Button
                   onClick={handleSave}
                   className="w-full" disabled={isSaving}
-                >{isSaving && <Spinner data-icon="inline-start" />}
-                  Save SEO Changes
+                >
+                  <ActionIcon busy={isSaving} done={saved} onAccent />
+                  <StableLabel words={['Save SEO Changes', 'Saved']} current={saved || 'Save SEO Changes'} />
                 </Button>
               </div>
             </>
