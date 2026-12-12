@@ -22,14 +22,14 @@ class RequireApiKey
         if (! $key) {
             return response()->json([
                 'message' => $kind === ApiKey::PREVIEW
-                    ? 'The preview key is needed. Make one in the dashboard under Settings, API & webhooks, and send it as "Authorization: Bearer <key>".'
-                    : 'An API key is needed. Copy the public key from the dashboard under Settings, API & webhooks, and send it as "Authorization: Bearer <key>".',
+                    ? 'The preview key is needed. Make one in the dashboard under API & webhooks, and send it as "Authorization: Bearer <key>".'
+                    : 'An API key is needed. Copy the public key from the dashboard under API & webhooks, and send it as "Authorization: Bearer <key>".',
             ], 401);
         }
 
         if ($kind === ApiKey::PREVIEW && ! $key->isPreview()) {
             return response()->json([
-                'message' => 'Drafts need the preview key, not the public key. Make one in the dashboard under Settings, API & webhooks, and keep it on your server.',
+                'message' => 'Drafts need the preview key, not the public key. Make one in the dashboard under API & webhooks, and keep it on your server.',
             ], 403);
         }
 

@@ -75,8 +75,6 @@ test('each group sits under its tab, and the open tab is kept in the address', a
   // Arrow keys walk the row, opening each tab, and wrap round at the end.
   await tab(page, 'Theme').focus();
   await page.keyboard.press('ArrowRight');
-  await expect(tab(page, 'API & webhooks')).toHaveAttribute('aria-selected', 'true');
-  await page.keyboard.press('ArrowRight');
   await expect(tab(page, 'General')).toHaveAttribute('aria-selected', 'true');
   await expect(tab(page, 'General')).toBeFocused();
 });

@@ -36,7 +36,7 @@ class PreviewLinkController extends Controller
         $site = trim((string) Setting::getString('preview_site_url'));
 
         if ($site === '') {
-            return response()->json(['message' => 'Add your site\'s address under Settings, API & webhooks, to preview on it.'], 422);
+            return response()->json(['message' => 'Add your site\'s address under API & webhooks, to preview on it.'], 422);
         }
 
         return response()->json(['data' => ['url' => PreviewLink::url($site, $path), 'expires_in' => PreviewLink::LIFETIME]]);

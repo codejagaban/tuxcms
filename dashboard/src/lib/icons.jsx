@@ -52,6 +52,7 @@ import {
   LayoutBottomIcon,
   MailSend01Icon,
   WebhookIcon,
+  ApiIcon,
   InformationCircleIcon,
   Alert02Icon,
   InboxDownloadIcon,
@@ -225,6 +226,7 @@ export const IconMedia = icon(Album02Icon);
 export const IconSearch = icon(SeoIcon);
 export const IconHome = icon(Home09Icon);
 export const IconSettings = icon(Settings02Icon);
+export const IconApi = icon(ApiIcon);
 export const IconUsers = icon(UserMultiple02Icon);
 export const IconDeployments = icon(ServerStack02Icon);
 export const IconUpdate = icon(SystemUpdate01Icon);

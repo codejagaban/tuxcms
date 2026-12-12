@@ -13,9 +13,7 @@ import Input from '../../components/ui/Input';
 import { Skeleton, FormSkeleton } from '../../components/ui/Skeleton';
 import { apiErrorMessage, enquiryAPI, settingsAPI } from '../../lib/api';
 import { useAuth } from '../../lib/auth';
-import ApiKeys from '../../components/settings/ApiKeys';
 import EmailSending from '../../components/settings/EmailSending';
-import Webhooks from '../../components/settings/Webhooks';
 import SettingsCard from '../../components/settings/SettingsCard';
 
 // The settings every site has, whatever its theme.
@@ -36,7 +34,6 @@ const SETTINGS_TABS = [
   { id: 'seo', label: 'SEO & social' },
   { id: 'contact', label: 'Contact & forms' },
   { id: 'theme', label: 'Theme' },
-  { id: 'api', label: 'API & webhooks', needs: 'manage settings' },
 ];
 
 const Settings = () => {
@@ -68,6 +65,10 @@ const Settings = () => {
   const tabs = SETTINGS_TABS.filter((tab) => !tab.needs || can(tab.needs));
   // Forms joined Contact; an old #forms link still lands there.
   const hashTab = location.hash.replace(/^#/, '').replace(/^forms$/, 'contact');
+  // Keys and webhooks moved to a page of their own.
+  useEffect(() => {
+    if (hashTab === 'api') navigate('/dashboard/api', { replace: true });
+  }, [hashTab, navigate]);
   const active = tabs.some((tab) => tab.id === hashTab) ? hashTab : tabs[0].id;
 
   const openTab = (id) => {
@@ -253,9 +254,7 @@ const Settings = () => {
     // The mailbox form emails go out from (admins only). It saves on its own.
     ...(can('manage settings') ? [{ tab: 'contact', name: 'Email', custom: <EmailSending /> }] : []),
     // Keys for a site built elsewhere to read content with (admins only).
-    ...(can('manage settings') ? [{ tab: 'api', name: 'API keys', custom: <ApiKeys /> }] : []),
     // The addresses Publish calls so those sites rebuild.
-    ...(can('manage settings') ? [{ tab: 'api', name: 'Webhooks', custom: <Webhooks /> }] : []),
     {
       tab: 'contact',
       name: 'Forms',

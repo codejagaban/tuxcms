@@ -12,6 +12,7 @@ const Pages = lazyPage(() => import('./pages/placeholders/Pages'));
 const PageEditor = lazyPage(() => import('./pages/PageEditor'));
 const Media = lazyPage(() => import('./pages/placeholders/Media'));
 const Settings = lazyPage(() => import('./pages/placeholders/Settings'));
+const Api = lazyPage(() => import('./pages/Api'));
 const SEO = lazyPage(() => import('./pages/placeholders/SEO'));
 const Jobs = lazyPage(() => import('./pages/Jobs'));
 const Blog = lazyPage(() => import('./pages/Blog'));
@@ -83,6 +84,7 @@ function App() {
           <Route path="waitlist" element={<Deferred><Waitlist /></Deferred>} />
           <Route path="media" element={<Deferred><Media /></Deferred>} />
           <Route path="settings" element={<Deferred><Settings /></Deferred>} />
+          <Route path="api" element={<Deferred><Api /></Deferred>} />
           <Route path="seo" element={<Deferred><SEO /></Deferred>} />
           <Route path="users" element={<Deferred><Users /></Deferred>} />
           <Route path="deployments" element={<Deferred><Deployments /></Deferred>} />
