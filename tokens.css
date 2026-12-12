@@ -28,6 +28,10 @@
   --color-success-ink: oklch(44.8% 0.119 151.328); /* green-800 */
   /* A tick on the accent (black) button, where green-600 would sink. */
   --color-success-on-accent: oklch(79.2% 0.209 151.711); /* green-400 */
+  /* Code samples: quiet 700s that stay readable at 12px on a grey panel. */
+  --code-key: oklch(48.8% 0.243 264.376); /* blue-700 */
+  --code-string: oklch(51.1% 0.096 186.391); /* teal-700 */
+  --code-flag: oklch(55.3% 0.195 38.402); /* orange-700 */
   /* Each Settings section's icon has its own colour: Tailwind 600s here. */
   --tone-sky: oklch(58.8% 0.158 241.966); /* sky-600 */
   --tone-amber: oklch(66.6% 0.179 58.318); /* amber-600 */
@@ -129,6 +133,9 @@
   --color-success-soft: oklch(26.6% 0.065 152.934); /* green-950 */
   --color-success-ink: oklch(87.1% 0.15 154.449); /* green-300 */
   --color-success-on-accent: oklch(62.7% 0.194 149.214); /* green-600 */
+  --code-key: oklch(80.9% 0.105 251.813); /* blue-300 */
+  --code-string: oklch(85.5% 0.138 181.071); /* teal-300 */
+  --code-flag: oklch(83.7% 0.128 66.29); /* orange-300 */
   /* The section icons' colours, brighter for a dark card: Tailwind 400s. */
   --tone-sky: oklch(74.6% 0.16 232.661); /* sky-400 */
   --tone-amber: oklch(82.8% 0.189 84.429); /* amber-400 */

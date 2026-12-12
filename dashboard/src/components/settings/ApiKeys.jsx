@@ -3,6 +3,7 @@ import { toast } from '@/components/shadcn/toast';
 import DocsRow from './DocsRow';
 import StackedCard from './StackedCard';
 import { apiKeysAPI } from '../../lib/api';
+import CodeSample from '../ui/CodeSample';
 import { Check, Copy, Key } from '../../lib/icons';
 
 const SAMPLE = `curl ${window.location.origin}/api/v1/public/posts \\
@@ -57,7 +58,7 @@ export default function ApiKeys() {
 
       <DocsRow title="Documentation" subtitle="API key details and usage">
         <p>Send the key with every request to the public content endpoints, as a bearer token. Answers may be kept for a minute.</p>
-        <pre className="overflow-x-auto rounded-xl bg-[var(--color-paper-2)] px-4 py-3 font-mono text-xs leading-5 text-[var(--color-ink)]">{SAMPLE}</pre>
+        <CodeSample code={SAMPLE} lang="shell" />
         <p>The key reads only what is published. How much it is used, and by which site, shows in your control panel.</p>
       </DocsRow>
     </StackedCard>

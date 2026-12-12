@@ -12,6 +12,7 @@ import { CaretRight, PencilSimple, Trash, Webhook } from '../../lib/icons';
 import { useConfirm } from '../../lib/confirm';
 import { ActionLabel, DoneNote } from '../ui/Done';
 import { useDone } from '../../lib/useDone';
+import CodeSample from '../ui/CodeSample';
 
 const AREAS = [
   { value: 'pages', label: 'Pages and the menu' },
@@ -248,7 +249,7 @@ export default function Webhooks() {
 
       <DocsRow title="Webhooks documentation" subtitle="Events, usage examples and security">
         <p>Each publish sends a <span className="font-medium text-[var(--color-ink)]">POST</span> to every webhook whose content changed, such as a Vercel or Netlify deploy hook. It waits up to 8 seconds for an answer, and a failed call never stops the publish.</p>
-        <pre className="overflow-x-auto rounded-xl bg-[var(--color-paper-2)] px-4 py-3 font-mono text-xs leading-5 text-[var(--color-ink)]">{PAYLOAD}</pre>
+        <CodeSample code={PAYLOAD} lang="json" />
         <p>To check a call came from this site, put a secret in the address, such as <span className="font-mono text-xs">?secret=…</span>. Addresses are stored encrypted and only https addresses on the internet are accepted.</p>
       </DocsRow>
     </StackedCard>
