@@ -14,10 +14,14 @@ use Symfony\Component\HttpFoundation\Response;
  * site and needs nothing. In TuxCMS Cloud it is the site the person last
  * chose, or else the first they belong to; someone who belongs to no site is
  * turned away. The overall admin may work on any site.
+ *
+ * `ChooseSite:optional` lets an account on no site through with no site
+ * chosen, for the routes that come before a site: who am I, signing out,
+ * making a site, accepting an invitation.
  */
 class ChooseSite
 {
-    public function handle(Request $request, Closure $next): Response
+    public function handle(Request $request, Closure $next, ?string $mode = null): Response
     {
         $user = $request->user();
 
@@ -28,7 +32,11 @@ class ChooseSite
         $sites = Access::isOwner($user) ? Site::query()->pluck('id') : $user->siteIds();
         $chosen = $sites->contains($user->current_site_id) ? $user->current_site_id : $sites->first();
 
-        abort_if($chosen === null, 403, 'This account does not belong to a site.');
+        if ($chosen === null) {
+            abort_unless($mode === 'optional', 403, 'This account does not belong to a site.');
+
+            return $next($request);
+        }
 
         app(CurrentSite::class)->set((int) $chosen);
 

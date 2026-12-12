@@ -16,6 +16,16 @@ class Setting extends Model
         'group',
     ];
 
+    protected static function booted(): void
+    {
+        // The site's name is shown in the site switcher too.
+        static::saved(function (self $setting) {
+            if ($setting->key === 'site_name' && filled($name = static::getString('site_name'))) {
+                Site::whereKey($setting->site_id)->update(['name' => mb_substr($name, 0, 255)]);
+            }
+        });
+    }
+
     protected $casts = [
         'value' => 'array',
         'created_at' => 'datetime',

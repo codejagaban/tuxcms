@@ -3,6 +3,7 @@
 use App\Http\Controllers\Api\V1\ApiKeyController;
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\AuthorController;
+use App\Http\Controllers\Api\V1\Cloud;
 use App\Http\Controllers\Api\V1\DeploymentController;
 use App\Http\Controllers\Api\V1\EnquiryController;
 use App\Http\Controllers\Api\V1\FleetController;
@@ -25,6 +26,7 @@ use App\Http\Controllers\Api\V1\UserController;
 use App\Http\Controllers\Api\V1\WaitlistController;
 use App\Http\Controllers\Api\V1\WebhookController;
 use App\Http\Middleware\ChooseSite;
+use App\Http\Middleware\EnsureCloud;
 use App\Http\Middleware\EnsureFleetPanel;
 use App\Http\Middleware\VerifyFleetSignature;
 use App\Support\InboxReads;
@@ -121,15 +123,36 @@ Route::prefix('v1')->group(function () {
     });
 
     // ════════════════════════════════════════════════════════
+    // The signed-in account, before any site: who am I, signing out, and in
+    // TuxCMS Cloud making a site or joining one.
+    // ════════════════════════════════════════════════════════
+    Route::middleware(['auth:sanctum', ChooseSite::class.':optional'])->group(function () {
+        Route::post('auth/logout', [AuthController::class, 'logout']);
+        Route::get('auth/me', [AuthController::class, 'me']);
+
+        Route::middleware(EnsureCloud::class)->group(function () {
+            Route::post('auth/verify/resend', [Cloud\SignUpController::class, 'resend'])->middleware('throttle:3,1');
+            Route::post('sites', [Cloud\SiteController::class, 'store'])->middleware('throttle:10,1');
+            Route::put('auth/site', [Cloud\SiteController::class, 'choose']);
+            Route::post('invites/{token}/accept', [Cloud\InviteController::class, 'accept'])->middleware('throttle:10,1');
+        });
+    });
+
+    // Signing up for TuxCMS Cloud, and what an invitation is for.
+    Route::middleware(EnsureCloud::class)->group(function () {
+        Route::post('auth/register', [Cloud\SignUpController::class, 'register'])->middleware('throttle:5,1');
+        Route::get('auth/verify/{user}/{hash}', [Cloud\SignUpController::class, 'verify'])
+            ->middleware(['signed', 'throttle:10,1'])->name('cloud.verify');
+        Route::get('invites/{token}', [Cloud\InviteController::class, 'show'])->middleware('throttle:20,1');
+    });
+
+    // ════════════════════════════════════════════════════════
     // Authenticated management
     // ════════════════════════════════════════════════════════
     Route::middleware(['auth:sanctum', ChooseSite::class])->group(function () {
         // Every signed-in account may read what the dashboard shows, except the
         // inbox, which holds people's details. Every change needs its
         // permission; see App\Support\Access for who holds which.
-        Route::post('auth/logout', [AuthController::class, 'logout']);
-        Route::get('auth/me', [AuthController::class, 'me']);
-
         // Pages
         Route::middleware('can:edit pages')->group(function () {
             Route::post('pages', [PageController::class, 'store']);
@@ -217,10 +240,13 @@ Route::prefix('v1')->group(function () {
             Route::put('settings/{key}', [SettingController::class, 'update']);
             Route::delete('settings/{key}', [SettingController::class, 'destroy']);
             // The mailbox form emails are sent through; its password never comes back out.
-            Route::get('mail-settings', [MailSettingController::class, 'show']);
-            Route::put('mail-settings', [MailSettingController::class, 'update']);
-            Route::delete('mail-settings', [MailSettingController::class, 'destroy']);
-            Route::post('mail-settings/test', [MailSettingController::class, 'test'])->middleware('throttle:5,1');
+            // The site's own mailbox. In the cloud every site sends from TuxCMS.
+            Route::middleware(EnsureCloud::class.':off')->group(function () {
+                Route::get('mail-settings', [MailSettingController::class, 'show']);
+                Route::put('mail-settings', [MailSettingController::class, 'update']);
+                Route::delete('mail-settings', [MailSettingController::class, 'destroy']);
+                Route::post('mail-settings/test', [MailSettingController::class, 'test'])->middleware('throttle:5,1');
+            });
             // The keys sites built elsewhere read content with.
             Route::get('api-keys', [ApiKeyController::class, 'index']);
             // A new preview key, shown once; the one before stops working.
@@ -242,10 +268,24 @@ Route::prefix('v1')->group(function () {
             Route::delete('media/{media}', [MediaController::class, 'destroy']);
         });
 
-        // Publishing — regenerates the static site
-        Route::get('site/status', [SiteBuildController::class, 'status']);
-        Route::post('site/publish', [SiteBuildController::class, 'store'])
-            ->middleware(['can:publish site', 'throttle:10,1']);
+        // Publishing — regenerates the static site. Not in the cloud, where
+        // each site is built elsewhere from the API.
+        Route::middleware(EnsureCloud::class.':off')->group(function () {
+            Route::get('site/status', [SiteBuildController::class, 'status']);
+            Route::post('site/publish', [SiteBuildController::class, 'store'])
+                ->middleware(['can:publish site', 'throttle:10,1']);
+        });
+
+        // TuxCMS Cloud: inviting people, and exporting or deleting the site.
+        Route::middleware(EnsureCloud::class)->group(function () {
+            Route::middleware('can:manage users')->group(function () {
+                Route::get('site/invites', [Cloud\InviteController::class, 'index']);
+                Route::post('site/invites', [Cloud\InviteController::class, 'store'])->middleware('throttle:20,1');
+                Route::delete('site/invites/{invite}', [Cloud\InviteController::class, 'destroy']);
+            });
+            Route::get('site/export', [Cloud\SiteController::class, 'export'])->middleware('throttle:5,1');
+            Route::delete('site', [Cloud\SiteController::class, 'destroy']);
+        });
 
         // The people who sign in, and their roles.
         Route::middleware('can:manage users')->group(function () {
@@ -257,7 +297,7 @@ Route::prefix('v1')->group(function () {
 
         // The control panel: every deployment of TuxCMS. Only on the install
         // that is the panel, and only for its overall admin.
-        Route::middleware(EnsureFleetPanel::class)->group(function () {
+        Route::middleware([EnsureCloud::class.':off', EnsureFleetPanel::class])->group(function () {
             Route::get('deployments', [DeploymentController::class, 'index']);
             Route::post('deployments', [DeploymentController::class, 'store']);
             Route::post('deployments/check', [DeploymentController::class, 'checkAll']);

@@ -2,8 +2,11 @@
 
 namespace App\Http\Resources;
 
+use App\Models\Site;
 use App\Models\User;
 use App\Support\Access;
+use App\Support\CurrentSite;
+use App\Support\PreviewSites;
 use App\Support\Waitlist;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
@@ -24,6 +27,8 @@ class UserResource extends JsonResource
 
     public function toArray(Request $request): array
     {
+        $site = $this->own ? self::currentSite() : null;
+
         return [
             'id' => $this->id,
             'name' => $this->name,
@@ -34,13 +39,42 @@ class UserResource extends JsonResource
             // Only the control panel's overall admin manages the deployments.
             'manages_deployments' => Access::isOwner($this->resource) && (bool) config('tuxcms.fleet.panel'),
             // Whether this site keeps a waitlist, so the dashboard lists it.
-            'has_waitlist' => $this->when($this->own, fn () => Waitlist::shown()),
+            'has_waitlist' => $this->when($this->own, fn () => $site !== null && Waitlist::shown()),
             // The sites built elsewhere that drafts can be previewed on.
-            'preview_sites' => $this->when($this->own, fn () => \App\Support\PreviewSites::all()),
+            'preview_sites' => $this->when($this->own, fn () => $site !== null ? PreviewSites::all() : []),
+            // TuxCMS Cloud: the site being worked on, and every site the account can move to.
+            'cloud' => $this->when($this->own, fn () => CurrentSite::cloud()),
+            'site' => $this->when($this->own, fn () => $site ? ['id' => $site->id, 'name' => $site->name] : null),
+            'sites' => $this->when($this->own, fn () => CurrentSite::cloud() ? $this->sites() : []),
             'permissions' => Access::isOwner($this->resource) ? array_keys(Access::PERMISSIONS) : Access::permissionsOf($this->resource),
             'email_verified_at' => $this->email_verified_at?->toIso8601String(),
             'created_at' => $this->created_at?->toIso8601String(),
             'updated_at' => $this->updated_at?->toIso8601String(),
         ];
+    }
+
+    /** The site the request works on, or null when none is chosen. */
+    private static function currentSite(): ?Site
+    {
+        $current = app(CurrentSite::class);
+
+        if (CurrentSite::cloud() && ! $current->has()) {
+            return null;
+        }
+
+        return Site::find($current->id());
+    }
+
+    /** @return array<int, array{id: int, name: string, role: string}> */
+    private function sites(): array
+    {
+        $ids = Access::isOwner($this->resource) ? Site::query()->pluck('id') : $this->resource->siteIds();
+
+        return Site::whereKey($ids)->orderBy('name')->get()
+            ->map(fn (Site $site) => [
+                'id' => $site->id,
+                'name' => $site->name,
+                'role' => app(CurrentSite::class)->run($site, fn () => Access::roleOf($this->resource->unsetRelation('roles'))),
+            ])->all();
     }
 }
