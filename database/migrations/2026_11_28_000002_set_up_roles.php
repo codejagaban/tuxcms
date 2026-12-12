@@ -3,6 +3,8 @@
 use App\Models\User;
 use App\Support\Access;
 use Illuminate\Database\Migrations\Migration;
+use Illuminate\Support\Facades\Schema;
+use Spatie\Permission\PermissionRegistrar;
 
 /**
  * Roles and permissions used to be seeded but never given out or checked, so
@@ -18,6 +20,21 @@ use Illuminate\Database\Migrations\Migration;
 return new class extends Migration
 {
     public function up(): void
+    {
+        // Roles are kept to a site by a later migration. Until it runs, an
+        // install that set up its tables before then has no site column.
+        $registrar = app(PermissionRegistrar::class);
+        $teams = $registrar->teams;
+        $registrar->teams = $teams && Schema::hasColumn('model_has_roles', 'site_id');
+
+        try {
+            $this->giveEveryoneARole();
+        } finally {
+            $registrar->teams = $teams;
+        }
+    }
+
+    private function giveEveryoneARole(): void
     {
         Access::sync();
 
