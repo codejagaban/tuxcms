@@ -7,6 +7,8 @@ import { Button } from '@/components/shadcn/button';
 import { Dialog, DialogBody, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/shadcn/dialog';
 import { ListSkeleton } from '../ui/Skeleton';
 import { useConfirm } from '../../lib/confirm';
+import { DoneNote } from '../ui/Done';
+import { useDone } from '../../lib/useDone';
 
 /**
  * The names blog posts are written under, to rename or remove. Renaming
@@ -19,6 +21,7 @@ export default function AuthorManager({ isOpen, onClose, onChanged }) {
   const [loading, setLoading] = useState(true);
   const [renaming, setRenaming] = useState(null);
   const [busy, setBusy] = useState(false);
+  const [done, flash] = useDone();
 
   useEffect(() => {
     if (!isOpen) return undefined;
@@ -53,7 +56,7 @@ export default function AuthorManager({ isOpen, onClose, onChanged }) {
 
     if (await attempt(() => postAuthorAPI.rename(renaming.id, name), 'Could not rename the author')) {
       setRenaming(null);
-      toast.add({ type: 'success', title: 'Author renamed' });
+      flash('Author renamed');
     }
   };
 
@@ -62,7 +65,7 @@ export default function AuthorManager({ isOpen, onClose, onChanged }) {
       : author.posts_count === 1 ? 'Their post stays, with no author.'
         : `Their ${author.posts_count} posts stay, with no author.`;
     if (!(await confirm({ title: `Remove “${author.name}” from the authors?`, message: posts, confirmLabel: 'Remove', danger: true }))) return;
-    if (await attempt(() => postAuthorAPI.delete(author.id), 'Could not remove the author')) toast.add({ type: 'success', title: 'Author removed' });
+    if (await attempt(() => postAuthorAPI.delete(author.id), 'Could not remove the author')) flash('Author removed');
   };
 
   return (
@@ -111,7 +114,10 @@ export default function AuthorManager({ isOpen, onClose, onChanged }) {
           </ul>
         )}
       </DialogBody>
-      <DialogFooter><Button type="button" variant="outline" onClick={onClose}>Done</Button></DialogFooter>
+      <DialogFooter>
+        <DoneNote className="mr-auto">{done}</DoneNote>
+        <Button type="button" variant="outline" onClick={onClose}>Done</Button>
+      </DialogFooter>
     </DialogContent></Dialog>
   );
 }

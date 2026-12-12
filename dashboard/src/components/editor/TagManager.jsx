@@ -7,6 +7,8 @@ import { Button } from '@/components/shadcn/button';
 import { Dialog, DialogBody, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/shadcn/dialog';
 import { ListSkeleton } from '../ui/Skeleton';
 import { useConfirm } from '../../lib/confirm';
+import { DoneNote } from '../ui/Done';
+import { useDone } from '../../lib/useDone';
 
 /**
  * The blog's tags, to rename or delete. Renaming one to the name of another
@@ -19,6 +21,7 @@ export default function TagManager({ isOpen, onClose, onChanged }) {
   const [loading, setLoading] = useState(true);
   const [renaming, setRenaming] = useState(null);
   const [busy, setBusy] = useState(false);
+  const [done, flash] = useDone();
 
   useEffect(() => {
     if (!isOpen) return undefined;
@@ -60,14 +63,14 @@ export default function TagManager({ isOpen, onClose, onChanged }) {
 
     if (await attempt(() => postTagAPI.rename(renaming.slug, name), 'Could not rename the tag')) {
       setRenaming(null);
-      toast.add({ type: 'success', title: other ? `Merged into “${other.name}”` : 'Tag renamed' });
+      flash(other ? `Merged into “${other.name}”` : 'Tag renamed');
     }
   };
 
   const remove = async (tag) => {
     const posts = tag.posts_count === 1 ? 'Its post stays' : `Its ${tag.posts_count} posts stay`;
     if (!(await confirm({ title: `Delete the tag “${tag.name}”?`, message: `${posts}, without it.`, confirmLabel: 'Delete', danger: true }))) return;
-    if (await attempt(() => postTagAPI.delete(tag.slug), 'Could not delete the tag')) toast.add({ type: 'success', title: 'Tag deleted' });
+    if (await attempt(() => postTagAPI.delete(tag.slug), 'Could not delete the tag')) flash('Tag deleted');
   };
 
   return (
@@ -116,7 +119,10 @@ export default function TagManager({ isOpen, onClose, onChanged }) {
           </ul>
         )}
       </DialogBody>
-      <DialogFooter><Button type="button" variant="outline" onClick={onClose}>Done</Button></DialogFooter>
+      <DialogFooter>
+        <DoneNote className="mr-auto">{done}</DoneNote>
+        <Button type="button" variant="outline" onClick={onClose}>Done</Button>
+      </DialogFooter>
     </DialogContent></Dialog>
   );
 }

@@ -6,7 +6,8 @@ import { ArrowLeft, ArrowUpRight, ClockCounterClockwise, DeviceMobile, Eye, Glob
 import { postAPI, postAuthorAPI, postTagAPI, siteAPI, apiErrorMessage } from '../lib/api';
 import { useAuth } from '../lib/auth';
 import { Button } from '@/components/shadcn/button';
-import { Spinner } from '@/components/shadcn/spinner';
+import { ActionLabel, DoneNote } from '../components/ui/Done';
+import { useDone } from '../lib/useDone';
 import Badge from '../components/ui/Badge';
 import { FormSkeleton } from '../components/ui/Skeleton';
 import RichTextEditor from '../components/editor/RichTextEditor';
@@ -50,6 +51,11 @@ export default function PostEditor() {
   const [live, setLive] = useState(null);
   const [loading, setLoading] = useState(!isNew);
   const [busy, setBusy] = useState('');
+  // What each save button just did, shown in it, and a note beside them for
+  // what needs a next step, like a restore.
+  const [draftDone, flashDraft] = useDone();
+  const [primaryDone, flashPrimary] = useDone();
+  const [note, flashNote] = useDone();
   const [errors, setErrors] = useState({});
   const [slugEdited, setSlugEdited] = useState(!isNew);
   const [knownTags, setKnownTags] = useState([]);
@@ -154,12 +160,15 @@ export default function PostEditor() {
         try {
           await siteAPI.build();
           window.dispatchEvent(new Event('tuxcms:published'));
-          toast.add({ type: 'success', title: status === 'published' ? 'Published to the live site' : 'Taken off the live site' });
+          if (status === 'published') flashPrimary(wasLive ? 'Updated' : 'Published');
+          else flashDraft('Unpublished');
         } catch (error) {
           toast.add({ type: 'error', title: apiErrorMessage(error, 'Saved, but publishing failed') });
         }
+      } else if (publisher) {
+        flashDraft('Saved');
       } else {
-        toast.add({ type: 'success', title: 'Draft saved' });
+        flashPrimary('Saved');
       }
 
       if (isNew) navigate(`/dashboard/blog/${post.id}/edit`, { replace: true });
@@ -233,9 +242,7 @@ export default function PostEditor() {
   };
 
   const isLive = live?.status === 'published';
-  const primaryLabel = busy === 'publish'
-    ? 'Publishing…'
-    : live?.status === 'published' ? 'Update' : 'Publish';
+  const primaryLabel = live?.status === 'published' ? 'Update' : 'Publish';
   const error = (name) => errors[name]?.[0];
   // A problem with one tag comes back as tags.2; show it under the field.
   const tagError = Object.entries(errors).find(([key]) => key === 'tags' || key.startsWith('tags.'))?.[1]?.[0];
@@ -281,19 +288,33 @@ export default function PostEditor() {
               View post <ArrowUpRight className="h-4 w-4" />
             </a>
           )}
+          <DoneNote className="max-w-[22rem]">{note}</DoneNote>
           {publisher ? (
             <>
-              <Button variant="outline" disabled={(busy === 'draft') || (!!busy || loading)} onClick={() => save('draft')}>{(busy === 'draft') && <Spinner data-icon="inline-start" />}
-                {live?.status === 'published' ? 'Unpublish' : 'Save draft'}
+              <Button variant="outline" disabled={!!busy || loading} onClick={() => save('draft')}>
+                <ActionLabel
+                  label={live?.status === 'published' ? 'Unpublish' : 'Save draft'}
+                  busy={busy === 'draft'}
+                  busyLabel="Saving…"
+                  done={draftDone}
+                  doneWords={['Saved', 'Unpublished']}
+                />
               </Button>
-              <Button disabled={(busy === 'publish') || (!!busy || loading)} onClick={() => save('published')}>{(busy === 'publish') && <Spinner data-icon="inline-start" />}
-                {busy !== 'publish' && <GlobeHemisphereWest className="h-4 w-4" weight="bold" />}
-                {primaryLabel}
+              <Button disabled={!!busy || loading} onClick={() => save('published')}>
+                <ActionLabel
+                  icon={GlobeHemisphereWest}
+                  label={primaryLabel}
+                  busy={busy === 'publish'}
+                  busyLabel="Publishing…"
+                  done={primaryDone}
+                  doneWords={['Published', 'Updated']}
+                  onAccent
+                />
               </Button>
             </>
           ) : (
-            <Button disabled={!!busy || (!!busy || loading)} title="Save your changes for an editor or admin to publish" onClick={() => save(live?.status || 'draft')}>{!!busy && <Spinner data-icon="inline-start" />}
-              Save
+            <Button disabled={!!busy || loading} title="Save your changes for an editor or admin to publish" onClick={() => save(live?.status || 'draft')}>
+              <ActionLabel label="Save" busy={!!busy} busyLabel="Saving…" done={primaryDone} doneWords={['Saved']} onAccent />
             </Button>
           )}
         </div>
@@ -468,7 +489,7 @@ export default function PostEditor() {
           setSlugEdited(true);
           setMode('write');
           setHistoryOpen(false);
-          toast.add({ type: 'success', title: 'Earlier version restored. Review it, then save.' });
+          flashNote('Earlier version restored. Review it, then save.', 6000);
         }}
       />
       <MediaPicker

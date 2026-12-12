@@ -2,7 +2,7 @@ import { motion as Motion } from 'motion/react';
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { ArrowLeft, Monitor, DeviceMobile, GlobeHemisphereWest, ClockCounterClockwise } from '../lib/icons';
-import { ActionLabel } from '../components/ui/Done';
+import { ActionLabel, DoneNote } from '../components/ui/Done';
 import { useDone } from '../lib/useDone';
 import { useSiteStatus } from '../lib/useSiteStatus';
 import { toast } from '@/components/shadcn/toast';
@@ -70,6 +70,8 @@ export default function PageEditor() {
   const [publishing, setPublishing] = useState(false);
   // What the save button just did ('Saved' or 'Published'), shown in it.
   const [done, flashDone] = useDone();
+  // A note beside that button for what needs a next step, like a restore.
+  const [note, flashNote] = useDone();
   // Publish rests when there is nothing new: no edits here, nothing waiting.
   const { nothingToPublish } = useSiteStatus();
   const [previewRevision, setPreviewRevision] = useState(() => Date.now());
@@ -277,7 +279,7 @@ export default function PageEditor() {
 
       if (isNew) {
         const res = await pageAPI.create(payload);
-        if (!silent) toast.add({ type: 'success', title: 'Page created' });
+        if (!silent && !publish) flashDone('Saved');
         setDirty(false);
         setLastSavedAt(new Date());
         navigate(`/dashboard/pages/${res.data.data.id}/edit`, { replace: true });
@@ -440,6 +442,7 @@ export default function PageEditor() {
               promoted to published, since "publish" should mean the page
               actually appears on the site. ⌘S still saves without publishing,
               for work you're not ready to make live. */}
+          <DoneNote className="max-w-[22rem]">{note}</DoneNote>
           <Button
             size="sm"
             onClick={() => save({ publish: publisher })}
@@ -555,7 +558,7 @@ export default function PageEditor() {
           setSelectedUid(sections[0]?._uid || null);
           setDirty(true);
           setHistoryOpen(false);
-          toast.add({ type: 'success', title: 'Earlier version restored. Review it, then publish.' });
+          flashNote('Earlier version restored. Review it, then publish.', 6000);
         }}
       />
     </div>

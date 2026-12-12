@@ -6,6 +6,8 @@ import { apiErrorMessage, mediaAPI } from '../../lib/api';
 import { Button } from '@/components/shadcn/button';
 import { Dialog, DialogBody, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/shadcn/dialog';
 import Spinner from '../ui/Spinner';
+import { ActionLabel } from '../ui/Done';
+import { useDone } from '../../lib/useDone';
 
 // The page stores an image as a full address or as a path; the library
 // always gives a full address. Compare the path so both forms match.
@@ -41,6 +43,7 @@ export default function MediaPicker({ isOpen, currentUrl = '', currentAlt = '', 
   const [images, setImages] = useState([]);
   const [loading, setLoading] = useState(false);
   const [uploading, setUploading] = useState(false);
+  const [uploaded, flashUploaded] = useDone();
   const [selected, setSelected] = useState(null);
   const [altText, setAltText] = useState(currentAlt);
   const [query, setQuery] = useState('');
@@ -78,7 +81,7 @@ export default function MediaPicker({ isOpen, currentUrl = '', currentAlt = '', 
       setImages((existing) => [item, ...existing.filter((image) => image.id !== item.id)]);
       setSelected(item);
       if (!altText) setAltText(file.name.replace(/\.[^.]+$/, '').replace(/[-_]+/g, ' '));
-      toast.add({ type: 'success', title: 'Image uploaded' });
+      flashUploaded('Uploaded');
     } catch (error) {
       toast.add({ type: 'error', title: apiErrorMessage(error, 'Image upload failed') });
     } finally {
@@ -135,8 +138,7 @@ export default function MediaPicker({ isOpen, currentUrl = '', currentAlt = '', 
           </label>
           <input ref={inputRef} type="file" accept="image/*" className="hidden" onChange={upload} />
           <Button variant="outline" onClick={() => inputRef.current?.click()} disabled={uploading}>
-            <UploadSimple className="h-4 w-4" weight="bold" />
-            {uploading ? 'Uploading…' : 'Upload image'}
+            <ActionLabel icon={UploadSimple} label="Upload image" busy={uploading} busyLabel="Uploading…" done={uploaded} doneWords={['Uploaded']} />
           </Button>
         </div>
 
