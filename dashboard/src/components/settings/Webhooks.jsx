@@ -2,6 +2,7 @@ import { useEffect, useId, useState } from 'react';
 import { Checkbox } from '@/components/shadcn/checkbox';
 import { toast } from '@/components/shadcn/toast';
 import { Button } from '@/components/shadcn/button';
+import { Dialog, DialogBody, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/shadcn/dialog';
 import Input from '../ui/Input';
 import AddRow from './AddRow';
 import RowMenu from './RowMenu';
@@ -70,6 +71,7 @@ export default function Webhooks() {
   const [errors, setErrors] = useState({});
   const [busy, setBusy] = useState(null);
   // A save or removal closes what did it, so it is told under the Add row.
+  // Adding and editing both happen in a dialog.
   const [note, flashNote] = useDone();
   // The webhook whose Test just answered.
   const [tested, flashTested] = useDone();
@@ -153,11 +155,13 @@ export default function Webhooks() {
   if (!hooks) return null;
 
   const formPanel = (
-    <form id={formId} onSubmit={save} className="rounded-2xl bg-[var(--color-paper-2)] px-5 py-4">
-      <p className="mb-3 text-sm font-semibold text-[var(--color-ink)]">
-        {editing === 'new' ? 'New webhook' : `Editing ${editing?.name}`}
-      </p>
-      <div className="grid gap-4 xl:grid-cols-[13rem_minmax(0,1fr)]">
+    <form id={formId} onSubmit={save}>
+      <DialogHeader>
+        <DialogTitle>{editing === 'new' ? 'Add a webhook' : `Edit ${editing?.name}`}</DialogTitle>
+        <DialogDescription className="sr-only">Publish calls this address so the site there rebuilds.</DialogDescription>
+      </DialogHeader>
+      <DialogBody>
+      <div className="grid gap-4">
         <Input
           label="Name"
           autoFocus
@@ -196,12 +200,13 @@ export default function Webhooks() {
         </p>
         {errors.areas && <p className="mt-1.5 text-sm font-medium text-[var(--color-danger)]">{errors.areas}</p>}
       </fieldset>
-      <div className="mt-4 flex justify-end gap-2">
+      </DialogBody>
+      <DialogFooter>
         <Button type="button" variant="outline" onClick={close}>Cancel</Button>
         <Button type="submit" disabled={busy === 'save'}>
-          <ActionLabel label={editing === 'new' ? 'Add the webhook' : 'Save'} busy={busy === 'save'} onAccent />
+          <ActionLabel label={editing === 'new' ? 'Add webhook' : 'Save'} busy={busy === 'save'} onAccent />
         </Button>
-      </div>
+      </DialogFooter>
     </form>
   );
 
@@ -215,7 +220,7 @@ export default function Webhooks() {
       <div className="space-y-3">
         {hooks.length > 0 && (
           <ul className="space-y-2" data-testid="webhook-list">
-            {hooks.map((hook) => (editing?.id === hook.id ? <li key={hook.id}>{formPanel}</li> : (
+            {hooks.map((hook) => (
               <li key={hook.id} className="flex items-center gap-3 rounded-2xl bg-[var(--color-paper-2)] py-3.5 pl-5 pr-3">
                 <div className="min-w-0 flex-1">
                   <p className="flex min-w-0 items-baseline gap-2">
@@ -236,16 +241,20 @@ export default function Webhooks() {
                   ]}
                 />
               </li>
-            )))}
+            ))}
           </ul>
         )}
 
-        {editing === 'new' ? formPanel : (
-          <AddRow onClick={() => open(null)}>Add webhook</AddRow>
-        )}
-        <DoneNote className="px-1">{note}</DoneNote>
-
+        <AddRow onClick={() => open(null)}>Add webhook</AddRow>
       </div>
+      {/* Takes no room until there is a result to tell. */}
+      <div className={note ? 'mt-3 px-1' : ''}>
+        <DoneNote>{note}</DoneNote>
+      </div>
+
+      <Dialog open={!!editing} onOpenChange={(isOpen) => { if (!isOpen) close(); }}>
+        <DialogContent className="max-w-lg">{formPanel}</DialogContent>
+      </Dialog>
 
       <DocsRow title="Webhooks documentation" subtitle="Events, usage examples and security">
         <p>Each publish sends a <span className="font-medium text-[var(--color-ink)]">POST</span> to every webhook whose content changed, such as a Vercel or Netlify deploy hook. It waits up to 8 seconds for an answer, and a failed call never stops the publish.</p>
