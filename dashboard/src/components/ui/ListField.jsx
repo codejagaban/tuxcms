@@ -1,8 +1,9 @@
 import { useEffect, useId, useRef } from 'react';
+import { Check } from '../../lib/icons';
 
 /**
  * A list kept as one item per line, edited the way it reads on the site:
- * each item on its own row behind the same tick the live page draws. Enter
+ * each item on its own row behind a tick. Enter
  * starts a new item, Backspace on an empty one removes it, the arrow keys
  * move between items, and pasting several lines makes several items. The
  * value stays a newline-separated string; blank items are dropped on save.
@@ -92,14 +93,10 @@ export default function ListField({ label, name, value, onChange, help, placehol
         {items.map((item, index) => (
           // Rows are positional: an item's place is its identity here.
           <li key={index} className="flex items-center gap-2.5">
-            <svg
-              viewBox="0 0 16 16"
-              aria-hidden="true"
-              className={`size-4 shrink-0 transition-opacity ${item ? 'opacity-100' : 'opacity-30'}`}
-            >
-              <circle cx="8" cy="8" r="8" fill="var(--color-ink)" />
-              <path d="M4.8 8.2l2.2 2.2 4.2-4.5" fill="none" stroke="var(--color-paper)" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
+            <Check
+              strokeWidth={1.75}
+              className={`size-4 shrink-0 text-[var(--color-ink)] transition-opacity ${item ? 'opacity-100' : 'opacity-30'}`}
+            />
             <input
               ref={(node) => { inputs.current[index] = node; }}
               type="text"
