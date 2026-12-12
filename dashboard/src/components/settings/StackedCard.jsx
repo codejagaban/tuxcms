@@ -10,7 +10,7 @@ export default function StackedCard({ title, icon: Icon, description, children }
   return (
     <section aria-labelledby={headingId} className="work-surface px-5 py-5 sm:px-7 sm:py-6">
       <h2 id={headingId} className="flex items-center gap-2 text-lg font-semibold tracking-[-0.015em] text-[var(--color-ink)]">
-        {Icon && <Icon className="size-5 shrink-0 text-[var(--color-ink-2)]" />}
+        {Icon && <Icon className="size-5 shrink-0 text-[var(--color-dash)]" />}
         {title}
       </h2>
       {description && <p className="mt-1.5 max-w-[72ch] text-sm leading-6 text-[var(--color-ink-2)]">{description}</p>}
