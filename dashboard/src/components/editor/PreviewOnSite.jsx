@@ -1,0 +1,49 @@
+import { useState } from 'react';
+import { toast } from '@/components/shadcn/toast';
+import api, { apiErrorMessage } from '../../lib/api';
+import { useAuth } from '../../lib/auth';
+import { ArrowUpRight } from '../../lib/icons';
+
+/**
+ * Opens the last saved version of a page or post on the site built elsewhere,
+ * in its draft mode. Shown only when that site's address is set (API &
+ * webhooks). The tab opens at the click, so no popup blocker stops it, and
+ * is sent on once TuxCMS has made the hour-long link.
+ */
+export default function PreviewOnSite({ kind, id }) {
+  const { user } = useAuth();
+  const [busy, setBusy] = useState(false);
+
+  if (!user?.preview_site || !id) return null;
+
+  const open = async () => {
+    const tab = window.open('', '_blank');
+    setBusy(true);
+    try {
+      const response = await api.post(`/${kind === 'post' ? 'posts' : 'pages'}/${id}/preview-link`);
+      if (tab) {
+        tab.opener = null;
+        tab.location.href = response.data.data.url;
+      } else {
+        window.location.assign(response.data.data.url);
+      }
+    } catch (error) {
+      tab?.close();
+      toast.add({ type: 'error', title: apiErrorMessage(error, 'Could not open the preview') });
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <button
+      type="button"
+      onClick={open}
+      disabled={busy}
+      title="Opens the last saved version on your site"
+      className="hidden items-center gap-1.5 px-2 text-sm font-medium text-[var(--color-ink-2)] transition-colors hover:text-[var(--color-ink)] disabled:opacity-60 sm:inline-flex"
+    >
+      Preview on site <ArrowUpRight className="h-4 w-4" />
+    </button>
+  );
+}

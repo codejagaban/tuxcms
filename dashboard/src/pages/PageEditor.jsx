@@ -1,6 +1,7 @@
 import { motion as Motion } from 'motion/react';
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
+import PreviewOnSite from '../components/editor/PreviewOnSite';
 import { ArrowLeft, ClockCounterClockwise, DeviceMobile, FloppyDisk, GlobeHemisphereWest, Monitor } from '../lib/icons';
 import { ActionLabel, DoneNote } from '../components/ui/Done';
 import { useDone } from '../lib/useDone';
@@ -442,6 +443,7 @@ export default function PageEditor() {
               promoted to published, since "publish" should mean the page
               actually appears on the site. ⌘S still saves without publishing,
               for work you're not ready to make live. */}
+          {!isNew && <PreviewOnSite kind="page" id={id} />}
           <DoneNote className="max-w-[22rem]">{note}</DoneNote>
           <Button
             size="sm"

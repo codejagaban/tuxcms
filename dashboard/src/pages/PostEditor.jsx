@@ -16,6 +16,7 @@ import TagInput from '../components/editor/TagInput';
 import AuthorPicker from '../components/editor/AuthorPicker';
 import RevisionHistory from '../components/editor/RevisionHistory';
 import ViewSwitch from '../components/ui/ViewSwitch';
+import PreviewOnSite from '../components/editor/PreviewOnSite';
 import DatePicker from '../components/ui/DatePicker';
 import { dayOf } from '../lib/days';
 import { useConfirm } from '../lib/confirm';
@@ -288,6 +289,7 @@ export default function PostEditor() {
               View post <ArrowUpRight className="h-4 w-4" />
             </a>
           )}
+          <PreviewOnSite kind="post" id={live?.id} />
           <DoneNote className="max-w-[22rem]">{note}</DoneNote>
           {publisher ? (
             <>
