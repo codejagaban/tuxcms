@@ -38,7 +38,7 @@ export default function ApiKeys() {
       title="Public key"
       icon={Key}
       tone="red"
-      description="Your public key lets a website built elsewhere, such as a Next.js site, read what is published here. It only reads, so it can be safely used in your frontend code."
+      description="Your public key lets a site built with any tool read what is published here. It only reads, so it can be safely used in your frontend code."
     >
       {key ? (
         <div className="inline-flex max-w-full items-center gap-3 rounded-2xl bg-[var(--color-paper-2)] py-2 pl-5 pr-2">

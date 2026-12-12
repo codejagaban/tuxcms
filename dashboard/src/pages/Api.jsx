@@ -11,7 +11,7 @@ const TABS = [
 ];
 
 /**
- * What a site built elsewhere (Next.js, Astro) needs: the keys it reads
+ * What a site built elsewhere (Next.js, Astro, Nuxt) needs: the keys it reads
  * content with, and the addresses Publish calls so it rebuilds. The open tab
  * is kept in the address.
  */
@@ -34,7 +34,7 @@ export default function Api() {
   return (
     <div className="mx-auto max-w-[68rem]">
       <h1 className="page-heading">API &amp; webhooks</h1>
-      <p className="page-deck">Connect a site built elsewhere, such as a Next.js site, and keep it up to date.</p>
+      <p className="page-deck">Connect a site built with Next.js, Astro, Nuxt or any other tool, and keep it up to date.</p>
 
       <Tabs value={active} onValueChange={(id) => navigate({ search: location.search, hash: id }, { replace: true })}>
         <TabsList aria-label="API & webhooks" activateOnFocus className="settings-tabs mt-5">
