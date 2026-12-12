@@ -8,29 +8,31 @@ import { HighlightStyle, syntaxHighlighting } from '@codemirror/language';
 import { tags as t } from '@lezer/highlight';
 
 /*
- * The colours are the dashboard's own tokens, so they follow light and dark
- * mode. The Markdown marks (#, **, -, >) step back to grey and the words they
- * format carry the weight; code inside a fence is coloured by its language.
+ * The colours are the same --code-* tones as the dashboard's other code
+ * samples, so they follow light and dark mode. The Markdown marks (#, **, -,
+ * >) are orange so the structure reads at a glance, headings blue, link text
+ * teal, inline code pink; code inside a fence is coloured by its language.
  */
 const highlight = HighlightStyle.define([
-  { tag: t.processingInstruction, color: 'var(--color-muted)', fontWeight: '400' },
-  { tag: [t.heading1, t.heading2, t.heading3, t.heading4, t.heading5, t.heading6], color: 'var(--color-ink)', fontWeight: '600' },
-  { tag: t.strong, color: 'var(--color-ink)', fontWeight: '600' },
+  { tag: [t.heading1, t.heading2, t.heading3, t.heading4, t.heading5, t.heading6], color: 'var(--code-key)', fontWeight: '700' },
+  { tag: t.strong, color: 'var(--color-ink)', fontWeight: '700' },
   { tag: t.emphasis, fontStyle: 'italic' },
   { tag: t.strikethrough, textDecoration: 'line-through' },
-  { tag: t.link, color: 'var(--color-blue-ink)' },
+  { tag: t.link, color: 'var(--code-string)' },
   { tag: t.url, color: 'var(--color-muted)' },
-  { tag: t.quote, color: 'var(--color-neutral)', fontStyle: 'italic' },
-  { tag: t.monospace, color: 'var(--color-ink)' },
-  { tag: t.contentSeparator, color: 'var(--color-muted)' },
-  { tag: [t.keyword, t.operatorKeyword, t.modifier, t.controlKeyword], color: 'var(--color-blue-ink)' },
-  { tag: [t.string, t.special(t.string), t.regexp], color: 'var(--color-success-ink)' },
-  { tag: [t.number, t.bool, t.null, t.atom], color: 'var(--color-warn-ink)' },
+  { tag: t.quote, color: 'var(--color-muted)', fontStyle: 'italic' },
+  { tag: t.monospace, color: 'var(--color-danger-ink)' },
+  { tag: t.contentSeparator, color: 'var(--code-flag)' },
+  { tag: [t.keyword, t.operatorKeyword, t.modifier, t.controlKeyword], color: 'var(--code-key)' },
+  { tag: [t.string, t.special(t.string), t.regexp], color: 'var(--code-string)' },
+  { tag: [t.number, t.bool, t.null, t.atom], color: 'var(--code-flag)' },
   { tag: [t.comment, t.lineComment, t.blockComment], color: 'var(--color-muted)', fontStyle: 'italic' },
   { tag: [t.function(t.variableName), t.function(t.propertyName)], color: 'var(--color-ink)', fontWeight: '600' },
   { tag: [t.typeName, t.className, t.tagName], color: 'var(--color-danger-ink)' },
   { tag: [t.propertyName, t.attributeName], color: 'var(--color-ink-2)' },
   { tag: t.invalid, color: 'var(--color-danger)' },
+  // Last, so a mark inside a heading, bold or quote keeps its own colour.
+  { tag: t.processingInstruction, color: 'var(--code-flag)', fontWeight: '400' },
 ]);
 
 /**
