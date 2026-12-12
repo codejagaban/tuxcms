@@ -2,12 +2,12 @@
 
 namespace App\Services\Media;
 
+use App\Models\Media;
 use App\Models\MediaLibrary;
 use App\Models\Page;
 use Illuminate\Support\Str;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
-use Spatie\MediaLibrary\MediaCollections\Models\Media;
 
 /**
  * A theme ships its photos as files, which the Media page cannot see. This

@@ -8,6 +8,7 @@ use App\Http\Resources\PostResource;
 use App\Models\Author;
 use App\Models\Post;
 use App\Models\PostRevision;
+use App\Models\Tag;
 use App\Services\Content\PostRevisionService;
 use App\Services\Site\SiteBuilder;
 use App\Support\CurrentSite;
@@ -21,7 +22,6 @@ use Illuminate\Support\Arr;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
-use Spatie\Tags\Tag;
 
 class PostController extends Controller
 {

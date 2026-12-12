@@ -2,6 +2,7 @@
 
 namespace App\Services\Media;
 
+use App\Models\Media as SiteMedia;
 use App\Support\Site;
 use Spatie\Image\Enums\Fit;
 use Spatie\MediaLibrary\HasMedia;
@@ -132,7 +133,7 @@ class ResponsiveImages
      */
     private function storagePrefix(string $url, ?int &$id): ?string
     {
-        if (! preg_match('~^((?:https?://([^/]+))?/storage/)(\d+)/[^/?#]+$~i', $url, $parts)) {
+        if (! preg_match('~^((?:https?://([^/]+))?/storage/(?:sites/\d+/)?)(\d+)/[^/?#]+$~i', $url, $parts)) {
             return null;
         }
 
@@ -213,7 +214,7 @@ class ResponsiveImages
     /** "{prefix}12/conversions/a-w480.webp 480w, ..." from the copies on disk. */
     private function candidates(int $id): ?string
     {
-        $media = Media::find($id);
+        $media = SiteMedia::find($id);
         if (! $media) {
             return null;
         }

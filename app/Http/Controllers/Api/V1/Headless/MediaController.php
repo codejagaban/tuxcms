@@ -3,10 +3,10 @@
 namespace App\Http\Controllers\Api\V1\Headless;
 
 use App\Http\Controllers\Controller;
+use App\Models\Media;
 use App\Support\PublicImage;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Spatie\MediaLibrary\MediaCollections\Models\Media;
 
 /**
  * One uploaded file for a site built elsewhere, by its id or by the address
@@ -25,7 +25,7 @@ class MediaController extends Controller
     public function lookup(Request $request): JsonResponse
     {
         $request->validate(['url' => ['required', 'string', 'max:2048']]);
-        abort_unless(preg_match('~/storage/(\d+)/[^/?#]+$~', (string) parse_url($request->string('url'), PHP_URL_PATH), $parts), 404);
+        abort_unless(preg_match('~/storage/(?:sites/\d+/)?(\d+)/[^/?#]+$~', (string) parse_url($request->string('url'), PHP_URL_PATH), $parts), 404);
 
         return $this->show((int) $parts[1]);
     }
