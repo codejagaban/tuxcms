@@ -11,9 +11,9 @@ const shortDate = (value) => (value
 /**
  * The left of the reading pane: one line per message, a tick box on each
  * for deleting several at once, and the open one marked. Unread messages
- * (item.unread) sit on a pale red wash with a red mark, like the sidebar's
- * count badges, and the name in
- * heavier type, the way a mail app shows them. `describe` says what to show for an item: { title, preview, flag }.
+ * (item.unread) carry a red dot, like the sidebar's count badges, and the
+ * name in heavier type. `describe` says what to show for an item:
+ * { title, preview, flag }.
  */
 export default function InboxList({
   items, activeId, onOpen, selected, onToggle, onToggleAll, noun, describe, summary, actions, meta, onPage,
@@ -46,7 +46,7 @@ export default function InboxList({
             <li
               key={item.id}
               onMouseEnter={() => setHovered(item.id)}
-              className={`relative flex gap-3 border-b border-[var(--color-rule-2)] px-4 py-3 last:border-b-0 ${ticked && !active ? 'bg-[var(--color-hover)]' : item.unread ? 'bg-[var(--color-danger-soft)]' : ''}`}
+              className={`relative flex gap-3 border-b border-[var(--color-rule-2)] px-4 py-3 last:border-b-0 ${ticked && !active ? 'bg-[var(--color-hover)]' : ''}`}
             >
               {/* Like the sidebar: the open message's highlight slides to the
                   next one opened, and a wash follows the pointer. */}
