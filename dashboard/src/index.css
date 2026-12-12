@@ -105,6 +105,15 @@ textarea.field-control { min-height: 6rem; resize: vertical; border-radius: 1.25
 .rich-text-markdown .cm-content { padding: 1.5rem clamp(1.125rem, 4vw, 2.25rem) 3rem; caret-color: var(--color-ink); tab-size: 2; }
 .rich-text-markdown .cm-line { padding: 0; }
 .rich-text-markdown .cm-cursor { border-left: 1.5px solid var(--color-ink); }
+/* The rich text editor's drawn cursor (SmoothCaret.jsx): glides between
+   spots, blinks when still, and hides the browser's own while it shows. */
+.smooth-caret-box { position: relative; }
+.smooth-caret-box.has-smooth-caret .ProseMirror { caret-color: transparent; }
+.smooth-caret { position: absolute; top: 0; left: 0; width: 1.5px; border-radius: 1px; background: var(--color-ink); pointer-events: none; opacity: 0; transition: transform 90ms cubic-bezier(.22, 1, .36, 1), height 90ms cubic-bezier(.22, 1, .36, 1); }
+.smooth-caret.is-on { opacity: 1; animation: smooth-caret-blink 1.1s steps(1, end) .5s infinite; }
+.smooth-caret.no-glide { transition: none; }
+@keyframes smooth-caret-blink { 50% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .smooth-caret { transition: none; } }
 /* The cursor glides to each new spot instead of jumping, quick enough that it
    never trails the letters. Off for reduced motion. */
 .rich-text-markdown .cm-cursor { transition: left 90ms cubic-bezier(.22, 1, .36, 1), top 90ms cubic-bezier(.22, 1, .36, 1); }

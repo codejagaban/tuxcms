@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { Input } from '@/components/shadcn/input';
 import { EditorContent, useEditor, useEditorState } from '@tiptap/react';
+import SmoothCaret from './SmoothCaret';
 import StarterKit from '@tiptap/starter-kit';
 import Image from '@tiptap/extension-image';
 import Placeholder from '@tiptap/extension-placeholder';
@@ -239,7 +240,9 @@ export default function RichTextEditor({ value, onChange, placeholder = 'Start w
           <MarkdownSource value={markdown} onChange={editMarkdown} label="Post body in Markdown" />
         </Suspense>
       ) : (
-        <EditorContent editor={editor} />
+        <SmoothCaret editor={editor}>
+          <EditorContent editor={editor} />
+        </SmoothCaret>
       )}
 
       <MediaPicker
