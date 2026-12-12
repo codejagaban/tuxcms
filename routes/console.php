@@ -31,8 +31,13 @@ Schedule::call(fn () => Artisan::call('tuxcms:update', ['--queued' => true]))
     ->everyMinute()
     ->withoutOverlapping(60);
 
-// TuxCMS Cloud: the scheduler notes each minute that it ran, which /up
-// checks (App\Support\Health).
+// TuxCMS Cloud: the database is backed up each night, and the scheduler
+// notes each minute that it ran, which /up checks (App\Support\Health).
+Schedule::call(fn () => Artisan::call('tuxcms:backup'))
+    ->name('tuxcms:backup')
+    ->dailyAt('02:30')
+    ->when(fn () => CurrentSite::cloud());
+
 Schedule::call(fn () => Health::beat())
     ->name('heartbeat')
     ->everyMinute()
