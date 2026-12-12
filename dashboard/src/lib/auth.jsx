@@ -83,7 +83,6 @@ export const AuthProvider = ({ children }) => {
       localStorage.removeItem('user');
 
       navigate('/login');
-      toast.add({ type: 'success', title: 'Logged out successfully' });
     }
   };
 
