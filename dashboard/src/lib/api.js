@@ -241,6 +241,9 @@ export const mailSettingsAPI = {
 // The keys sites built elsewhere read content with (admins). A new key comes back once.
 export const apiKeysAPI = {
   list: () => api.get('/api-keys'),
+  // A new preview key, shown only in this answer; the old one stops working.
+  replacePreview: () => api.post('/api-keys/preview'),
+  savePreviewSite: (url) => api.put('/api-keys/preview-site', { url }),
 };
 
 // The addresses Publish calls so sites built elsewhere rebuild (admins).

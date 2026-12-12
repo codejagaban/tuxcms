@@ -52,6 +52,7 @@ import {
   LayoutBottomIcon,
   MailSend01Icon,
   WebhookIcon,
+  RefreshIcon,
   ApiIcon,
   InformationCircleIcon,
   Alert02Icon,
@@ -161,6 +162,7 @@ export const DownloadSimple = icon(Download01Icon);
 export const Envelope = icon(Mail01Icon);
 export const EnvelopeSimple = icon(Mail02Icon);
 export const Eye = icon(ViewIcon);
+export const Refresh = icon(RefreshIcon);
 export const Key = icon(Key01Icon);
 export const EyeSlash = icon(ViewOffSlashIcon);
 export const File = icon(File01Icon);

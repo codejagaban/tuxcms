@@ -2,6 +2,7 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/shadcn/tabs';
 import { useAuth } from '../lib/auth';
 import ApiKeys from '../components/settings/ApiKeys';
+import PreviewKey from '../components/settings/PreviewKey';
 import Webhooks from '../components/settings/Webhooks';
 
 const TABS = [
@@ -39,7 +40,7 @@ export default function Api() {
         <TabsList aria-label="API & webhooks" activateOnFocus className="settings-tabs mt-5">
           {TABS.map((tab) => <TabsTrigger key={tab.id} value={tab.id}>{tab.label}</TabsTrigger>)}
         </TabsList>
-        <TabsContent value="keys" keepMounted className="space-y-5 pt-6"><ApiKeys /></TabsContent>
+        <TabsContent value="keys" keepMounted className="space-y-5 pt-6"><ApiKeys /><PreviewKey /></TabsContent>
         <TabsContent value="webhooks" keepMounted className="space-y-5 pt-6"><Webhooks /></TabsContent>
       </Tabs>
     </div>
