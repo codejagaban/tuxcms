@@ -36,6 +36,7 @@ export default function ApiKeys() {
     <StackedCard
       title="Public key"
       icon={Key}
+      tone="red"
       description="Your public key lets a website built elsewhere, such as a Next.js site, read what is published here. It only reads, so it can be safely used in your frontend code."
     >
       {key ? (

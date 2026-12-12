@@ -28,8 +28,17 @@
   --color-success-ink: oklch(44.8% 0.119 151.328); /* green-800 */
   /* A tick on the accent (black) button, where green-600 would sink. */
   --color-success-on-accent: oklch(79.2% 0.209 151.711); /* green-400 */
-  /* Warm amber, for the Settings section icons only. */
-  --color-dash: oklch(66.6% 0.179 58.318); /* amber-600 */
+  /* Each Settings section's icon has its own colour: Tailwind 600s here. */
+  --tone-sky: oklch(58.8% 0.158 241.966); /* sky-600 */
+  --tone-amber: oklch(66.6% 0.179 58.318); /* amber-600 */
+  --tone-emerald: oklch(59.6% 0.145 163.225); /* emerald-600 */
+  --tone-pink: oklch(59.2% 0.249 0.584); /* pink-600 */
+  --tone-teal: oklch(60% 0.118 184.704); /* teal-600 */
+  --tone-orange: oklch(64.6% 0.222 41.116); /* orange-600 */
+  --tone-violet: oklch(54.1% 0.281 293.009); /* violet-600 */
+  --tone-lime: oklch(64.8% 0.2 131.684); /* lime-600 */
+  --tone-red: oklch(57.7% 0.245 27.325); /* red-600 */
+  --tone-blue: oklch(54.6% 0.245 262.881); /* blue-600 */
   /* A green call to act, such as Update: the same green as the Published
      and Sent labels, a little deeper on hover. */
   --color-go: var(--color-success-soft);
@@ -120,7 +129,17 @@
   --color-success-soft: oklch(26.6% 0.065 152.934); /* green-950 */
   --color-success-ink: oklch(87.1% 0.15 154.449); /* green-300 */
   --color-success-on-accent: oklch(62.7% 0.194 149.214); /* green-600 */
-  --color-dash: oklch(82.8% 0.189 84.429); /* amber-400 */
+  /* The section icons' colours, brighter for a dark card: Tailwind 400s. */
+  --tone-sky: oklch(74.6% 0.16 232.661); /* sky-400 */
+  --tone-amber: oklch(82.8% 0.189 84.429); /* amber-400 */
+  --tone-emerald: oklch(76.5% 0.177 163.223); /* emerald-400 */
+  --tone-pink: oklch(71.8% 0.202 349.761); /* pink-400 */
+  --tone-teal: oklch(77.7% 0.152 181.912); /* teal-400 */
+  --tone-orange: oklch(75% 0.183 55.934); /* orange-400 */
+  --tone-violet: oklch(70.2% 0.183 293.541); /* violet-400 */
+  --tone-lime: oklch(84.1% 0.238 128.85); /* lime-400 */
+  --tone-red: oklch(70.4% 0.191 22.216); /* red-400 */
+  --tone-blue: oklch(70.7% 0.165 254.624); /* blue-400 */
   --color-go: var(--color-success-soft);
   --color-go-strong: oklch(39.3% 0.095 152.535); /* green-900 */
   --color-go-ink: var(--color-success-ink);

@@ -144,6 +144,7 @@ const Settings = () => {
       name: 'Site',
       title: 'Site details',
       icon: GlobeHemisphereWest,
+      tone: 'sky',
       description: 'The name, tagline and logo used across the website.',
       fields: [
         { key: 'site_name', label: 'Site name', placeholder: 'My Awesome Site' },
@@ -158,6 +159,7 @@ const Settings = () => {
       name: 'Legal',
       title: 'Legal pages',
       icon: Scale,
+      tone: 'amber',
       description: 'Create each policy as a normal page, then enter its path here to link it in the footer.',
       fields: [
         { key: 'privacy_url', label: 'Privacy policy path', placeholder: '/privacy/' },
@@ -170,6 +172,7 @@ const Settings = () => {
       name: 'SEO',
       title: 'Search engines',
       icon: MagnifyingGlass,
+      tone: 'emerald',
       description: 'What search engines and social shares see when a page sets nothing of its own.',
       fields: [
         { key: 'meta_keywords', label: 'Meta keywords', placeholder: 'keyword1, keyword2, keyword3' },
@@ -207,6 +210,7 @@ const Settings = () => {
       name: 'Social',
       title: 'Social profiles',
       icon: Share,
+      tone: 'pink',
       description: 'Linked from the footer and named in the details search engines read.',
       fields: [
         { key: 'social_facebook', label: 'Facebook URL', placeholder: 'https://facebook.com/yourpage' },
@@ -221,6 +225,7 @@ const Settings = () => {
       name: 'Contact',
       title: 'Contact details',
       icon: ContactBook,
+      tone: 'teal',
       description: 'Shown in the footer and in structured data, and where website enquiries are emailed.',
       fields: [
         emailAlwaysHidden
@@ -253,6 +258,7 @@ const Settings = () => {
       name: 'Forms',
       title: 'Forms',
       icon: FormEdit,
+      tone: 'violet',
       description: 'Contact forms send to your Enquiries inbox, where the spam filter checks them first. Clean messages are also emailed to the enquiry address.',
       fields: [
         {
@@ -269,6 +275,7 @@ const Settings = () => {
       name: 'Footer',
       title: 'Footer directory',
       icon: LayoutBottom,
+      tone: 'lime',
       description: 'The footer introduction, support address, and service shortcuts.',
       keys: ['footer_intro', 'footer_support_email', ...directories],
       render: () => (
@@ -375,6 +382,7 @@ const Settings = () => {
                 key={group.name}
                 title={group.title}
                 icon={group.icon}
+                tone={group.tone}
                 description={group.description}
                 status={dirty ? 'Unsaved changes' : null}
                 footer={(

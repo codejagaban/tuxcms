@@ -208,6 +208,7 @@ export default function Webhooks() {
     <StackedCard
       title="Webhooks"
       icon={Webhook}
+      tone="blue"
       description="Tell a site built elsewhere when you publish, so it rebuilds with the new content."
     >
       <div className="space-y-3">

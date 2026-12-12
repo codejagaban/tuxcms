@@ -167,6 +167,7 @@ export default function EmailSending() {
     <SettingsCard
       title="Email sending"
       icon={MailSend}
+      tone="orange"
       description="The mailbox this website sends its form emails from."
       footer={(
         <>
