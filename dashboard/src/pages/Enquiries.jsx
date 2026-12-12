@@ -157,7 +157,7 @@ export default function Enquiries() {
   };
 
   // On a narrow screen the pane sits under the list, so bring it into view.
-  const { markRead, markAllRead, marking } = useInboxReads('enquiries', enquiries, setEnquiries);
+  const { markRead, markUnread, markAllRead, marking } = useInboxReads('enquiries', enquiries, setEnquiries);
   const open = (id) => {
     setOpenId(id);
     markRead(id);
@@ -249,6 +249,9 @@ export default function Enquiries() {
                       Reply by email
                     </Button>
                   )}
+                  <Button variant="outline" size="sm" onClick={() => (current.unread ? markRead(current.id) : markUnread(current.id))}>
+                    {current.unread ? 'Mark read' : 'Mark unread'}
+                  </Button>
                   <Button
                     variant="destructive-outline"
                     size="sm"

@@ -191,6 +191,7 @@ export const inboxAPI = {
   // everything so far is read.
   seen: (box) => api.post(`/inbox/${box}/seen`),
   read: (box, id) => api.post(`/inbox/${box}/${id}/read`),
+  unread: (box, id) => api.delete(`/inbox/${box}/${id}/read`),
 };
 
 export const waitlistAPI = {

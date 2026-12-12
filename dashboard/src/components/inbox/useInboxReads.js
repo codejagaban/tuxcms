@@ -11,7 +11,7 @@ const changed = () => window.dispatchEvent(new Event(INBOX_CHANGED));
  * What the signed-in person has read in an inbox. A message is read once they
  * click it in the list: the one the reading pane shows on its own when the
  * screen opens stays unread, so new messages are not passed over unseen.
- * "Mark all read" reads the rest. `setItems` is the screen's own list,
+ * Mark unread puts one back; "Mark all read" reads the rest. `setItems` is the screen's own list,
  * updated in place.
  */
 export function useInboxReads(box, items, setItems) {
@@ -24,6 +24,15 @@ export function useInboxReads(box, items, setItems) {
       // Left unread on the server; the next load shows it so again.
     });
   }, [box, items, setItems]);
+
+  // Back to unread, as if it had never been opened.
+  const markUnread = useCallback((id) => {
+    setItems((current) => current.map((item) => (item.id === id ? { ...item, unread: true } : item)));
+    inboxAPI.unread(box, id).then(changed).catch((error) => {
+      setItems((current) => current.map((item) => (item.id === id ? { ...item, unread: false } : item)));
+      toast.add({ type: 'error', title: apiErrorMessage(error, 'Could not mark it unread') });
+    });
+  }, [box, setItems]);
 
   const markAllRead = async () => {
     setMarking(true);
@@ -38,5 +47,5 @@ export function useInboxReads(box, items, setItems) {
     }
   };
 
-  return { markRead, markAllRead, marking };
+  return { markRead, markUnread, markAllRead, marking };
 }
