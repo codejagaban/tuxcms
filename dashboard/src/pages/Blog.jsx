@@ -3,6 +3,8 @@ import SelectField from '@/components/ui/SelectField';
 import { Input } from '@/components/shadcn/input';
 import { Link, useNavigate } from 'react-router-dom';
 import { toast } from '@/components/shadcn/toast';
+import { DoneNote } from '../components/ui/Done';
+import { useDone } from '../lib/useDone';
 import { IconBlog, PencilSimple, Plus, Trash } from '../lib/icons';
 import { postAPI, postTagAPI, apiErrorMessage } from '../lib/api';
 import { Button } from '@/components/shadcn/button';
@@ -39,6 +41,7 @@ export default function Blog() {
   const [search, setSearch] = useState('');
   const [page, setPage] = useState(1);
   const [deleting, setDeleting] = useState(null);
+  const [done, flash] = useDone();
   const [tag, setTag] = useState('');
   const [tags, setTags] = useState([]);
   const [view, chooseView] = useSavedView('tux_blog_view');
@@ -73,7 +76,7 @@ export default function Blog() {
   const remove = async () => {
     try {
       await postAPI.delete(deleting.id);
-      toast.add({ type: 'success', title: 'Post deleted' });
+      flash('Post deleted');
       setDeleting(null);
       await load();
     } catch (error) {
@@ -90,7 +93,8 @@ export default function Blog() {
           <h1 className="page-heading">Blog</h1>
           <p className="page-deck">Write posts, keep them as drafts, then publish them to the blog on your website.</p>
         </div>
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          <DoneNote className="mr-1">{done}</DoneNote>
           <Button variant="outline" onClick={() => setManagingAuthors(true)}>Authors</Button>
           <Button variant="outline" onClick={() => setManagingTags(true)}>Tags</Button>
           <Button onClick={() => navigate('/dashboard/blog/create')}><Plus className="h-4 w-4" weight="bold" />New post</Button>

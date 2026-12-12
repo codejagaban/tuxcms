@@ -2,6 +2,8 @@ import { useState, useEffect } from 'react';
 import { Plus, PencilSimple, Trash, FileText } from '../../lib/icons';
 import { Link } from 'react-router-dom';
 import { toast } from '@/components/shadcn/toast';
+import { DoneNote } from '../../components/ui/Done';
+import { useDone } from '../../lib/useDone';
 import { Button } from '@/components/shadcn/button';
 import { Spinner } from '@/components/shadcn/spinner';
 import Input from '../../components/ui/Input';
@@ -23,6 +25,7 @@ const Pages = () => {
   const [totalPages, setTotalPages] = useState(1);
   const [deleteModal, setDeleteModal] = useState({ isOpen: false, pageId: null, pageTitle: '' });
   const [isDeleting, setIsDeleting] = useState(false);
+  const [done, flash] = useDone();
   const [view, chooseView] = useSavedView('tux_pages_view');
 
   const pathOf = (page) => (page.is_homepage ? '/' : page.path || `/${page.slug}`);
@@ -72,7 +75,7 @@ const Pages = () => {
     try {
       setIsDeleting(true);
       await pageAPI.delete(deleteModal.pageId);
-      toast.add({ type: 'success', title: 'Page deleted successfully' });
+      flash('Page deleted');
       setDeleteModal({ isOpen: false, pageId: null, pageTitle: '' });
       setCurrentPage(1);
       fetchPages();
@@ -120,12 +123,15 @@ const Pages = () => {
           <h1 className="page-heading">Pages</h1>
           <p className="page-deck">Find, edit, and check the publishing state of every page.</p>
         </div>
-        <Link to="/dashboard/pages/create">
-          <Button>
-            <Plus className="h-4 w-4" weight="bold" />
-            New page
-          </Button>
-        </Link>
+        <div className="flex items-center gap-3">
+          <DoneNote>{done}</DoneNote>
+          <Link to="/dashboard/pages/create">
+            <Button>
+              <Plus className="h-4 w-4" weight="bold" />
+              New page
+            </Button>
+          </Link>
+        </div>
       </div>
 
       {/* Search, and how to look at the results */}

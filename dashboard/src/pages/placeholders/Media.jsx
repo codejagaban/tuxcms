@@ -2,6 +2,8 @@ import { useState, useEffect } from 'react';
 import { Input } from '@/components/shadcn/input';
 import { UploadSimple, Trash, Copy, File, ImageSquare, MusicNote, VideoCamera } from '../../lib/icons';
 import { toast } from '@/components/shadcn/toast';
+import { ActionLabel, DoneNote } from '../../components/ui/Done';
+import { useDone } from '../../lib/useDone';
 import { Button } from '@/components/shadcn/button';
 import { Spinner } from '@/components/shadcn/spinner';
 import { GridSkeleton } from '../../components/ui/Skeleton';
@@ -21,6 +23,9 @@ const Media = () => {
   const [isDeleting, setIsDeleting] = useState(false);
   const [detailsModal, setDetailsModal] = useState({ isOpen: false, media: null });
   const itemsPerPage = 16;
+  const [done, flash] = useDone();
+  // The URL just copied, so its button can say so.
+  const [copied, flashCopied] = useDone();
 
   useEffect(() => {
       fetchMedia();
@@ -54,11 +59,12 @@ const Media = () => {
   const uploadFiles = async (files) => {
     if (files.length === 0) return;
 
+    const uploaded = [];
     for (const file of files) {
       try {
         setIsUploading(true);
         await mediaAPI.upload(file);
-        toast.add({ type: 'success', title: `${file.name} uploaded successfully` });
+        uploaded.push(file.name);
       } catch (error) {
         console.error('Error uploading file:', error);
         toast.add({ type: 'error', title: `Failed to upload ${file.name}` });
@@ -66,6 +72,8 @@ const Media = () => {
     }
 
     setIsUploading(false);
+    if (uploaded.length === 1) flash(`${uploaded[0]} uploaded`, 4000);
+    else if (uploaded.length > 1) flash(`${uploaded.length} files uploaded`, 4000);
     setCurrentPage(1);
     fetchMedia();
   };
@@ -104,7 +112,7 @@ const Media = () => {
     try {
       setIsDeleting(true);
       await mediaAPI.delete(deleteModal.mediaId);
-      toast.add({ type: 'success', title: 'Media deleted successfully' });
+      flash('Media deleted');
       setDeleteModal({ isOpen: false, mediaId: null, mediaName: '' });
       setCurrentPage(1);
       fetchMedia();
@@ -122,7 +130,7 @@ const Media = () => {
 
   const copyToClipboard = (url) => {
     navigator.clipboard.writeText(url);
-    toast.add({ type: 'success', title: 'URL copied to clipboard' });
+    flashCopied(url);
   };
 
   const formatFileSize = (bytes) => {
@@ -152,11 +160,12 @@ const Media = () => {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="page-heading">Media</h1>
           <p className="page-deck">Upload files, inspect details, and copy a public URL.</p>
         </div>
+        <DoneNote>{done}</DoneNote>
       </div>
 
       {/* Upload Area */}
@@ -216,6 +225,7 @@ const Media = () => {
                 onDelete={() => handleDeleteClick(item)}
                 onViewDetails={() => setDetailsModal({ isOpen: true, media: item })}
                 onCopyUrl={() => copyToClipboard(item.url)}
+                copied={copied === item.url}
                 getMediaIcon={getMediaIcon}
               />
             ))}
@@ -235,6 +245,7 @@ const Media = () => {
         media={detailsModal.media}
         onClose={() => setDetailsModal({ isOpen: false, media: null })}
         onCopyUrl={() => copyToClipboard(detailsModal.media?.url)}
+        copied={!!copied && copied === detailsModal.media?.url}
         onDelete={() => {
           handleDeleteClick(detailsModal.media);
           setDetailsModal({ isOpen: false, media: null });
@@ -264,7 +275,7 @@ const Media = () => {
   );
 };
 
-const MediaCard = ({ media, isImageMedia, onDelete, onViewDetails, onCopyUrl, getMediaIcon }) => {
+const MediaCard = ({ media, isImageMedia, onDelete, onViewDetails, onCopyUrl, copied, getMediaIcon }) => {
   return (
     <div className="overflow-hidden rounded-md bg-[var(--color-paper)] ring-1 ring-inset ring-[var(--color-rule-2)]">
       {isImageMedia ? (
@@ -298,8 +309,7 @@ const MediaCard = ({ media, isImageMedia, onDelete, onViewDetails, onCopyUrl, ge
             onClick={onCopyUrl}
             className="flex-1"
           >
-            <Copy className="h-4 w-4" />
-            Copy URL
+            <ActionLabel icon={Copy} label="Copy URL" done={copied && 'Copied'} doneWords={['Copied']} />
           </Button>
           <Button
             variant="destructive-ghost"
@@ -316,7 +326,7 @@ const MediaCard = ({ media, isImageMedia, onDelete, onViewDetails, onCopyUrl, ge
   );
 };
 
-const MediaDetailsModal = ({ isOpen, media, onClose, onCopyUrl, onDelete, formatFileSize, formatDate }) => {
+const MediaDetailsModal = ({ isOpen, media, onClose, onCopyUrl, copied, onDelete, formatFileSize, formatDate }) => {
   if (!isOpen || !media) return null;
 
   const isImageMedia = media.mime_type.startsWith('image/');
@@ -354,7 +364,7 @@ const MediaDetailsModal = ({ isOpen, media, onClose, onCopyUrl, onDelete, format
                 className="flex-1 text-sm bg-[var(--color-paper-2)]"
               />
               <Button variant="outline" size="sm" onClick={onCopyUrl}>
-                <Copy className="h-4 w-4" />
+                <ActionLabel icon={Copy} label="Copy" done={copied && 'Copied'} doneWords={['Copied']} />
               </Button>
             </div>
           </div>

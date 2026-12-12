@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { DownloadSimple, EnvelopeSimple, FileText } from '../lib/icons';
 import { toast } from '@/components/shadcn/toast';
+import { DoneNote } from '../components/ui/Done';
+import { useDone } from '../lib/useDone';
 import { apiErrorMessage, jobApplicationAPI } from '../lib/api';
 import { useConfirm } from '../lib/confirm';
 import { Button } from '@/components/shadcn/button';
@@ -23,6 +25,7 @@ export default function Applications() {
   const [releasing, setReleasing] = useState(null);
   const [deleting, setDeleting] = useState(null);
   const confirm = useConfirm();
+  const [done, flash] = useDone();
   // The messages ticked for deleting together, on this page.
   const [selected, setSelected] = useState([]);
   // The application open in the reading pane; the first one until another is picked.
@@ -57,7 +60,7 @@ export default function Applications() {
         item.id === application.id ? { ...item, delivery_status: status, spam_reason: null } : item
       )));
       setMeta((current) => ({ ...current, held: Math.max((current.held || 1) - 1, 0) }));
-      if (status === 'sent') toast.add({ type: 'success', title: response.data.message });
+      if (status === 'sent') flash(response.data.message, 4000);
       else toast.add({ type: 'error', title: response.data.message });
     } catch (error) {
       toast.add({ type: 'error', title: apiErrorMessage(error, 'Could not send this on') });
@@ -102,7 +105,7 @@ export default function Applications() {
         total: Math.max((current.total || 1) - 1, 0),
         held: application.delivery_status === 'spam' ? Math.max((current.held || 1) - 1, 0) : current.held,
       }));
-      toast.add({ type: 'success', title: 'Deleted.' });
+      flash('Deleted.');
     } catch (error) {
       toast.add({ type: 'error', title: apiErrorMessage(error, 'Could not delete this application') });
     } finally {
@@ -122,7 +125,7 @@ export default function Applications() {
     setDeleting('held');
     try {
       const response = await jobApplicationAPI.removeHeld();
-      toast.add({ type: 'success', title: response.data.message });
+      flash(response.data.message, 4000);
       await load();
     } catch (error) {
       toast.add({ type: 'error', title: apiErrorMessage(error, 'Could not delete the held applications') });
@@ -145,7 +148,7 @@ export default function Applications() {
     setDeleting('selected');
     try {
       const response = await jobApplicationAPI.removeMany(selected);
-      toast.add({ type: 'success', title: response.data.message });
+      flash(response.data.message, 4000);
       // Step back a page when this one is now empty.
       const emptied = count >= applications.length && meta.current_page > 1;
       await load(emptied ? meta.current_page - 1 : meta.current_page);
@@ -170,13 +173,16 @@ export default function Applications() {
         <p className="page-deck">Every careers submission is stored here, including applications whose notification email could not be delivered.</p>
       </div>
 
-      <FilterPills
-        id="application-filter"
-        label="Filter applications"
-        options={[{ value: false, label: 'All' }, { value: true, label: `Held as spam${meta.held > 0 ? ` (${meta.held})` : ''}` }]}
-        value={held}
-        onChange={setHeld}
-      />
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+        <FilterPills
+          id="application-filter"
+          label="Filter applications"
+          options={[{ value: false, label: 'All' }, { value: true, label: `Held as spam${meta.held > 0 ? ` (${meta.held})` : ''}` }]}
+          value={held}
+          onChange={setHeld}
+        />
+        <DoneNote>{done}</DoneNote>
+      </div>
 
       {loading ? (
         <ListSkeleton rows={5} />

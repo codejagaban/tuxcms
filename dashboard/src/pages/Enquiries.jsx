@@ -1,6 +1,8 @@
 import { Fragment, useCallback, useEffect, useRef, useState } from 'react';
 import { ChatText } from '../lib/icons';
 import { toast } from '@/components/shadcn/toast';
+import { DoneNote } from '../components/ui/Done';
+import { useDone } from '../lib/useDone';
 import { apiErrorMessage, enquiryAPI } from '../lib/api';
 import { useConfirm } from '../lib/confirm';
 import { Button } from '@/components/shadcn/button';
@@ -39,6 +41,7 @@ export default function Enquiries() {
   const [releasing, setReleasing] = useState(null);
   const [deleting, setDeleting] = useState(null);
   const confirm = useConfirm();
+  const [done, flash] = useDone();
   // The messages ticked for deleting together, on this page.
   const [selected, setSelected] = useState([]);
   // The message open in the reading pane; the first one until another is picked.
@@ -72,7 +75,7 @@ export default function Enquiries() {
         item.id === enquiry.id ? { ...item, delivery_status: status, spam_reason: null } : item
       )));
       setMeta((current) => ({ ...current, held: Math.max((current.held || 1) - 1, 0) }));
-      if (status === 'sent') toast.add({ type: 'success', title: response.data.message });
+      if (status === 'sent') flash(response.data.message, 4000);
       else toast.add({ type: 'error', title: response.data.message });
     } catch (error) {
       toast.add({ type: 'error', title: apiErrorMessage(error, 'Could not send this on') });
@@ -98,7 +101,7 @@ export default function Enquiries() {
         total: Math.max((current.total || 1) - 1, 0),
         held: enquiry.delivery_status === 'spam' ? Math.max((current.held || 1) - 1, 0) : current.held,
       }));
-      toast.add({ type: 'success', title: 'Deleted.' });
+      flash('Deleted.');
     } catch (error) {
       toast.add({ type: 'error', title: apiErrorMessage(error, 'Could not delete this enquiry') });
     } finally {
@@ -118,7 +121,7 @@ export default function Enquiries() {
     setDeleting('held');
     try {
       const response = await enquiryAPI.removeHeld();
-      toast.add({ type: 'success', title: response.data.message });
+      flash(response.data.message, 4000);
       await load();
     } catch (error) {
       toast.add({ type: 'error', title: apiErrorMessage(error, 'Could not delete the held enquiries') });
@@ -141,7 +144,7 @@ export default function Enquiries() {
     setDeleting('selected');
     try {
       const response = await enquiryAPI.removeMany(selected);
-      toast.add({ type: 'success', title: response.data.message });
+      flash(response.data.message, 4000);
       // Step back a page when this one is now empty.
       const emptied = count >= enquiries.length && meta.current_page > 1;
       await load(emptied ? meta.current_page - 1 : meta.current_page);
@@ -166,16 +169,19 @@ export default function Enquiries() {
         <p className="page-deck">Messages sent through the website's forms. Everything is kept here, including enquiries whose notification email could not be delivered.</p>
       </div>
 
-      <FilterPills
-        id="enquiry-filter"
-        label="Filter enquiries"
-        options={filtersFor(meta.kinds || []).map((filter) => ({
-          value: filter.value,
-          label: `${filter.label}${filter.value === 'held' && meta.held > 0 ? ` (${meta.held})` : ''}`,
-        }))}
-        value={type}
-        onChange={setType}
-      />
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+        <FilterPills
+          id="enquiry-filter"
+          label="Filter enquiries"
+          options={filtersFor(meta.kinds || []).map((filter) => ({
+            value: filter.value,
+            label: `${filter.label}${filter.value === 'held' && meta.held > 0 ? ` (${meta.held})` : ''}`,
+          }))}
+          value={type}
+          onChange={setType}
+        />
+        <DoneNote>{done}</DoneNote>
+      </div>
 
       {loading ? (
         <ListSkeleton rows={5} />

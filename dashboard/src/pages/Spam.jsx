@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { toast } from '@/components/shadcn/toast';
+import { DoneNote } from '../components/ui/Done';
+import { useDone } from '../lib/useDone';
 import { IconSpam } from '../lib/icons';
 import { apiErrorMessage, deploymentAPI } from '../lib/api';
 import { useConfirm } from '../lib/confirm';
@@ -30,6 +32,7 @@ const label = (key) => key.replace(/_/g, ' ').replace(/^./, (letter) => letter.t
  */
 export default function Spam() {
   const confirm = useConfirm();
+  const [done, flash] = useDone();
   const [items, setItems] = useState([]);
   const [sites, setSites] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -74,7 +77,7 @@ export default function Spam() {
       const response = await action();
       const failed = response.data.failed || [];
       if (failed.length) toast.add({ type: 'error', title: `${response.data.message} ${failed.join(' ')}`, timeout: 8000 });
-      else toast.add({ type: 'success', title: response.data.message });
+      else flash(response.data.message, 4000);
       await load();
     } catch (error) {
       toast.add({ type: 'error', title: apiErrorMessage(error, fallback), timeout: 8000 });
@@ -131,13 +134,16 @@ export default function Spam() {
         <p className="page-deck">What the spam filter is holding on every website you run. Delete it here in one go, or send on anything it caught by mistake.</p>
       </div>
 
-      <FilterPills
-        id="spam-site-filter"
-        label="Show spam from"
-        options={[{ value: 'all', label: `All sites (${totalHeld})` }, ...sites.filter((entry) => !entry.error).map((entry) => ({ value: String(entry.id ?? 'here'), label: `${entry.name} (${entry.total})` }))]}
-        value={site}
-        onChange={(value) => { setSite(value); setSelected([]); setOpenKey(null); }}
-      />
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+        <FilterPills
+          id="spam-site-filter"
+          label="Show spam from"
+          options={[{ value: 'all', label: `All sites (${totalHeld})` }, ...sites.filter((entry) => !entry.error).map((entry) => ({ value: String(entry.id ?? 'here'), label: `${entry.name} (${entry.total})` }))]}
+          value={site}
+          onChange={(value) => { setSite(value); setSelected([]); setOpenKey(null); }}
+        />
+        <DoneNote>{done}</DoneNote>
+      </div>
 
       {unreachable.length > 0 && (
         <p className="text-sm text-[var(--color-danger)]">

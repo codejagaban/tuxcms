@@ -2,6 +2,8 @@ import { useCallback, useEffect, useState } from 'react';
 import { Checkbox } from '@/components/shadcn/checkbox';
 import { Input } from '@/components/shadcn/input';
 import { toast } from '@/components/shadcn/toast';
+import { DoneNote } from '../components/ui/Done';
+import { useDone } from '../lib/useDone';
 import { DownloadSimple, Trash } from '../lib/icons';
 import { apiErrorMessage, waitlistAPI } from '../lib/api';
 import { useConfirm } from '../lib/confirm';
@@ -44,6 +46,7 @@ export default function Waitlist() {
   const [selected, setSelected] = useState([]);
   const [busy, setBusy] = useState(null);
   const confirm = useConfirm();
+  const [done, flash] = useDone();
   const held = view === 'held';
 
   useEffect(() => {
@@ -86,7 +89,7 @@ export default function Waitlist() {
     setBusy(`release-${signup.id}`);
     try {
       const response = await waitlistAPI.release(signup.id);
-      toast.add({ type: 'success', title: response.data.message });
+      flash(response.data.message, 4000);
       await reload(1);
     } catch (error) {
       toast.add({ type: 'error', title: apiErrorMessage(error, 'Could not add this address') });
@@ -105,7 +108,7 @@ export default function Waitlist() {
     setBusy(`remove-${signup.id}`);
     try {
       await waitlistAPI.remove(signup.id);
-      toast.add({ type: 'success', title: 'Removed.' });
+      flash('Removed.');
       await reload(1);
     } catch (error) {
       toast.add({ type: 'error', title: apiErrorMessage(error, 'Could not remove this address') });
@@ -125,7 +128,7 @@ export default function Waitlist() {
     setBusy('selected');
     try {
       const response = await waitlistAPI.removeMany(selected);
-      toast.add({ type: 'success', title: response.data.message });
+      flash(response.data.message, 4000);
       await reload(count);
     } catch (error) {
       toast.add({ type: 'error', title: apiErrorMessage(error, 'Could not remove those addresses') });
@@ -145,7 +148,7 @@ export default function Waitlist() {
     setBusy('held');
     try {
       const response = await waitlistAPI.removeHeld();
-      toast.add({ type: 'success', title: response.data.message });
+      flash(response.data.message, 4000);
       await load();
     } catch (error) {
       toast.add({ type: 'error', title: apiErrorMessage(error, 'Could not remove the held addresses') });
@@ -164,10 +167,13 @@ export default function Waitlist() {
           <h1 className="page-heading">Waitlist</h1>
           <p className="page-deck">The email addresses left in the website's waitlist form, newest first. Export them to write to everyone at once.</p>
         </div>
-        <Button onClick={exportCsv} disabled={(busy === 'export') || !meta.joined}>{(busy === 'export') && <Spinner data-icon="inline-start" />}
-          {busy !== 'export' && <DownloadSimple className="h-4 w-4" weight="bold" />}
-          Export CSV
-        </Button>
+        <div className="flex items-center gap-3">
+          <DoneNote>{done}</DoneNote>
+          <Button onClick={exportCsv} disabled={(busy === 'export') || !meta.joined}>{(busy === 'export') && <Spinner data-icon="inline-start" />}
+            {busy !== 'export' && <DownloadSimple className="h-4 w-4" weight="bold" />}
+            Export CSV
+          </Button>
+        </div>
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-3">
