@@ -1,8 +1,12 @@
 <?php
 
+use App\Http\Middleware\ChooseSite;
+use App\Http\Middleware\EnsureJsonResponse;
+use App\Http\Middleware\RequireApiKey;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
+use Illuminate\Routing\Middleware\SubstituteBindings;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -13,12 +17,18 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->alias([
-            'json.response' => \App\Http\Middleware\EnsureJsonResponse::class,
-            'api.key' => \App\Http\Middleware\RequireApiKey::class,
+            'json.response' => EnsureJsonResponse::class,
+            'api.key' => RequireApiKey::class,
         ]);
 
+        // The site is chosen before route models are found, so they come from it.
+        $middleware->prependToPriorityList(
+            before: SubstituteBindings::class,
+            prepend: ChooseSite::class,
+        );
+
         $middleware->api(prepend: [
-            \App\Http\Middleware\EnsureJsonResponse::class,
+            EnsureJsonResponse::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

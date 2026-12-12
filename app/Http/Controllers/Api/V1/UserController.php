@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Resources\UserResource;
 use App\Models\User;
 use App\Support\Access;
+use App\Support\CurrentSite;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
@@ -37,7 +38,10 @@ class UserController extends Controller
     public function index(Request $request): JsonResponse
     {
         $viewer = $request->user();
-        $users = User::with('roles')->orderBy('name')->get()
+        $users = User::with('roles')
+            // In the cloud an account can belong to other sites; list this one's people.
+            ->when(CurrentSite::cloud(), fn ($query) => $query->whereHas('roles'))
+            ->orderBy('name')->get()
             ->reject(fn (User $user) => $viewer !== null && Access::isOwner($user) && ! Access::isOwner($viewer))
             ->values();
 
@@ -73,6 +77,8 @@ class UserController extends Controller
 
     public function update(Request $request, User $user): JsonResponse
     {
+        $this->ensureOnThisSite($user);
+
         $data = $request->validate([
             'name' => ['sometimes', 'required', 'string', 'max:255'],
             'role' => ['sometimes', 'required', Rule::in(Access::roles())],
@@ -97,6 +103,8 @@ class UserController extends Controller
 
     public function destroy(Request $request, User $user): JsonResponse
     {
+        $this->ensureOnThisSite($user);
+
         if (Access::isOwner($user)) {
             throw ValidationException::withMessages(['user' => 'The overall admin cannot be removed.']);
         }
@@ -107,8 +115,13 @@ class UserController extends Controller
             throw ValidationException::withMessages(['user' => 'The site needs at least one admin.']);
         }
 
-        $user->tokens()->delete();
-        $user->delete();
+        // Taken off this site. An account that belongs to no other site goes.
+        $user->syncRoles([]);
+
+        if ($user->siteIds()->isEmpty()) {
+            $user->tokens()->delete();
+            $user->delete();
+        }
 
         return response()->json(['message' => 'Removed']);
     }
@@ -145,6 +158,12 @@ class UserController extends Controller
         if (Access::roleOf($user) === 'admin' && $role !== 'admin' && $this->admins() <= 1) {
             throw ValidationException::withMessages(['role' => 'The site needs at least one admin.']);
         }
+    }
+
+    /** In the cloud, only this site's people can be changed from it. */
+    private function ensureOnThisSite(User $user): void
+    {
+        abort_if(CurrentSite::cloud() && ! $user->siteIds()->contains(app(CurrentSite::class)->id()), 404);
     }
 
     private function admins(): int

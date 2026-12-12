@@ -4,17 +4,18 @@ use App\Http\Controllers\Api\V1\ApiKeyController;
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\AuthorController;
 use App\Http\Controllers\Api\V1\DeploymentController;
-use App\Http\Controllers\Api\V1\Headless;
-use App\Http\Controllers\Api\V1\InboxController;
 use App\Http\Controllers\Api\V1\EnquiryController;
-use App\Http\Controllers\Api\V1\MailSettingController;
 use App\Http\Controllers\Api\V1\FleetController;
 use App\Http\Controllers\Api\V1\FleetSpamController;
-use App\Http\Controllers\Api\V1\JobPostController;
-use App\Http\Controllers\Api\V1\PostController;
+use App\Http\Controllers\Api\V1\Headless;
+use App\Http\Controllers\Api\V1\InboxController;
 use App\Http\Controllers\Api\V1\JobApplicationController;
+use App\Http\Controllers\Api\V1\JobPostController;
+use App\Http\Controllers\Api\V1\MailSettingController;
 use App\Http\Controllers\Api\V1\MediaController;
 use App\Http\Controllers\Api\V1\PageController;
+use App\Http\Controllers\Api\V1\PostController;
+use App\Http\Controllers\Api\V1\PreviewLinkController;
 use App\Http\Controllers\Api\V1\SearchController;
 use App\Http\Controllers\Api\V1\SectionTypeController;
 use App\Http\Controllers\Api\V1\SeoController;
@@ -23,6 +24,11 @@ use App\Http\Controllers\Api\V1\SiteBuildController;
 use App\Http\Controllers\Api\V1\UserController;
 use App\Http\Controllers\Api\V1\WaitlistController;
 use App\Http\Controllers\Api\V1\WebhookController;
+use App\Http\Middleware\ChooseSite;
+use App\Http\Middleware\EnsureFleetPanel;
+use App\Http\Middleware\VerifyFleetSignature;
+use App\Support\InboxReads;
+use App\Support\SpamFilter;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('v1')->group(function () {
@@ -47,7 +53,7 @@ Route::prefix('v1')->group(function () {
     // ── Control panel ──────────────────────────────────────
     // Only requests the panel signs with this install's fleet key get in;
     // see App\Support\Fleet.
-    Route::middleware([\App\Http\Middleware\VerifyFleetSignature::class, 'throttle:30,1'])->group(function () {
+    Route::middleware([VerifyFleetSignature::class, 'throttle:30,1'])->group(function () {
         Route::get('fleet/status', [FleetController::class, 'status']);
         Route::post('fleet/entry', [FleetController::class, 'entry']);
         Route::post('fleet/update', [FleetController::class, 'update']);
@@ -98,7 +104,7 @@ Route::prefix('v1')->group(function () {
         Route::get('posts/{slug}', [Headless\PreviewController::class, 'post'])->name('post');
     });
     // Signed proof that a form page was opened; see App\Support\SpamFilter.
-    Route::get('form-token', fn () => response()->json(['token' => \App\Support\SpamFilter::issueToken()])
+    Route::get('form-token', fn () => response()->json(['token' => SpamFilter::issueToken()])
         ->header('Cache-Control', 'no-store'))
         ->middleware('throttle:30,1');
     Route::post('job-applications', [JobApplicationController::class, 'store'])
@@ -112,7 +118,7 @@ Route::prefix('v1')->group(function () {
     // ════════════════════════════════════════════════════════
     // Authenticated management
     // ════════════════════════════════════════════════════════
-    Route::middleware(['auth:sanctum'])->group(function () {
+    Route::middleware(['auth:sanctum', ChooseSite::class])->group(function () {
         // Every signed-in account may read what the dashboard shows, except the
         // inbox, which holds people's details. Every change needs its
         // permission; see App\Support\Access for who holds which.
@@ -147,7 +153,7 @@ Route::prefix('v1')->group(function () {
             Route::post('inbox/{box}/seen', [InboxController::class, 'seen'])
                 ->whereIn('box', InboxController::BOXES);
             Route::match(['post', 'delete'], 'inbox/{box}/{id}/read', [InboxController::class, 'read'])
-                ->whereIn('box', \App\Support\InboxReads::BOXES)->whereNumber('id');
+                ->whereIn('box', InboxReads::BOXES)->whereNumber('id');
             Route::get('job-applications', [JobApplicationController::class, 'index']);
             Route::get('job-applications/{application}/cv', [JobApplicationController::class, 'download']);
             Route::get('enquiries', [EnquiryController::class, 'index']);
@@ -197,8 +203,8 @@ Route::prefix('v1')->group(function () {
         Route::get('theme-settings', [SettingController::class, 'themeSettings']);
         Route::get('settings/{key}', [SettingController::class, 'show']);
         // "Preview on site": a link that opens a draft on the site built elsewhere.
-        Route::post('pages/{page}/preview-link', [\App\Http\Controllers\Api\V1\PreviewLinkController::class, 'page']);
-        Route::post('posts/{post}/preview-link', [\App\Http\Controllers\Api\V1\PreviewLinkController::class, 'post']);
+        Route::post('pages/{page}/preview-link', [PreviewLinkController::class, 'page']);
+        Route::post('posts/{post}/preview-link', [PreviewLinkController::class, 'post']);
 
         Route::middleware('can:manage settings')->group(function () {
             Route::put('settings', [SettingController::class, 'updateMany']);
@@ -246,7 +252,7 @@ Route::prefix('v1')->group(function () {
 
         // The control panel: every deployment of TuxCMS. Only on the install
         // that is the panel, and only for its overall admin.
-        Route::middleware(\App\Http\Middleware\EnsureFleetPanel::class)->group(function () {
+        Route::middleware(EnsureFleetPanel::class)->group(function () {
             Route::get('deployments', [DeploymentController::class, 'index']);
             Route::post('deployments', [DeploymentController::class, 'store']);
             Route::post('deployments/check', [DeploymentController::class, 'checkAll']);

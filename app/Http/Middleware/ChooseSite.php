@@ -1,0 +1,37 @@
+<?php
+
+namespace App\Http\Middleware;
+
+use App\Models\Site;
+use App\Support\Access;
+use App\Support\CurrentSite;
+use Closure;
+use Illuminate\Http\Request;
+use Symfony\Component\HttpFoundation\Response;
+
+/**
+ * Picks the site a signed-in request works on. A self-hosted install has one
+ * site and needs nothing. In TuxCMS Cloud it is the site the person last
+ * chose, or else the first they belong to; someone who belongs to no site is
+ * turned away. The overall admin may work on any site.
+ */
+class ChooseSite
+{
+    public function handle(Request $request, Closure $next): Response
+    {
+        $user = $request->user();
+
+        if (! CurrentSite::cloud() || ! $user) {
+            return $next($request);
+        }
+
+        $sites = Access::isOwner($user) ? Site::query()->pluck('id') : $user->siteIds();
+        $chosen = $sites->contains($user->current_site_id) ? $user->current_site_id : $sites->first();
+
+        abort_if($chosen === null, 403, 'This account does not belong to a site.');
+
+        app(CurrentSite::class)->set((int) $chosen);
+
+        return $next($request);
+    }
+}
