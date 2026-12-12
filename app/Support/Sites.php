@@ -107,6 +107,7 @@ class Sites
 
         try {
             Storage::disk('local')->delete($files);
+            Storage::disk('local')->deleteDirectory('sites/'.$site->id);
             Storage::disk(config('media-library.disk_name'))->deleteDirectory('sites/'.$site->id);
         } catch (Throwable) {
             // The rows are gone; a file left behind is found by no one.

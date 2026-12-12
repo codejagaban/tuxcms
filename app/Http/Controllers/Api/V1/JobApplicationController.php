@@ -7,6 +7,7 @@ use App\Mail\JobApplicationReceived;
 use App\Models\JobApplication;
 use App\Models\JobPost;
 use App\Models\Setting;
+use App\Support\CurrentSite;
 use App\Support\InboxReads;
 use App\Support\SpamFilter;
 use Illuminate\Http\JsonResponse;
@@ -34,7 +35,9 @@ class JobApplicationController extends Controller
 
         $job = JobPost::published()->where('slug', $validated['job'])->firstOrFail();
         $file = $request->file('cv');
-        $path = $file->store("job-applications/{$job->id}", 'local');
+        // In TuxCMS Cloud each site's CVs are kept in a folder of its own.
+        $folder = CurrentSite::cloud() ? 'sites/'.app(CurrentSite::class)->id().'/' : '';
+        $path = $file->store("{$folder}job-applications/{$job->id}", 'local');
 
         $application = JobApplication::create([
             'job_post_id' => $job->id,
