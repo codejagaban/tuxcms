@@ -1,0 +1,48 @@
+---
+title: Images
+description: Every picture comes with WebP copies, so you can serve the right size.
+---
+
+A post's cover, the site's logo and every uploaded file come as an image object:
+
+```json
+{
+  "url": "https://example.com/storage/12/room.jpg",
+  "alt": "The sitting room",
+  "sizes": [
+    { "url": "https://example.com/storage/12/conversions/room-w480.webp", "width": 480 },
+    { "url": "https://example.com/storage/12/conversions/room-w960.webp", "width": 960 }
+  ]
+}
+```
+
+`sizes` lists WebP copies, narrowest first. It is empty for GIFs, SVGs and pictures from other sites. `alt` may be `null`.
+
+## Build a srcset
+
+```jsx
+function Picture({ image, sizes = '100vw' }) {
+  if (!image) return null;
+  const srcSet = image.sizes.map((s) => `${s.url} ${s.width}w`).join(', ');
+  return (
+    <img
+      src={image.url}
+      srcSet={srcSet || undefined}
+      sizes={srcSet ? sizes : undefined}
+      alt={image.alt ?? ''}
+      loading="lazy"
+    />
+  );
+}
+```
+
+## Pictures inside page content
+
+Page sections and post bodies refer to uploads by address, such as `/storage/12/room.jpg`. To get the sizes for one, look it up:
+
+```bash
+curl "https://example.com/api/v1/public/media?url=/storage/12/room.jpg" \
+  -H "Authorization: Bearer tux_pub_..."
+```
+
+Anything that is not an upload on the site answers `404`.
