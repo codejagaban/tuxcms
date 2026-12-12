@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { GlobeHemisphereWest, Check, WarningCircle } from '../lib/icons';
-import { ActionIcon, StableLabel } from './ui/Done';
+import { ActionLabel } from './ui/Done';
 import { useDone } from '../lib/useDone';
 import { toast } from '@/components/shadcn/toast';
 import { siteAPI } from '../lib/api';
@@ -56,14 +56,7 @@ export default function PublishButton() {
     return date.toLocaleDateString();
   };
 
-  let label = 'Publish';
   let detail = null;
-
-  if (publishing) {
-    label = 'Publishing…';
-  } else if (done) {
-    label = 'Published';
-  }
 
   if (failed) {
     detail = 'Last publish failed';
@@ -96,8 +89,7 @@ export default function PublishButton() {
         title={done || (nothingToPublish && !failed ? 'Everything is live. Publish wakes up when something changes.' : undefined)}
         className="inline-flex min-h-9 items-center gap-2 whitespace-nowrap rounded-full bg-[var(--color-accent)] px-4 py-1.5 text-sm font-medium text-[var(--color-accent-ink)] transition-colors hover:bg-[var(--color-accent-strong)] active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60"
       >
-        <ActionIcon busy={publishing} done={done} icon={GlobeHemisphereWest} onAccent className="size-4" />
-        <StableLabel words={['Publish', 'Publishing…', 'Published']} current={label} />
+        <ActionLabel icon={GlobeHemisphereWest} label="Publish" busy={publishing} busyLabel="Publishing…" done={done && 'Published'} doneWords={['Published']} onAccent />
       </button>
     </div>
   );

@@ -2,7 +2,7 @@ import { motion as Motion } from 'motion/react';
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { ArrowLeft, Monitor, DeviceMobile, GlobeHemisphereWest, ClockCounterClockwise } from '../lib/icons';
-import { ActionIcon, StableLabel } from '../components/ui/Done';
+import { ActionLabel } from '../components/ui/Done';
 import { useDone } from '../lib/useDone';
 import { useSiteStatus } from '../lib/useSiteStatus';
 import { toast } from '@/components/shadcn/toast';
@@ -451,10 +451,14 @@ export default function PageEditor() {
                   : 'Save, publish this page, and update the live site'
             } disabled={saving || publishing || (publisher && !dirty && nothingToPublish && page.status === 'published' && !done)}
 >
-            <ActionIcon busy={saving || publishing} done={done} icon={publisher ? GlobeHemisphereWest : null} onAccent />
-            <StableLabel
-              words={publisher ? ['Publish', 'Saving…', 'Publishing…', 'Published', 'Saved'] : ['Save', 'Saving…', 'Saved']}
-              current={publishing ? 'Publishing…' : saving ? 'Saving…' : done || (publisher ? 'Publish' : 'Save')}
+            <ActionLabel
+              icon={publisher ? GlobeHemisphereWest : null}
+              label={publisher ? 'Publish' : 'Save'}
+              busy={saving || publishing}
+              busyLabel={publisher ? 'Publishing…' : 'Saving…'}
+              done={done}
+              doneWords={publisher ? ['Published', 'Saved'] : ['Saved']}
+              onAccent
             />
           </Button>
         </div>

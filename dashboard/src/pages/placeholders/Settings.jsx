@@ -6,7 +6,7 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import { Plus, Trash } from '../../lib/icons';
 import { toast } from '@/components/shadcn/toast';
 import { Button } from '@/components/shadcn/button';
-import { ActionIcon, StableLabel } from '../../components/ui/Done';
+import { ActionLabel } from '../../components/ui/Done';
 import { useDone } from '../../lib/useDone';
 import Input from '../../components/ui/Input';
 import { Skeleton, FormSkeleton } from '../../components/ui/Skeleton';
@@ -371,8 +371,7 @@ const Settings = () => {
                 status={dirty ? 'Unsaved changes' : null}
                 footer={(
                   <Button onClick={() => saveGroup(group.name, group.keys)} disabled={savingGroups[group.name]}>
-                    <ActionIcon busy={savingGroups[group.name]} done={savedGroup === group.name} onAccent />
-                    <StableLabel words={['Save changes', 'Saved']} current={savedGroup === group.name ? 'Saved' : 'Save changes'} />
+                    <ActionLabel label="Save changes" busyLabel="Saving…" busy={savingGroups[group.name]} done={savedGroup === group.name && 'Saved'} doneWords={['Saved']} onAccent />
                   </Button>
                 )}
               >

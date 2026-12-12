@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import SelectField from '@/components/ui/SelectField';
 import { toast } from '@/components/shadcn/toast';
 import { Button } from '@/components/shadcn/button';
-import { ActionIcon, StableLabel } from '../../components/ui/Done';
+import { ActionLabel } from '../../components/ui/Done';
 import { useDone } from '../../lib/useDone';
 import Input from '../../components/ui/Input';
 import { Skeleton, FormSkeleton } from '../../components/ui/Skeleton';
@@ -478,8 +478,7 @@ const SEO = () => {
                   onClick={handleSave}
                   className="w-full" disabled={isSaving}
                 >
-                  <ActionIcon busy={isSaving} done={saved} onAccent />
-                  <StableLabel words={['Save SEO Changes', 'Saved']} current={saved || 'Save SEO Changes'} />
+                  <ActionLabel label="Save SEO Changes" busyLabel="Saving…" busy={isSaving} done={saved} doneWords={['Saved']} onAccent />
                 </Button>
               </div>
             </>

@@ -71,3 +71,44 @@ export function StableLabel({ words, current }) {
     </span>
   );
 }
+
+/**
+ * Everything inside an action button: its icon and word at rest, a spinner
+ * and word while it works, a green tick and word when it is done. Every one
+ * of those is laid in the same spot and only the current one shows, so the
+ * button is always as wide as its widest state and never pushes what is
+ * beside it, whether or not it has an icon at rest.
+ *
+ *   <Button onClick={save} disabled={saving}>
+ *     <ActionLabel label="Save" busy={saving} busyLabel="Saving…" done={done} doneWords={['Saved']} onAccent />
+ *   </Button>
+ */
+export function ActionLabel({ icon: Icon, label, busy = false, busyLabel, done, doneWords, onAccent = false }) {
+  const tick = onAccent ? 'text-[var(--color-success-on-accent)]' : 'text-[var(--color-success)]';
+  const words = doneWords || (done ? [done] : []);
+  const states = [
+    { key: 'rest', on: !busy && !done, mark: Icon ? <Icon className="size-4 shrink-0" /> : null, word: label },
+    { key: 'busy', on: busy, mark: <CircleNotch className="size-4 shrink-0 animate-spin" />, word: busyLabel || label },
+    ...words.map((word) => ({
+      key: `done-${word}`,
+      on: !busy && done === word,
+      mark: <Check className={`size-4 shrink-0 ${tick}`} strokeWidth={2.5} />,
+      word,
+    })),
+  ];
+
+  return (
+    <span className="grid" aria-live="polite">
+      {states.map((state) => (
+        <span
+          key={state.key}
+          aria-hidden={!state.on}
+          className={`col-start-1 row-start-1 inline-flex items-center justify-center gap-2 ${state.on ? '' : 'invisible'}`}
+        >
+          {state.mark}
+          {state.word}
+        </span>
+      ))}
+    </span>
+  );
+}
