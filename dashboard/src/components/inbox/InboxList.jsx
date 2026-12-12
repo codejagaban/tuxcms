@@ -11,8 +11,8 @@ const shortDate = (value) => (value
 /**
  * The left of the reading pane: one line per message, a tick box on each
  * for deleting several at once, and the open one marked. Unread messages
- * (item.unread) are set in heavier, darker type, the way a mail app shows
- * them. `describe` says what to show for an item: { title, preview, flag }.
+ * (item.unread) sit on a pale blue wash with a blue mark, the name in
+ * heavier type and the date in blue, the way a mail app shows them. `describe` says what to show for an item: { title, preview, flag }.
  */
 export default function InboxList({
   items, activeId, onOpen, selected, onToggle, onToggleAll, noun, describe, summary, actions, meta, onPage,
@@ -45,7 +45,7 @@ export default function InboxList({
             <li
               key={item.id}
               onMouseEnter={() => setHovered(item.id)}
-              className={`relative flex gap-3 border-b border-[var(--color-rule-2)] px-4 py-3 last:border-b-0 ${ticked && !active ? 'bg-[var(--color-hover)]' : ''}`}
+              className={`relative flex gap-3 border-b border-[var(--color-rule-2)] px-4 py-3 last:border-b-0 ${ticked && !active ? 'bg-[var(--color-hover)]' : item.unread ? 'bg-[var(--color-blue-soft)]' : ''}`}
             >
               {/* Like the sidebar: the open message's highlight slides to the
                   next one opened, and a wash follows the pointer. */}
@@ -82,8 +82,11 @@ export default function InboxList({
               >
                 {item.unread && <span className="sr-only">Unread. </span>}
                 <span className="flex items-baseline justify-between gap-3">
-                  <span className={`truncate text-sm ${item.unread ? 'font-semibold text-[var(--color-ink)]' : 'font-normal text-[var(--color-ink-2)]'}`}>{title}</span>
-                  <span className={`shrink-0 text-xs ${item.unread ? 'font-semibold text-[var(--color-ink)]' : 'text-[var(--color-muted)]'}`}>{shortDate(item.created_at)}</span>
+                  <span className="flex min-w-0 items-center gap-2">
+                    {item.unread && <span aria-hidden="true" className="size-2 shrink-0 rounded-full bg-[var(--color-blue)]" />}
+                    <span className={`truncate text-sm ${item.unread ? 'font-semibold text-[var(--color-ink)]' : 'font-normal text-[var(--color-ink-2)]'}`}>{title}</span>
+                  </span>
+                  <span className={`shrink-0 text-xs ${item.unread ? 'font-semibold text-[var(--color-blue-ink)]' : 'text-[var(--color-muted)]'}`}>{shortDate(item.created_at)}</span>
                 </span>
                 <span className={`mt-0.5 block truncate text-[13px] ${item.unread ? 'text-[var(--color-ink-2)]' : 'text-[var(--color-muted)]'}`}>{preview}</span>
                 {flag && <span className="mt-1 block text-xs font-medium text-[var(--color-ink-2)]">{flag}</span>}
