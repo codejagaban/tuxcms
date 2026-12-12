@@ -4,6 +4,7 @@ import { authAPI } from './api';
 import { toast } from '@/components/shadcn/toast';
 import { BootScreen } from '../components/ui/Skeleton';
 import NoSiteYet from '../pages/NoSiteYet';
+import SiteSuspended from '../pages/SiteSuspended';
 
 const AuthContext = createContext();
 
@@ -149,6 +150,7 @@ export const ProtectedRoute = ({ children }) => {
 const SiteGate = ({ children }) => {
   const { user } = useAuth();
   if (user?.cloud && !user.site) return <NoSiteYet />;
+  if (user?.cloud && user.site.suspended && !user.is_owner) return <SiteSuspended />;
   return children;
 };
 

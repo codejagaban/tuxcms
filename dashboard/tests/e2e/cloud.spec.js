@@ -128,3 +128,15 @@ test('an invitation leads a new person to sign up for it', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'Join your team.' })).toBeVisible();
   await expect(page.getByLabel('Email')).toHaveValue('lin@example.com');
 });
+
+test('a suspended site says so and offers their other sites', async ({ page }) => {
+  let chosen;
+  await api(page, me({ site: { id: 7, name: 'Fieldwork Studio', suspended: true } }), (path, request, route) => {
+    if (path === '/auth/site') { chosen = request.postDataJSON(); return route.fulfill({ json: { data: me() } }); }
+    return null;
+  });
+  await page.goto('/dashboard');
+  await expect(page.getByRole('heading', { name: 'This site is suspended.' })).toBeVisible();
+  await page.getByRole('button', { name: 'Open Harbour Notes' }).click();
+  await expect.poll(() => chosen).toEqual({ site_id: 9 });
+});
