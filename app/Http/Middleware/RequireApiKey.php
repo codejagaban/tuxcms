@@ -3,6 +3,7 @@
 namespace App\Http\Middleware;
 
 use App\Models\ApiKey;
+use App\Models\Site;
 use App\Support\CurrentSite;
 use Closure;
 use Illuminate\Http\Request;
@@ -42,6 +43,10 @@ class RequireApiKey
             return response()->json([
                 'message' => 'Drafts need the preview key, not the public key. Make one in the dashboard under API & webhooks, and keep it on your server.',
             ], 403);
+        }
+
+        if (CurrentSite::cloud() && Site::suspended($key->site_id)) {
+            return response()->json(['message' => Site::SUSPENDED], 403);
         }
 
         app(CurrentSite::class)->set($key->site_id);

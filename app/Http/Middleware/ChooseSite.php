@@ -18,6 +18,9 @@ use Symfony\Component\HttpFoundation\Response;
  * `ChooseSite:optional` lets an account on no site through with no site
  * chosen, for the routes that come before a site: who am I, signing out,
  * making a site, accepting an invitation.
+ *
+ * A suspended site answers only those routes, so its people can still see
+ * why and move to another site. The overall admin is never turned away.
  */
 class ChooseSite
 {
@@ -37,6 +40,8 @@ class ChooseSite
 
             return $next($request);
         }
+
+        abort_if($mode !== 'optional' && ! Access::isOwner($user) && Site::suspended((int) $chosen), 403, Site::SUSPENDED);
 
         app(CurrentSite::class)->set((int) $chosen);
 

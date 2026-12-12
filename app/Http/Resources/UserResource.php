@@ -44,7 +44,7 @@ class UserResource extends JsonResource
             'preview_sites' => $this->when($this->own, fn () => $site !== null ? PreviewSites::all() : []),
             // TuxCMS Cloud: the site being worked on, and every site the account can move to.
             'cloud' => $this->when($this->own, fn () => CurrentSite::cloud()),
-            'site' => $this->when($this->own, fn () => $site ? ['id' => $site->id, 'name' => $site->name] : null),
+            'site' => $this->when($this->own, fn () => $site ? ['id' => $site->id, 'name' => $site->name, 'suspended' => $site->isSuspended()] : null),
             'sites' => $this->when($this->own, fn () => CurrentSite::cloud() ? $this->sites() : []),
             'permissions' => Access::isOwner($this->resource) ? array_keys(Access::PERMISSIONS) : Access::permissionsOf($this->resource),
             'email_verified_at' => $this->email_verified_at?->toIso8601String(),
