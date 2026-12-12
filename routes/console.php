@@ -1,5 +1,7 @@
 <?php
 
+use App\Support\CurrentSite;
+use App\Support\Health;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Schedule;
 
@@ -28,3 +30,10 @@ Schedule::call(fn () => Artisan::call('tuxcms:update', ['--queued' => true]))
     ->name('tuxcms:update --queued')
     ->everyMinute()
     ->withoutOverlapping(60);
+
+// TuxCMS Cloud: the scheduler notes each minute that it ran, which /up
+// checks (App\Support\Health).
+Schedule::call(fn () => Health::beat())
+    ->name('heartbeat')
+    ->everyMinute()
+    ->when(fn () => CurrentSite::cloud());

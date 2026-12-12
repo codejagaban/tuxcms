@@ -6,7 +6,10 @@ use App\Models\Page;
 use App\Observers\PageObserver;
 use App\Support\Access;
 use App\Support\CurrentSite;
+use App\Support\Health;
 use App\Support\OutgoingMail;
+use Illuminate\Foundation\Events\DiagnosingHealth;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
@@ -25,6 +28,13 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        // TuxCMS Cloud's /up checks more than that the app boots; see App\Support\Health.
+        Event::listen(DiagnosingHealth::class, function () {
+            if (CurrentSite::cloud()) {
+                Health::check();
+            }
+        });
+
         Page::observe(PageObserver::class);
 
         // The overall admin passes every check, whatever happens to its role.
