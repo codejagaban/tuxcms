@@ -183,7 +183,10 @@ const DashboardLayout = () => {
   // A screen's own sub-pages, such as a site's People, keep it lit.
   const isActive = (path) => location.pathname === path
     || (path !== '/dashboard' && location.pathname.startsWith(`${path}/`));
-  const pageTitle = navItems.find((item) => isActive(item.path))?.label || 'Dashboard';
+  // The header names the screen and the sidebar group it sits in.
+  const current = navItems.find((item) => isActive(item.path));
+  const pageTitle = current?.label || 'Dashboard';
+  const pageGroup = current?.group || 'Workspace';
 
   const wanted = query.trim().toLowerCase();
   const shownItems = wanted ? visibleItems.filter((item) => item.label.toLowerCase().includes(wanted)) : visibleItems;
@@ -442,7 +445,7 @@ const DashboardLayout = () => {
                 )}
               </button>
               <div className="flex items-center gap-2.5 text-sm">
-                <span className="hidden text-[var(--color-muted)] sm:inline">Workspace</span>
+                <span className="hidden text-[var(--color-muted)] sm:inline">{pageGroup}</span>
                 <span className="hidden text-[var(--color-rule)] sm:inline" aria-hidden="true">/</span>
                 <h1 className="font-medium">{pageTitle}</h1>
               </div>
