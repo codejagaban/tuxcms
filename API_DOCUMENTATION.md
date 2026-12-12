@@ -433,10 +433,11 @@ The public key gets `403` here. Answers are never cached.
 
 An admin makes the key under API & webhooks, API keys. It is shown once, when
 it is made; **Replace key** makes a new one and the old one stops working at
-once. The same card holds your site's address.
+once. The same card holds your sites' addresses, such as the live site and a
+staging copy.
 
-**Preview on site.** With the address set, the page and post editors show a
-Preview on site button. It opens
+**Preview on site.** With an address set, the page and post editors show a
+Preview on site button; with several, it asks which site. It opens
 `https://your-site/api/draft?path=/about&token=...`. The token is signed,
 names the path, and works for an hour. Your `/api/draft` route checks it with
 [`GET /public/preview/verify`](#get-publicpreviewverifytoken), switches on
