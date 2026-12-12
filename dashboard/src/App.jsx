@@ -1,4 +1,5 @@
-import { lazy, Suspense } from 'react';
+import { Suspense, useEffect } from 'react';
+import { lazyPage, preloadPages } from './lib/lazyPage';
 import { Routes, Route, Navigate } from 'react-router-dom';
 import { ProtectedRoute } from './lib/auth';
 import DashboardLayout from './layouts/DashboardLayout';
@@ -6,22 +7,22 @@ import Login from './pages/Login';
 import Enter from './pages/Enter';
 import { Skeleton, ListSkeleton } from './components/ui/Skeleton';
 
-const Dashboard = lazy(() => import('./pages/Dashboard'));
-const Pages = lazy(() => import('./pages/placeholders/Pages'));
-const PageEditor = lazy(() => import('./pages/PageEditor'));
-const Media = lazy(() => import('./pages/placeholders/Media'));
-const Settings = lazy(() => import('./pages/placeholders/Settings'));
-const SEO = lazy(() => import('./pages/placeholders/SEO'));
-const Jobs = lazy(() => import('./pages/Jobs'));
-const Blog = lazy(() => import('./pages/Blog'));
-const PostEditor = lazy(() => import('./pages/PostEditor'));
-const Applications = lazy(() => import('./pages/Applications'));
-const Enquiries = lazy(() => import('./pages/Enquiries'));
-const Users = lazy(() => import('./pages/Users'));
-const Deployments = lazy(() => import('./pages/Deployments'));
-const SitePeople = lazy(() => import('./pages/SitePeople'));
-const Spam = lazy(() => import('./pages/Spam'));
-const Waitlist = lazy(() => import('./pages/Waitlist'));
+const Dashboard = lazyPage(() => import('./pages/Dashboard'));
+const Pages = lazyPage(() => import('./pages/placeholders/Pages'));
+const PageEditor = lazyPage(() => import('./pages/PageEditor'));
+const Media = lazyPage(() => import('./pages/placeholders/Media'));
+const Settings = lazyPage(() => import('./pages/placeholders/Settings'));
+const SEO = lazyPage(() => import('./pages/placeholders/SEO'));
+const Jobs = lazyPage(() => import('./pages/Jobs'));
+const Blog = lazyPage(() => import('./pages/Blog'));
+const PostEditor = lazyPage(() => import('./pages/PostEditor'));
+const Applications = lazyPage(() => import('./pages/Applications'));
+const Enquiries = lazyPage(() => import('./pages/Enquiries'));
+const Users = lazyPage(() => import('./pages/Users'));
+const Deployments = lazyPage(() => import('./pages/Deployments'));
+const SitePeople = lazyPage(() => import('./pages/SitePeople'));
+const Spam = lazyPage(() => import('./pages/Spam'));
+const Waitlist = lazyPage(() => import('./pages/Waitlist'));
 
 const Deferred = ({ children }) => (
   <Suspense fallback={<div className="space-y-5"><Skeleton className="h-6 w-40" /><ListSkeleton /></div>}>
@@ -30,6 +31,9 @@ const Deferred = ({ children }) => (
 );
 
 function App() {
+  // Every screen's code arrives while the dashboard is idle, so moving to a
+  // screen never waits on it.
+  useEffect(() => { preloadPages(); }, []);
   return (
     <>
       <Routes>
