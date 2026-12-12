@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { authAPI } from './api';
 import { toast } from '@/components/shadcn/toast';
 import { BootScreen } from '../components/ui/Skeleton';
+import NoSiteYet from '../pages/NoSiteYet';
 
 const AuthContext = createContext();
 
@@ -56,6 +57,21 @@ export const AuthProvider = ({ children }) => {
     localStorage.setItem('user', JSON.stringify(userData));
   };
 
+  // Signs up for TuxCMS Cloud; an invitation's token joins its site at once.
+  const register = async (data) => {
+    const response = await authAPI.register(data);
+    adopt(response.data.token, response.data.data);
+    return response.data;
+  };
+
+  // Takes the account as the API now has it, after a change such as a new site.
+  const refresh = async () => {
+    const response = await authAPI.getMe();
+    setUser(response.data.data);
+    localStorage.setItem('user', JSON.stringify(response.data.data));
+    return response.data.data;
+  };
+
   const login = async (email, password) => {
     try {
       const response = await authAPI.login(email, password);
@@ -96,7 +112,7 @@ export const AuthProvider = ({ children }) => {
     return response.data;
   };
 
-  const value = { user, token, isLoading, isAuthenticated, login, enter, logout, can };
+  const value = { user, token, isLoading, isAuthenticated, login, register, refresh, enter, logout, can };
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 };
@@ -123,5 +139,20 @@ export const ProtectedRoute = ({ children }) => {
     return <BootScreen />;
   }
 
-  return isAuthenticated ? children : null;
+  if (!isAuthenticated) return null;
+
+  // In TuxCMS Cloud an account starts with no site: it confirms its email,
+  // then names one.
+  return <SiteGate>{children}</SiteGate>;
+};
+
+const SiteGate = ({ children }) => {
+  const { user } = useAuth();
+  if (user?.cloud && !user.site) return <NoSiteYet />;
+  return children;
+};
+
+/** Opens the dashboard afresh, so every screen reads the site now chosen. */
+export const reopenDashboard = () => {
+  window.location.assign(`${import.meta.env.BASE_URL}dashboard`);
 };

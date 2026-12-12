@@ -1,22 +1,33 @@
-import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { useAuth } from '../lib/auth';
+import { authAPI } from '../lib/api';
 import { Button } from '@/components/shadcn/button';
 import { Spinner } from '@/components/shadcn/spinner';
 import Input from '../components/ui/Input';
+import AuthShell, { AuthAside, authLinkClass } from '../components/AuthShell';
 
 const Login = () => {
   const navigate = useNavigate();
+  const location = useLocation();
   const { login } = useAuth();
   const [isLoading, setIsLoading] = useState(false);
+  const [cloud, setCloud] = useState(false);
   const { register, handleSubmit, formState: { errors } } = useForm();
+  // Where to go after signing in: back to an invitation, or the dashboard.
+  const returnTo = location.state?.returnTo || '/dashboard';
+
+  // In TuxCMS Cloud anyone may sign up; a self-hosted site has no sign-up.
+  useEffect(() => {
+    authAPI.options().then((res) => setCloud(Boolean(res.data.data?.cloud))).catch(() => {});
+  }, []);
 
   const onSubmit = async (data) => {
     setIsLoading(true);
     try {
       await login(data.email, data.password);
-      navigate('/dashboard');
+      navigate(returnTo);
     } catch (error) {
       console.error('Login error:', error);
     } finally {
@@ -25,84 +36,59 @@ const Login = () => {
   };
 
   return (
-    <div className="dashboard-grain grid min-h-dvh bg-[var(--color-paper)] lg:grid-cols-[minmax(20rem,0.72fr)_1fr]">
-      <section className="relative hidden overflow-hidden bg-[var(--color-stage)] p-12 text-white lg:flex lg:flex-col lg:justify-between">
-        <div className="flex items-baseline gap-3">
-          <span className="text-4xl font-black tracking-[-0.09em]">TUX</span>
-          <span className="text-xs tracking-[0.28em] text-[oklch(70.8%_0_0)]">CMS</span>
-        </div>
-        <div>
-          <p className="max-w-sm text-4xl font-medium leading-[1.04] tracking-[-0.035em]">
-            The quiet place behind your website.
-          </p>
-          <p className="mt-6 max-w-xs text-sm leading-6 text-[oklch(70.8%_0_0)]">
-            Edit, review, and publish without getting in the way of the work.
-          </p>
-        </div>
-        <p className="text-xs text-[oklch(70.8%_0_0)]">TuxCMS / Private workspace</p>
-      </section>
+    <AuthShell
+      kicker={cloud ? 'TuxCMS' : 'Private workspace'}
+      title="Welcome back."
+      deck={cloud ? 'Sign in to manage your sites.' : 'Sign in to manage your website.'}
+    >
+      <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
+        <Input
+          label="Email"
+          type="email"
+          placeholder="name@example.com"
+          autoComplete="email"
+          defaultValue={location.state?.email}
+          error={errors.email?.message}
+          {...register('email', {
+            required: 'Email is required',
+            pattern: {
+              value: /^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i,
+              message: 'Invalid email address',
+            },
+          })}
+        />
 
-      <main className="flex min-h-dvh items-center px-6 py-12 sm:px-12 lg:px-20">
-        <div className="w-full max-w-md">
-          <div className="mb-12 flex items-baseline gap-2 lg:hidden">
-            <span className="text-2xl font-black tracking-[-0.08em]">TUX</span>
-            <span className="text-[10px] tracking-[0.24em] text-[var(--color-muted)]">CMS</span>
-          </div>
+        <Input
+          label="Password"
+          type="password"
+          placeholder="••••••••"
+          autoComplete="current-password"
+          error={errors.password?.message}
+          {...register('password', {
+            required: 'Password is required',
+            minLength: {
+              value: 6,
+              message: 'Password must be at least 6 characters',
+            },
+          })}
+        />
 
-          <div className="mb-9">
-            <p className="mb-3 text-sm text-[var(--color-muted)]">Private workspace</p>
-            <h1 className="text-4xl font-semibold tracking-[-0.035em] sm:text-5xl">Welcome back.</h1>
-            <p className="mt-4 text-sm leading-6 text-[var(--color-muted)]">Sign in to manage your website.</p>
-          </div>
+        <Button type="submit" className="mt-2 w-full py-3" disabled={isLoading}>
+          {isLoading && <Spinner data-icon="inline-start" />}
+          Sign in
+        </Button>
+      </form>
 
-          {/* Form */}
-          <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
-            <Input
-              label="Email"
-              type="email"
-              placeholder="name@example.com"
-              autoComplete="email"
-              error={errors.email?.message}
-              {...register('email', {
-                required: 'Email is required',
-                pattern: {
-                  value: /^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i,
-                  message: 'Invalid email address',
-                },
-              })}
-            />
-
-            <Input
-              label="Password"
-              type="password"
-              placeholder="••••••••"
-              autoComplete="current-password"
-              error={errors.password?.message}
-              {...register('password', {
-                required: 'Password is required',
-                minLength: {
-                  value: 6,
-                  message: 'Password must be at least 6 characters',
-                },
-              })}
-            />
-
-            <Button
-              type="submit"
-              className="mt-2 w-full py-3" disabled={isLoading}
-            >{isLoading && <Spinner data-icon="inline-start" />}
-              Sign in
-            </Button>
-          </form>
-
-          {/* Accounts are created with `php artisan user:create` — there is
-              no public registration on a single-site CMS. */}
-          <p className="mt-7 text-sm text-[var(--color-muted)]">
-            Access is managed by your site administrator.
-          </p>
-        </div>
-      </main>
-    </div>
+      {cloud ? (
+        <AuthAside>
+          New to TuxCMS? <Link to="/signup" className={authLinkClass}>Create an account</Link>
+        </AuthAside>
+      ) : (
+        // Accounts on a self-hosted site are made by its admin, or with
+        // `php artisan user:create`.
+        <AuthAside>Access is managed by your site administrator.</AuthAside>
+      )}
+    </AuthShell>
   );
 };
 

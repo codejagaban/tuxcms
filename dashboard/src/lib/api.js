@@ -55,7 +55,7 @@ api.interceptors.response.use(
     return response;
   },
   (error) => {
-    if (error.response?.status === 401 && !String(error.config?.url || '').endsWith('/auth/login')) {
+    if (error.response?.status === 401 && !/\/auth\/(login|register)$/.test(String(error.config?.url || ''))) {
       localStorage.removeItem('auth_token');
       localStorage.removeItem('user');
       window.location.href = `${DASHBOARD_BASE_URL}/login`;
@@ -71,6 +71,24 @@ export const authAPI = {
   getMe: () => api.get('/auth/me'),
   // Spends the one-time code the control panel opens this dashboard with.
   enter: (code) => api.post('/auth/enter', { code }),
+  // Whether this is TuxCMS Cloud, where people sign up for themselves.
+  options: () => api.get('/auth/options'),
+  register: (data) => api.post('/auth/register', data),
+  resendConfirmation: () => api.post('/auth/verify/resend'),
+};
+
+// TuxCMS Cloud: making sites, moving between them, invitations, and
+// exporting or deleting the site being worked on.
+export const cloudAPI = {
+  createSite: (name) => api.post('/sites', { name }),
+  chooseSite: (siteId) => api.put('/auth/site', { site_id: siteId }),
+  invitation: (token) => api.get(`/invites/${encodeURIComponent(token)}`),
+  accept: (token) => api.post(`/invites/${encodeURIComponent(token)}/accept`),
+  invites: () => api.get('/site/invites'),
+  invite: (data) => api.post('/site/invites', data),
+  withdraw: (id) => api.delete(`/site/invites/${id}`),
+  exportSite: () => api.get('/site/export', { responseType: 'blob' }),
+  deleteSite: (name) => api.delete('/site', { data: { name } }),
 };
 
 // The control panel's deployments (its overall admin only).

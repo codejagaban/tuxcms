@@ -5,6 +5,8 @@ import { ProtectedRoute } from './lib/auth';
 import DashboardLayout from './layouts/DashboardLayout';
 import Login from './pages/Login';
 import Enter from './pages/Enter';
+import Signup from './pages/Signup';
+import Invite from './pages/Invite';
 import { Skeleton, ListSkeleton } from './components/ui/Skeleton';
 import FieldCaret from './components/ui/FieldCaret';
 
@@ -41,8 +43,11 @@ function App() {
       {/* The gliding text cursor in every text field. */}
       <FieldCaret />
       <Routes>
-        {/* Public Routes — there is no public registration */}
+        {/* Public routes. Signing up and invitations are TuxCMS Cloud only;
+            the API refuses them on a self-hosted site. */}
         <Route path="/login" element={<Login />} />
+        <Route path="/signup" element={<Signup />} />
+        <Route path="/invite" element={<Invite />} />
         {/* Where the control panel sends its overall admin, with a one-time code */}
         <Route path="/enter" element={<Enter />} />
 
