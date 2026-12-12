@@ -3,6 +3,7 @@
 namespace App\Console\Commands;
 
 use App\Services\Site\SiteBuilder;
+use App\Support\CurrentSite;
 use App\Support\PublishState;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Cache;
@@ -15,10 +16,18 @@ class BuildSite extends Command
 
     public function handle(SiteBuilder $builder): int
     {
+        // TuxCMS Cloud has no themes and builds no sites: each customer's site
+        // is built elsewhere, from the API.
+        if (CurrentSite::cloud()) {
+            $this->error('TuxCMS Cloud has no themes and builds no sites.');
+
+            return self::FAILURE;
+        }
+
         // Two concurrent builds writing the same docroot would interleave.
         $lock = Cache::lock('site:build', 600);
 
-        if (!$lock->get()) {
+        if (! $lock->get()) {
             $this->error('Another build is already running.');
 
             return self::FAILURE;
@@ -29,12 +38,12 @@ class BuildSite extends Command
 
         try {
             $result = $builder->build(function (string $title, string $path) {
-                if (!$this->option('quiet-progress')) {
+                if (! $this->option('quiet-progress')) {
                     $this->line("  <fg=gray>rendered</> {$title} <fg=gray>→</> {$path}");
                 }
             });
         } catch (\Throwable $e) {
-            $this->error('Build failed: ' . $e->getMessage());
+            $this->error('Build failed: '.$e->getMessage());
 
             return self::FAILURE;
         } finally {
@@ -55,7 +64,7 @@ class BuildSite extends Command
             $result['pruned'],
             $seconds
         ));
-        $this->line('  <fg=gray>Output:</> ' . $result['output']);
+        $this->line('  <fg=gray>Output:</> '.$result['output']);
 
         return self::SUCCESS;
     }

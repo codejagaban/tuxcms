@@ -2,6 +2,7 @@
 
 namespace App\Console\Commands;
 
+use App\Support\CurrentSite;
 use App\Support\ThemePackages;
 use Illuminate\Console\Command;
 use InvalidArgumentException;
@@ -22,6 +23,14 @@ class ThemeInstall extends Command
 
     public function handle(): int
     {
+        // TuxCMS Cloud has no themes and builds no sites: each customer's site
+        // is built elsewhere, from the API.
+        if (CurrentSite::cloud()) {
+            $this->error('TuxCMS Cloud has no themes and builds no sites.');
+
+            return self::FAILURE;
+        }
+
         if ($this->option('list') || ! $this->argument('path')) {
             $names = ThemePackages::installed();
             $this->line($names ? implode("\n", $names) : 'No theme packages installed.');

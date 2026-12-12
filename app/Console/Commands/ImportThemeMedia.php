@@ -3,6 +3,7 @@
 namespace App\Console\Commands;
 
 use App\Services\Media\ThemeMediaImporter;
+use App\Support\CurrentSite;
 use Illuminate\Console\Command;
 
 class ImportThemeMedia extends Command
@@ -15,6 +16,14 @@ class ImportThemeMedia extends Command
 
     public function handle(ThemeMediaImporter $importer): int
     {
+        // TuxCMS Cloud has no themes and builds no sites: each customer's site
+        // is built elsewhere, from the API.
+        if (CurrentSite::cloud()) {
+            $this->error('TuxCMS Cloud has no themes and builds no sites.');
+
+            return self::FAILURE;
+        }
+
         $theme = $this->argument('theme') ?: (string) config('site.theme');
 
         if ($theme === '') {
