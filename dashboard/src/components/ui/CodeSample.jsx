@@ -4,11 +4,15 @@
  * small and known, so a few patterns read them; no highlighter is loaded.
  */
 
+// Two tones only: gold for keywords and values, green for strings and
+// addresses. Names stay in ink; punctuation steps back to grey.
 const tone = {
-  key: 'text-[var(--code-key)]',
+  key: 'text-[var(--color-ink)]',
+  url: 'text-[var(--code-string)]',
   string: 'text-[var(--code-string)]',
-  flag: 'text-[var(--code-flag)]',
-  command: 'font-semibold text-[var(--color-ink)]',
+  flag: 'text-[var(--code-keyword)]',
+  option: 'text-[var(--color-ink)]',
+  command: 'text-[var(--code-keyword)]',
   punct: 'text-[var(--color-muted)]',
 };
 
@@ -22,8 +26,8 @@ const grammars = {
   ],
   shell: [
     ['command', /(?<=^|\n)\s*[a-z][\w-]*/y],
-    ['key', /https?:\/\/[^\s"'\\]+/y],
-    ['flag', /(?<=\s)--?[A-Za-z][\w-]*/y],
+    ['url', /https?:\/\/[^\s"'\\]+/y],
+    ['option', /(?<=\s)--?[A-Za-z][\w-]*/y],
     ['string', /"(?:\\.|[^"\\])*"|'[^']*'/y],
     ['punct', /\\(?=\n)/y],
   ],
