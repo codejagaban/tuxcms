@@ -26,6 +26,7 @@ import {
 import { useAuth } from '../lib/auth';
 import { useAppearance } from '../lib/theme';
 import PublishButton from '../components/PublishButton';
+import SiteSwitcher from '../components/SiteSwitcher';
 import { inboxAPI } from '../lib/api';
 import { INBOX_CHANGED } from '../components/inbox/useInboxReads';
 
@@ -237,6 +238,8 @@ const DashboardLayout = () => {
               <X className="h-5 w-5" weight="bold" />
             </button>
           </div>
+
+          {user?.cloud && <SiteSwitcher rail={rail} onTip={showTip} onTipEnd={() => setTip(null)} />}
 
           {rail ? (
             <button
@@ -457,7 +460,8 @@ const DashboardLayout = () => {
             </div>
 
             <div className="flex items-center gap-2 sm:gap-3">
-              {can('publish site') && <PublishButton />}
+              {/* In the cloud each site is built elsewhere, from the API. */}
+              {can('publish site') && !user?.cloud && <PublishButton />}
             </div>
           </div>
         </header>
