@@ -2,9 +2,7 @@ import { useEffect, useState } from 'react';
 import { toast } from '@/components/shadcn/toast';
 import { Button } from '@/components/shadcn/button';
 import Input from '../ui/Input';
-import DocsRow from './DocsRow';
 import StackedCard from './StackedCard';
-import CodeSample from '../ui/CodeSample';
 import { ActionLabel } from '../ui/Done';
 import { useDone } from '../../lib/useDone';
 import { useConfirm } from '../../lib/confirm';
@@ -19,29 +17,6 @@ const day = (iso) => {
   if (days === 1) return 'yesterday';
   return `on ${date.toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' })}`;
 };
-
-const DRAFT_ROUTE = `// app/api/draft/route.ts
-import { draftMode } from 'next/headers';
-import { redirect } from 'next/navigation';
-
-export async function GET(request: Request) {
-  const { searchParams } = new URL(request.url);
-  const check = await fetch(
-    \`${window.location.origin}/api/v1/public/preview/verify?token=\${searchParams.get('token')}\`,
-    { headers: { Authorization: \`Bearer \${process.env.TUXCMS_PREVIEW_KEY}\` } },
-  );
-  if (!check.ok) return new Response('Preview link not valid', { status: 401 });
-
-  const { data } = await check.json();
-  (await draftMode()).enable();
-  redirect(data.path);
-}`;
-
-const DRAFT_FETCH = `curl "${window.location.origin}/api/v1/public/preview/pages?path=/about" \\
-  -H "Authorization: Bearer tux_prv_…"
-
-curl ${window.location.origin}/api/v1/public/preview/posts/my-draft \\
-  -H "Authorization: Bearer tux_prv_…"`;
 
 /**
  * The preview key: lets a site built elsewhere show an editor a draft before
@@ -176,13 +151,6 @@ export default function PreviewKey() {
           <p className="mt-2 px-1 text-xs leading-5 text-[var(--color-muted)]">Copy it now: it is shown only this once. Save it on your site&apos;s server as <span className="font-mono">TUXCMS_PREVIEW_KEY</span>.</p>
         </div>
       )}
-
-      <DocsRow title="Preview documentation" subtitle="Draft mode on a Next.js site">
-        <p>&ldquo;Preview on site&rdquo; opens <span className="font-mono">/api/draft</span> on your site with a link that works for an hour. Check it with TuxCMS, then switch on draft mode:</p>
-        <CodeSample code={DRAFT_ROUTE} />
-        <p>In draft mode, fetch drafts with the preview key instead of the published content:</p>
-        <CodeSample code={DRAFT_FETCH} lang="shell" />
-      </DocsRow>
     </StackedCard>
   );
 }
