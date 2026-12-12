@@ -97,4 +97,16 @@ class DraftPreviewTest extends TestCase
             ->assertJsonPath('preview.prefix', substr($key, 0, 12))
             ->assertJsonMissingPath('preview.key');
     }
+
+    public function test_the_site_address_is_saved_without_leaving_anything_to_publish(): void
+    {
+        Sanctum::actingAs(User::factory()->role('admin')->create());
+        \App\Support\PublishState::markPublished(now()->subMinute());
+
+        $this->putJson('/api/v1/api-keys/preview-site', ['url' => 'not an address'])->assertUnprocessable();
+        $this->putJson('/api/v1/api-keys/preview-site', ['url' => 'https://acme.test/'])->assertOk()
+            ->assertJsonPath('preview_site_url', 'https://acme.test');
+        $this->getJson('/api/v1/api-keys')->assertJsonPath('preview_site_url', 'https://acme.test');
+        $this->assertFalse(\App\Support\PublishState::hasPendingChanges());
+    }
 }

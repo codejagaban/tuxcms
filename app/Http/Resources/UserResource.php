@@ -35,6 +35,8 @@ class UserResource extends JsonResource
             'manages_deployments' => Access::isOwner($this->resource) && (bool) config('tuxcms.fleet.panel'),
             // Whether this site keeps a waitlist, so the dashboard lists it.
             'has_waitlist' => $this->when($this->own, fn () => Waitlist::shown()),
+            // The site built elsewhere that drafts can be previewed on, if any.
+            'preview_site' => $this->when($this->own, fn () => \App\Models\Setting::getString('preview_site_url') ?: null),
             'permissions' => Access::isOwner($this->resource) ? array_keys(Access::PERMISSIONS) : Access::permissionsOf($this->resource),
             'email_verified_at' => $this->email_verified_at?->toIso8601String(),
             'created_at' => $this->created_at?->toIso8601String(),
