@@ -46,7 +46,7 @@ export default function ApiKeys() {
           <button
             type="button"
             onClick={copy}
-            className="flex h-10 shrink-0 items-center gap-2 rounded-xl bg-[var(--color-paper-3)] px-3.5 text-sm font-medium text-[var(--color-ink)] transition-colors hover:bg-[var(--color-rule)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-focus)]"
+            className="flex h-10 shrink-0 items-center gap-2 rounded-xl px-3.5 text-sm font-medium text-[var(--color-ink)] transition-colors hover:bg-[var(--color-paper-3)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-focus)]"
           >
             {copied ? <Check className="h-4 w-4 text-[var(--color-success)]" strokeWidth={2.25} /> : <Copy className="h-4 w-4" />}
             {copied ? 'Copied' : 'Copy'}
