@@ -51,11 +51,15 @@
   /* Panels: the same glass as dark mode, in light. A sheen bright at the
      top left that falls away towards the grey of the page, inside an edge
      that fades the same way. No shadow: the edge and the sheen lift it. */
-  --surface-fill: linear-gradient(140deg, oklch(100% 0 0) 0%, oklch(98.5% 0 0) 42%, oklch(97% 0 0) 100%) padding-box, linear-gradient(140deg, oklch(0% 0 0 / .1) 0%, oklch(0% 0 0 / .065) 55%, oklch(0% 0 0 / .05) 100%) border-box;
+  /* A card is plain white with a faint edge and the smallest lift. */
+  --surface-fill: oklch(100% 0 0);
   /* The header band of a table. */
   --surface-head: oklch(0% 0 0 / .022);
-  --surface-edge: transparent;
-  --surface-shadow: none;
+  --surface-edge: oklch(0% 0 0 / .07);
+  --surface-shadow: 0 1px 2px oklch(0% 0 0 / .04);
+  /* Fields: a grey well on a white card. */
+  --color-field: oklch(97% 0 0); /* neutral-100 */
+  --color-field-hover: oklch(94.5% 0 0);
   --glass-bar: oklch(97% 0 0 / .58);
   /* Menus that float over the page. */
   --glass-panel: oklch(100% 0 0 / .8);
@@ -84,7 +88,7 @@
   --space-7: 3rem;
   --radius-s: 0.25rem;
   --radius-m: 0.625rem;
-  --radius-l: 1rem;
+  --radius-l: 1.5rem;
   --control-height: 2.5rem;
 }
 
@@ -130,10 +134,12 @@
   --color-hairline: oklch(100% 0 0 / .08);
   /* Panels carry a soft sheen: lit at the top left, falling away to the
      black of the page, inside an edge that fades the same way. */
-  --surface-fill: linear-gradient(140deg, oklch(20.5% 0 0) 0%, oklch(14.5% 0 0) 42%, oklch(0% 0 0) 100%) padding-box, linear-gradient(140deg, oklch(100% 0 0 / .17) 0%, oklch(100% 0 0 / .07) 55%, oklch(100% 0 0 / .05) 100%) border-box;
+  --surface-fill: oklch(20.5% 0 0); /* neutral-900 */
   --surface-head: oklch(100% 0 0 / .035);
-  --surface-edge: transparent;
+  --surface-edge: oklch(100% 0 0 / .08);
   --surface-shadow: none;
+  --color-field: oklch(26.9% 0 0); /* neutral-800 */
+  --color-field-hover: oklch(30% 0 0);
   --glass-bar: oklch(0% 0 0 / .52);
   --glass-panel: oklch(14.5% 0 0 / .78);
   --glass-rail: linear-gradient(150deg, oklch(14.5% 0 0 / .8) 0%, oklch(0% 0 0 / .72) 40%, oklch(0% 0 0 / .66) 100%);

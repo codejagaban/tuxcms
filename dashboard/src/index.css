@@ -49,13 +49,14 @@
 @layer components {
   .page-heading { font-family: var(--font-display); font-size: 1.5rem; font-weight: 600; line-height: 1.2; letter-spacing: -0.03em; }
   .page-deck { margin-top: .25rem; max-width: 62ch; color: var(--color-muted); font-size: .875rem; line-height: 1.55; }
-  .field-control { min-height: var(--control-height); width: 100%; border: 1px solid var(--color-rule-2); border-radius: .75rem; outline: 2px solid transparent; outline-offset: 1px; background-color: var(--color-paper); color: var(--color-ink); padding: .5rem .75rem; font-size: .875rem; transition: background-color 120ms ease, border-color 200ms ease, box-shadow 200ms ease; }
+  /* A field is a soft grey well with no drawn edge, a pill on one line. */
+  .field-control { min-height: var(--control-height); width: 100%; border: 1px solid transparent; border-radius: 999px; outline: 2px solid transparent; outline-offset: 1px; background-color: var(--color-field); color: var(--color-ink); padding: .5rem 1rem; font-size: .875rem; transition: background-color 120ms ease, border-color 200ms ease, box-shadow 200ms ease; }
   .field-control::placeholder { color: var(--color-muted); }
-  /* A field in use is drawn as the sidebar's Jump to box: its edge goes one
-     step darker and a soft grey halo rings it, never blue. */
-  .field-control:focus-visible { border-color: var(--color-rule); outline-color: transparent; box-shadow: 0 0 0 3px var(--color-wash); }
+  /* A field in use turns white with a light edge and a soft grey halo, the
+     sidebar's Jump to box, never blue. */
+  .field-control:focus-visible { border-color: var(--color-rule-2); background-color: var(--color-paper); outline-color: transparent; box-shadow: 0 0 0 3px var(--color-wash); }
   .field-control:disabled { cursor: not-allowed; opacity: .55; }
-  textarea.field-control { min-height: 6rem; resize: vertical; }
+  textarea.field-control { min-height: 6rem; resize: vertical; border-radius: 1.25rem; padding: .75rem 1rem; }
   .icon-button { display: inline-grid; min-width: 2.75rem; min-height: 2.75rem; place-items: center; border-radius: var(--radius-m); color: var(--color-neutral); }
   .icon-button:disabled { cursor: not-allowed; opacity: .35; }
   .work-surface { background: var(--surface-fill); border: 1px solid var(--surface-edge); border-radius: var(--radius-l); box-shadow: var(--surface-shadow); }
@@ -143,7 +144,7 @@
 @media (hover: hover) and (pointer: fine) {
   .rich-text-button:not(:disabled):hover { background: var(--color-paper-3); color: var(--color-ink); }
   .rich-text-link-action:hover { text-decoration: underline; text-underline-offset: .2em; }
-  .field-control:hover { background-color: var(--color-paper-2); }
+  .field-control:hover:not(:focus-visible) { background-color: var(--color-field-hover); }
   .icon-button:hover { background: var(--color-paper-3); color: var(--color-ink); }
   .tux-editable:hover { box-shadow: 0 0 0 1px var(--color-rule); }
 }
