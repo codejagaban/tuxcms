@@ -309,6 +309,7 @@ class DemoContentSeeder extends Seeder
                         ['icon' => 'layers', 'title' => 'Themes and sections', 'description' => 'Pages built from sections, drawn by a theme editors cannot break.', 'url' => '/features/themes-and-sections/', 'link_label' => 'Themes and sections'],
                         ['icon' => 'users', 'title' => 'Users and roles', 'description' => 'Add your team, each with a role that decides what they may change.', 'url' => '/features/users-and-roles/', 'link_label' => 'Users and roles'],
                         ['icon' => 'star', 'title' => 'Site settings', 'description' => 'Name, logo, contact details and legal pages, changed once for every page.', 'url' => '/features/site-settings/', 'link_label' => 'Site settings'],
+                        ['icon' => 'code', 'title' => 'An API for any framework', 'description' => 'Build the site in Next.js, Astro, Nuxt or SvelteKit and keep editing in the dashboard.', 'url' => '/features/api/', 'link_label' => 'API'],
                     ],
                 ],
             ],
@@ -843,6 +844,59 @@ class DemoContentSeeder extends Seeder
             'robots' => 'index, follow',
         ]);
 
+        $featurePages[] = $this->makePage([
+            'title' => 'API',
+            'template' => 'default',
+            'status' => 'published',
+            'parent_id' => $features->id,
+            'show_in_nav' => true,
+            'order' => 9,
+            'excerpt' => 'Build the site in any framework and keep editing in the dashboard.',
+        ], [
+            [
+                'key' => 'hero', 'type' => 'hero', 'title' => 'Build the site in any framework',
+                'content' => 'Editors keep writing in the dashboard. Your Next.js, Astro, Nuxt or SvelteKit site reads it all from one small API.',
+                'data' => ['alignment' => 'left', 'primary_cta' => ['label' => 'Read the docs', 'url' => 'https://docs.tuxcms.com']],
+            ],
+            [
+                'key' => 'body', 'type' => 'text', 'title' => 'How it works',
+                'data' => ['image' => $this->photos['laptop-and-notebook'], 'image_alt' => 'A laptop open beside a notebook'],
+                'content' => "Every site has a public key that reads what is published. Send it with a request and you get pages, posts, jobs, media and search back as JSON.\n\nWhen an editor presses Publish, TuxCMS calls your webhook, so your site rebuilds with the new content straight away.",
+            ],
+            [
+                'key' => 'what', 'type' => 'features', 'title' => 'What your site gets',
+                'content' => 'Everything the dashboard holds, ready for your own frontend.',
+                'data' => [
+                    'columns' => 2,
+                    'items' => [
+                        ['icon' => 'code', 'title' => 'One small API', 'description' => 'Pages, posts, jobs, media and search as JSON, read with a public key.'],
+                        ['icon' => 'zap', 'title' => 'Rebuilds on publish', 'description' => 'A webhook tells your host to rebuild the moment an editor publishes.'],
+                        ['icon' => 'compass', 'title' => 'The menu, as editors set it', 'description' => 'The page tree comes with the content, so your menu follows the dashboard.'],
+                        ['icon' => 'image', 'title' => 'Images ready to use', 'description' => 'Every photograph comes with its alt text and smaller copies for responsive images.'],
+                    ],
+                ],
+            ],
+            [
+                'key' => 'faq', 'type' => 'faq', 'title' => 'Questions about the API',
+                'data' => [
+                    'items' => [
+                        ['question' => 'Which frameworks does it work with?', 'answer' => 'Any that can make an HTTP request. The docs have guides for Next.js, Astro, Nuxt and SvelteKit.'],
+                        ['question' => 'Is the public key safe in browser code?', 'answer' => 'Yes. It reads only what is already published. The preview key, which reads drafts, stays on your server.'],
+                        ['question' => 'Can editors see a draft before it goes live?', 'answer' => 'Yes. Draft preview shows an unpublished page on your own site, read with a preview key kept on your server.'],
+                    ],
+                ],
+            ],
+            [
+                'key' => 'cta', 'type' => 'cta', 'title' => 'Fetch your first posts',
+                'content' => 'The quickstart gets your published posts as JSON in a few minutes.',
+                'data' => ['primary_cta' => ['label' => 'Open the quickstart', 'url' => 'https://docs.tuxcms.com/quickstart']],
+            ],
+        ], [
+            'meta_title' => 'API | TuxCMS',
+            'meta_description' => 'Build your site in Next.js, Astro, Nuxt or SvelteKit and read the content from the TuxCMS API.',
+            'robots' => 'index, follow',
+        ]);
+
         // Kept out of the menu; the footer links to it through the legal settings.
         $privacy = $this->makePage([
             'title' => 'Privacy',
@@ -977,6 +1031,7 @@ class DemoContentSeeder extends Seeder
                 'contact_address' => '11 Ashby Mews, London SE4 1TT',
             ],
             'legal' => ['privacy_url' => '/privacy/'],
+            'general' => ['docs_url' => 'https://docs.tuxcms.com'],
         ];
 
         foreach ($settings as $group => $values) {
