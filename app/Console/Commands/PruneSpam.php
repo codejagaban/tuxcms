@@ -4,8 +4,11 @@ namespace App\Console\Commands;
 
 use App\Models\Enquiry;
 use App\Models\JobApplication;
+use App\Models\Site;
 use App\Models\WaitlistSignup;
+use App\Support\CurrentSite;
 use Illuminate\Console\Command;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Storage;
 
 /**
@@ -25,6 +28,16 @@ class PruneSpam extends Command
     {
         $before = now()->subDays((int) ($this->option('days') ?? self::KEEP_DAYS));
 
+        // Each site's inbox is pruned in turn; a self-hosted install has one.
+        foreach (Site::query()->orderBy('id')->get() as $site) {
+            app(CurrentSite::class)->run($site, fn () => $this->prune($site, $before));
+        }
+
+        return self::SUCCESS;
+    }
+
+    private function prune(Site $site, Carbon $before): void
+    {
         $enquiries = Enquiry::where('delivery_status', 'spam')->where('created_at', '<', $before)->delete();
 
         $applications = 0;
@@ -41,8 +54,7 @@ class PruneSpam extends Command
 
         $signups = WaitlistSignup::held()->where('created_at', '<', $before)->delete();
 
-        $this->info("Deleted {$enquiries} held enquiries, {$applications} held applications and {$signups} held waitlist addresses.");
-
-        return self::SUCCESS;
+        $where = CurrentSite::cloud() ? "{$site->name}: d" : 'D';
+        $this->info("{$where}eleted {$enquiries} held enquiries, {$applications} held applications and {$signups} held waitlist addresses.");
     }
 }
