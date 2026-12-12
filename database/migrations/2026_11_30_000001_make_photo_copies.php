@@ -2,6 +2,7 @@
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\DB;
 
 /**
  * Photos uploaded before uploads made smaller WebP copies get them now, so
@@ -12,6 +13,12 @@ return new class extends Migration
 {
     public function up(): void
     {
+        // A new install has no photos yet, and uploads are only kept to a
+        // site by a later migration, so there is nothing to do.
+        if (! DB::table('media')->exists()) {
+            return;
+        }
+
         Artisan::call('media-library:regenerate', ['--only-missing' => true, '--force' => true]);
     }
 
