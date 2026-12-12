@@ -298,7 +298,7 @@ every visit. Pages come from the [page endpoints](#pages), which are public
 too.
 
 **Every request needs the site's public key.** An admin copies it from the
-dashboard under Settings, API & webhooks. Send it as a bearer token:
+dashboard under API & webhooks. Send it as a bearer token:
 
 ```bash
 curl https://example.com/api/v1/public/posts \
@@ -316,8 +316,8 @@ shows this for each site.
 max-age=60`) and carries an `ETag`. Ask again with `If-None-Match` and an
 unchanged answer comes back as an empty `304`.
 
-**Rebuilding when content changes.** An admin adds webhooks under Settings,
-API & webhooks, such as a Vercel or Netlify deploy hook. Each Publish then
+**Rebuilding when content changes.** An admin adds webhooks under API &
+webhooks, Webhooks, such as a Vercel or Netlify deploy hook. Each Publish then
 sends a `POST` to them, all at once, waiting up to 8 seconds for each:
 
 ```json
@@ -422,6 +422,43 @@ and the image object's `url`, `alt` and `sizes`.
 
 The same, found by the address a page's content uses for the file. Answers
 `404` for anything that is not an upload on this site.
+
+## Draft preview
+
+For showing an editor a draft on the site built elsewhere before it is
+published. These endpoints take only the **preview key**, which starts with
+`tux_prv_` and reads drafts as well as published content. Keep it on your
+site's server (for example as `TUXCMS_PREVIEW_KEY`), never in browser code.
+The public key gets `403` here. Answers are never cached.
+
+An admin makes the key under API & webhooks, API keys. It is shown once, when
+it is made; **Replace key** makes a new one and the old one stops working at
+once. The same card holds your site's address.
+
+**Preview on site.** With the address set, the page and post editors show a
+Preview on site button. It opens
+`https://your-site/api/draft?path=/about&token=...`. The token is signed,
+names the path, and works for an hour. Your `/api/draft` route checks it with
+[`GET /public/preview/verify`](#get-publicpreviewverifytoken), switches on
+draft mode, and sends the editor to the path. Never switch on draft mode
+without checking the token: anyone could open that address.
+
+### GET /public/preview/verify?token=...
+
+`{ "data": { "path": "/about" } }` for a token from Preview on site that is
+still valid, otherwise `403`.
+
+### GET /public/preview/pages?path=/services/web-design
+
+A page by its path, whatever its status, shaped like
+[the page object](#the-page-object) with only its visible sections: what it
+would look like once published. An empty path is the homepage.
+
+### GET /public/preview/posts/{slug}
+
+A post by its address name, whatever its status, shaped like
+`GET /public/posts/{slug}`, with its body and a `status` of `draft` or
+`published`.
 
 ## Public forms
 
