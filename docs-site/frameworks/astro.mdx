@@ -1,0 +1,186 @@
+---
+title: Astro
+description: Build an Astro site from TuxCMS content, rebuild on publish, and preview drafts.
+---
+
+In this guide, you'll learn how to build every TuxCMS page and post into a static Astro site, rebuild it each time an editor publishes, and preview drafts with on-demand rendering.
+
+## Prerequisites
+
+To follow along with this guide, you'll need the following:
+
+- An Astro 5 or later project.
+- A TuxCMS site and its public key. See [Keys](/keys).
+- A host with deploy hooks, such as Vercel or Netlify.
+- Some knowledge of Astro components.
+
+## Add your keys
+
+Add the TuxCMS address and the public key to `.env`:
+
+```bash .env
+TUXCMS_URL=https://example.com
+TUXCMS_KEY=tux_pub_...
+```
+
+## Write a TuxCMS helper
+
+Astro fetches content while it builds, so one small function covers every request. Create `src/lib/tuxcms.ts`:
+
+```ts src/lib/tuxcms.ts
+const base = `${import.meta.env.TUXCMS_URL}/api/v1`;
+
+export async function tux<T = any>(path: string, key = import.meta.env.TUXCMS_KEY): Promise<T> {
+  const res = await fetch(`${base}${path}`, {
+    headers: { Authorization: `Bearer ${key}` },
+  });
+  if (!res.ok) throw new Error(`TuxCMS answered ${res.status} for ${path}`);
+  return (await res.json()) as T;
+}
+```
+
+The helper sends the public key unless you pass another, and throws on any error, so a broken request stops the build instead of publishing an empty page.
+
+## Build every post
+
+Next, let's make a page for each post. Create `src/pages/blog/[slug].astro`:
+
+```astro src/pages/blog/[slug].astro
+---
+import { tux } from '../../lib/tuxcms';
+
+export async function getStaticPaths() {
+  const posts = [];
+  for (let page = 1, last = 1; page <= last; page++) {
+    const { data, meta } = await tux(`/public/posts?per_page=50&page=${page}`);
+    posts.push(...data);
+    last = meta.last_page;
+  }
+  return posts.map((post) => ({ params: { slug: post.slug } }));
+}
+
+const { data: post } = await tux(`/public/posts/${Astro.params.slug}`);
+---
+<article>
+  <h1>{post.title}</h1>
+  <Fragment set:html={post.body} />
+</article>
+```
+
+Let's break down the page for better understanding:
+
+- **`getStaticPaths`** asks for posts 50 at a time and follows **`meta.last_page`**, so it finds every post however many there are.
+- The frontmatter then reads each post whole, with its **`body`**, which list answers leave out.
+- **`set:html`** renders the body, which is HTML that TuxCMS cleans before saving.
+
+## Build every page
+
+Pages work the same way. [`GET /pages/tree`](/api-reference/pages/list-every-page) lists every published page, nested under its parent. Create `src/pages/[...path].astro`:
+
+```astro src/pages/[...path].astro
+---
+import { tux } from '../lib/tuxcms';
+
+export async function getStaticPaths() {
+  const { data: tree } = await tux('/pages/tree');
+  const flat = (pages) => pages.flatMap((p) => [p, ...flat(p.children ?? [])]);
+  return flat(tree).map((page) => ({
+    params: { path: page.is_homepage ? undefined : page.full_path.slice(1) },
+  }));
+}
+
+const path = '/' + (Astro.params.path ?? '');
+const { data: page } = await tux(`/pages/resolve?path=${encodeURIComponent(path)}`);
+---
+<h1>{page.title}</h1>
+{page.sections.map((section) => (
+  <section data-type={section.type}>
+    <h2>{section.title}</h2>
+    <Fragment set:html={section.content} />
+  </section>
+))}
+```
+
+This page:
+
+- Flattens the **`tree`** so nested pages, such as `/services/web-design`, get a route too.
+- Gives the homepage an **`undefined`** path, which Astro builds as `/`.
+- Renders each visible **`section`** in order. Its `type`, such as `hero` or `faq`, tells you which component to use, and its own fields are in `data`.
+
+## Rebuild on publish
+
+Your site is built once, so it won't see a change until it's built again. Let TuxCMS start that build:
+
+1. In your host, make a deploy hook and copy its address.
+2. In the TuxCMS dashboard, click **API & webhooks**, then the **Webhooks** tab.
+3. Click **Add webhook**, enter a **Name** and paste the hook into **Address to call**.
+4. Click **Add webhook**, then **Test**.
+
+See [Rebuild on publish](/rebuild-on-publish) to limit it to the changes your site shows.
+
+## Add draft preview
+
+A draft has to be read when the editor opens it, not at build time, so preview needs [on-demand rendering](https://docs.astro.build/en/guides/on-demand-rendering/) and an adapter for your host. Make a preview key, add your site under **Your sites**, and save the key in your server environment as `TUXCMS_PREVIEW_KEY`. See [Draft preview](/draft-preview).
+
+First, create the route that **Preview on site** opens, `src/pages/api/draft.ts`:
+
+```ts src/pages/api/draft.ts
+import type { APIRoute } from 'astro';
+
+export const prerender = false;
+
+export const GET: APIRoute = async ({ url, cookies, redirect }) => {
+  const token = url.searchParams.get('token') ?? '';
+  const res = await fetch(
+    `${import.meta.env.TUXCMS_URL}/api/v1/public/preview/verify?token=${encodeURIComponent(token)}`,
+    { headers: { Authorization: `Bearer ${import.meta.env.TUXCMS_PREVIEW_KEY}` } },
+  );
+  if (!res.ok) return new Response('This preview link is not valid.', { status: 403 });
+
+  const { data } = await res.json();
+  cookies.set('tux_preview', token, { path: '/', httpOnly: true, secure: true, sameSite: 'lax', maxAge: 3600 });
+  return redirect(`/preview${data.path}`, 307);
+};
+```
+
+The code above:
+
+- Renders on demand with **`prerender = false`**, since it runs on every click.
+- Checks the **`token`** with TuxCMS, then keeps it in an `httpOnly` cookie for the hour it lasts.
+- Redirects to **`/preview`** plus the page's path, where drafts are shown.
+
+Then create the page that shows the draft, `src/pages/preview/[...path].astro`:
+
+```astro src/pages/preview/[...path].astro
+---
+import { tux } from '../../lib/tuxcms';
+
+export const prerender = false;
+
+const key = import.meta.env.TUXCMS_PREVIEW_KEY;
+const token = Astro.cookies.get('tux_preview')?.value ?? '';
+const check = await fetch(
+  `${import.meta.env.TUXCMS_URL}/api/v1/public/preview/verify?token=${encodeURIComponent(token)}`,
+  { headers: { Authorization: `Bearer ${key}` } },
+);
+if (!check.ok) return new Response('This preview has ended.', { status: 403 });
+
+const path = '/' + (Astro.params.path ?? '');
+const { data: page } = await tux(`/public/preview/pages?path=${encodeURIComponent(path)}`, key);
+---
+<h1>{page.title}</h1>
+```
+
+This page checks the token from the cookie again on every visit, so a copied cookie stops working when the token runs out, then reads the draft with the preview key.
+
+**Note:** A cookie that only says "preview on" would let anyone who sets it read drafts. Keeping the signed token, and checking it each time, is what makes this safe.
+
+## Conclusion
+
+In this guide, you've learned how to build every TuxCMS page and post into an Astro site, rebuild it with a deploy hook on every Publish, and preview drafts through two on-demand routes that check the editor's token.
+
+Some possible next steps:
+
+- **Sections:** Render each section `type` with its own component.
+- **Pictures:** Serve the right size with a `srcset`. See [Images](/images).
+- **Forms:** Send your contact form into TuxCMS. See [Forms](/forms).
