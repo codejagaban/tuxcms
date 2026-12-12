@@ -45,7 +45,15 @@ api.interceptors.request.use(
 // Bounce to login on 401, except for a sign-in that failed: that stays on the
 // form, so the person sees why and can try again without retyping.
 api.interceptors.response.use(
-  (response) => response,
+  (response) => {
+    // A write that worked may leave something to publish; Publish listens.
+    const method = (response.config?.method || 'get').toLowerCase();
+    const url = String(response.config?.url || '');
+    if (method !== 'get' && !url.startsWith('/auth') && !url.startsWith('/site/')) {
+      window.dispatchEvent(new Event('tuxcms:changed'));
+    }
+    return response;
+  },
   (error) => {
     if (error.response?.status === 401 && !String(error.config?.url || '').endsWith('/auth/login')) {
       localStorage.removeItem('auth_token');
