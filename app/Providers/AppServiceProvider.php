@@ -5,6 +5,7 @@ namespace App\Providers;
 use App\Models\Page;
 use App\Observers\PageObserver;
 use App\Support\Access;
+use App\Support\CurrentSite;
 use App\Support\OutgoingMail;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Route;
@@ -14,6 +15,10 @@ class AppServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
+        // Which site this request or job works on. Scoped, so each queued job
+        // starts without the previous one's site.
+        $this->app->scoped(CurrentSite::class);
+
         // Send through the mailbox saved in the dashboard, when there is one.
         $this->app->afterResolving('mail.manager', fn () => OutgoingMail::apply());
     }

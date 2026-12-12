@@ -12,6 +12,10 @@ return [
     // itself. See App\Support\Site::mailFrom().
     'mail_from' => env('MAIL_FROM_ADDRESS'),
 
+    // Whether this install is TuxCMS Cloud, holding many customers' sites.
+    // Off, the install has one site, used everywhere. See App\Support\CurrentSite.
+    'cloud' => (bool) env('TUXCMS_CLOUD', false),
+
     // The control panel that manages every deployment. See App\Support\Fleet.
     'fleet' => [
         // This install's secret, made with `php artisan fleet:key`. The panel
