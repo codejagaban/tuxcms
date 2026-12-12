@@ -3,7 +3,8 @@ import { Checkbox } from '@/components/shadcn/checkbox';
 import { Input as InputControl } from '@/components/shadcn/input';
 import { useState, useEffect, useRef } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { ContactBook, FloppyDisk, FormEdit, GlobeHemisphereWest, LayoutBottom, MagnifyingGlass, Plus, Scale, Share, Trash } from '../../lib/icons';
+import { ContactBook, FloppyDisk, FormEdit, GlobeHemisphereWest, ImageSquare, LayoutBottom, MagnifyingGlass, Plus, Scale, Share, Trash } from '../../lib/icons';
+import MediaPicker from '../../components/editor/MediaPicker';
 import { toast } from '@/components/shadcn/toast';
 import { Button } from '@/components/shadcn/button';
 import { ActionLabel } from '../../components/ui/Done';
@@ -150,8 +151,8 @@ const Settings = () => {
         { key: 'site_name', label: 'Site name', placeholder: 'My Awesome Site' },
         { key: 'site_tagline', label: 'Tagline', placeholder: 'Shown under the site name in the footer' },
         { key: 'site_description', label: 'Site description', placeholder: 'Your site description' },
-        { key: 'site_url', label: 'Site URL', placeholder: 'https://example.com', half: true },
-        { key: 'site_logo', label: 'Logo URL', placeholder: '/media/logo.svg', half: true },
+        { key: 'site_url', label: 'Site URL', placeholder: 'https://example.com' },
+        { key: 'site_logo', label: 'Logo', placeholder: '/media/logo.svg', type: 'image' },
       ],
     },
     {
@@ -180,13 +181,15 @@ const Settings = () => {
           key: 'default_og_image',
           label: 'Default social share image',
           placeholder: 'https://example.com/share.jpg',
+          type: 'image',
           help: 'Used when a page has no share image of its own. 1200×630 works best.',
         },
         {
           key: 'schema_logo',
           label: 'Logo for search engines',
           placeholder: '/themes/your-theme/images/logo-square.png',
-          help: 'A square PNG that reads well on white. Falls back to the logo URL under General.',
+          type: 'image',
+          help: 'A square PNG that reads well on white. Falls back to the logo under General.',
         },
         { key: 'google_analytics_id', label: 'Google Analytics ID', placeholder: 'G-XXXXXXXXXX or GTM-XXXXXXXX', half: true },
         { key: 'google_site_verification', label: 'Google site verification', placeholder: 'verification code', half: true },
@@ -452,6 +455,43 @@ const DirectoryField = ({ label, name, value, onChange, error }) => {
   );
 };
 
+// An image setting: chosen from the media library, or typed as an address.
+// A small preview shows what is set.
+function ImageField({ field, value, error, onChange }) {
+  const [picking, setPicking] = useState(false);
+  const set = (url) => onChange({ target: { name: field.key, value: url } });
+  const id = `setting-${field.key}`;
+  return (
+    <>
+      <label htmlFor={id} className="mb-1.5 block text-sm font-medium text-[var(--color-ink-2)]">{field.label}</label>
+      <div className="flex items-start gap-2.5">
+        {value && (
+          <img src={value} alt="" className="size-10 shrink-0 rounded-xl bg-[var(--color-paper-2)] object-contain" />
+        )}
+        <Input
+          id={id}
+          placeholder={field.placeholder}
+          name={field.key}
+          value={value}
+          onChange={onChange}
+          error={error}
+          containerClassName="min-w-0 flex-1"
+        />
+        <Button type="button" variant="outline" className="h-10 shrink-0" onClick={() => setPicking(true)}>
+          <ImageSquare className="h-4 w-4" />
+          Choose
+        </Button>
+      </div>
+      <MediaPicker
+        isOpen={picking}
+        currentUrl={value}
+        onClose={() => setPicking(false)}
+        onSelect={(url) => { set(url); setPicking(false); }}
+      />
+    </>
+  );
+}
+
 // A group's fields. Two short ones marked `half` share a row on wider screens.
 const Fields = ({ fields, settings, errors, onChange }) => (
   <div className="grid gap-x-4 gap-y-5 sm:grid-cols-2">
@@ -498,6 +538,15 @@ const Fields = ({ fields, settings, errors, onChange }) => (
             />
             {field.help && <p className="mt-1 text-xs leading-5 text-[var(--color-muted)]">{field.help}</p>}
             <ErrorText error={error} />
+          </div>
+        );
+      }
+
+      if (field.type === 'image') {
+        return (
+          <div key={field.key} className={span}>
+            <ImageField field={field} value={value} error={error} onChange={onChange} />
+            {field.help && <p className="mt-1 text-xs leading-5 text-[var(--color-muted)]">{field.help}</p>}
           </div>
         );
       }
