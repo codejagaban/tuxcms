@@ -26,6 +26,8 @@
   --color-success: oklch(62.7% 0.194 149.214); /* green-600 */
   --color-success-soft: oklch(96.2% 0.044 156.743); /* green-100 */
   --color-success-ink: oklch(44.8% 0.119 151.328); /* green-800 */
+  /* A tick on the accent (black) button, where green-600 would sink. */
+  --color-success-on-accent: oklch(79.2% 0.209 151.711); /* green-400 */
   /* A green call to act, such as Update: the same green as the Published
      and Sent labels, a little deeper on hover. */
   --color-go: var(--color-success-soft);
@@ -111,6 +113,7 @@
   --color-success: oklch(72.3% 0.219 149.579); /* green-500 */
   --color-success-soft: oklch(26.6% 0.065 152.934); /* green-950 */
   --color-success-ink: oklch(87.1% 0.15 154.449); /* green-300 */
+  --color-success-on-accent: oklch(62.7% 0.194 149.214); /* green-600 */
   --color-go: var(--color-success-soft);
   --color-go-strong: oklch(39.3% 0.095 152.535); /* green-900 */
   --color-go-ink: var(--color-success-ink);
