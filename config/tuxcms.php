@@ -16,6 +16,18 @@ return [
     // Off, the install has one site, used everywhere. See App\Support\CurrentSite.
     'cloud' => (bool) env('TUXCMS_CLOUD', false),
 
+    // What one site may use in TuxCMS Cloud, so one customer cannot slow or
+    // fill the app for the rest. A self-hosted install has no limits. See
+    // App\Support\Limits.
+    'limits' => [
+        // Requests to the API, the forms included, per site per minute.
+        'requests_per_minute' => (int) env('TUXCMS_LIMIT_REQUESTS', 600),
+        // Uploads, in megabytes.
+        'storage_mb' => (int) env('TUXCMS_LIMIT_STORAGE_MB', 1024),
+        'pages' => (int) env('TUXCMS_LIMIT_PAGES', 200),
+        'posts' => (int) env('TUXCMS_LIMIT_POSTS', 1000),
+    ],
+
     // The control panel that manages every deployment. See App\Support\Fleet.
     'fleet' => [
         // This install's secret, made with `php artisan fleet:key`. The panel

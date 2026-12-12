@@ -12,6 +12,7 @@ use App\Models\Tag;
 use App\Services\Content\PostRevisionService;
 use App\Services\Site\SiteBuilder;
 use App\Support\CurrentSite;
+use App\Support\Limits;
 use App\Support\PublishState;
 use App\Support\RichText;
 use Carbon\CarbonInterface;
@@ -60,6 +61,7 @@ class PostController extends Controller
 
     public function store(PostRequest $request): JsonResponse
     {
+        Limits::checkAnother('posts');
         $data = $request->validated();
         $data['created_by'] = $request->user()->id;
         $data['published_at'] = $this->publishMoment($data['published_at'] ?? null, null, $data['status']);

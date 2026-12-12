@@ -28,9 +28,11 @@ use App\Http\Controllers\Api\V1\WebhookController;
 use App\Http\Middleware\ChooseSite;
 use App\Http\Middleware\EnsureCloud;
 use App\Http\Middleware\EnsureFleetPanel;
+use App\Http\Middleware\LimitSiteRequests;
 use App\Http\Middleware\VerifyFleetSignature;
 use App\Support\CurrentSite;
 use App\Support\InboxReads;
+use App\Support\Limits;
 use App\Support\SpamFilter;
 use Illuminate\Support\Facades\Route;
 
@@ -80,7 +82,7 @@ Route::prefix('v1')->group(function () {
     // Public reads
     // ════════════════════════════════════════════════════════
     // Open on a self-hosted install; in TuxCMS Cloud the API key names the site.
-    Route::middleware('api.key:open')->group(function () {
+    Route::middleware(['api.key:open', LimitSiteRequests::class])->group(function () {
         Route::get('pages', [PageController::class, 'index']);
         Route::get('pages/tree', [PageController::class, 'tree']);
         Route::get('pages/homepage', [PageController::class, 'homepage']);
@@ -94,7 +96,7 @@ Route::prefix('v1')->group(function () {
     // for a request that carries one of the site's API keys. A caller may
     // keep an answer for a minute, then ask again with its ETag and get a
     // short "not modified" when nothing changed.
-    Route::prefix('public')->name('headless.')->middleware(['throttle:120,1', 'api.key', 'cache.headers:private;max_age=60;etag'])->group(function () {
+    Route::prefix('public')->name('headless.')->middleware(['throttle:120,1', 'api.key', LimitSiteRequests::class, 'cache.headers:private;max_age=60;etag'])->group(function () {
         Route::get('site', Headless\SiteController::class)->name('site');
         Route::get('posts', [Headless\PostController::class, 'index'])->name('posts.index');
         Route::get('posts/{slug}', [Headless\PostController::class, 'show'])->name('posts.show');
@@ -107,12 +109,12 @@ Route::prefix('v1')->group(function () {
     });
     // Drafts, for the preview key only, which stays on the other site's
     // server. Never kept by a cache: a draft changes with every save.
-    Route::prefix('public/preview')->name('headless.preview.')->middleware(['throttle:120,1', 'api.key:preview', 'cache.headers:no_store;private'])->group(function () {
+    Route::prefix('public/preview')->name('headless.preview.')->middleware(['throttle:120,1', 'api.key:preview', LimitSiteRequests::class, 'cache.headers:no_store;private'])->group(function () {
         Route::get('verify', [Headless\PreviewController::class, 'verify'])->name('verify');
         Route::get('pages', [Headless\PreviewController::class, 'page'])->name('page');
         Route::get('posts/{slug}', [Headless\PreviewController::class, 'post'])->name('post');
     });
-    Route::middleware('api.key:open')->group(function () {
+    Route::middleware(['api.key:open', LimitSiteRequests::class])->group(function () {
         // Signed proof that a form page was opened; see App\Support\SpamFilter.
         Route::get('form-token', fn () => response()->json(['token' => SpamFilter::issueToken()])
             ->header('Cache-Control', 'no-store'))
@@ -288,6 +290,7 @@ Route::prefix('v1')->group(function () {
                 Route::delete('site/invites/{invite}', [Cloud\InviteController::class, 'destroy']);
             });
             Route::get('site/export', [Cloud\SiteController::class, 'export'])->middleware('throttle:5,1');
+            Route::get('site/usage', fn () => response()->json(['data' => Limits::usage()]));
             Route::delete('site', [Cloud\SiteController::class, 'destroy']);
         });
 

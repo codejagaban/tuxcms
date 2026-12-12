@@ -9,6 +9,7 @@ use App\Http\Resources\PageResource;
 use App\Models\Page;
 use App\Services\Content\PageRevisionService;
 use App\Services\Site\SiteBuilder;
+use App\Support\Limits;
 use App\Support\Preview;
 use App\Support\PublishState;
 use Illuminate\Http\JsonResponse;
@@ -21,9 +22,7 @@ use Spatie\QueryBuilder\QueryBuilder;
 
 class PageController extends Controller
 {
-    public function __construct(private readonly PageRevisionService $revisions)
-    {
-    }
+    public function __construct(private readonly PageRevisionService $revisions) {}
 
     /**
      * Read routes are public so the site can be built and previewed without a
@@ -225,6 +224,8 @@ class PageController extends Controller
      */
     public function store(StorePageRequest $request): JsonResponse
     {
+        Limits::checkAnother('pages');
+
         $page = Page::create([
             ...$request->validated(),
             'author_id' => $request->user()->id,

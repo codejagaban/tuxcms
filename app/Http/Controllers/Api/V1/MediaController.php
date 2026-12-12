@@ -8,6 +8,7 @@ use App\Models\Media;
 use App\Models\MediaLibrary;
 use App\Models\Page;
 use App\Models\PageSection;
+use App\Support\Limits;
 use App\Support\PublishState;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -85,6 +86,8 @@ class MediaController extends Controller
             'alt_text' => 'nullable|string',
             'caption' => 'nullable|string',
         ]);
+
+        Limits::checkUpload((int) $request->file('file')->getSize());
 
         if ($request->filled('model_type')) {
             $model = $allowed[$request->model_type]::findOrFail($request->model_id);
