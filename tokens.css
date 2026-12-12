@@ -1,6 +1,6 @@
 /* TuxCMS dashboard tokens. Every colour is a Tailwind CSS shade, copied
    exactly from tailwindcss/theme.css and named beside it: greys are neutral,
-   red is rose, then green, blue and yellow. */
+   red is rose, then green, blue and amber. */
 :root, [data-theme="light"] {
   /* Black and white, in the manner of Vercel: white
      surfaces, hairline grey rules, black actions, colour only for status. */
@@ -49,16 +49,16 @@
   --color-go: var(--color-success-soft);
   --color-go-strong: oklch(92.5% 0.084 155.995); /* green-200 */
   --color-go-ink: var(--color-success-ink);
-  --color-warn-soft: oklch(98.7% 0.026 102.212); /* yellow-50 */
-  --color-warn-ink: oklch(55.4% 0.135 66.442); /* yellow-700 */
+  --color-warn-soft: oklch(98.7% 0.022 95.277); /* amber-50 */
+  --color-warn-ink: oklch(55.5% 0.163 48.998); /* amber-700 */
   --color-danger-ink: oklch(51.4% 0.222 16.935); /* rose-700 */
   --color-blue-soft: oklch(97% 0.014 254.604); /* blue-50 */
   --color-blue-ink: oklch(48.8% 0.243 264.376); /* blue-700 */
   /* Small touches of colour: icons and markers, never whole surfaces. */
   --color-blue: oklch(54.6% 0.245 262.881); /* blue-600 */
   --color-rose: oklch(64.5% 0.246 16.439); /* rose-500 */
-  --color-amber: oklch(68.1% 0.162 75.834); /* yellow-600 */
-  --color-warn: oklch(79.5% 0.184 86.047); /* yellow-500 */
+  --color-amber: oklch(66.6% 0.179 58.318); /* amber-600 */
+  --color-warn: oklch(76.9% 0.188 70.08); /* amber-500 */
   /* The dark panel on the sign-in screen; dark in both modes. */
   --color-stage: oklch(14.5% 0 0); /* neutral-950 */
   /* A see-through tint for hover on glass, and the hairline under the bar. */
@@ -150,14 +150,14 @@
   --color-go: var(--color-success-soft);
   --color-go-strong: oklch(39.3% 0.095 152.535); /* green-900 */
   --color-go-ink: var(--color-success-ink);
-  --color-warn-soft: oklch(28.6% 0.066 53.813); /* yellow-950 */
-  --color-warn-ink: oklch(90.5% 0.182 98.111); /* yellow-300 */
+  --color-warn-soft: oklch(27.9% 0.077 45.635); /* amber-950 */
+  --color-warn-ink: oklch(87.9% 0.169 91.605); /* amber-300 */
   --color-blue-soft: oklch(28.2% 0.091 267.935); /* blue-950 */
   --color-blue-ink: oklch(80.9% 0.105 251.813); /* blue-300 */
   --color-blue: oklch(70.7% 0.165 254.624); /* blue-400 */
   --color-rose: oklch(71.2% 0.194 13.428); /* rose-400 */
-  --color-amber: oklch(79.5% 0.184 86.047); /* yellow-500 */
-  --color-warn: oklch(85.2% 0.199 91.936); /* yellow-400 */
+  --color-amber: oklch(76.9% 0.188 70.08); /* amber-500 */
+  --color-warn: oklch(82.8% 0.189 84.429); /* amber-400 */
   --color-stage: oklch(0% 0 0); /* black */
   --color-wash: oklch(100% 0 0 / .07);
   --color-hairline: oklch(100% 0 0 / .08);
