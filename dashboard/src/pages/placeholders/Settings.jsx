@@ -33,8 +33,7 @@ const CORE_KEYS = [
 const SETTINGS_TABS = [
   { id: 'general', label: 'General' },
   { id: 'seo', label: 'SEO & social' },
-  { id: 'contact', label: 'Contact & email' },
-  { id: 'forms', label: 'Forms' },
+  { id: 'contact', label: 'Contact & forms' },
   { id: 'theme', label: 'Theme' },
   { id: 'api', label: 'API & webhooks', needs: 'manage settings' },
 ];
@@ -66,7 +65,8 @@ const Settings = () => {
 
   // Tabs a person cannot use are not shown to them.
   const tabs = SETTINGS_TABS.filter((tab) => !tab.needs || can(tab.needs));
-  const hashTab = location.hash.replace(/^#/, '');
+  // Forms joined Contact; an old #forms link still lands there.
+  const hashTab = location.hash.replace(/^#/, '').replace(/^forms$/, 'contact');
   const active = tabs.some((tab) => tab.id === hashTab) ? hashTab : tabs[0].id;
 
   const openTab = (id) => {
@@ -254,7 +254,7 @@ const Settings = () => {
     // The addresses Publish calls so those sites rebuild.
     ...(can('manage settings') ? [{ tab: 'api', name: 'Webhooks', custom: <Webhooks /> }] : []),
     {
-      tab: 'forms',
+      tab: 'contact',
       name: 'Forms',
       title: 'Forms',
       icon: FormEdit,

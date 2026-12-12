@@ -56,8 +56,7 @@ test('each group sits under its tab, and the open tab is kept in the address', a
 
   const expected = {
     'SEO & social': ['Search engines', 'Social profiles'],
-    'Contact & email': ['Contact details', 'Email sending'],
-    Forms: ['Forms'],
+    'Contact & forms': ['Contact details', 'Email sending', 'Forms'],
     Theme: ['Footer directory', 'Menu and Footer', 'Reviews'],
     General: ['Site details', 'Legal pages'],
   };
@@ -101,13 +100,12 @@ test('a group saves only its own fields from whichever tab it is in', async ({ p
   await expect.poll(() => puts.length).toBe(2);
   expect(puts[1]).toMatchObject({ social_linkedin: 'https://linkedin.com/company/eto' });
 
-  await tab(page, 'Contact & email').click();
+  await tab(page, 'Contact & forms').click();
   await page.getByLabel('Contact phone', { exact: true }).fill('01234 567890');
   await saveIn('Contact details').click();
   await expect.poll(() => puts.length).toBe(3);
   expect(puts[2]).toMatchObject({ contact_phone: '01234 567890' });
 
-  await tab(page, 'Forms').click();
   await page.getByLabel('Web3Forms access key', { exact: true }).fill('abc-123');
   await saveIn('Forms').click();
   await expect.poll(() => puts.length).toBe(4);
@@ -143,7 +141,7 @@ test('an edit in one tab survives a look at another', async ({ page }) => {
 
   await page.getByLabel('Mailbox', { exact: true }).fill('info@example.com');
   await tab(page, 'General').click();
-  await tab(page, 'Contact & email').click();
+  await tab(page, 'Contact & forms').click();
   await expect(page.getByLabel('Mailbox', { exact: true })).toHaveValue('info@example.com');
 });
 
@@ -162,10 +160,11 @@ test('a field the server turns down is named beside it, in its tab', async ({ pa
 test('on a phone the tabs scroll sideways and the page does not', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 });
   await serve(page);
+  // An old #forms link lands on Contact & forms, which now holds them.
   await page.goto('/dashboard/settings#forms');
 
   // Opened straight from the address, the tab is scrolled fully into view.
-  await expect(tab(page, 'Forms')).toBeInViewport({ ratio: 1 });
+  await expect(tab(page, 'Contact & forms')).toBeInViewport({ ratio: 1 });
   await expect(page.getByRole('heading', { name: 'Forms', exact: true })).toBeVisible();
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
   expect(overflow).toBeLessThanOrEqual(0);
