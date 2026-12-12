@@ -56,7 +56,10 @@
      sidebar's Jump to box, never blue. */
   .field-control:focus-visible { border-color: var(--color-rule-2); background-color: var(--color-paper); outline-color: transparent; box-shadow: 0 0 0 3px var(--color-wash); }
   .field-control:disabled { cursor: not-allowed; opacity: .55; }
-  textarea.field-control { min-height: 6rem; resize: vertical; border-radius: 1.25rem; padding: .75rem 1rem; }
+  .list-field { transition: background-color 120ms ease, box-shadow 120ms ease; }
+.list-field:hover:not(:focus-within) { background-color: var(--color-field-hover); }
+.list-field:focus-within { background-color: var(--color-paper); box-shadow: inset 0 0 0 1px var(--color-rule-2), 0 0 0 3px var(--color-wash); }
+textarea.field-control { min-height: 6rem; resize: vertical; border-radius: 1.25rem; padding: .75rem 1rem; }
   .icon-button { display: inline-grid; min-width: 2.75rem; min-height: 2.75rem; place-items: center; border-radius: var(--radius-m); color: var(--color-neutral); }
   .icon-button:disabled { cursor: not-allowed; opacity: .35; }
   .work-surface { background: var(--surface-fill); border: 1px solid var(--surface-edge); border-radius: var(--radius-l); box-shadow: var(--surface-shadow); }
