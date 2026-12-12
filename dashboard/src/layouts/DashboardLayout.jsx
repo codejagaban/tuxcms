@@ -458,8 +458,8 @@ const DashboardLayout = () => {
         </header>
 
         <main className="mx-auto min-h-[calc(100dvh-3.5rem)] max-w-[96rem] px-5 py-6 sm:px-8 lg:px-10 lg:py-7">
-          {/* Each screen arrives with a short rise out of a blur. */}
-          <div key={location.pathname} className="enter-up">
+          {/* Each screen arrives with a short rise and fade. */}
+          <div key={location.pathname} className="enter-page">
             <Outlet />
           </div>
         </main>

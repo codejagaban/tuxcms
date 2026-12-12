@@ -187,6 +187,11 @@ textarea.field-control { min-height: 6rem; resize: vertical; border-radius: 1.25
    is readable from the first frame. */
 @keyframes enter-side { from { transform: translateX(28px); } to { transform: none; } }
 .enter-side { animation: enter-side .28s cubic-bezier(.2, .8, .2, 1) both; }
+/* A screen arriving from the sidebar: a short rise and fade, on transform and
+   opacity only so it stays on the compositor and keeps pace with the
+   sidebar's own slide. It starts part-visible, never blank. */
+@keyframes enter-page { from { opacity: .35; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.enter-page { animation: enter-page .32s cubic-bezier(.22, 1, .36, 1); }
 
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; } }
 
