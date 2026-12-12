@@ -52,6 +52,12 @@ class OutgoingMail
     /** The saved mailbox, or null when there is none or it cannot be read. */
     public static function mailbox(): ?MailSetting
     {
+        // In TuxCMS Cloud every site sends through TuxCMS's own mailer, set in
+        // .env. A worker sends for many sites, so one site's mailbox can't win.
+        if (CurrentSite::cloud()) {
+            return null;
+        }
+
         try {
             if (! Schema::hasTable('mail_settings')) {
                 return null;

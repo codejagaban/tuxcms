@@ -58,6 +58,10 @@ class UserController extends Controller
 
     public function store(Request $request): JsonResponse
     {
+        // An account can belong to several sites in the cloud, so it is not
+        // one site's to make: its admin invites people instead.
+        abort_if(CurrentSite::cloud(), 403, 'In TuxCMS Cloud, invite people instead.');
+
         $data = $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'email', 'max:255', Rule::unique('users', 'email')],
@@ -84,6 +88,12 @@ class UserController extends Controller
             'role' => ['sometimes', 'required', Rule::in(Access::roles())],
             'password' => ['sometimes', 'required', 'string', Password::min(8)],
         ]);
+
+        // An account may belong to other sites too, so only its owner changes
+        // its name or password there.
+        if (CurrentSite::cloud() && ! $user->is($request->user()) && (isset($data['password']) || isset($data['name']))) {
+            throw ValidationException::withMessages(['user' => 'Only they can change their own name or password.']);
+        }
 
         if (array_key_exists('password', $data)) {
             $this->setPassword($request, $user, $data['password']);

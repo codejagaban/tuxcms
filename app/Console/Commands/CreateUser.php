@@ -2,12 +2,14 @@
 
 namespace App\Console\Commands;
 
+use App\Models\Site;
 use App\Models\User;
 use App\Support\Access;
+use App\Support\CurrentSite;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Validation\Rules\Password;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Validation\Rules\Password;
 
 /**
  * Creates an account with a role. This replaces public self-registration,
@@ -20,7 +22,8 @@ class CreateUser extends Command
     protected $signature = 'user:create
                             {--name= : The user\'s display name}
                             {--email= : The user\'s email address}
-                            {--role= : admin, editor, author or viewer}';
+                            {--role= : admin, editor, author or viewer}
+                            {--site= : In TuxCMS Cloud, the id of the site they join}';
 
     protected $description = 'Create a CMS user account';
 
@@ -51,6 +54,16 @@ class CreateUser extends Command
             }
 
             return self::FAILURE;
+        }
+
+        if (CurrentSite::cloud()) {
+            $site = Site::find($this->option('site'));
+            if (! $site) {
+                $this->error('In TuxCMS Cloud, choose the site they join with --site=<id>.');
+
+                return self::FAILURE;
+            }
+            app(CurrentSite::class)->set($site);
         }
 
         $first = User::doesntExist();
