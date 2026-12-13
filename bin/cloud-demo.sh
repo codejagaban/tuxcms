@@ -23,7 +23,11 @@ export TUXCMS_CLOUD=true
 export DB_CONNECTION=sqlite
 export DB_DATABASE="$PWD/database/cloud-demo.sqlite"
 export PUBLIC_DISK_ROOT="$PWD/storage/app/cloud-demo-public"
-export MAIL_MAILER=log
+if grep -qE '^RESEND_API_KEY=.+' .env 2>/dev/null; then
+    export MAIL_MAILER=resend
+else
+    export MAIL_MAILER=log
+fi
 export SESSION_DRIVER=file
 export CACHE_STORE=file
 export QUEUE_CONNECTION=sync
@@ -44,7 +48,7 @@ php artisan migrate --force
 echo
 echo "  Dashboard  http://127.0.0.1:${PORT}/admin  (create an account there)"
 echo "  API        http://127.0.0.1:${PORT}/api/v1"
-echo "  Mail       storage/logs/laravel.log"
+echo "  Mail       ${MAIL_MAILER/log/storage/logs/laravel.log}"
 echo
 
 exec php -S "127.0.0.1:${PORT}" -t public public/dev-router.php
