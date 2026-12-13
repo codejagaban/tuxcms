@@ -11,7 +11,8 @@ import { Badge } from '@/components/shadcn/badge';
 import { ListSkeleton } from '../../components/ui/Skeleton';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/shadcn/alert-dialog';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/shadcn/card';
-import { Table, TableHeader, TableBody, TableRow, TableCell, TableHeadCell, Pagination } from '../../components/ui/Table';
+import { Table, TableHeader, TableBody, TableRow, TableCell, TableHead } from '@/components/shadcn/table';
+import { Pagination } from '../../components/ui/Pagination';
 import { pageAPI } from '../../lib/api';
 import PageThumb from '../../components/PageThumb';
 import ViewSwitch from '../../components/ui/ViewSwitch';
@@ -226,13 +227,13 @@ const Pages = () => {
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHeadCell>Title</TableHeadCell>
-                <TableHeadCell>Path</TableHeadCell>
-                <TableHeadCell>Template</TableHeadCell>
-                <TableHeadCell>Status</TableHeadCell>
-                <TableHeadCell>Author</TableHeadCell>
-                <TableHeadCell>Updated</TableHeadCell>
-                <TableHeadCell className="text-right">Actions</TableHeadCell>
+                <TableHead>Title</TableHead>
+                <TableHead>Path</TableHead>
+                <TableHead>Template</TableHead>
+                <TableHead>Status</TableHead>
+                <TableHead>Author</TableHead>
+                <TableHead>Updated</TableHead>
+                <TableHead className="text-right">Actions</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>

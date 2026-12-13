@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Checkbox } from '@/components/shadcn/checkbox';
 import { AnimatePresence, motion as Motion } from 'motion/react';
 import { Card } from '@/components/shadcn/card';
-import { Pagination } from '../ui/Table';
+import { Pagination } from '../ui/Pagination';
 
 const shortDate = (value) => (value
   ? new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short' }).format(new Date(value))

@@ -12,9 +12,8 @@ import { Spinner } from '@/components/shadcn/spinner';
 import FilterPills from '../components/ui/FilterPills';
 import { Card } from '@/components/shadcn/card';
 import { ListSkeleton } from '../components/ui/Skeleton';
-import {
-  Table, TableHeader, TableBody, TableRow, TableCell, TableHeadCell, Pagination,
-} from '../components/ui/Table';
+import { Table, TableHeader, TableBody, TableRow, TableCell, TableHead } from '@/components/shadcn/table';
+import { Pagination } from '../components/ui/Pagination';
 
 const dateTime = (value) => (value
   ? new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(value))
@@ -231,7 +230,7 @@ export default function Waitlist() {
           </div>
           <Table>
             <TableHeader><TableRow>
-              <TableHeadCell className="w-10">
+              <TableHead className="w-10">
                 <Checkbox
                   aria-label="Select every address on this page"
                   className="flex"
@@ -239,11 +238,11 @@ export default function Waitlist() {
                   indeterminate={selected.length > 0 && !allTicked}
                   onCheckedChange={() => setSelected(allTicked ? [] : signups.map((signup) => signup.id))}
                 />
-              </TableHeadCell>
-              <TableHeadCell>Email</TableHeadCell>
-              <TableHeadCell>{held ? 'Why it is held' : 'Page'}</TableHeadCell>
-              <TableHeadCell>Joined</TableHeadCell>
-              <TableHeadCell className="text-right"><span className="sr-only">{held ? 'Add to the list or remove' : 'Remove'}</span></TableHeadCell>
+              </TableHead>
+              <TableHead>Email</TableHead>
+              <TableHead>{held ? 'Why it is held' : 'Page'}</TableHead>
+              <TableHead>Joined</TableHead>
+              <TableHead className="text-right"><span className="sr-only">{held ? 'Add to the list or remove' : 'Remove'}</span></TableHead>
             </TableRow></TableHeader>
             <TableBody>{signups.map((signup) => (
               <TableRow key={signup.id} className={selected.includes(signup.id) ? 'bg-[var(--color-hover)]' : ''}>

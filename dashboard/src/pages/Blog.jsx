@@ -13,7 +13,7 @@ import { Badge } from '@/components/shadcn/badge';
 import { ListSkeleton } from '../components/ui/Skeleton';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/shadcn/alert-dialog';
 import { Card } from '@/components/shadcn/card';
-import { Table, TableBody, TableCell, TableHeadCell, TableHeader, TableRow } from '../components/ui/Table';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/shadcn/table';
 import ViewSwitch from '../components/ui/ViewSwitch';
 import TagManager from '../components/editor/TagManager';
 import AuthorManager from '../components/editor/AuthorManager';
@@ -175,11 +175,11 @@ export default function Blog() {
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHeadCell>Post</TableHeadCell>
-                <TableHeadCell>Tags</TableHeadCell>
-                <TableHeadCell>Status</TableHeadCell>
-                <TableHeadCell>Date</TableHeadCell>
-                <TableHeadCell className="text-right">Actions</TableHeadCell>
+                <TableHead>Post</TableHead>
+                <TableHead>Tags</TableHead>
+                <TableHead>Status</TableHead>
+                <TableHead>Date</TableHead>
+                <TableHead className="text-right">Actions</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>

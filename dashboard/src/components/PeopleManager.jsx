@@ -15,7 +15,7 @@ import Input from './ui/Input';
 import { Card } from '@/components/shadcn/card';
 import { ListSkeleton } from './ui/Skeleton';
 import { Dialog, DialogBody, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/shadcn/dialog';
-import { Table, TableBody, TableCell, TableHeadCell, TableHeader, TableRow } from './ui/Table';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/shadcn/table';
 
 const label = (role) => role.charAt(0).toUpperCase() + role.slice(1);
 const blank = { name: '', email: '', password: '', role: 'editor' };
@@ -184,9 +184,9 @@ export default function PeopleManager({ api, meId = null, heading, deck, invites
         <Card>
           <Table>
             <TableHeader><TableRow>
-              <TableHeadCell>Person</TableHeadCell>
-              <TableHeadCell>Role</TableHeadCell>
-              <TableHeadCell className="text-right"><span className="sr-only">Password and remove</span></TableHeadCell>
+              <TableHead>Person</TableHead>
+              <TableHead>Role</TableHead>
+              <TableHead className="text-right"><span className="sr-only">Password and remove</span></TableHead>
             </TableRow></TableHeader>
             <TableBody>{people.map((person) => {
               const locked = person.is_owner || person.id === meId;
@@ -239,10 +239,10 @@ export default function PeopleManager({ api, meId = null, heading, deck, invites
           <Card>
             <Table>
               <TableHeader><TableRow>
-                <TableHeadCell>Email</TableHeadCell>
-                <TableHeadCell>Role</TableHeadCell>
-                <TableHeadCell>Link works until</TableHeadCell>
-                <TableHeadCell className="text-right"><span className="sr-only">Withdraw</span></TableHeadCell>
+                <TableHead>Email</TableHead>
+                <TableHead>Role</TableHead>
+                <TableHead>Link works until</TableHead>
+                <TableHead className="text-right"><span className="sr-only">Withdraw</span></TableHead>
               </TableRow></TableHeader>
               <TableBody>{pending.map((item) => (
                 <TableRow key={item.id}>
