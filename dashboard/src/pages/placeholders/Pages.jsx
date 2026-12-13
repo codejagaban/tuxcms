@@ -7,7 +7,7 @@ import { useDone } from '../../lib/useDone';
 import { Button } from '@/components/shadcn/button';
 import { Spinner } from '@/components/shadcn/spinner';
 import Input from '../../components/ui/Input';
-import Badge from '../../components/ui/Badge';
+import { Badge } from '@/components/shadcn/badge';
 import { ListSkeleton } from '../../components/ui/Skeleton';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/shadcn/alert-dialog';
 import { Card, CardContent, CardHeader, CardTitle } from '../../components/ui/Card';

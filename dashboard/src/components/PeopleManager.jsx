@@ -1,4 +1,4 @@
-import Badge from './ui/Badge';
+import { Badge } from '@/components/shadcn/badge';
 import SelectField from '@/components/ui/SelectField';
 import { useCallback, useEffect, useState } from 'react';
 import { toast } from '@/components/shadcn/toast';

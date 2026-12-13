@@ -8,7 +8,7 @@ import { motion as Motion } from 'motion/react';
 import {
   Plus, Trash, CaretUp, CaretDown, Eye, EyeSlash,
 } from '../../lib/icons';
-import Badge from '../ui/Badge';
+import { Badge } from '@/components/shadcn/badge';
 import { useAuth } from '../../lib/auth';
 import SchemaFields, { Field, inputCls } from './SchemaFields';
 import ResizeHandle from './ResizeHandle';

@@ -9,7 +9,7 @@ import { IconBlog, PencilSimple, Plus, Trash } from '../lib/icons';
 import { postAPI, postTagAPI, apiErrorMessage } from '../lib/api';
 import { Button } from '@/components/shadcn/button';
 import FilterPills from '../components/ui/FilterPills';
-import Badge from '../components/ui/Badge';
+import { Badge } from '@/components/shadcn/badge';
 import { ListSkeleton } from '../components/ui/Skeleton';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/shadcn/alert-dialog';
 import { Card } from '../components/ui/Card';

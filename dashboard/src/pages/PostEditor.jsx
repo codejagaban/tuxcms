@@ -8,7 +8,7 @@ import { useAuth } from '../lib/auth';
 import { Button } from '@/components/shadcn/button';
 import { ActionLabel, DoneNote } from '../components/ui/Done';
 import { useDone } from '../lib/useDone';
-import Badge from '../components/ui/Badge';
+import { Badge } from '@/components/shadcn/badge';
 import { FormSkeleton } from '../components/ui/Skeleton';
 import RichTextEditor from '../components/editor/RichTextEditor';
 import MediaPicker from '../components/editor/MediaPicker';

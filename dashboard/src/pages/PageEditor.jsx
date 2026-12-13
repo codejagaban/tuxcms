@@ -12,7 +12,7 @@ import { useAuth } from '../lib/auth';
 import { makeUid, createSection, setPath } from '../lib/editorSchema';
 import { Button } from '@/components/shadcn/button';
 import { Spinner } from '@/components/shadcn/spinner';
-import Badge from '../components/ui/Badge';
+import { Badge } from '@/components/shadcn/badge';
 import Inspector from '../components/editor/Inspector';
 import SitePreview from '../components/editor/SitePreview';
 import MediaPicker from '../components/editor/MediaPicker';

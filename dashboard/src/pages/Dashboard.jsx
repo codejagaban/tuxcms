@@ -7,7 +7,7 @@ import PageThumb from '../components/PageThumb';
 import FleetOverview from '../components/FleetOverview';
 import Count from '../components/Count';
 import { Card } from '../components/ui/Card';
-import Badge from '../components/ui/Badge';
+import { Badge } from '@/components/shadcn/badge';
 import { ListSkeleton } from '../components/ui/Skeleton';
 import { Skeleton } from '@/components/shadcn/skeleton';
 

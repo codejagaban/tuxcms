@@ -8,7 +8,7 @@ import { DoneNote } from './ui/Done';
 import { useDone } from '../lib/useDone';
 import { apiErrorMessage, deploymentAPI, userAPI } from '../lib/api';
 import { useConfirm } from '../lib/confirm';
-import Badge from './ui/Badge';
+import { Badge } from '@/components/shadcn/badge';
 import { Button } from '@/components/shadcn/button';
 import { Spinner } from '@/components/shadcn/spinner';
 import Input from './ui/Input';
