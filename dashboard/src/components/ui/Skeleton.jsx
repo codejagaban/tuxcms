@@ -1,8 +1,7 @@
+import { Skeleton } from '@/components/shadcn/skeleton';
+
 // Placeholders shown while a screen's data loads. They hold the shape of what
 // is coming, so the page does not jump when it arrives.
-const Skeleton = ({ className = '' }) => (
-  <span aria-hidden="true" className={`skeleton block rounded-sm ${className}`} />
-);
 
 // A bordered list of rows: tables, enquiries, recent pages.
 const ListSkeleton = ({ rows = 6, className = '' }) => (
@@ -61,5 +60,4 @@ const BootScreen = () => (
   </div>
 );
 
-export { Skeleton, ListSkeleton, GridSkeleton, FormSkeleton, BootScreen };
-export default Skeleton;
+export { ListSkeleton, GridSkeleton, FormSkeleton, BootScreen };

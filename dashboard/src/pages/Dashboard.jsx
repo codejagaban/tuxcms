@@ -8,7 +8,8 @@ import FleetOverview from '../components/FleetOverview';
 import Count from '../components/Count';
 import { Card } from '../components/ui/Card';
 import Badge from '../components/ui/Badge';
-import { Skeleton, ListSkeleton } from '../components/ui/Skeleton';
+import { ListSkeleton } from '../components/ui/Skeleton';
+import { Skeleton } from '@/components/shadcn/skeleton';
 
 const Dashboard = () => {
   const { user, can } = useAuth();

@@ -7,7 +7,8 @@ import Login from './pages/Login';
 import Enter from './pages/Enter';
 import Signup from './pages/Signup';
 import Invite from './pages/Invite';
-import { Skeleton, ListSkeleton } from './components/ui/Skeleton';
+import { ListSkeleton } from './components/ui/Skeleton';
+import { Skeleton } from '@/components/shadcn/skeleton';
 import FieldCaret from './components/ui/FieldCaret';
 
 const Dashboard = lazyPage(() => import('./pages/Dashboard'));

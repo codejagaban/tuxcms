@@ -4,7 +4,7 @@ import { ArrowUpRight, CaretRight, IconDeployments, IconDrafts, IconEnquiries, I
 import { deploymentAPI } from '../lib/api';
 import Count from './Count';
 import { Card } from './ui/Card';
-import { Skeleton } from './ui/Skeleton';
+import { Skeleton } from '@/components/shadcn/skeleton';
 
 const host = (url) => (url || '').replace(/^https?:\/\//, '');
 const label = (role) => role.charAt(0).toUpperCase() + role.slice(1);
