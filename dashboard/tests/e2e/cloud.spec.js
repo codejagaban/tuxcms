@@ -39,7 +39,7 @@ test('the sign-in screen offers an account in the cloud, and signing up asks to 
   await expect(page.getByRole('heading', { name: 'Start a site.' })).toBeVisible();
   await page.getByLabel('Your name').fill('Ada');
   await page.getByLabel('Email').fill('ada@example.com');
-  await page.getByLabel('Password').fill('a-long-password');
+  await page.getByLabel('Password', { exact: true }).fill('a-long-password');
   await page.getByRole('button', { name: 'Create account' }).click();
   await expect(page.getByRole('heading', { name: 'Check your inbox.' })).toBeVisible();
   expect(sent).toMatchObject({ name: 'Ada', email: 'ada@example.com' });
