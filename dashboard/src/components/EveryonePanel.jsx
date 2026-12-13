@@ -12,7 +12,7 @@ import { Badge } from '@/components/shadcn/badge';
 import { Button } from '@/components/shadcn/button';
 import { Spinner } from '@/components/shadcn/spinner';
 import Input from './ui/Input';
-import { Card } from './ui/Card';
+import { Card } from '@/components/shadcn/card';
 import { ListSkeleton } from './ui/Skeleton';
 import { Dialog, DialogBody, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/shadcn/dialog';
 import { Table, TableBody, TableCell, TableHeadCell, TableHeader, TableRow } from './ui/Table';

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Checkbox } from '@/components/shadcn/checkbox';
 import { AnimatePresence, motion as Motion } from 'motion/react';
-import { Card } from '../ui/Card';
+import { Card } from '@/components/shadcn/card';
 import { Pagination } from '../ui/Table';
 
 const shortDate = (value) => (value

@@ -6,7 +6,7 @@ import { pageAPI, mediaAPI, enquiryAPI, jobApplicationAPI, jobAPI, postAPI } fro
 import PageThumb from '../components/PageThumb';
 import FleetOverview from '../components/FleetOverview';
 import Count from '../components/Count';
-import { Card } from '../components/ui/Card';
+import { Card } from '@/components/shadcn/card';
 import { Badge } from '@/components/shadcn/badge';
 import { ListSkeleton } from '../components/ui/Skeleton';
 import { Skeleton } from '@/components/shadcn/skeleton';

@@ -12,7 +12,7 @@ import InboxList from '../components/inbox/InboxList';
 import { useInboxReads } from '../components/inbox/useInboxReads';
 import InboxReader from '../components/inbox/InboxReader';
 import MessageText from '../components/inbox/MessageText';
-import { Card } from '../components/ui/Card';
+import { Card } from '@/components/shadcn/card';
 import { ListSkeleton } from '../components/ui/Skeleton';
 
 const dateTime = (value) => value

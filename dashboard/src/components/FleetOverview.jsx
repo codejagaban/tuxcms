@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { ArrowUpRight, CaretRight, IconDeployments, IconDrafts, IconEnquiries, IconUpdate, IconUsers } from '../lib/icons';
 import { deploymentAPI } from '../lib/api';
 import Count from './Count';
-import { Card } from './ui/Card';
+import { Card } from '@/components/shadcn/card';
 import { Skeleton } from '@/components/shadcn/skeleton';
 
 const host = (url) => (url || '').replace(/^https?:\/\//, '');

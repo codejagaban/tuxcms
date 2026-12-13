@@ -9,7 +9,7 @@ import { Spinner } from '@/components/shadcn/spinner';
 import { GridSkeleton } from '../../components/ui/Skeleton';
 import { Dialog, DialogBody, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/shadcn/dialog';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/shadcn/alert-dialog';
-import { Card, CardContent } from '../../components/ui/Card';
+import { Card, CardContent } from '@/components/shadcn/card';
 import { Pagination } from '../../components/ui/Table';
 import { mediaAPI } from '../../lib/api';
 

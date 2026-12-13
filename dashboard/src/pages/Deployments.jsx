@@ -8,7 +8,7 @@ import { useConfirm } from '../lib/confirm';
 import { Button } from '@/components/shadcn/button';
 import { Spinner } from '@/components/shadcn/spinner';
 import Input from '../components/ui/Input';
-import { Card } from '../components/ui/Card';
+import { Card } from '@/components/shadcn/card';
 import { ListSkeleton } from '../components/ui/Skeleton';
 import { Sheet, SheetBody, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle } from '@/components/shadcn/sheet';
 import { Dialog, DialogBody, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/shadcn/dialog';

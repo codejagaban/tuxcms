@@ -8,7 +8,7 @@ import { useConfirm } from '../lib/confirm';
 import { Button } from '@/components/shadcn/button';
 import { Spinner } from '@/components/shadcn/spinner';
 import FilterPills from '../components/ui/FilterPills';
-import { Card } from '../components/ui/Card';
+import { Card } from '@/components/shadcn/card';
 import { ListSkeleton } from '../components/ui/Skeleton';
 import InboxList from '../components/inbox/InboxList';
 import InboxReader from '../components/inbox/InboxReader';

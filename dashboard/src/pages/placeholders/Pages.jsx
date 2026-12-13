@@ -10,7 +10,7 @@ import Input from '../../components/ui/Input';
 import { Badge } from '@/components/shadcn/badge';
 import { ListSkeleton } from '../../components/ui/Skeleton';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/shadcn/alert-dialog';
-import { Card, CardContent, CardHeader, CardTitle } from '../../components/ui/Card';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/shadcn/card';
 import { Table, TableHeader, TableBody, TableRow, TableCell, TableHeadCell, Pagination } from '../../components/ui/Table';
 import { pageAPI } from '../../lib/api';
 import PageThumb from '../../components/PageThumb';

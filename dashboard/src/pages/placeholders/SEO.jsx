@@ -8,7 +8,7 @@ import { FloppyDisk } from '../../lib/icons';
 import Input from '../../components/ui/Input';
 import { FormSkeleton } from '../../components/ui/Skeleton';
 import { Skeleton } from '@/components/shadcn/skeleton';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '../../components/ui/Card';
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/shadcn/card';
 import SearchPageList from '../../components/SearchPageList';
 import { needsSearchDetails } from '../../lib/searchState';
 import { pageAPI, seoAPI } from '../../lib/api';

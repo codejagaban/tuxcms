@@ -1,5 +1,5 @@
 import { forwardRef } from 'react';
-import { Card } from '../ui/Card';
+import { Card } from '@/components/shadcn/card';
 
 /**
  * The right of the reading pane: who sent the open message, its actions,
