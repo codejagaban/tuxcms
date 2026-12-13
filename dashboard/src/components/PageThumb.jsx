@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { useAuth } from '../lib/auth';
 
 // The width a thumbnail's page is laid out at before it is scaled down, so
 // the picture is of the desktop page and not a squeezed one.
@@ -11,11 +12,14 @@ const PAGE_HEIGHT = 800;
  * It is the real built page in a frame, scaled to fit. Scripts are switched
  * off inside it, so a wall of thumbnails costs little and nothing in them
  * moves. A page that is not on the site yet has no built page to show, and
- * gets its title set large instead.
+ * gets its title set large instead. In the cloud the site is built by the
+ * customer's own front end, somewhere else, so there is no page here to show
+ * and every page gets its title.
  */
 export default function PageThumb({ page }) {
   const box = useRef(null);
   const [scale, setScale] = useState(0);
+  const { user } = useAuth();
 
   useEffect(() => {
     const node = box.current;
@@ -27,6 +31,7 @@ export default function PageThumb({ page }) {
   }, []);
 
   const live = page.status === 'published';
+  const framed = live && !user?.cloud;
   const path = page.is_homepage ? '/' : `/${String(page.path || page.slug || '').replace(/^\/+|\/+$/g, '')}/`;
 
   return (
@@ -35,7 +40,7 @@ export default function PageThumb({ page }) {
       className="relative overflow-hidden bg-[var(--color-paper-3)]"
       style={{ aspectRatio: `${PAGE_WIDTH} / ${PAGE_HEIGHT}` }}
     >
-      {live && scale > 0 && (
+      {framed && scale > 0 && (
         <iframe
           title=""
           aria-hidden="true"
@@ -47,11 +52,11 @@ export default function PageThumb({ page }) {
           style={{ width: PAGE_WIDTH, height: PAGE_HEIGHT, transform: `scale(${scale})` }}
         />
       )}
-      {!live && (
+      {!framed && (
         <div className="absolute inset-0 grid place-items-center p-5 text-center">
           <div>
             <div className="text-xl font-semibold tracking-[-0.03em] text-[var(--color-ink-2)]">{page.title}</div>
-            <div className="mt-1.5 text-xs text-[var(--color-muted)]">Not on the site yet</div>
+            {!live && <div className="mt-1.5 text-xs text-[var(--color-muted)]">Not on the site yet</div>}
           </div>
         </div>
       )}
