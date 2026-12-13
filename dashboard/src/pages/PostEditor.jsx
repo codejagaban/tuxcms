@@ -20,6 +20,7 @@ import PreviewOnSite from '../components/editor/PreviewOnSite';
 import DatePicker from '../components/ui/DatePicker';
 import { dayOf } from '../lib/days';
 import { useConfirm } from '../lib/confirm';
+import { Textarea } from '@/components/shadcn/textarea';
 
 const emptyPost = {
   title: '', slug: '', author_id: '', excerpt: '', body: '', cover_image: '', cover_image_alt: '',
@@ -454,7 +455,7 @@ export default function PostEditor() {
               <h2 className="text-base font-semibold">Summary</h2>
               <label className="block">
                 <span className={fieldLabel}>Excerpt</span>
-                <textarea name="excerpt" value={form.excerpt} onChange={change} maxLength={500} rows={3} className="field-control mt-1.5" placeholder="One or two sentences about the post" />
+                <Textarea name="excerpt" value={form.excerpt} onChange={change} maxLength={500} rows={3} className="mt-1.5" placeholder="One or two sentences about the post" />
                 <p className={help}>Shown under the title in the blog listing. Left empty, one is written from the opening sentences when you publish.</p>
               </label>
             </section>
@@ -468,7 +469,7 @@ export default function PostEditor() {
                 </label>
                 <label className="block">
                   <span className={fieldLabel}>Search description</span>
-                  <textarea name="meta_description" value={form.meta_description} onChange={change} maxLength={500} rows={3} className="field-control mt-1.5" placeholder="Uses the excerpt" />
+                  <Textarea name="meta_description" value={form.meta_description} onChange={change} maxLength={500} rows={3} className="mt-1.5" placeholder="Uses the excerpt" />
                   <p className={help}>{form.meta_description.length} of about 160 characters.</p>
                 </label>
               </div>

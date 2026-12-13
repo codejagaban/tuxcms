@@ -17,6 +17,7 @@ import { Dialog, DialogBody, DialogContent, DialogFooter, DialogHeader, DialogTi
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/shadcn/alert-dialog';
 import { Card } from '../components/ui/Card';
 import { Table, TableBody, TableCell, TableHeadCell, TableHeader, TableRow } from '../components/ui/Table';
+import { Textarea } from '@/components/shadcn/textarea';
 
 const emptyJob = { title: '', slug: '', location: '', job_type: 'Full-time', hours: '', salary: '', employment_type: 'Permanent', summary: '', description: '', responsibilities: '', essential: '', desirable: '', benefits: '', application_email: '', status: 'draft', published_at: '', closes_at: '' };
 const listFields = ['responsibilities', 'essential', 'desirable', 'benefits'];
@@ -75,5 +76,5 @@ export default function Jobs() {
 }
 
 function TextArea({ label, help, ...props }) {
-  return <label className="mt-5 flex flex-col text-sm font-medium">{label}<textarea className="field-control mt-1.5 min-h-28" {...props}/>{help && <span className="mt-1 text-xs font-normal text-[var(--color-muted)]">{help}</span>}</label>;
+  return <label className="mt-5 flex flex-col text-sm font-medium">{label}<Textarea className="mt-1.5 min-h-28" {...props}/>{help && <span className="mt-1 text-xs font-normal text-[var(--color-muted)]">{help}</span>}</label>;
 }

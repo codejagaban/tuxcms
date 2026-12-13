@@ -16,6 +16,7 @@ import { useAuth } from '../../lib/auth';
 import EmailSending from '../../components/settings/EmailSending';
 import SettingsCard from '../../components/settings/SettingsCard';
 import DeleteSite from '../../components/settings/DeleteSite';
+import { Textarea } from '@/components/shadcn/textarea';
 
 // The settings every site has, whatever its theme.
 const CORE_KEYS = [
@@ -533,7 +534,7 @@ const Fields = ({ fields, settings, errors, onChange }) => (
         return (
           <div key={field.key} className={span}>
             <label htmlFor={id} className="mb-1.5 block text-sm font-medium text-[var(--color-ink-2)]">{field.label}</label>
-            <textarea
+            <Textarea
               id={id}
               name={field.key}
               rows={3}
@@ -541,7 +542,7 @@ const Fields = ({ fields, settings, errors, onChange }) => (
               value={value}
               onChange={onChange}
               aria-invalid={error ? 'true' : undefined}
-              className="field-control font-mono text-[13px]"
+              className="font-mono text-[13px]"
             />
             {field.help && <p className="mt-1 text-xs leading-5 text-[var(--color-muted)]">{field.help}</p>}
             <ErrorText error={error} />

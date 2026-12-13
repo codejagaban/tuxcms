@@ -14,6 +14,7 @@ import SchemaFields, { Field, inputCls } from './SchemaFields';
 import ResizeHandle from './ResizeHandle';
 import { usePanelWidth } from '../../lib/usePanelWidth';
 import { getPath, setPath, shownInPanel } from '../../lib/editorSchema';
+import { Textarea } from '@/components/shadcn/textarea';
 
 /**
  * Right-hand control panel. Three tabs:
@@ -138,7 +139,7 @@ function PageTab({
           </Field>
         )}
         <Field label="Excerpt">
-          <textarea className={`${inputCls} h-20 resize-none`} value={page.excerpt || ''} onChange={(e) => updatePage({ excerpt: e.target.value })} />
+          <Textarea className={`${inputCls} h-20 resize-none`} value={page.excerpt || ''} onChange={(e) => updatePage({ excerpt: e.target.value })} />
         </Field>
       </div>
 
@@ -299,7 +300,7 @@ function SeoTab({ seo, updateSeo }) {
         <Input className={inputCls} value={seo.meta_title || ''} onChange={f('meta_title')} />
       </Field>
       <Field label="Meta description">
-        <textarea className={`${inputCls} h-20 resize-none`} value={seo.meta_description || ''} onChange={f('meta_description')} />
+        <Textarea className={`${inputCls} h-20 resize-none`} value={seo.meta_description || ''} onChange={f('meta_description')} />
       </Field>
       <Field label="Meta keywords">
         <Input className={inputCls} value={seo.meta_keywords || ''} onChange={f('meta_keywords')} placeholder="comma, separated" />
@@ -308,7 +309,7 @@ function SeoTab({ seo, updateSeo }) {
         <Input className={inputCls} value={seo.og_title || ''} onChange={f('og_title')} />
       </Field>
       <Field label="OG description">
-        <textarea className={`${inputCls} h-16 resize-none`} value={seo.og_description || ''} onChange={f('og_description')} />
+        <Textarea className={`${inputCls} h-16 resize-none`} value={seo.og_description || ''} onChange={f('og_description')} />
       </Field>
       <Field label="OG image URL">
         <Input className={inputCls} value={seo.og_image || ''} onChange={f('og_image')} placeholder="https://…" />

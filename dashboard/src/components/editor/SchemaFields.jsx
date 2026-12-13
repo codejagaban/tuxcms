@@ -5,6 +5,7 @@ import { Input } from '@/components/shadcn/input';
 import { Plus, CaretUp, CaretDown, CaretRight, X, ImageSquare } from '../../lib/icons';
 import MediaPicker from './MediaPicker';
 import { newValue, shownInPanel } from '../../lib/editorSchema';
+import { Textarea } from '@/components/shadcn/textarea';
 
 // The side panel's controls for one section, drawn from its type's schema
 // (see App\Support\ThemeManifest for the field types). Text that is edited on
@@ -44,7 +45,7 @@ function Control({ field, value, onChange, name, compact }) {
     case 'textarea':
     case 'richtext':
       return (
-        <textarea
+        <Textarea
           className={`${inputCls} h-16 resize-none`}
           value={value ?? ''}
           placeholder={placeholder}

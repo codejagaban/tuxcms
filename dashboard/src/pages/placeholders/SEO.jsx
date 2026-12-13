@@ -11,6 +11,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '../..
 import SearchPageList from '../../components/SearchPageList';
 import { needsSearchDetails } from '../../lib/searchState';
 import { pageAPI, seoAPI } from '../../lib/api';
+import { Textarea } from '@/components/shadcn/textarea';
 
 const SEO = () => {
   const [pages, setPages] = useState([]);
@@ -237,7 +238,7 @@ const SEO = () => {
                     <label className="mb-2 text-sm font-medium text-[var(--color-ink-2)] block">
                       Meta Description
                     </label>
-                    <textarea
+                    <Textarea
                       placeholder="Page description (150-160 characters)"
                       value={seoData.meta_description}
                       onChange={(e) =>
@@ -246,7 +247,6 @@ const SEO = () => {
                           meta_description: e.target.value,
                         })
                       }
-                      className="w-full px-4 py-2 border border-[var(--color-rule)] rounded-lg focus:outline-none focus:ring-2 focus:ring-[var(--color-ink)]"
                       rows="3"
                     />
                     <p className="text-xs text-[var(--color-muted)] mt-1">
@@ -309,7 +309,7 @@ const SEO = () => {
                     <label className="mb-2 text-sm font-medium text-[var(--color-ink-2)] block">
                       OG Description
                     </label>
-                    <textarea
+                    <Textarea
                       placeholder="Social media description"
                       value={seoData.og_description}
                       onChange={(e) =>
@@ -318,7 +318,6 @@ const SEO = () => {
                           og_description: e.target.value,
                         })
                       }
-                      className="w-full px-4 py-2 border border-[var(--color-rule)] rounded-lg focus:outline-none focus:ring-2 focus:ring-[var(--color-ink)]"
                       rows="3"
                     />
                   </div>
@@ -414,7 +413,7 @@ const SEO = () => {
                     <label className="mb-2 text-sm font-medium text-[var(--color-ink-2)] block">
                       Twitter Description
                     </label>
-                    <textarea
+                    <Textarea
                       placeholder="Twitter description"
                       value={seoData.twitter_description}
                       onChange={(e) =>
@@ -423,7 +422,6 @@ const SEO = () => {
                           twitter_description: e.target.value,
                         })
                       }
-                      className="w-full px-4 py-2 border border-[var(--color-rule)] rounded-lg focus:outline-none focus:ring-2 focus:ring-[var(--color-ink)]"
                       rows="3"
                     />
                   </div>
@@ -460,13 +458,13 @@ const SEO = () => {
                     <label className="mb-2 text-sm font-medium text-[var(--color-ink-2)] block">
                       Schema Markup (JSON-LD)
                     </label>
-                    <textarea
+                    <Textarea
                       placeholder='{"@context": "https://schema.org"}'
                       value={seoData.schema_markup}
                       onChange={(e) =>
                         setSeoData({ ...seoData, schema_markup: e.target.value })
                       }
-                      className="w-full px-4 py-2 border border-[var(--color-rule)] rounded-lg focus:outline-none focus:ring-2 focus:ring-[var(--color-ink)] font-mono text-[13px]"
+                      className="font-mono text-[13px]"
                       rows="6"
                     />
                   </div>
