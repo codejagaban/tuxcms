@@ -4,7 +4,7 @@ import { toast } from '@/components/shadcn/toast';
 import { pageAPI, postAPI } from '../../lib/api';
 import { Button } from '@/components/shadcn/button';
 import { Dialog, DialogBody, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/shadcn/dialog';
-import Spinner from '../ui/Spinner';
+import { Spinner } from '@/components/shadcn/spinner';
 
 const KINDS = {
   page: { load: (id) => pageAPI.revisions(id), title: 'Page history', untitled: 'Untitled page' },
@@ -39,7 +39,7 @@ export default function RevisionHistory({ isOpen, kind = 'page', pageId, onClose
       </DialogHeader>
       <DialogBody>
         {loading ? (
-          <div className="flex min-h-48 items-center justify-center"><Spinner /></div>
+          <div className="flex min-h-48 items-center justify-center"><Spinner className="size-6 text-[var(--color-muted)]" /></div>
         ) : revisions.length ? (
           <ol className="divide-y divide-[var(--color-rule-2)]">
             {revisions.map((revision) => (

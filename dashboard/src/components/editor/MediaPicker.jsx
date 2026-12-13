@@ -5,7 +5,7 @@ import { toast } from '@/components/shadcn/toast';
 import { apiErrorMessage, mediaAPI } from '../../lib/api';
 import { Button } from '@/components/shadcn/button';
 import { Dialog, DialogBody, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/shadcn/dialog';
-import Spinner from '../ui/Spinner';
+import { Spinner } from '@/components/shadcn/spinner';
 import { ActionLabel } from '../ui/Done';
 import { useDone } from '../../lib/useDone';
 
@@ -155,7 +155,7 @@ export default function MediaPicker({ isOpen, currentUrl = '', currentAlt = '', 
         </label>
 
         {loading ? (
-          <div className="flex min-h-48 items-center justify-center"><Spinner /></div>
+          <div className="flex min-h-48 items-center justify-center"><Spinner className="size-6 text-[var(--color-muted)]" /></div>
         ) : query.trim() && !availableImages.length ? (
           <p className="py-10 text-center text-sm text-[var(--color-muted)]">No image matches “{query.trim()}”.</p>
         ) : availableImages.length ? (

@@ -11,9 +11,8 @@ import { apiErrorMessage, pageAPI, sectionTypeAPI, siteAPI } from '../lib/api';
 import { useAuth } from '../lib/auth';
 import { makeUid, createSection, setPath } from '../lib/editorSchema';
 import { Button } from '@/components/shadcn/button';
-import { Spinner as ButtonSpinner } from '@/components/shadcn/spinner';
+import { Spinner } from '@/components/shadcn/spinner';
 import Badge from '../components/ui/Badge';
-import Spinner from '../components/ui/Spinner';
 import Inspector from '../components/editor/Inspector';
 import SitePreview from '../components/editor/SitePreview';
 import MediaPicker from '../components/editor/MediaPicker';
@@ -351,7 +350,7 @@ export default function PageEditor() {
   if (loading) {
     return (
       <div className="flex h-dvh items-center justify-center bg-[var(--color-paper)]">
-        <Spinner size="lg" />
+        <Spinner className="size-8 text-[var(--color-muted)]" />
       </div>
     );
   }
@@ -486,11 +485,11 @@ export default function PageEditor() {
                 <div className="flex h-full min-h-64 flex-col items-center justify-center gap-3 p-8 text-center">
                   <p className="font-medium text-[var(--color-ink)]">The page appears here once it is saved.</p>
                   <p className="max-w-sm text-sm text-[var(--color-muted)]">Give it a title in the panel, then save it to start editing it on the site.</p>
-                  <Button onClick={() => saveRef.current()} disabled={saving}>{saving && <ButtonSpinner data-icon="inline-start" />}Save page</Button>
+                  <Button onClick={() => saveRef.current()} disabled={saving}>{saving && <Spinner data-icon="inline-start" />}Save page</Button>
                 </div>
               ) : preview.id !== page.id
                 // Still fetching this page's render.
-                ? <div className="flex h-full min-h-64 items-center justify-center"><Spinner /></div>
+                ? <div className="flex h-full min-h-64 items-center justify-center"><Spinner className="size-6 text-[var(--color-muted)]" /></div>
                 : preview.failed ? (
                   <div role="alert" className="flex h-full min-h-64 flex-col items-center justify-center gap-3 p-8 text-center">
                     <p className="font-medium text-[var(--color-ink)]">The page could not be shown.</p>
