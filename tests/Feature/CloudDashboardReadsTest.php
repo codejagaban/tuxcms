@@ -40,4 +40,18 @@ class CloudDashboardReadsTest extends TestCase
 
         $this->getJson('/api/v1/pages')->assertStatus(401);
     }
+
+    public function test_signing_in_answers_with_the_site_the_person_works_on(): void
+    {
+        config(['tuxcms.cloud' => true]);
+        $site = Site::create(['name' => 'Fieldwork']);
+        app(CurrentSite::class)->run($site, fn () => User::factory()->create(['email' => 'ada@example.com', 'password' => 'secret-pass']));
+        app(CurrentSite::class)->forget();
+
+        $this->postJson('/api/v1/auth/login', ['email' => 'ada@example.com', 'password' => 'secret-pass'])
+            ->assertOk()
+            ->assertJsonPath('data.site.id', $site->id)
+            ->assertJsonPath('data.sites.0.name', 'Fieldwork')
+            ->assertJsonPath('data.permissions', fn ($permissions) => count($permissions) > 0);
+    }
 }

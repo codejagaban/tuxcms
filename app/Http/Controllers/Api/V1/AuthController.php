@@ -3,9 +3,11 @@
 namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
+use App\Http\Middleware\ChooseSite;
 use App\Http\Requests\LoginRequest;
 use App\Http\Resources\UserResource;
 use App\Models\User;
+use App\Support\CurrentSite;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\RateLimiter;
@@ -55,6 +57,12 @@ class AuthController extends Controller
         RateLimiter::clear($key);
 
         $token = $user->createToken('auth_token')->plainTextToken;
+
+        // In the cloud, answer for the site the person will work on, as
+        // every request after this one does.
+        if (CurrentSite::cloud() && ($site = ChooseSite::siteOf($user)) !== null) {
+            app(CurrentSite::class)->set($site);
+        }
 
         return response()->json([
             'data' => UserResource::own($user),

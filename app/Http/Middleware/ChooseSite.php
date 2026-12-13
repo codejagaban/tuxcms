@@ -3,6 +3,7 @@
 namespace App\Http\Middleware;
 
 use App\Models\Site;
+use App\Models\User;
 use App\Support\Access;
 use App\Support\CurrentSite;
 use Closure;
@@ -32,8 +33,7 @@ class ChooseSite
             return $next($request);
         }
 
-        $sites = Access::isOwner($user) ? Site::query()->pluck('id') : $user->siteIds();
-        $chosen = $sites->contains($user->current_site_id) ? $user->current_site_id : $sites->first();
+        $chosen = self::siteOf($user);
 
         if ($chosen === null) {
             abort_unless($mode === 'optional', 403, 'This account does not belong to a site.');
@@ -46,5 +46,14 @@ class ChooseSite
         app(CurrentSite::class)->set((int) $chosen);
 
         return $next($request);
+    }
+
+    /** The site the person works on: the one they last chose, or else their first. */
+    public static function siteOf(User $user): ?int
+    {
+        $sites = Access::isOwner($user) ? Site::query()->pluck('id') : $user->siteIds();
+        $chosen = $sites->contains($user->current_site_id) ? $user->current_site_id : $sites->first();
+
+        return $chosen === null ? null : (int) $chosen;
     }
 }
