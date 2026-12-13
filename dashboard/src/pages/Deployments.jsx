@@ -10,7 +10,7 @@ import { Spinner } from '@/components/shadcn/spinner';
 import Input from '../components/ui/Input';
 import { Card } from '../components/ui/Card';
 import { ListSkeleton } from '../components/ui/Skeleton';
-import Sheet from '../components/ui/Sheet';
+import { Sheet, SheetBody, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle } from '@/components/shadcn/sheet';
 import { Dialog, DialogBody, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/shadcn/dialog';
 import { ActionIcon, ActionLabel, DoneNote } from '../components/ui/Done';
 import { useDone } from '../lib/useDone';
@@ -512,167 +512,172 @@ export default function Deployments() {
         </Card>
       )}
 
-      <Sheet
-        isOpen={Boolean(selected)}
-        onClose={() => { setSelectedId(null); if (searchParams.has('site')) setSearchParams({}, { replace: true }); }}
-        title={selected?.name}
-        subtitle={selected && (
-          <a href={selected.url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 hover:text-[var(--color-ink)]">
-            {host(selected.url)} <ArrowUpRight className="h-3 w-3" />
-          </a>
-        )}
-        footer={selected && (
-          <div className="flex items-center gap-2">
-            <Button onClick={() => open(selected)} disabled={busy === `open-${selected.id}`}>{(busy === `open-${selected.id}`) && <Spinner data-icon="inline-start" />}
-              Open dashboard
-              {busy !== `open-${selected.id}` && <ArrowUpRight className="h-3.5 w-3.5" />}
-            </Button>
-            <DoneNote>{opened}</DoneNote>
+      <Sheet open={Boolean(selected)} onOpenChange={(isOpen) => { if (!isOpen) { setSelectedId(null); if (searchParams.has('site')) setSearchParams({}, { replace: true }); } }}>
+        <SheetContent>
+          {selected && (
+            <>
+              <SheetHeader>
+                <SheetTitle>{selected.name}</SheetTitle>
+                <SheetDescription render={<div />}>
+                  <a href={selected.url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 hover:text-[var(--color-ink)]">
+                    {host(selected.url)} <ArrowUpRight className="h-3 w-3" />
+                  </a>
+                </SheetDescription>
+              </SheetHeader>
+              <SheetBody>
+                <div className="divide-y divide-[var(--color-rule-2)]">
+                  <section className="pb-4">
+                    <div className="flex items-center justify-between gap-3">
+                      <div>
+                        <p className={`text-base font-semibold ${selectedCondition.tone}`}>{selectedCondition.word}</p>
+                        <p className="mt-0.5 text-xs text-[var(--color-muted)]">
+                          {selected.error ? selected.error : `Checked ${ago(selected.checked_at) || 'never'}`}
+                        </p>
+                      </div>
+                      <Button variant="ghost" size="sm" className="px-3" onClick={() => check(selected)} disabled={busy === `check-${selected.id}`}>{(busy === `check-${selected.id}`) && <Spinner data-icon="inline-start" />}
+                        {busy !== `check-${selected.id}` && <ArrowClockwise className="h-4 w-4" />}
+                        Check now
+                      </Button>
+                    </div>
+                  </section>
 
-            <span className="ml-auto flex items-center gap-1">
-              <Button variant="ghost" size="icon" aria-label={`Edit ${selected.name}`} title="Edit" onClick={() => startEditing(selected)}>
-                <PencilSimpleLine className="h-4 w-4" />
-              </Button>
-              <Button variant="destructive-ghost" size="icon" aria-label={`Stop managing ${selected.name}`} title="Stop managing" onClick={() => remove(selected)} disabled={busy === `remove-${selected.id}`}>{(busy === `remove-${selected.id}`) && <Spinner data-icon="inline-start" />}
-                {busy !== `remove-${selected.id}` && <Trash className="h-4 w-4" />}
-              </Button>
-            </span>
-          </div>
-        )}
-      >
-        {selected && (
-          <div className="divide-y divide-[var(--color-rule-2)]">
-            <section className="pb-4">
-              <div className="flex items-center justify-between gap-3">
-                <div>
-                  <p className={`text-base font-semibold ${selectedCondition.tone}`}>{selectedCondition.word}</p>
-                  <p className="mt-0.5 text-xs text-[var(--color-muted)]">
-                    {selected.error ? selected.error : `Checked ${ago(selected.checked_at) || 'never'}`}
-                  </p>
-                </div>
-                <Button variant="ghost" size="sm" className="px-3" onClick={() => check(selected)} disabled={busy === `check-${selected.id}`}>{(busy === `check-${selected.id}`) && <Spinner data-icon="inline-start" />}
-                  {busy !== `check-${selected.id}` && <ArrowClockwise className="h-4 w-4" />}
-                  Check now
-                </Button>
-              </div>
-            </section>
-
-            <Group title="Release">
-              <Fact label="Running">
-                <span className="font-mono text-xs">{commitOf(s.release) || 'Unknown'}</span>
-                {selected.behind === false && <span className="text-[var(--color-muted)]"> (the latest)</span>}
-              </Fact>
-              {selected.behind && panel?.latest && (
-                <Fact label="Latest">
-                  <div className="flex flex-wrap items-center gap-3">
-                    <span className="font-mono text-xs">{panel.latest.commit}</span>
-                    {!updating(s.update) && !selected.error && (
-                      <Button variant="go" size="sm" onClick={() => upgrade(selected)} disabled={busy === `upgrade-${selected.id}`}>{(busy === `upgrade-${selected.id}`) && <Spinner data-icon="inline-start" />}Update</Button>
+                  <Group title="Release">
+                    <Fact label="Running">
+                      <span className="font-mono text-xs">{commitOf(s.release) || 'Unknown'}</span>
+                      {selected.behind === false && <span className="text-[var(--color-muted)]"> (the latest)</span>}
+                    </Fact>
+                    {selected.behind && panel?.latest && (
+                      <Fact label="Latest">
+                        <div className="flex flex-wrap items-center gap-3">
+                          <span className="font-mono text-xs">{panel.latest.commit}</span>
+                          {!updating(s.update) && !selected.error && (
+                            <Button variant="go" size="sm" onClick={() => upgrade(selected)} disabled={busy === `upgrade-${selected.id}`}>{(busy === `upgrade-${selected.id}`) && <Spinner data-icon="inline-start" />}Update</Button>
+                          )}
+                        </div>
+                      </Fact>
                     )}
-                  </div>
-                </Fact>
-              )}
-              {s.update && (
-                <Fact label="Last update">
-                  <span className={s.update.status === 'failed' ? 'text-[var(--color-danger)]' : ''}>{s.update.message}</span>
-                  {s.update.at && <span className="block text-xs text-[var(--color-muted)]">{ago(s.update.at)}</span>}
-                </Fact>
-              )}
-            </Group>
+                    {s.update && (
+                      <Fact label="Last update">
+                        <span className={s.update.status === 'failed' ? 'text-[var(--color-danger)]' : ''}>{s.update.message}</span>
+                        {s.update.at && <span className="block text-xs text-[var(--color-muted)]">{ago(s.update.at)}</span>}
+                      </Fact>
+                    )}
+                  </Group>
 
-            <section className="py-4">
-              <div className="mb-1.5 flex items-baseline justify-between gap-3">
-                <h3 className="text-[13px] font-semibold text-[var(--color-ink)]">People</h3>
-                {peopleReady && !people.error && (
-                  <span className="text-xs text-[var(--color-muted)]">{people.list.length === 1 ? '1 person signs in' : `${people.list.length} people sign in`}</span>
-                )}
-              </div>
-              {!peopleReady ? (
-                <div className="space-y-2 py-1"><div className="skeleton h-9 rounded-md" /><div className="skeleton h-9 rounded-md" /></div>
-              ) : people.error ? (
-                <p className="text-sm text-[var(--color-danger)]">{people.error}</p>
-              ) : people.list.length === 0 ? (
-                <p className="text-sm text-[var(--color-muted)]">Nobody signs in here yet. Open the dashboard to make the overall admin.</p>
-              ) : (
-                <ul className="divide-y divide-[var(--color-rule)]">
-                  {people.list.map((person) => (
-                    <li key={person.id} className="flex items-center gap-3 py-2.5">
-                      <span className="min-w-0 flex-1">
-                        <span className="block truncate text-sm font-medium text-[var(--color-ink)]">{person.name}</span>
-                        <span className="block truncate text-xs text-[var(--color-muted)]">{person.email}</span>
-                      </span>
-                      {person.is_owner ? (
-                        <span className="shrink-0 text-xs text-[var(--color-muted)]">Overall admin</span>
-                      ) : (
-                        <>
-                          <SelectField
-                            size="sm"
-                            className="w-28 shrink-0"
-                            value={person.role}
-                            disabled={busy === `person-${person.id}`}
-                            aria-label={`Role for ${person.name}`}
-                            onValueChange={(role) => changeRole(person, role)}
-                            options={people.roles.map((role) => ({ value: role.name, label: role.name.charAt(0).toUpperCase() + role.name.slice(1) }))}
-                          />
-                          <Button variant="destructive-ghost" size="icon" aria-label={`Remove ${person.name}`} onClick={() => removePerson(person)} disabled={busy === `person-${person.id}`}>{(busy === `person-${person.id}`) && <Spinner data-icon="inline-start" />}
-                            {busy !== `person-${person.id}` && <Trash className="h-4 w-4" />}
-                          </Button>
-                        </>
+                  <section className="py-4">
+                    <div className="mb-1.5 flex items-baseline justify-between gap-3">
+                      <h3 className="text-[13px] font-semibold text-[var(--color-ink)]">People</h3>
+                      {peopleReady && !people.error && (
+                        <span className="text-xs text-[var(--color-muted)]">{people.list.length === 1 ? '1 person signs in' : `${people.list.length} people sign in`}</span>
                       )}
-                    </li>
-                  ))}
-                </ul>
-              )}
-              <div className="mt-2 flex min-w-0 items-center gap-3">
-                <Link to={`/dashboard/deployments/${selected.id}/people`} className="inline-flex shrink-0 items-center gap-1.5 text-xs font-medium text-[var(--color-blue-ink)] hover:underline">
-                  <Plus className="h-3.5 w-3.5" /> Add a person
-                </Link>
-                <DoneNote className="text-xs">{peopleDone}</DoneNote>
-              </div>
-            </section>
+                    </div>
+                    {!peopleReady ? (
+                      <div className="space-y-2 py-1"><div className="skeleton h-9 rounded-md" /><div className="skeleton h-9 rounded-md" /></div>
+                    ) : people.error ? (
+                      <p className="text-sm text-[var(--color-danger)]">{people.error}</p>
+                    ) : people.list.length === 0 ? (
+                      <p className="text-sm text-[var(--color-muted)]">Nobody signs in here yet. Open the dashboard to make the overall admin.</p>
+                    ) : (
+                      <ul className="divide-y divide-[var(--color-rule)]">
+                        {people.list.map((person) => (
+                          <li key={person.id} className="flex items-center gap-3 py-2.5">
+                            <span className="min-w-0 flex-1">
+                              <span className="block truncate text-sm font-medium text-[var(--color-ink)]">{person.name}</span>
+                              <span className="block truncate text-xs text-[var(--color-muted)]">{person.email}</span>
+                            </span>
+                            {person.is_owner ? (
+                              <span className="shrink-0 text-xs text-[var(--color-muted)]">Overall admin</span>
+                            ) : (
+                              <>
+                                <SelectField
+                                  size="sm"
+                                  className="w-28 shrink-0"
+                                  value={person.role}
+                                  disabled={busy === `person-${person.id}`}
+                                  aria-label={`Role for ${person.name}`}
+                                  onValueChange={(role) => changeRole(person, role)}
+                                  options={people.roles.map((role) => ({ value: role.name, label: role.name.charAt(0).toUpperCase() + role.name.slice(1) }))}
+                                />
+                                <Button variant="destructive-ghost" size="icon" aria-label={`Remove ${person.name}`} onClick={() => removePerson(person)} disabled={busy === `person-${person.id}`}>{(busy === `person-${person.id}`) && <Spinner data-icon="inline-start" />}
+                                  {busy !== `person-${person.id}` && <Trash className="h-4 w-4" />}
+                                </Button>
+                              </>
+                            )}
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                    <div className="mt-2 flex min-w-0 items-center gap-3">
+                      <Link to={`/dashboard/deployments/${selected.id}/people`} className="inline-flex shrink-0 items-center gap-1.5 text-xs font-medium text-[var(--color-blue-ink)] hover:underline">
+                        <Plus className="h-3.5 w-3.5" /> Add a person
+                      </Link>
+                      <DoneNote className="text-xs">{peopleDone}</DoneNote>
+                    </div>
+                  </section>
 
-            <Group title="Publishing">
-              <Fact label="Last published">{s.last_published_at ? ago(s.last_published_at) : 'Never'}</Fact>
-              <Fact label="Changes">
-                {s.unpublished_changes
-                  ? <span className="text-[var(--color-warn-ink)]">Not yet published</span>
-                  : 'All published'}
-              </Fact>
-            </Group>
+                  <Group title="Publishing">
+                    <Fact label="Last published">{s.last_published_at ? ago(s.last_published_at) : 'Never'}</Fact>
+                    <Fact label="Changes">
+                      {s.unpublished_changes
+                        ? <span className="text-[var(--color-warn-ink)]">Not yet published</span>
+                        : 'All published'}
+                    </Fact>
+                  </Group>
 
-            <Group title="Content">
-              <Fact label="Pages">{s.pages ?? '—'}</Fact>
-              <Fact label="Blog posts">{s.posts ?? '—'}</Fact>
-              <Fact label="Enquiries">{s.enquiries_this_month ?? 0} in the last 30 days</Fact>
-            </Group>
+                  <Group title="Content">
+                    <Fact label="Pages">{s.pages ?? '—'}</Fact>
+                    <Fact label="Blog posts">{s.posts ?? '—'}</Fact>
+                    <Fact label="Enquiries">{s.enquiries_this_month ?? 0} in the last 30 days</Fact>
+                  </Group>
 
-            {/* Sites built elsewhere that read content here, from the keys made in its Settings. */}
-            {Array.isArray(s.api_keys) && (
-              <Group title="API keys">
-                {s.api_keys.length === 0 ? (
-                  <p className="py-1.5 text-sm text-[var(--color-muted)]">None. No outside site reads content from it.</p>
-                ) : s.api_keys.map((key, index) => (
-                  <Fact key={`${key.name}-${index}`} label={key.name}>
-                    {key.last_used_at
-                      ? `${plural(key.requests, 'request')}, last ${ago(key.last_used_at)}${key.last_origin ? ` from ${key.last_origin}` : ''}`
-                      : 'Not used yet'}
-                  </Fact>
-                ))}
-              </Group>
-            )}
+                  {/* Sites built elsewhere that read content here, from the keys made in its Settings. */}
+                  {Array.isArray(s.api_keys) && (
+                    <Group title="API keys">
+                      {s.api_keys.length === 0 ? (
+                        <p className="py-1.5 text-sm text-[var(--color-muted)]">None. No outside site reads content from it.</p>
+                      ) : s.api_keys.map((key, index) => (
+                        <Fact key={`${key.name}-${index}`} label={key.name}>
+                          {key.last_used_at
+                            ? `${plural(key.requests, 'request')}, last ${ago(key.last_used_at)}${key.last_origin ? ` from ${key.last_origin}` : ''}`
+                            : 'Not used yet'}
+                        </Fact>
+                      ))}
+                    </Group>
+                  )}
 
-            <Group title="Site">
-              <Fact label="Theme">{s.theme || 'Default'}</Fact>
-              <Fact label="Overall admin">
-                {s.owner || '—'}
-                {s.owner && s.owner_signed_up === false && (
-                  <span className="block text-xs text-[var(--color-muted)]">Made the first time you open the dashboard</span>
-                )}
-              </Fact>
-              <Fact label="PHP / Laravel">{s.php ? `${s.php} / ${s.laravel}` : '—'}</Fact>
-            </Group>
-          </div>
-        )}
+                  <Group title="Site">
+                    <Fact label="Theme">{s.theme || 'Default'}</Fact>
+                    <Fact label="Overall admin">
+                      {s.owner || '—'}
+                      {s.owner && s.owner_signed_up === false && (
+                        <span className="block text-xs text-[var(--color-muted)]">Made the first time you open the dashboard</span>
+                      )}
+                    </Fact>
+                    <Fact label="PHP / Laravel">{s.php ? `${s.php} / ${s.laravel}` : '—'}</Fact>
+                  </Group>
+                </div>
+              </SheetBody>
+              <SheetFooter>
+                <div className="flex items-center gap-2">
+                  <Button onClick={() => open(selected)} disabled={busy === `open-${selected.id}`}>{(busy === `open-${selected.id}`) && <Spinner data-icon="inline-start" />}
+                    Open dashboard
+                    {busy !== `open-${selected.id}` && <ArrowUpRight className="h-3.5 w-3.5" />}
+                  </Button>
+                  <DoneNote>{opened}</DoneNote>
+
+                  <span className="ml-auto flex items-center gap-1">
+                    <Button variant="ghost" size="icon" aria-label={`Edit ${selected.name}`} title="Edit" onClick={() => startEditing(selected)}>
+                      <PencilSimpleLine className="h-4 w-4" />
+                    </Button>
+                    <Button variant="destructive-ghost" size="icon" aria-label={`Stop managing ${selected.name}`} title="Stop managing" onClick={() => remove(selected)} disabled={busy === `remove-${selected.id}`}>{(busy === `remove-${selected.id}`) && <Spinner data-icon="inline-start" />}
+                      {busy !== `remove-${selected.id}` && <Trash className="h-4 w-4" />}
+                    </Button>
+                  </span>
+                </div>
+              </SheetFooter>
+            </>
+          )}
+        </SheetContent>
       </Sheet>
 
       <Dialog open={Boolean(joining && joining !== 'loading')} onOpenChange={(open) => { if (!open) setJoining(null); }}><DialogContent>
