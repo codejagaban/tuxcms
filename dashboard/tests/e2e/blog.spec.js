@@ -147,7 +147,7 @@ test('the body editor offers code blocks', async ({ page }) => {
 test('the blog list can be shown as a gallery, and remembers it', async ({ page }) => {
   await page.goto('/dashboard/blog');
 
-  await page.getByRole('radio', { name: 'Gallery view' }).click();
+  await page.getByRole('button', { name: 'Gallery view' }).click();
   const card = page.getByRole('listitem').filter({ hasText: 'Firing the new kiln' });
   await expect(card.getByText('/blog/firing-the-new-kiln/')).toBeVisible();
   await expect(card.getByText('Studio')).toBeVisible();
@@ -156,24 +156,24 @@ test('the blog list can be shown as a gallery, and remembers it', async ({ page 
   await expect(card.getByText('Firing the new kiln')).toHaveCount(2);
 
   await page.reload();
-  await expect(page.getByRole('radio', { name: 'Gallery view' })).toHaveAttribute('aria-checked', 'true');
+  await expect(page.getByRole('button', { name: 'Gallery view' })).toHaveAttribute('aria-pressed', 'true');
 });
 
 test('the editor previews the post as written, before it is saved', async ({ page }) => {
   await page.goto('/dashboard/blog/7/edit');
 
   await page.getByRole('textbox', { name: 'Post title' }).fill('A title not saved yet');
-  await page.getByRole('radio', { name: 'Preview' }).click();
+  await page.getByRole('button', { name: 'Preview' }).click();
 
   const frame = page.frameLocator('iframe[title="Post preview"]');
   await expect(frame.getByRole('heading', { name: 'A title not saved yet' })).toBeVisible();
   expect(previewed).toMatchObject({ id: 7, title: 'A title not saved yet', tags: ['Studio'] });
   expect(saved).toBeNull();
 
-  await page.getByRole('radio', { name: 'Phone width' }).click();
-  await expect(page.getByRole('radio', { name: 'Phone width' })).toHaveAttribute('aria-checked', 'true');
+  await page.getByRole('button', { name: 'Phone width' }).click();
+  await expect(page.getByRole('button', { name: 'Phone width' })).toHaveAttribute('aria-pressed', 'true');
 
-  await page.getByRole('radio', { name: 'Write' }).click();
+  await page.getByRole('button', { name: 'Write' }).click();
   await expect(page.getByLabel('Post body')).toBeVisible();
 });
 

@@ -1,30 +1,38 @@
 import { useState } from 'react';
 import { AnimatePresence, motion as Motion } from 'motion/react';
+import { ToggleGroup, ToggleGroupItem } from '@/components/shadcn/toggle-group';
 
 /**
  * A row of filters that moves like the sidebar: one filled pill that slides
  * to the chosen filter, and a soft wash that follows the pointer between the
- * others. `options` is [{ value, label }]; `id` keeps each row's pill its own.
+ * others. Built on shadcn's toggle group, so the arrow keys move between them.
+ * `options` is [{ value, label }]; `id` keeps each row's pill its own.
  */
 export default function FilterPills({ id, label, options, value, onChange }) {
   const [hovered, setHovered] = useState(null);
+  const keyOf = (option) => String(options.indexOf(option));
+  const chosen = options.find((option) => option.value === value);
 
   return (
-    <div className="flex flex-wrap gap-1" role="group" aria-label={label} onMouseLeave={() => setHovered(null)}>
+    <ToggleGroup
+      aria-label={label}
+      value={chosen ? [keyOf(chosen)] : []}
+      onValueChange={(keys) => {
+        // Pressing the chosen filter again keeps it chosen.
+        if (keys.length) onChange(options[Number(keys[0])].value);
+      }}
+      onMouseLeave={() => setHovered(null)}
+    >
       {options.map((option) => {
-        const active = option.value === value;
+        const key = keyOf(option);
+        const active = option === chosen;
         return (
-          <button
-            key={String(option.value)}
-            type="button"
-            aria-pressed={active}
-            onClick={() => onChange(option.value)}
-            onMouseEnter={() => setHovered(option.value)}
-            onFocus={() => setHovered(option.value)}
+          <ToggleGroupItem
+            key={key}
+            value={key}
+            onMouseEnter={() => setHovered(key)}
+            onFocus={() => setHovered(key)}
             onBlur={() => setHovered(null)}
-            className={`relative min-h-8 rounded-full px-3.5 text-[13px] font-medium transition-colors duration-200 ${
-              active ? 'text-[var(--color-accent-ink)]' : 'text-[var(--color-ink-2)] hover:text-[var(--color-ink)]'
-            }`}
           >
             {active && (
               <Motion.span
@@ -34,7 +42,7 @@ export default function FilterPills({ id, label, options, value, onChange }) {
               />
             )}
             <AnimatePresence>
-              {hovered === option.value && !active && (
+              {hovered === key && !active && (
                 <Motion.span
                   layoutId={`${id}-hover`}
                   className="absolute inset-0 rounded-full bg-[var(--color-wash)]"
@@ -46,9 +54,9 @@ export default function FilterPills({ id, label, options, value, onChange }) {
               )}
             </AnimatePresence>
             <span className="relative">{option.label}</span>
-          </button>
+          </ToggleGroupItem>
         );
       })}
-    </div>
+    </ToggleGroup>
   );
 }
