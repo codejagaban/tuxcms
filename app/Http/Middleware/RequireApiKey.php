@@ -7,6 +7,7 @@ use App\Models\Site;
 use App\Support\CurrentSite;
 use Closure;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
@@ -31,6 +32,14 @@ class RequireApiKey
 
         if (! $key && $kind === self::OPEN && ! CurrentSite::cloud()) {
             return $next($request);
+        }
+
+        // The dashboard reads pages through these routes too, signed in and
+        // without a key: in the cloud it reads the site its person chose.
+        if (! $key && $kind === self::OPEN && ($user = Auth::guard('sanctum')->user())) {
+            $request->setUserResolver(fn () => $user);
+
+            return app(ChooseSite::class)->handle($request, $next);
         }
 
         if (! $key) {
