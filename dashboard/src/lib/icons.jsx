@@ -87,7 +87,6 @@ import {
   Shield01Icon,
   SmartPhone01Icon,
   SourceCodeIcon,
-  SpamIcon,
   SparklesIcon,
   StarIcon,
   SystemUpdate01Icon,
@@ -220,7 +219,7 @@ export const IconPages = icon(Files02Icon);
 export const IconBlog = icon(News01Icon);
 export const IconJobs = icon(WorkIcon);
 export const IconEnquiries = icon(InboxDownloadIcon);
-export const IconSpam = icon(SpamIcon);
+export const IconSpam = icon(BadgeAlertIcon);
 export const IconWaitlist = icon(Queue02Icon);
 export const IconApplications = icon(UserListIcon);
 export const IconMedia = icon(Album02Icon);
