@@ -4,7 +4,7 @@
 import { HugeiconsIcon } from '@hugeicons/react';
 import {
   Album02Icon,
-  AlertCircleIcon,
+  BadgeAlertIcon,
   Archive02Icon,
   ArrowDown01Icon,
   ArrowLeft01Icon,
@@ -55,7 +55,6 @@ import {
   RefreshIcon,
   ConnectIcon,
   InformationCircleIcon,
-  Alert02Icon,
   InboxDownloadIcon,
   Key01Icon,
   Layers01Icon,
@@ -196,7 +195,7 @@ export const Tray = icon(InboxIcon);
 export const UploadSimple = icon(Upload01Icon);
 export const Users = icon(UserGroupIcon);
 export const VideoCamera = icon(Video01Icon);
-export const WarningCircle = icon(AlertCircleIcon);
+export const WarningCircle = icon(BadgeAlertIcon);
 export const X = icon(Cancel01Icon);
 export const Info = icon(InformationCircleIcon);
 
@@ -215,7 +214,7 @@ export const PaperPlane = icon(SentIcon);
 
 // The rich text editor's Markdown view.
 export const MarkdownLogo = icon(DocumentCodeIcon);
-export const Warning = icon(Alert02Icon);
+export const Warning = icon(BadgeAlertIcon);
 export const IconDashboard = icon(DashboardSquare01Icon);
 export const IconPages = icon(Files02Icon);
 export const IconBlog = icon(News01Icon);
