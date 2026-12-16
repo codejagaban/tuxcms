@@ -217,7 +217,7 @@ const DashboardLayout = () => {
 
       <aside
         ref={asideRef}
-        className={`fixed inset-y-3 left-3 z-40 w-[16.5rem] rounded-3xl bg-[var(--color-paper)] text-[var(--color-ink)] shadow-[0_0_0_1px_var(--color-hairline)] transition-[width,translate] duration-300 ease-[cubic-bezier(.2,.8,.2,1)] lg:sticky lg:top-3 lg:my-3 lg:ml-3 lg:h-[calc(100dvh-1.5rem)] lg:shrink-0 lg:translate-x-0 ${
+        className={`fixed inset-y-3 left-3 z-40 w-[16.5rem] rounded-3xl bg-[var(--surface-fill)] text-[var(--color-ink)] shadow-[0_0_0_1px_var(--color-hairline)] transition-[width,translate] duration-300 ease-[cubic-bezier(.2,.8,.2,1)] lg:sticky lg:top-3 lg:my-3 lg:ml-3 lg:h-[calc(100dvh-1.5rem)] lg:shrink-0 lg:translate-x-0 ${
           sidebarOpen ? 'translate-x-0' : '-translate-x-[calc(100%+1rem)]'
         } ${rail ? 'lg:w-[4.75rem]' : ''}`}
       >
