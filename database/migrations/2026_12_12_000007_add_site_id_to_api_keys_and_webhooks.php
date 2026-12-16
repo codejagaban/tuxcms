@@ -21,19 +21,26 @@ return new class extends Migration
         foreach (self::TABLES as $name) {
             // Added empty, filled in, made required, and only then given its
             // foreign key: MySQL won't change a column a foreign key uses.
-            Schema::table($name, function (Blueprint $table) {
-                $table->unsignedBigInteger('site_id')->nullable()->after('id');
-            });
+            // Each step checks first, so a run that stopped part way can run again.
+            if (! Schema::hasColumn($name, 'site_id')) {
+                Schema::table($name, function (Blueprint $table) {
+                    $table->unsignedBigInteger('site_id')->nullable()->after('id');
+                });
+            }
 
-            DB::table($name)->update(['site_id' => $site]);
+            DB::table($name)->whereNull('site_id')->update(['site_id' => $site]);
 
-            Schema::table($name, function (Blueprint $table) {
-                $table->unsignedBigInteger('site_id')->nullable(false)->change();
-            });
+            if (collect(Schema::getColumns($name))->firstWhere('name', 'site_id')['nullable']) {
+                Schema::table($name, function (Blueprint $table) {
+                    $table->unsignedBigInteger('site_id')->nullable(false)->change();
+                });
+            }
 
-            Schema::table($name, function (Blueprint $table) {
-                $table->foreign('site_id')->references('id')->on('sites');
-            });
+            if (! collect(Schema::getForeignKeys($name))->contains(fn (array $key) => $key['columns'] === ['site_id'])) {
+                Schema::table($name, function (Blueprint $table) {
+                    $table->foreign('site_id')->references('id')->on('sites');
+                });
+            }
         }
     }
 
