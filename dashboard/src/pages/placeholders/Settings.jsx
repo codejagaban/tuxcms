@@ -1,7 +1,8 @@
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/shadcn/tabs';
 import { Checkbox } from '@/components/shadcn/checkbox';
 import { Input as InputControl } from '@/components/shadcn/input';
-import { useState, useEffect, useRef } from 'react';
+import { InputGroup, InputGroupAddon, InputGroupInput } from '@/components/shadcn/input-group';
+import { useState, useEffect, useId, useRef } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { ContactBook, FloppyDisk, FormEdit, GlobeHemisphereWest, ImageSquare, LayoutBottom, MagnifyingGlass, Plus, Scale, Share, Stack, Trash } from '../../lib/icons';
 import MediaPicker from '../../components/editor/MediaPicker';
@@ -71,6 +72,12 @@ const Settings = () => {
   const [savingGroups, setSavingGroups] = useState({});
   // The group whose Save button just worked, shown in that button.
   const [savedGroup, flashSaved] = useDone();
+  // What is typed into "Find a setting", the row the arrow keys are on, and
+  // the setting just jumped to, which its card shows for a moment.
+  const [query, setQuery] = useState('');
+  const [cursor, setCursor] = useState(0);
+  const [found, setFound] = useState(null);
+  const resultsId = useId();
 
   // Tabs a person cannot use are not shown to them.
   const tabs = SETTINGS_TABS.filter((tab) => (!tab.needs || can(tab.needs))
@@ -172,7 +179,7 @@ const Settings = () => {
         { key: 'site_tagline', label: 'Tagline', placeholder: 'Shown under the site name in the footer' },
         { key: 'site_description', label: 'Site description', placeholder: 'Your site description' },
         { key: 'site_url', label: 'Site URL', placeholder: 'https://example.com' },
-        { key: 'site_logo', label: 'Logo', placeholder: '/media/logo.svg', type: 'image' },
+        { key: 'site_logo', label: 'Logo', placeholder: '/media/logo.svg', type: 'image', terms: 'brand picture' },
       ],
     },
     // What the menu lists, for admins. Saving it redraws the menu.
@@ -225,7 +232,7 @@ const Settings = () => {
           type: 'image',
           help: 'A square PNG that reads well on white. Falls back to the logo under General.',
         },
-        { key: 'google_analytics_id', label: 'Google Analytics ID', placeholder: 'G-XXXXXXXXXX or GTM-XXXXXXXX', half: true },
+        { key: 'google_analytics_id', label: 'Google Analytics ID', placeholder: 'G-XXXXXXXXXX or GTM-XXXXXXXX', half: true, terms: 'tag manager gtm tracking visitors statistics' },
         { key: 'google_site_verification', label: 'Google site verification', placeholder: 'verification code', half: true },
         {
           key: 'robots_extra',
@@ -286,8 +293,21 @@ const Settings = () => {
     },
     // The mailbox form emails go out from (admins only). It saves on its own.
     // In the cloud every site sends through TuxCMS, so there is none to set.
-    ...(can('manage settings') && !user?.cloud ? [{ tab: 'email', name: 'Email', custom: <EmailSending /> }] : []),
-    ...(user?.cloud && user?.role === 'admin' ? [{ tab: 'site', name: 'Site', custom: <DeleteSite /> }] : []),
+    ...(can('manage settings') && !user?.cloud ? [{
+      tab: 'email',
+      name: 'Email',
+      title: 'Email sending',
+      description: 'The mailbox this website sends its form emails from.',
+      terms: 'smtp mail outgoing password host port send test email not sending',
+      custom: <EmailSending />,
+    }] : []),
+    ...(user?.cloud && user?.role === 'admin' ? [{
+      tab: 'site',
+      name: 'Site',
+      title: 'Usage and deleting the site',
+      terms: 'export download storage space remove close account',
+      custom: <DeleteSite />,
+    }] : []),
     // Keys for a site built elsewhere to read content with (admins only).
     // The addresses Publish calls so those sites rebuild.
     {
@@ -314,6 +334,7 @@ const Settings = () => {
       icon: LayoutBottom,
       tone: 'lime',
       description: 'The footer introduction, support address, and service shortcuts.',
+      terms: 'support email links',
       keys: ['footer_intro', 'footer_support_email', ...directories],
       render: () => (
         <div className="space-y-5">
@@ -343,6 +364,70 @@ const Settings = () => {
   ].map((group) => ({ ...group, keys: group.keys || group.fields?.map((field) => field.key) || [] }));
 
   const tabOfKey = (key) => groups.find((group) => group.keys.includes(key))?.tab;
+
+  // Everything "Find a setting" can land on: each card, and each field in it.
+  // A card answers to its title, description and a few everyday words for it;
+  // a field to its label and help.
+  const words = query.toLowerCase().split(/\s+/).filter(Boolean);
+  const results = words.length === 0 ? [] : groups
+    .filter((group) => tabs.some((tab) => tab.id === group.tab))
+    .flatMap((group) => {
+      const place = tabs.find((tab) => tab.id === group.tab).label;
+      const title = group.title || group.name;
+      return [
+        // A card named like its tab needs no second telling of where it is.
+        { id: group.name, group, label: title, place: place === title ? '' : place, text: `${title} ${group.description || ''} ${group.terms || ''}` },
+        ...(group.fields || []).map((field) => ({
+          id: `${group.name}:${field.key}`,
+          group,
+          field: field.key,
+          label: field.label,
+          place: place === title ? place : `${place}, ${title}`,
+          text: `${field.label} ${field.help || ''} ${field.terms || ''}`,
+        })),
+      ];
+    })
+    .map((entry) => ({ ...entry, text: entry.text.toLowerCase(), name: entry.label.toLowerCase() }))
+    .filter((entry) => words.every((word) => entry.text.includes(word)))
+    // Named for what was typed first, then cards before their fields.
+    .map((entry) => ({ ...entry, rank: (words.every((word) => entry.name.includes(word)) ? 0 : 2) + (entry.field ? 1 : 0) }))
+    .sort((a, b) => a.rank - b.rank)
+    .slice(0, 8);
+  const searching = words.length > 0;
+  const pointed = Math.min(cursor, Math.max(results.length - 1, 0));
+
+  // Open the setting's tab, bring it into view and put the caret in it.
+  const goTo = (entry) => {
+    setQuery('');
+    setCursor(0);
+    openTab(entry.group.tab);
+    setFound({ group: entry.group.name, field: entry.field });
+  };
+
+  useEffect(() => {
+    if (!found) return undefined;
+    // A beat later, once the setting's tab has opened: nothing in a closed
+    // tab can be scrolled to or take the caret.
+    const jump = setTimeout(() => {
+      const card = document.getElementById(groupId(found.group));
+      const named = found.field ? card?.querySelector(`[name="${CSS.escape(found.field)}"]`) : null;
+      // A tick box keeps its name on a hidden input; the box beside it takes the focus.
+      const control = named && named.offsetParent === null ? named.closest('label')?.querySelector('button, [role="checkbox"]') : named;
+      const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      (control || card)?.scrollIntoView({ block: 'center', behavior: calm ? 'auto' : 'smooth' });
+      control?.focus({ preventScroll: true });
+    }, 80);
+    const done = setTimeout(() => setFound(null), 1800);
+    return () => { clearTimeout(jump); clearTimeout(done); };
+  }, [found]);
+
+  const onFindKey = (event) => {
+    if (event.key === 'Escape' && query) { event.preventDefault(); setQuery(''); setCursor(0); }
+    if (!results.length) return;
+    if (event.key === 'ArrowDown') { event.preventDefault(); setCursor((pointed + 1) % results.length); }
+    if (event.key === 'ArrowUp') { event.preventDefault(); setCursor((pointed - 1 + results.length) % results.length); }
+    if (event.key === 'Enter') { event.preventDefault(); goTo(results[pointed]); }
+  };
 
   const saveGroup = async (groupName, groupSettings) => {
     try {
@@ -387,11 +472,60 @@ const Settings = () => {
 
   return (
     <div className="mx-auto max-w-[68rem]">
-      <h1 className="page-heading">Settings</h1>
-      <p className="page-deck">Manage identity, contact details, email, and how the site is found.</p>
+      <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
+        <div>
+          <h1 className="page-heading">Settings</h1>
+          <p className="page-deck">Manage identity, contact details, email, and how the site is found.</p>
+        </div>
+        {/* Types straight to a setting, whichever tab holds it. */}
+        <InputGroup className="w-full sm:w-80">
+          <InputGroupAddon align="inline-start"><MagnifyingGlass /></InputGroupAddon>
+          <InputGroupInput
+            type="search"
+            role="combobox"
+            aria-label="Find a setting"
+            aria-expanded={searching}
+            aria-controls={resultsId}
+            aria-activedescendant={results.length ? `${resultsId}-${pointed}` : undefined}
+            autoComplete="off"
+            placeholder="Find a setting: email, logo, phone"
+            value={query}
+            onChange={(event) => { setQuery(event.target.value); setCursor(0); }}
+            onKeyDown={onFindKey}
+          />
+        </InputGroup>
+      </div>
 
-      {/* The arrow keys move along the tabs and open each one as they go. */}
-      <Tabs value={active} onValueChange={openTab}>
+      {searching && (
+        <div className="work-surface mt-5 p-2">
+          {results.length === 0 ? (
+            <p id={resultsId} role="status" className="px-3 py-6 text-sm text-[var(--color-muted)]">
+              No setting goes by that name. Try a plainer word, such as email, logo or phone.
+            </p>
+          ) : (
+            <ul id={resultsId} role="listbox" aria-label="Matching settings">
+              {results.map((entry, index) => (
+                <li
+                  key={entry.id}
+                  id={`${resultsId}-${index}`}
+                  role="option"
+                  aria-selected={index === pointed}
+                  onMouseMove={() => setCursor(index)}
+                  onClick={() => goTo(entry)}
+                  className="settings-result"
+                >
+                  <span className="font-medium text-[var(--color-ink)]">{entry.label}</span>
+                  {entry.place && <span className="text-[13px] text-[var(--color-muted)]">{entry.place}</span>}
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      )}
+
+      {/* The arrow keys move along the tabs and open each one as they go.
+          While a search is showing, the tabs wait behind it with their edits. */}
+      <Tabs value={active} onValueChange={openTab} hidden={searching}>
       <TabsList aria-label="Settings" activateOnFocus className="settings-tabs mt-5">
         {tabs.map((tab) => (
           <TabsTrigger
@@ -413,11 +547,12 @@ const Settings = () => {
           className="space-y-5 pt-6"
         >
           {groups.filter((group) => group.tab === tab.id).map((group) => {
-            if (group.custom) return <div key={group.name}>{group.custom}</div>;
+            const mark = { id: groupId(group.name), className: 'settings-group', 'data-found': found?.group === group.name ? '' : undefined };
+            if (group.custom) return <div key={group.name} {...mark}>{group.custom}</div>;
             const dirty = group.keys.some((key) => (settings[key] ?? '') !== (saved[key] ?? ''));
             return (
+              <div key={group.name} {...mark}>
               <SettingsCard
-                key={group.name}
                 title={group.title}
                 icon={group.icon}
                 tone={group.tone}
@@ -431,6 +566,7 @@ const Settings = () => {
               >
                 {group.render ? group.render() : <Fields fields={group.fields} settings={settings} errors={errors} onChange={handleInputChange} />}
               </SettingsCard>
+              </div>
             );
           })}
         </TabsContent>
@@ -439,6 +575,9 @@ const Settings = () => {
     </div>
   );
 };
+
+// Where a group's card sits on the page, for "Find a setting" to jump to.
+const groupId = (name) => `settings-group-${name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`;
 
 // A theme can keep lists of footer links in settings named
 // `footer_<something>_links`. Which lists exist is up to the site, so the

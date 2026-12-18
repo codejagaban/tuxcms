@@ -169,3 +169,41 @@ test('on a phone the tabs scroll sideways and the page does not', async ({ page 
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
   expect(overflow).toBeLessThanOrEqual(0);
 });
+
+test('Find a setting goes straight to it, whichever tab holds it', async ({ page }) => {
+  await serve(page);
+  await page.goto('/dashboard/settings');
+
+  const find = page.getByRole('combobox', { name: 'Find a setting' });
+  const options = page.getByRole('option');
+
+  // A card answers to everyday words for it, and comes before its fields.
+  await find.fill('smtp');
+  await expect(options).toHaveText(['Email sendingEmail & forms']);
+  await options.first().click();
+  await expect(tab(page, 'Email & forms')).toHaveAttribute('aria-selected', 'true');
+  await expect(page.getByRole('heading', { name: 'Email sending' })).toBeInViewport();
+  await expect(find).toHaveValue('');
+
+  // The keyboard alone: down to the second match, Enter, and the caret is in it.
+  await find.fill('phone');
+  await expect(options).toHaveCount(2);
+  await find.press('ArrowDown');
+  await expect(options.nth(1)).toHaveAttribute('aria-selected', 'true');
+  await find.press('Enter');
+  await expect(tab(page, 'Contact details')).toHaveAttribute('aria-selected', 'true');
+  await expect(page.getByLabel('Second phone', { exact: true })).toBeFocused();
+
+  // A theme's own settings are found too.
+  await find.fill('review link');
+  await find.press('Enter');
+  await expect(page.getByLabel('Google review link', { exact: true })).toBeFocused();
+
+  // An edit made before searching is still there after it.
+  await page.getByLabel('Google review link', { exact: true }).fill('https://g.page/r/eto');
+  await find.fill('nothing like this');
+  await expect(page.getByRole('status')).toContainText('No setting goes by that name');
+  await find.press('Escape');
+  await expect(find).toHaveValue('');
+  await expect(page.getByLabel('Google review link', { exact: true })).toHaveValue('https://g.page/r/eto');
+});
