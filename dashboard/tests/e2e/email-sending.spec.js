@@ -44,7 +44,7 @@ const serve = async (page, { permissions = ['manage settings'] } = {}) => {
 
 test('an admin saves a Google mailbox, tests it, and the password is never shown again', async ({ page }) => {
   const calls = await serve(page);
-  await page.goto('/dashboard/settings#contact');
+  await page.goto('/dashboard/settings#email');
 
   await expect(page.getByTestId('email-status')).toContainText('Not set up yet');
   // Google is the default, and fills in its own server.
@@ -69,7 +69,7 @@ test('an admin saves a Google mailbox, tests it, and the password is never shown
 
 test('a mailbox with no password says so beside the box', async ({ page }) => {
   await serve(page);
-  await page.goto('/dashboard/settings#contact');
+  await page.goto('/dashboard/settings#email');
 
   await page.getByLabel('Mailbox', { exact: true }).fill('info@example.com');
   await page.getByRole('button', { name: 'Save', exact: true }).click();
@@ -81,7 +81,7 @@ test('a mailbox with no password says so beside the box', async ({ page }) => {
 
 test('the password is typed twice, and the eye shows both', async ({ page }) => {
   const calls = await serve(page);
-  await page.goto('/dashboard/settings#contact');
+  await page.goto('/dashboard/settings#email');
 
   await page.getByLabel('Mailbox', { exact: true }).fill('info@example.com');
   await page.getByLabel('Password', { exact: true }).fill('right-one');
@@ -107,7 +107,7 @@ test('the password is typed twice, and the eye shows both', async ({ page }) => 
 
 test('another provider asks for its server, and a saved mailbox can be removed', async ({ page }) => {
   const calls = await serve(page);
-  await page.goto('/dashboard/settings#contact');
+  await page.goto('/dashboard/settings#email');
 
   await page.getByRole('combobox', { name: 'Email provider', exact: true }).click();
   await page.getByRole('option', { name: 'Other' }).click();
@@ -130,7 +130,7 @@ test('another provider asks for its server, and a saved mailbox can be removed',
 
 test('people who cannot manage settings never see it', async ({ page }) => {
   await serve(page, { permissions: ['edit pages'] });
-  await page.goto('/dashboard/settings#contact');
+  await page.goto('/dashboard/settings#email');
 
   await expect(page.getByRole('heading', { name: 'Settings' })).toBeVisible();
   await expect(page.getByText('Email sending')).toHaveCount(0);

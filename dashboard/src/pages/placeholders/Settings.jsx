@@ -35,10 +35,13 @@ const CORE_KEYS = [
 // The parts of the dashboard a site can do without, each kept as "1" or "0".
 const FEATURE_KEYS = { feature_blog: 'blog', feature_jobs: 'jobs' };
 
+// In the order a small business reaches for them: who it is, how to reach
+// it, how its website emails it, then how it is found.
 const SETTINGS_TABS = [
   { id: 'general', label: 'General' },
-  { id: 'seo', label: 'SEO & social' },
-  { id: 'contact', label: 'Contact & forms' },
+  { id: 'contact', label: 'Contact details' },
+  { id: 'email', label: 'Email & forms' },
+  { id: 'seo', label: 'Search & social' },
   { id: 'theme', label: 'Theme', selfHosted: true },
   // TuxCMS Cloud: exporting and deleting the site, for its admins.
   { id: 'site', label: 'Site', cloud: true, admin: true },
@@ -74,8 +77,8 @@ const Settings = () => {
     && !(tab.selfHosted && user?.cloud)
     && (!tab.cloud || user?.cloud)
     && (!tab.admin || user?.role === 'admin'));
-  // Forms joined Contact; an old #forms link still lands there.
-  const hashTab = location.hash.replace(/^#/, '').replace(/^forms$/, 'contact');
+  // Forms sit with email sending; an old #forms link still lands there.
+  const hashTab = location.hash.replace(/^#/, '').replace(/^forms$/, 'email');
   // Keys and webhooks moved to a page of their own.
   useEffect(() => {
     if (hashTab === 'api') navigate('/dashboard/api', { replace: true });
@@ -283,12 +286,12 @@ const Settings = () => {
     },
     // The mailbox form emails go out from (admins only). It saves on its own.
     // In the cloud every site sends through TuxCMS, so there is none to set.
-    ...(can('manage settings') && !user?.cloud ? [{ tab: 'contact', name: 'Email', custom: <EmailSending /> }] : []),
+    ...(can('manage settings') && !user?.cloud ? [{ tab: 'email', name: 'Email', custom: <EmailSending /> }] : []),
     ...(user?.cloud && user?.role === 'admin' ? [{ tab: 'site', name: 'Site', custom: <DeleteSite /> }] : []),
     // Keys for a site built elsewhere to read content with (admins only).
     // The addresses Publish calls so those sites rebuild.
     {
-      tab: 'contact',
+      tab: 'email',
       name: 'Forms',
       title: 'Forms',
       icon: FormEdit,
@@ -385,7 +388,7 @@ const Settings = () => {
   return (
     <div className="mx-auto max-w-[68rem]">
       <h1 className="page-heading">Settings</h1>
-      <p className="page-deck">Manage identity, search defaults, contact details, and forms.</p>
+      <p className="page-deck">Manage identity, contact details, email, and how the site is found.</p>
 
       {/* The arrow keys move along the tabs and open each one as they go. */}
       <Tabs value={active} onValueChange={openTab}>

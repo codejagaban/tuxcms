@@ -55,8 +55,9 @@ test('each group sits under its tab, and the open tab is kept in the address', a
   await expect(page.getByRole('heading', { name: 'Search engines' })).toBeHidden();
 
   const expected = {
-    'SEO & social': ['Search engines', 'Social profiles'],
-    'Contact & forms': ['Contact details', 'Email sending', 'Forms'],
+    'Search & social': ['Search engines', 'Social profiles'],
+    'Contact details': ['Contact details'],
+    'Email & forms': ['Email sending', 'Forms'],
     Theme: ['Footer directory', 'Menu and Footer', 'Reviews'],
     General: ['Site details', 'Legal pages'],
   };
@@ -92,18 +93,19 @@ test('a group saves only its own fields from whichever tab it is in', async ({ p
   expect(Object.keys(puts[0]).sort()).toEqual(['site_description', 'site_logo', 'site_name', 'site_tagline', 'site_url']);
   expect(puts[0].site_name).toBe('ETO Logistics Ltd');
 
-  await tab(page, 'SEO & social').click();
+  await tab(page, 'Search & social').click();
   await page.getByLabel('LinkedIn URL', { exact: true }).fill('https://linkedin.com/company/eto');
   await saveIn('Social profiles').click();
   await expect.poll(() => puts.length).toBe(2);
   expect(puts[1]).toMatchObject({ social_linkedin: 'https://linkedin.com/company/eto' });
 
-  await tab(page, 'Contact & forms').click();
+  await tab(page, 'Contact details').click();
   await page.getByLabel('Contact phone', { exact: true }).fill('01234 567890');
   await saveIn('Contact details').click();
   await expect.poll(() => puts.length).toBe(3);
   expect(puts[2]).toMatchObject({ contact_phone: '01234 567890' });
 
+  await tab(page, 'Email & forms').click();
   await page.getByLabel('Web3Forms access key', { exact: true }).fill('abc-123');
   await saveIn('Forms').click();
   await expect.poll(() => puts.length).toBe(4);
@@ -135,11 +137,11 @@ test('the contact email is hidden with a tick, saved as 1 or blank', async ({ pa
 
 test('an edit in one tab survives a look at another', async ({ page }) => {
   await serve(page);
-  await page.goto('/dashboard/settings#contact');
+  await page.goto('/dashboard/settings#email');
 
   await page.getByLabel('Mailbox', { exact: true }).fill('info@example.com');
   await tab(page, 'General').click();
-  await tab(page, 'Contact & forms').click();
+  await tab(page, 'Email & forms').click();
   await expect(page.getByLabel('Mailbox', { exact: true })).toHaveValue('info@example.com');
 });
 
@@ -158,11 +160,11 @@ test('a field the server turns down is named beside it, in its tab', async ({ pa
 test('on a phone the tabs scroll sideways and the page does not', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 });
   await serve(page);
-  // An old #forms link lands on Contact & forms, which now holds them.
+  // An old #forms link lands on Email & forms, which now holds them.
   await page.goto('/dashboard/settings#forms');
 
   // Opened straight from the address, the tab is scrolled fully into view.
-  await expect(tab(page, 'Contact & forms')).toBeInViewport({ ratio: 1 });
+  await expect(tab(page, 'Email & forms')).toBeInViewport({ ratio: 1 });
   await expect(page.getByRole('heading', { name: 'Forms', exact: true })).toBeVisible();
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
   expect(overflow).toBeLessThanOrEqual(0);
