@@ -32,16 +32,18 @@ import { INBOX_CHANGED } from '../components/inbox/useInboxReads';
 
 // An item with `need` shows only to roles that hold that permission; the
 // rest can be read by anyone who signs in. Deployments shows only to the
-// overall admin of the install that is the control panel, and Waitlist only
-// on a site that keeps one.
+// overall admin of the install that is the control panel, Waitlist only on
+// a site that keeps one, and Blog, Jobs and Applications only on a site that
+// uses them (Settings, under Features).
+const uses = (feature) => (user) => user?.features?.[feature] !== false;
 const navItems = [
   { path: '/dashboard', label: 'Dashboard', icon: IconDashboard, group: 'Workspace' },
   { path: '/dashboard/pages', label: 'Pages', icon: IconPages, group: 'Workspace' },
-  { path: '/dashboard/blog', label: 'Blog', icon: IconBlog, group: 'Workspace' },
-  { path: '/dashboard/jobs', label: 'Jobs', icon: IconJobs, group: 'Workspace' },
+  { path: '/dashboard/blog', label: 'Blog', icon: IconBlog, group: 'Workspace', when: uses('blog') },
+  { path: '/dashboard/jobs', label: 'Jobs', icon: IconJobs, group: 'Workspace', when: uses('jobs') },
   { path: '/dashboard/media', label: 'Media', icon: IconMedia, group: 'Workspace' },
   { path: '/dashboard/enquiries', label: 'Enquiries', icon: IconEnquiries, group: 'Inbox', need: 'read inbox', box: 'enquiries' },
-  { path: '/dashboard/applications', label: 'Applications', icon: IconApplications, group: 'Inbox', need: 'read inbox', box: 'applications' },
+  { path: '/dashboard/applications', label: 'Applications', icon: IconApplications, group: 'Inbox', need: 'read inbox', box: 'applications', when: uses('jobs') },
   { path: '/dashboard/waitlist', label: 'Waitlist', icon: IconWaitlist, group: 'Inbox', need: 'read inbox', box: 'waitlist', when: (user) => Boolean(user?.has_waitlist) },
   { path: '/dashboard/seo', label: 'Search', icon: IconSearch, group: 'Site' },
   { path: '/dashboard/settings', label: 'Settings', icon: IconSettings, group: 'Site' },

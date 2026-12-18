@@ -15,6 +15,9 @@ const Dashboard = () => {
   const { user, can } = useAuth();
   // The inbox holds people's details, so only roles that may read it see it.
   const readsInbox = can('read inbox');
+  // The blog and jobs are left out on a site that does not use them.
+  const usesBlog = user?.features?.blog !== false;
+  const usesJobs = user?.features?.jobs !== false;
   const [stats, setStats] = useState({ totalPages: 0, publishedPages: 0, draftPages: 0, mediaFiles: 0 });
   const [recentPages, setRecentPages] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -57,7 +60,7 @@ const Dashboard = () => {
         if (readsInbox) try {
           const [enquiries, applications] = await Promise.all([
             enquiryAPI.list({ per_page: 4 }),
-            jobApplicationAPI.list({ per_page: 4 }),
+            usesJobs ? jobApplicationAPI.list({ per_page: 4 }) : { data: { data: [] } },
           ]);
           // One inbox: messages and applications together, newest first.
           setInbox([
@@ -78,14 +81,14 @@ const Dashboard = () => {
           console.error('Error fetching held submissions:', error);
         }
 
-        try {
+        if (usesJobs) try {
           const jobsResponse = await jobAPI.list({ per_page: 5 });
           setJobs(jobsResponse.data.data || []);
         } catch (error) {
           console.error('Error fetching vacancies:', error);
         }
 
-        try {
+        if (usesBlog) try {
           const drafts = await postAPI.list({ status: 'draft', per_page: 5 });
           setWaiting(drafts.data.data || []);
         } catch (error) {
@@ -97,7 +100,7 @@ const Dashboard = () => {
     };
 
     fetchData();
-  }, [readsInbox]);
+  }, [readsInbox, usesBlog, usesJobs]);
 
   if (isLoading) {
     return (
@@ -123,6 +126,8 @@ const Dashboard = () => {
   // The control panel's overall admin sees everything they run first, then
   // this site's own figures below.
   const fleet = Boolean(user?.manages_deployments);
+  // How many of the Inbox, Vacancies and Blog panels this person is shown.
+  const panels = [readsInbox, usesJobs, usesBlog].filter(Boolean).length;
 
   return (
     <div className="space-y-6">
@@ -211,9 +216,9 @@ const Dashboard = () => {
         )}
       </section>
 
-      <div className="grid gap-6 lg:grid-cols-2 xl:grid-cols-3">
+      {panels > 0 && <div className={`grid gap-6 ${panels > 1 ? 'lg:grid-cols-2' : ''} ${panels > 2 ? 'xl:grid-cols-3' : ''}`}>
         {readsInbox && <section>
-          <SectionHead level title="Inbox" deck="The latest messages and applications from the site." to="/dashboard/enquiries" />
+          <SectionHead level title="Inbox" deck={usesJobs ? 'The latest messages and applications from the site.' : 'The latest messages from the site.'} to="/dashboard/enquiries" />
           <Card className="overflow-hidden">
             {inbox.length === 0 ? (
               <Empty icon={IconEnquiries} text="Nothing has come in yet." />
@@ -236,7 +241,7 @@ const Dashboard = () => {
           </Card>
         </section>}
 
-        <section>
+        {usesJobs && <section>
           <SectionHead level title="Vacancies" deck="Roles on the careers pages, and those waiting." to="/dashboard/jobs" />
           <Card className="overflow-hidden">
             {jobs.length === 0 ? (
@@ -258,9 +263,9 @@ const Dashboard = () => {
               </Link>
             ))}
           </Card>
-        </section>
+        </section>}
 
-        <section className="lg:col-span-2 xl:col-span-1">
+        {usesBlog && <section className={panels > 2 ? 'lg:col-span-2 xl:col-span-1' : ''}>
           <SectionHead level title="Blog" deck="Drafts waiting to go out." to="/dashboard/blog" />
           <Card className="overflow-hidden">
             {waiting.length === 0 ? (
@@ -282,8 +287,8 @@ const Dashboard = () => {
               </Link>
             ))}
           </Card>
-        </section>
-      </div>
+        </section>}
+      </div>}
 
       {media.length > 0 && (
         <section>
