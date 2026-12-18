@@ -6,6 +6,7 @@ use App\Models\Site;
 use App\Models\User;
 use App\Support\Access;
 use App\Support\CurrentSite;
+use App\Support\Features;
 use App\Support\PreviewSites;
 use App\Support\Waitlist;
 use Illuminate\Http\Request;
@@ -40,6 +41,8 @@ class UserResource extends JsonResource
             'manages_deployments' => Access::isOwner($this->resource) && (bool) config('tuxcms.fleet.panel'),
             // Whether this site keeps a waitlist, so the dashboard lists it.
             'has_waitlist' => $this->when($this->own, fn () => $site !== null && Waitlist::shown()),
+            // The blog and jobs, each shown only on a site that uses it.
+            'features' => $this->when($this->own, fn () => $site !== null ? Features::all() : array_fill_keys(Features::ALL, false)),
             // The sites built elsewhere that drafts can be previewed on.
             'preview_sites' => $this->when($this->own, fn () => $site !== null ? PreviewSites::all() : []),
             // TuxCMS Cloud: the site being worked on, and every site the account can move to.

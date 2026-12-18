@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\UpdateSettingRequest;
 use App\Http\Resources\SettingResource;
 use App\Models\Setting;
+use App\Support\Features;
 use App\Support\PublishState;
 use App\Support\Site;
 use App\Support\ThemeSettings;
@@ -48,7 +49,10 @@ class SettingController extends Controller
             }
         });
 
-        PublishState::markChanged();
+        // What the dashboard lists is not on the website, so it leaves nothing to publish.
+        if (array_diff(array_keys($validated['settings']), array_map(Features::setting(...), Features::ALL))) {
+            PublishState::markChanged();
+        }
 
         return response()->json([
             'data' => $this->flatten(),
