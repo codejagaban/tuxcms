@@ -3,7 +3,7 @@ import { Checkbox } from '@/components/shadcn/checkbox';
 import { Input as InputControl } from '@/components/shadcn/input';
 import { useState, useEffect, useRef } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { ContactBook, FloppyDisk, FormEdit, GlobeHemisphereWest, ImageSquare, LayoutBottom, MagnifyingGlass, Plus, Scale, Share, Trash } from '../../lib/icons';
+import { ContactBook, FloppyDisk, FormEdit, GlobeHemisphereWest, ImageSquare, LayoutBottom, MagnifyingGlass, Plus, Scale, Share, Stack, Trash } from '../../lib/icons';
 import MediaPicker from '../../components/editor/MediaPicker';
 import { toast } from '@/components/shadcn/toast';
 import { Button } from '@/components/shadcn/button';
@@ -32,6 +32,9 @@ const CORE_KEYS = [
 
 // The tabs across the top. The open one is kept in the address (#seo), so a
 // reload or a shared link lands on it.
+// The parts of the dashboard a site can do without, each kept as "1" or "0".
+const FEATURE_KEYS = { feature_blog: 'blog', feature_jobs: 'jobs' };
+
 const SETTINGS_TABS = [
   { id: 'general', label: 'General' },
   { id: 'seo', label: 'SEO & social' },
@@ -42,7 +45,7 @@ const SETTINGS_TABS = [
 ];
 
 const Settings = () => {
-  const { can, user } = useAuth();
+  const { can, user, refresh } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
   const tabRefs = useRef({});
@@ -124,6 +127,11 @@ const Settings = () => {
         ...kinds.map((kind) => kind.setting),
         ...themeKeys,
       ].map((key) => [key, data[key] || '']));
+      // A site that has never chosen is shown what it already uses, so the
+      // boxes start as the menu stands rather than as the bare setting.
+      Object.entries(FEATURE_KEYS).forEach(([key, feature]) => {
+        loaded[key] = user?.features?.[feature] === false ? '0' : '1';
+      });
       setSettings(loaded);
       setSaved(loaded);
     } catch (error) {
@@ -164,6 +172,20 @@ const Settings = () => {
         { key: 'site_logo', label: 'Logo', placeholder: '/media/logo.svg', type: 'image' },
       ],
     },
+    // What the menu lists, for admins. Saving it redraws the menu.
+    ...(can('manage settings') ? [{
+      tab: 'general',
+      name: 'Features',
+      title: 'Features',
+      icon: Stack,
+      tone: 'orange',
+      description: 'What this website uses. Anything switched off leaves the menu and the dashboard. Nothing is deleted.',
+      after: refresh,
+      fields: [
+        { key: 'feature_blog', label: 'Blog', type: 'checkbox', off: '0', help: 'Posts, their tags and their authors.' },
+        { key: 'feature_jobs', label: 'Jobs', type: 'checkbox', off: '0', help: 'Vacancies, and the applications they bring in.' },
+      ],
+    }] : []),
     {
       tab: 'general',
       name: 'Legal',
@@ -331,6 +353,7 @@ const Settings = () => {
       await settingsAPI.update(dataToSave);
       setSaved((prev) => ({ ...prev, ...dataToSave }));
       flashSaved(groupName);
+      await groups.find((group) => group.name === groupName)?.after?.();
     } catch (error) {
       console.error('Error saving settings:', error);
       // A field the server turned down says so beside the field, and its tab opens.
@@ -520,7 +543,7 @@ const Fields = ({ fields, settings, errors, onChange }) => (
                 checked={value !== '' && value !== '0'}
                 // Settings are stored as strings, so map the checked state
                 // onto the same {name, value} shape the text inputs emit.
-                onCheckedChange={(checked) => onChange({ target: { name: field.key, value: checked ? '1' : '' } })}
+                onCheckedChange={(checked) => onChange({ target: { name: field.key, value: checked ? '1' : (field.off ?? '') } })}
               />
               <span>{field.label}</span>
             </label>
