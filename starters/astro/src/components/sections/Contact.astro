@@ -1,0 +1,25 @@
+---
+import Picture from '../Picture.astro';
+import { getImage } from '../../lib/tuxcms';
+import type { Section } from '../../lib/types';
+
+const { section } = Astro.props as { section: Section };
+const data = section.data ?? {};
+const image = await getImage(data.image, data.image_alt);
+---
+<section class="part">
+  <div class="wrap split">
+    <div>
+      {section.title && <h2>{section.title}</h2>}
+      {section.content && <p class="intro lines">{section.content}</p>}
+      {data.eyebrow && <p class="text-note">{data.eyebrow}</p>}
+    </div>
+    <dl class="reach">
+      {data.email && <div><dt>Email</dt><dd><a href={`mailto:${data.email}`}>{data.email}</a></dd></div>}
+      {data.phone && <div><dt>Phone</dt><dd><a href={`tel:${String(data.phone).replace(/[^+\d]/g, '')}`}>{data.phone}</a></dd></div>}
+      {data.address && <div><dt>Address</dt><dd class="lines">{data.address}</dd></div>}
+      {data.hours && <div><dt>Hours</dt><dd class="lines">{data.hours}</dd></div>}
+    </dl>
+  </div>
+  {image && <div class="wrap"><div class="reach-pic cut"><Picture image={image} sizes="100vw" /></div></div>}
+</section>

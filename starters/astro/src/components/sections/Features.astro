@@ -1,0 +1,34 @@
+---
+import Arrow from '../Arrow.astro';
+import Picture from '../Picture.astro';
+import { getImage } from '../../lib/tuxcms';
+import type { Section } from '../../lib/types';
+
+const { section } = Astro.props as { section: Section };
+const data = section.data ?? {};
+const columns = Number(data.columns) || 3;
+const items = await Promise.all(
+  ((data.items as any[]) ?? []).map(async (item) => ({ ...item, picture: await getImage(item.image, item.title) })),
+);
+// A single column sits beside the heading; two or three run under it.
+const beside = columns === 1;
+---
+<section class="part">
+  <div class:list={['wrap', beside && 'split']}>
+    <div class:list={[beside && 'stick']}>
+      {section.title && <h2>{section.title}</h2>}
+      {section.content && <p class="intro lines">{section.content}</p>}
+    </div>
+
+    <ul class:list={['cards', !beside && 'cards--wide']} style={`--want:${beside ? 1 : Math.min(columns, 3)}`}>
+      {items.map((item) => (
+        <li class="card cut">
+          {item.picture && <div class="card-pic"><Picture image={item.picture} sizes="(min-width: 640px) 33vw, 100vw" /></div>}
+          <h3>{item.title}</h3>
+          {item.description && <p class="lines">{item.description}</p>}
+          {item.url && <a class="go" href={item.url}>{item.link_label || 'Read more'}<Arrow /></a>}
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>

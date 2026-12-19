@@ -1,0 +1,41 @@
+---
+import type { Section } from '../lib/types';
+import Contact from './sections/Contact.astro';
+import ContactForm from './sections/ContactForm.astro';
+import Cta from './sections/Cta.astro';
+import Faq from './sections/Faq.astro';
+import Features from './sections/Features.astro';
+import Hero from './sections/Hero.astro';
+import Loose from './sections/Loose.astro';
+import MapSection from './sections/Map.astro';
+import Stats from './sections/Stats.astro';
+import Team from './sections/Team.astro';
+import Testimonials from './sections/Testimonials.astro';
+import Text from './sections/Text.astro';
+
+interface Props {
+  sections: Section[];
+}
+
+// Each section type in TuxCMS has a component here. Add your own type by
+// adding a line; anything not listed is drawn by Loose.
+const parts: Record<string, any> = {
+  text: Text,
+  features: Features,
+  stats: Stats,
+  testimonials: Testimonials,
+  team: Team,
+  faq: Faq,
+  cta: Cta,
+  contact: Contact,
+  contact_form: ContactForm,
+  map: MapSection,
+};
+
+const { sections } = Astro.props;
+---
+{sections.map((section, index) => {
+  if (section.type === 'hero') return <Hero section={section} lead={index === 0} />;
+  const Part = parts[section.type] ?? Loose;
+  return <Part section={section} />;
+})}

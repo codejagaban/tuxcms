@@ -1,0 +1,25 @@
+---
+import type { Section } from '../../lib/types';
+
+const { section } = Astro.props as { section: Section };
+const items = (section.data?.items as { question: string; answer: string }[]) ?? [];
+---
+<section class="part">
+  <div class="wrap split">
+    <div class="stick">
+      {section.title && <h2>{section.title}</h2>}
+      {section.content && <p class="intro lines">{section.content}</p>}
+    </div>
+    <div class="asks">
+      {items.map((item) => (
+        <details class="ask cut">
+          <summary>
+            {item.question}
+            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M10 2v16M2 10h16" /></svg>
+          </summary>
+          <p class="ask-body lines">{item.answer}</p>
+        </details>
+      ))}
+    </div>
+  </div>
+</section>

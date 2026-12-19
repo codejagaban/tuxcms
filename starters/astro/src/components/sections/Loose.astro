@@ -1,0 +1,45 @@
+---
+import Arrow from '../Arrow.astro';
+import { absolute } from '../../lib/tuxcms';
+import type { Section } from '../../lib/types';
+
+// A section type this starter has no component for, usually one a TuxCMS
+// theme added. It still shows: its heading, its text and any list it holds.
+// To give a type its own look, add a component and name it in Sections.astro.
+const { section } = Astro.props as { section: Section };
+const data = section.data ?? {};
+const lists = Object.values(data).filter((value): value is Record<string, any>[] => Array.isArray(value) && value.length > 0 && typeof value[0] === 'object');
+const lines = Object.values(data).filter((value): value is string[] => Array.isArray(value) && value.length > 0 && typeof value[0] === 'string');
+
+const heading = (item: Record<string, any>) => item.title ?? item.name ?? item.label ?? item.question ?? item.heading ?? '';
+const image = (item: Record<string, any>) => absolute(item.logo ?? item.image ?? null);
+const used = ['title', 'name', 'label', 'question', 'heading', 'logo', 'image', 'icon', 'url', 'link_label', 'cta_label', 'cta_url', 'featured'];
+const rest = (item: Record<string, any>) => Object.entries(item).filter(([key, value]) => !used.includes(key) && value !== '' && value != null);
+const link = data.url && (data.cta_label || data.link_label) ? { url: data.url, label: data.cta_label || data.link_label } : null;
+---
+<section class="part" data-type={section.type}>
+  <div class="wrap">
+    {section.title && <h2>{section.title}</h2>}
+    {section.content && <p class="intro lines">{section.content}</p>}
+    {lines.map((list) => <p class="intro">{list.join('. ')}.</p>)}
+
+    {lists.map((list) => (
+      <ul class="loose-list">
+        {list.map((item) => (
+          <li class="card cut">
+            {image(item) && <img src={image(item)} alt="" loading="lazy" />}
+            <h3>{heading(item)}</h3>
+            <div>
+              {rest(item).map(([, value]) => Array.isArray(value)
+                ? <ul>{value.map((entry) => <li>{String(entry)}</li>)}</ul>
+                : typeof value === 'object' ? null : <p class="lines">{String(value)}</p>)}
+            </div>
+            {(item.url || item.cta_url) && <a class="go" href={item.url || item.cta_url}>{item.link_label || item.cta_label || 'Open'}<Arrow /></a>}
+          </li>
+        ))}
+      </ul>
+    ))}
+
+    {link && <p style="margin-top:32px"><a class="go" href={link.url}>{link.label}<Arrow /></a></p>}
+  </div>
+</section>

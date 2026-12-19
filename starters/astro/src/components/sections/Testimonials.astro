@@ -1,0 +1,26 @@
+---
+import type { Section } from '../../lib/types';
+
+const { section } = Astro.props as { section: Section };
+const items = (section.data?.items as { quote: string; author?: string; role?: string }[]) ?? [];
+---
+<section class="part part--quotes">
+  <div class="wrap">
+    {section.title && <h2>{section.title}</h2>}
+    {section.content && <p class="intro lines">{section.content}</p>}
+    <ul class="said">
+      {items.map((item) => (
+        <li>
+          <figure>
+            <blockquote>{item.quote}</blockquote>
+            {(item.author || item.role) && (
+              <figcaption>
+                {item.author && <b>{item.author}</b>}{item.author && item.role && ', '}{item.role}
+              </figcaption>
+            )}
+          </figure>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>

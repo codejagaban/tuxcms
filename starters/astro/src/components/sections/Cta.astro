@@ -1,0 +1,16 @@
+---
+import Arrow from '../Arrow.astro';
+import type { Section } from '../../lib/types';
+
+const { section } = Astro.props as { section: Section };
+const cta = section.data?.primary_cta;
+---
+<section class="part">
+  <div class="wrap prompt">
+    <div>
+      {section.title && <h2>{section.title}</h2>}
+      {section.content && <p class="intro lines">{section.content}</p>}
+    </div>
+    {cta?.label && cta?.url && <a class="btn" href={cta.url}>{cta.label}<Arrow /></a>}
+  </div>
+</section>

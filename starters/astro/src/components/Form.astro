@@ -1,0 +1,111 @@
+---
+import { TUXCMS_KEY } from 'astro:env/server';
+import { api } from '../lib/tuxcms';
+import Arrow from './Arrow.astro';
+
+interface Props {
+  /** Which inbox it goes to: enquiries, waitlist or job-applications. */
+  to: 'enquiries' | 'waitlist' | 'job-applications';
+  button?: string;
+  thanks?: string | null;
+  consent?: string | false;
+}
+
+// Forms go straight from the visitor's browser to TuxCMS, which keeps the
+// message in the dashboard and holds spam back. The public key reads only
+// what is already published, so it is safe in the page.
+const { to, button = 'Send message', thanks, consent = 'I agree to be contacted about this message.' } = Astro.props;
+---
+<form class="form" method="post" action={api(`/${to}`)} data-tux-form data-token={api('/form-token')} data-key={TUXCMS_KEY} data-thanks={thanks || undefined} enctype={to === 'job-applications' ? 'multipart/form-data' : undefined} novalidate>
+  <input type="hidden" name="form_token" value="" />
+  <div class="trap" aria-hidden="true">
+    <label>Leave this empty <input type="text" name="website" tabindex="-1" autocomplete="off" /></label>
+  </div>
+
+  <slot />
+
+  {consent && (
+    <label class="agree">
+      <input type="checkbox" name="consent" value="1" required />
+      <span>{consent}</span>
+    </label>
+  )}
+
+  <div class="form-end">
+    <button class="btn" type="submit">{button}<Arrow /></button>
+    <p class="form-said" role="status" aria-live="polite"></p>
+  </div>
+</form>
+
+<script>
+  for (const form of document.querySelectorAll<HTMLFormElement>('form[data-tux-form]')) {
+    const said = form.querySelector<HTMLElement>('.form-said')!;
+    const button = form.querySelector<HTMLButtonElement>('button[type=submit]')!;
+    const headers = { Accept: 'application/json', Authorization: `Bearer ${form.dataset.key}` };
+
+    // TuxCMS signs a token when the form is first touched. A form sent with
+    // no token, or within three seconds of getting one, is held as spam.
+    let asked = false;
+    const getToken = () => {
+      if (asked) return;
+      asked = true;
+      fetch(form.dataset.token!, { headers })
+        .then((res) => res.json())
+        .then((json) => ((form.elements.namedItem('form_token') as HTMLInputElement).value = json.token ?? ''))
+        .catch(() => (asked = false));
+    };
+    form.addEventListener('focusin', getToken);
+    form.addEventListener('pointerdown', getToken);
+
+    const mark = (errors: Record<string, string[]>) => {
+      for (const field of form.querySelectorAll<HTMLElement>('[data-field]')) {
+        const messages = errors[field.dataset.field!] ?? [];
+        const input = field.querySelector('input, textarea, select');
+        field.querySelector('.field-error')!.textContent = messages[0] ?? '';
+        if (messages.length) input?.setAttribute('aria-invalid', 'true');
+        else input?.removeAttribute('aria-invalid');
+      }
+    };
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      mark({});
+      if (!form.checkValidity()) {
+        form.reportValidity();
+        return;
+      }
+
+      button.disabled = true;
+      said.dataset.kind = '';
+      said.textContent = 'Sending';
+
+      try {
+        const res = await fetch(form.action, { method: 'POST', headers, body: new FormData(form) });
+        const json = await res.json().catch(() => ({}));
+
+        if (res.status === 422) {
+          mark(json.errors ?? {});
+          said.dataset.kind = 'bad';
+          said.textContent = json.errors?.consent ? 'Please tick the box to agree.' : 'Please check the marked fields.';
+          form.querySelector<HTMLElement>('[aria-invalid]')?.focus();
+        } else if (res.ok) {
+          const done = document.createElement('p');
+          done.className = 'form-done cut';
+          done.setAttribute('role', 'status');
+          done.tabIndex = -1;
+          done.textContent = form.dataset.thanks || json.message || 'Thank you. Your message is on its way.';
+          form.replaceWith(done);
+          done.focus();
+          return;
+        } else {
+          said.dataset.kind = 'bad';
+          said.textContent = res.status === 429 ? 'Too many tries. Please wait a minute and send it again.' : json.message || 'That did not send. Please try again.';
+        }
+      } catch {
+        said.dataset.kind = 'bad';
+        said.textContent = 'That did not send. Check your connection and try again.';
+      }
+      button.disabled = false;
+    });
+  }
+</script>

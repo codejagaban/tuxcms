@@ -1,0 +1,21 @@
+---
+import type { Section } from '../../lib/types';
+
+const { section } = Astro.props as { section: Section };
+const members = (section.data?.members as { name: string; role?: string; bio?: string }[]) ?? [];
+---
+<section class="part">
+  <div class="wrap">
+    {section.title && <h2>{section.title}</h2>}
+    {section.content && <p class="intro lines">{section.content}</p>}
+    <ul class="people">
+      {members.map((member) => (
+        <li>
+          <h3>{member.name}</h3>
+          {member.role && <p class="role">{member.role}</p>}
+          {member.bio && <p class="bio lines">{member.bio}</p>}
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>

@@ -1,0 +1,22 @@
+---
+import type { Page } from '../lib/types';
+import Sections from './Sections.astro';
+
+// One TuxCMS page: its sections in order. A page that does not open with a
+// hero gets its title as the heading instead.
+const { page } = Astro.props as { page: Page };
+const sections = page.sections ?? [];
+const opensWithHero = sections[0]?.type === 'hero';
+---
+{!opensWithHero && (
+  <header class="page-head">
+    <div class="wrap">
+      <h1>{page.title}</h1>
+      {page.excerpt && <p>{page.excerpt}</p>}
+    </div>
+  </header>
+)}
+<Sections sections={sections} />
+{sections.length === 0 && page.content && (
+  <section class="piece-body"><div class="wrap"><div class="prose lines">{page.content}</div></div></section>
+)}

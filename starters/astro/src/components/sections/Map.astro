@@ -1,0 +1,31 @@
+---
+import Arrow from '../Arrow.astro';
+import type { Section } from '../../lib/types';
+
+const { section } = Astro.props as { section: Section };
+const data = section.data ?? {};
+const lat = Number(data.lat);
+const lng = Number(data.lng);
+const placed = Number.isFinite(lat) && Number.isFinite(lng) && (lat !== 0 || lng !== 0);
+// How much of the world the frame shows, from the zoom the editor chose.
+const span = 360 / 2 ** (Number(data.zoom) || 14);
+const box = [lng - span, lat - span / 2, lng + span, lat + span / 2].map((n) => n.toFixed(5)).join(',');
+const open = data.query
+  ? `https://www.openstreetmap.org/search?query=${encodeURIComponent(data.query)}`
+  : `https://www.openstreetmap.org/?mlat=${lat}&mlon=${lng}#map=${Number(data.zoom) || 14}/${lat}/${lng}`;
+---
+{(placed || data.query) && (
+  <section class="part">
+    <div class="wrap">
+      <div class="map-row">
+        {section.title && <h2>{section.title}</h2>}
+        <a class="go" href={open} rel="noopener">{data.label || 'Open the map'}<Arrow /></a>
+      </div>
+      {placed && (
+        <div class="map cut">
+          <iframe title={data.label || section.title || 'Map'} loading="lazy" referrerpolicy="no-referrer" src={`https://www.openstreetmap.org/export/embed.html?bbox=${box}&layer=mapnik&marker=${lat},${lng}`} />
+        </div>
+      )}
+    </div>
+  </section>
+)}

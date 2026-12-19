@@ -1,0 +1,19 @@
+---
+import Picture from '../Picture.astro';
+import { getImage } from '../../lib/tuxcms';
+import type { Section } from '../../lib/types';
+
+const { section } = Astro.props as { section: Section };
+const data = section.data ?? {};
+const image = await getImage(data.image, data.image_alt);
+---
+<section class="part">
+  <div class:list={['wrap', image && 'text--pictured']}>
+    {image && <div class="text-pic cut"><Picture image={image} sizes="(min-width: 860px) 50vw, 100vw" /></div>}
+    <div class="text-copy">
+      {section.title && <h2>{section.title}</h2>}
+      {section.content && <p class="text-body lines">{section.content}</p>}
+      {data.eyebrow && <p class="text-note">{data.eyebrow}</p>}
+    </div>
+  </div>
+</section>

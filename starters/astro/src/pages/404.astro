@@ -1,0 +1,16 @@
+---
+import Arrow from '../components/Arrow.astro';
+import Layout from '../layouts/Layout.astro';
+---
+<Layout head={{ title: 'Page not found', path: '/404/', robots: 'noindex' }}>
+  <section class="hero">
+    <span class="hero-mark" aria-hidden="true">?</span>
+    <div class="wrap hero-inner">
+      <h1><span>Nothing lives at this address</span></h1>
+      <div class="hero-row">
+        <p class="hero-say soft">The page may have moved, or the link may be mistyped.</p>
+        <div class="hero-acts"><a class="btn" href="/">Back to the front page<Arrow /></a></div>
+      </div>
+    </div>
+  </section>
+</Layout>

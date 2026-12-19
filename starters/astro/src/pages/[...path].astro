@@ -1,0 +1,21 @@
+---
+import PageView from '../components/PageView.astro';
+import Layout from '../layouts/Layout.astro';
+import { pageHead } from '../lib/head';
+import { getPage, getPageList, getSite } from '../lib/tuxcms';
+
+// Every published page in TuxCMS, nested ones included. The front page has
+// no path, which Astro builds as /.
+export async function getStaticPaths() {
+  const pages = await getPageList();
+  return pages.map((page) => ({
+    params: { path: page.is_homepage ? undefined : page.full_path.replace(/^\/+|\/+$/g, '') },
+  }));
+}
+
+const page = await getPage('/' + (Astro.params.path ?? ''));
+const site = await getSite();
+---
+<Layout head={pageHead(page, site)}>
+  <PageView page={page} />
+</Layout>

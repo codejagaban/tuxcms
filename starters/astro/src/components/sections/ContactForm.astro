@@ -1,0 +1,23 @@
+---
+import Field from '../Field.astro';
+import Form from '../Form.astro';
+import type { Section } from '../../lib/types';
+
+const { section } = Astro.props as { section: Section };
+const data = section.data ?? {};
+const fields = ((data.fields as any[]) ?? []).filter((field) => field?.name);
+---
+<section class="part">
+  <div class="wrap split">
+    <div class="stick">
+      {section.title && <h2>{section.title}</h2>}
+      {section.content && <p class="intro lines">{section.content}</p>}
+    </div>
+    <Form to="enquiries" button={data.button_label || 'Send message'} thanks={data.success_message}>
+      <input type="hidden" name="type" value="contact" />
+      {fields.map((field) => (
+        <Field name={field.name} label={field.label || field.name} type={field.type || 'text'} required={Boolean(field.required)} placeholder={field.placeholder} options={field.options} />
+      ))}
+    </Form>
+  </div>
+</section>

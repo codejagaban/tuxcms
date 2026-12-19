@@ -1,0 +1,25 @@
+---
+import type { Section } from '../../lib/types';
+
+const { section } = Astro.props as { section: Section };
+const items = (section.data?.items as { value: string; label: string }[]) ?? [];
+---
+<section class="part part--stats">
+  <div class="wrap">
+    {/* The numbers come first on screen; the heading still leads for screen readers. */}
+    <dl class="stats">
+      {items.map((item) => (
+        <div class="stat">
+          <dt>{item.label}</dt>
+          <dd>{item.value}</dd>
+        </div>
+      ))}
+    </dl>
+    {(section.title || section.content) && (
+      <div class="stats-head">
+        {section.title && <h2>{section.title}</h2>}
+        {section.content && <p class="intro lines">{section.content}</p>}
+      </div>
+    )}
+  </div>
+</section>

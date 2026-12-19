@@ -1,0 +1,32 @@
+---
+interface Props {
+  name: string;
+  label: string;
+  type?: string;
+  required?: boolean;
+  placeholder?: string;
+  options?: (string | { value: string; label?: string })[];
+  accept?: string;
+  hint?: string;
+}
+
+const { name, label, type = 'text', required = false, placeholder, options = [], accept, hint } = Astro.props;
+const id = `f-${name}-${Math.random().toString(36).slice(2, 7)}`;
+const wide = type === 'textarea' || type === 'file';
+const complete: Record<string, string> = { name: 'name', email: 'email', phone: 'tel', company: 'organization', organisation: 'organization' };
+---
+<div class:list={['field', wide && 'field--full']} data-field={name}>
+  <label for={id}>{label}{!required && <span class="opt"> (optional)</span>}</label>
+  {type === 'textarea' ? (
+    <textarea id={id} name={name} required={required} placeholder={placeholder} aria-describedby={`${id}-e`} />
+  ) : type === 'select' ? (
+    <select id={id} name={name} required={required} aria-describedby={`${id}-e`}>
+      <option value="">Choose one</option>
+      {options.map((option) => typeof option === 'string' ? <option>{option}</option> : <option value={option.value}>{option.label ?? option.value}</option>)}
+    </select>
+  ) : (
+    <input id={id} name={name} type={type} required={required} placeholder={placeholder} accept={accept} autocomplete={complete[name]} aria-describedby={`${id}-e`} />
+  )}
+  {hint && <span class="soft">{hint}</span>}
+  <span class="field-error" id={`${id}-e`}></span>
+</div>

@@ -1,0 +1,45 @@
+---
+import Arrow from '../Arrow.astro';
+import Picture from '../Picture.astro';
+import { getImage, getSite } from '../../lib/tuxcms';
+import type { Section } from '../../lib/types';
+
+interface Props {
+  section: Section;
+  /** The first thing on the page: it takes the whole first screen and the h1. */
+  lead: boolean;
+}
+
+const { section, lead } = Astro.props;
+const data = section.data ?? {};
+const image = await getImage(data.background_image || data.image, data.image_alt);
+const site = await getSite();
+const Title = lead ? 'h1' : 'h2';
+const first = data.primary_cta?.label && data.primary_cta?.url ? data.primary_cta : null;
+const second = data.secondary_cta?.label && data.secondary_cta?.url ? data.secondary_cta : null;
+// With no picture, the first letter of the site's name fills the space.
+const letter = (site.name.match(/[\p{L}\p{N}]/u)?.[0] ?? '').toUpperCase();
+---
+<section class:list={['hero', !lead && 'hero--inner', image && 'hero--pictured']} data-align={data.alignment || 'left'}>
+  {image && <div class="hero-art"><Picture image={image} sizes="(min-width: 760px) 66vw, 100vw" eager={lead} /></div>}
+  {!image && lead && letter && <span class="hero-mark" aria-hidden="true">{letter}</span>}
+
+  <div class="wrap hero-inner">
+    {section.title && <Title><span><span>{section.title}</span></span></Title>}
+
+    {(data.subheading || section.content || first || second) && (
+      <div class="hero-row">
+        <div class="hero-say">
+          {data.subheading && <p class="hero-note">{data.subheading}</p>}
+          {section.content && <p class="lines soft">{section.content}</p>}
+        </div>
+        {(first || second) && (
+          <div class="hero-acts">
+            {first && <a class="btn" href={first.url}>{first.label}<Arrow /></a>}
+            {second && <a class="go" href={second.url}>{second.label}<Arrow /></a>}
+          </div>
+        )}
+      </div>
+    )}
+  </div>
+</section>
