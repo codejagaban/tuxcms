@@ -1,0 +1,43 @@
+---
+import { TUXCMS_PREVIEW_KEY } from 'astro:env/server';
+import PageView from '../../components/PageView.astro';
+import PostView from '../../components/PostView.astro';
+import Layout from '../../layouts/Layout.astro';
+import { api, tux } from '../../lib/tuxcms';
+import type { Page, Post } from '../../lib/types';
+
+// A draft, shown to the editor who opened it from TuxCMS. The signed token
+// in the cookie is checked on every visit, so a copied cookie stops working
+// when the token runs out.
+export const prerender = false;
+
+const refuse = (text: string, status: number) => new Response(text, { status, headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
+
+const key = TUXCMS_PREVIEW_KEY;
+const token = Astro.cookies.get('tux_preview')?.value ?? '';
+if (!key || !token) return refuse('This preview has ended. Open it again from the editor.', 403);
+
+const check = await fetch(api(`/public/preview/verify?token=${encodeURIComponent(token)}`), {
+  headers: { Authorization: `Bearer ${key}`, Accept: 'application/json' },
+});
+if (!check.ok) return refuse('This preview has ended. Open it again from the editor.', 403);
+
+const path = '/' + (Astro.params.path ?? '').replace(/\/+$/, '');
+const blog = path.match(/^\/blog\/([^/]+)$/);
+let page: Page | null = null;
+let post: Post | null = null;
+
+try {
+  if (blog) post = (await tux<{ data: Post }>(`/public/preview/posts/${encodeURIComponent(blog[1])}`, key)).data;
+  else page = (await tux<{ data: Page }>(`/public/preview/pages?path=${encodeURIComponent(path)}`, key)).data;
+} catch {
+  return refuse('There is no draft at this address.', 404);
+}
+
+Astro.response.headers.set('Cache-Control', 'no-store');
+const title = post?.title ?? page?.title ?? 'Preview';
+---
+<Layout head={{ title: `Preview: ${title}`, path: `/preview${path}`, robots: 'noindex, nofollow' }} draft>
+  {post && <PostView post={post} />}
+  {page && <PageView page={page} />}
+</Layout>
