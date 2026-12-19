@@ -78,6 +78,8 @@ class Sites
             'people' => $people,
             'uploads' => $uploads,
             'tables' => $tables,
+            // Which tags each post carries: a table with no site of its own.
+            'taggables' => DB::table('taggables')->whereIn('tag_id', DB::table('tags')->where('site_id', $site->id)->select('id'))->get(),
         ];
     }
 
