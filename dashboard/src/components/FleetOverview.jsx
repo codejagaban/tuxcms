@@ -142,31 +142,29 @@ export default function FleetOverview({ firstName }) {
                 const s = site.status || {};
                 const row = (
                   <>
-                    <span className="min-w-0">
-                      <span className="block truncate text-sm font-semibold text-[var(--color-ink)]">
+                    <span className="flex min-w-0 items-baseline gap-2">
+                      <span className="max-w-full shrink-0 truncate text-sm font-semibold text-[var(--color-ink)]">
                         {site.name}{site.self && <span className="font-normal text-[var(--color-muted)]"> (this panel)</span>}
                       </span>
-                      <span className="block truncate text-xs text-[var(--color-muted)]">{host(site.url)}</span>
+                      <span className="hidden min-w-0 truncate text-xs text-[var(--color-muted)] lg:block">{host(site.url)}</span>
                     </span>
-                    <span className={`text-sm font-medium ${tone}`}>{word}</span>
-                    <span className="hidden text-sm text-[var(--color-ink-2)] md:block">
+                    <span className={`whitespace-nowrap text-sm font-medium ${tone}`}>{word}</span>
+                    <span className="hidden whitespace-nowrap text-sm tabular-nums text-[var(--color-ink-2)] md:block" title={`${s.people ?? 0} ${s.people === 1 ? 'person' : 'people'}`}>
                       {s.pages ?? '—'} pages
-                      <span className="block text-xs text-[var(--color-muted)]">{s.people ?? 0} {s.people === 1 ? 'person' : 'people'}</span>
                     </span>
-                    <span className="hidden text-sm text-[var(--color-ink-2)] md:block">
-                      {s.enquiries_this_month ?? 0} enquiries
-                      <span className="block text-xs text-[var(--color-muted)]">last 30 days</span>
+                    <span className="hidden whitespace-nowrap text-sm tabular-nums text-[var(--color-ink-2)] md:block" title="In the last 30 days">
+                      {s.enquiries_this_month ?? 0} {s.enquiries_this_month === 1 ? 'enquiry' : 'enquiries'}
                     </span>
-                    <span className="hidden text-sm text-[var(--color-ink-2)] sm:block">
-                      {s.last_published_at ? `Published ${ago(s.last_published_at)}` : 'Never published'}
-                      <span className={`block text-xs ${s.unpublished_changes ? 'text-[var(--color-warn-ink)]' : 'text-[var(--color-muted)]'}`}>
-                        {s.unpublished_changes ? 'Changes not yet live' : 'Everything is live'}
-                      </span>
+                    <span
+                      className={`hidden whitespace-nowrap text-sm sm:block ${s.unpublished_changes ? 'text-[var(--color-warn-ink)]' : 'text-[var(--color-ink-2)]'}`}
+                      title={s.last_published_at ? `Published ${ago(s.last_published_at)}` : undefined}
+                    >
+                      {s.unpublished_changes ? 'Changes not yet live' : s.last_published_at ? `Published ${ago(s.last_published_at)}` : 'Never published'}
                     </span>
                     <CaretRight className="hidden h-4 w-4 text-[var(--color-muted)] sm:block" />
                   </>
                 );
-                const layout = 'grid w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-x-5 gap-y-1 px-5 py-3.5 text-left sm:grid-cols-[minmax(0,1.4fr)_minmax(0,0.9fr)_minmax(0,1fr)_1rem] md:grid-cols-[minmax(0,1.4fr)_minmax(0,0.9fr)_minmax(0,0.8fr)_minmax(0,0.9fr)_minmax(0,1fr)_1rem] transition-colors duration-150 hover:bg-[var(--color-paper-2)]';
+                const layout = 'grid w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-x-5 px-5 py-2.5 text-left sm:grid-cols-[minmax(0,1fr)_7.5rem_10rem_1rem] md:grid-cols-[minmax(0,1fr)_7.5rem_5rem_6.5rem_10rem_1rem] transition-colors duration-150 hover:bg-[var(--color-paper-2)]';
                 return (
                   <li key={site.id ?? 'panel'}>
                     {site.self
@@ -187,19 +185,18 @@ export default function FleetOverview({ firstName }) {
             </Link>
           </div>
           <Card className="overflow-hidden">
-            <p className="border-b border-[var(--color-rule-2)] px-5 py-3 text-sm text-[var(--color-ink-2)]">
+            <p className="border-b border-[var(--color-rule-2)] px-5 py-2.5 text-sm text-[var(--color-ink-2)]">
               {['admin', 'editor', 'author', 'viewer'].filter((role) => roles[role]).map((role) => `${roles[role]} ${roles[role] === 1 ? label(role).toLowerCase() : `${label(role).toLowerCase()}s`}`).join(', ') || 'Nobody yet'}
             </p>
             <ul className="divide-y divide-[var(--color-rule-2)]">
               {newest.map((person) => (
-                <li key={`${person.site_id ?? 'panel'}:${person.id}`} className="flex items-center justify-between gap-3 px-5 py-3">
-                  <span className="min-w-0">
-                    <span className="block truncate text-sm font-medium text-[var(--color-ink)]">{person.name}</span>
-                    <span className="block truncate text-xs text-[var(--color-muted)]">{person.email}</span>
+                <li key={`${person.site_id ?? 'panel'}:${person.id}`} className="flex items-baseline justify-between gap-4 px-5 py-2.5">
+                  <span className="flex min-w-0 items-baseline gap-2">
+                    <span className="shrink-0 text-sm font-medium text-[var(--color-ink)]">{person.name}</span>
+                    <span className="truncate text-xs text-[var(--color-muted)]">{person.email}</span>
                   </span>
-                  <span className="shrink-0 text-right text-xs text-[var(--color-muted)]">
-                    <span className="block text-[var(--color-ink-2)]">{label(person.role)}</span>
-                    {siteName(person.site_id)}
+                  <span className="max-w-[55%] shrink-0 truncate text-right text-xs text-[var(--color-muted)]">
+                    <span className="text-[var(--color-ink-2)]">{label(person.role)}</span>, {siteName(person.site_id)}
                   </span>
                 </li>
               ))}
