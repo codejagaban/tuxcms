@@ -1,0 +1,46 @@
+---
+import { absolute } from '../lib/tuxcms';
+import type { Head, Site } from '../lib/types';
+
+interface Props {
+  head: Head;
+  site: Site;
+  feed?: boolean;
+}
+
+const { head, site, feed = false } = Astro.props;
+const home = site.url.replace(/\/+$/, '');
+const title = head.title.includes(site.name) ? head.title : `${head.title} | ${site.name}`;
+const description = head.description || site.description || site.tagline || '';
+const canonical = head.canonical || home + head.path;
+const image = absolute(head.image) ?? site.share_image?.url ?? null;
+// A site marked "hide from search engines" stays hidden, whatever a page says.
+const robots = site.noindex ? 'noindex, nofollow' : head.robots || 'index, follow';
+
+// Editors may add tags to a page's head. Only <meta> and <link> are let
+// through, which covers site verification and the like without running
+// anything.
+const extra = (head.extra ?? '').match(/<(meta|link)\b[^>]*>/gi)?.join('\n') ?? '';
+const schema = (head.schema ?? []).filter(Boolean).map((item) => (typeof item === 'string' ? item : JSON.stringify(item)));
+---
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>{title}</title>
+<meta name="description" content={description} />
+<meta name="robots" content={robots} />
+<link rel="canonical" href={canonical} />
+<meta property="og:site_name" content={site.name} />
+<meta property="og:type" content={head.type || 'website'} />
+<meta property="og:title" content={head.ogTitle || head.title} />
+<meta property="og:description" content={head.ogDescription || description} />
+<meta property="og:url" content={canonical} />
+<meta property="og:locale" content={site.locale} />
+{image && <meta property="og:image" content={image} />}
+<meta name="twitter:card" content={head.twitterCard || (image ? 'summary_large_image' : 'summary')} />
+<meta name="theme-color" content="#e9eee2" />
+<link rel="preload" href="/fonts/SpratVF.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+<link rel="sitemap" href="/sitemap.xml" />
+{feed && <link rel="alternate" type="application/rss+xml" title={site.name} href="/blog/rss.xml" />}
+{schema.map((json) => <script type="application/ld+json" set:html={json.replace(/</g, '\\u003c')} />)}
+<Fragment set:html={extra} />

@@ -1,0 +1,159 @@
+---
+import '../styles/global.css';
+import HeadTags from '../components/Head.astro';
+import { getPosts, getSite } from '../lib/tuxcms';
+import type { Head, MenuItem } from '../lib/types';
+
+interface Props {
+  head: Head;
+  draft?: boolean;
+}
+
+const { head, draft = false } = Astro.props;
+const site = await getSite();
+const posts = await getPosts().catch(() => []);
+
+const here = Astro.url.pathname.replace(/\/+$/, '') || '/';
+const same = (url: string) => (url.replace(/\/+$/, '') || '/') === here;
+const within = (item: MenuItem) => same(item.url) || item.children.some((child) => same(child.url));
+
+const social = Array.isArray(site.social)
+  ? site.social.map((link) => ({ label: link.label ?? link.name ?? link.url, url: link.url }))
+  : Object.entries(site.social ?? {}).map(([name, url]) => ({ label: name === 'twitter' ? 'X' : name === 'linkedin' ? 'LinkedIn' : name === 'tiktok' ? 'TikTok' : name[0].toUpperCase() + name.slice(1), url }));
+const legal = Array.isArray(site.legal) ? site.legal : Object.entries(site.legal ?? {}).map(([label, url]) => ({ label, url }));
+const email = site.footer.support_email || site.contact.email;
+
+// The name at the foot of the page, set so its letters span the full width
+// whatever its length. The width here is an estimate from the typeface's
+// average capital; the script below measures the real letters and fits it.
+const sign = site.name.toUpperCase();
+const SIGN = { size: 100, track: 6, cap: 72, tall: 75 };
+const wide = sign.length * (93 + SIGN.track) - SIGN.track;
+---
+<!doctype html>
+<html lang={site.locale || 'en'}>
+  <head>
+    <HeadTags head={head} site={site} feed={posts.length > 0} />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to the page</a>
+
+    <header class="bar">
+      <a class="brand" href="/" aria-label={`${site.name}, front page`}>
+        {site.logo ? <img src={site.logo.url} alt={site.logo.alt ?? site.name} /> : site.name}
+      </a>
+
+      <nav aria-label="Main">
+        <ul class="menu">
+          {site.navigation.map((item) => (
+            <li>
+              <a href={item.url} aria-current={within(item) ? 'page' : undefined}>{item.label}</a>
+              {item.children.length > 0 && (
+                <ul class="sub">
+                  {item.children.map((child) => (
+                    <li><a href={child.url} aria-current={same(child.url) ? 'page' : undefined}>{child.label}</a></li>
+                  ))}
+                </ul>
+              )}
+            </li>
+          ))}
+        </ul>
+
+        <details class="fold">
+          <summary>Menu</summary>
+          <ul class="fold-list">
+            {site.navigation.map((item) => (
+              <li>
+                <a href={item.url}>{item.label}</a>
+                {item.children.length > 0 && (
+                  <ul>{item.children.map((child) => <li><a href={child.url}>{child.label}</a></li>)}</ul>
+                )}
+              </li>
+            ))}
+          </ul>
+        </details>
+      </nav>
+    </header>
+
+    <main id="main">
+      <slot />
+    </main>
+
+    <footer class="foot">
+      <div class="wrap">
+        <div class="foot-grid">
+          <div class="foot-say">
+            <p>{site.footer.intro || site.tagline || site.description || site.name}</p>
+          </div>
+
+          <nav class="foot-col" aria-label="Pages">
+            <h2>Pages</h2>
+            <ul>
+              {site.navigation.map((item) => <li><a href={item.url}>{item.label}</a></li>)}
+            </ul>
+          </nav>
+
+          {(legal.length > 0 || social.length > 0) && (
+            <div class="foot-col">
+              <h2>{social.length > 0 ? 'Elsewhere' : 'The small print'}</h2>
+              <ul>
+                {social.map((link) => <li><a href={link.url} rel="noopener">{link.label}</a></li>)}
+                {legal.map((link) => <li><a href={link.url}>{link.label}</a></li>)}
+              </ul>
+            </div>
+          )}
+
+          {(email || site.contact.phone || site.contact.address) && (
+            <div class="foot-col foot-col--reach">
+              <h2>Get in touch</h2>
+              <address>
+                {email && <a href={`mailto:${email}`}>{email}</a>}
+                {site.contact.phone && <a href={`tel:${site.contact.phone.replace(/[^+\d]/g, '')}`}>{site.contact.phone}</a>}
+                {site.contact.whatsapp_url && <a href={site.contact.whatsapp_url} rel="noopener">WhatsApp</a>}
+                {site.contact.address && <span class="lines">{site.contact.address}</span>}
+              </address>
+            </div>
+          )}
+        </div>
+
+        <div class="foot-small">
+          <span>&copy; {new Date().getFullYear()} {site.name}</span>
+          {site.contact.company_number && <span>Company number {site.contact.company_number}</span>}
+        </div>
+      </div>
+
+      <div class="sign" aria-hidden="true">
+        <svg viewBox={`0 0 ${wide} ${SIGN.tall}`} role="presentation" data-track={SIGN.track}>
+          <text x="0" y={SIGN.cap} font-size={SIGN.size} letter-spacing={SIGN.track}>{sign}</text>
+        </svg>
+      </div>
+    </footer>
+
+    {draft && <p class="draft cut">Draft preview. Only you can see this.</p>}
+
+    <script>
+      // The phone menu closes when a link in it is followed or Escape is pressed.
+      const fold = document.querySelector<HTMLDetailsElement>('.fold');
+      fold?.addEventListener('click', (event) => {
+        if ((event.target as HTMLElement).closest('a')) fold.open = false;
+      });
+      document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape' && fold?.open) {
+          fold.open = false;
+          fold.querySelector('summary')?.focus();
+        }
+      });
+
+      // Fit the name at the foot of the page to its real width once the
+      // typeface has loaded.
+      const sign = document.querySelector<SVGSVGElement>('.sign svg');
+      const word = sign?.querySelector('text');
+      if (sign && word) {
+        document.fonts.ready.then(() => {
+          const width = word.getComputedTextLength() - Number(sign.dataset.track);
+          if (width > 0) sign.setAttribute('viewBox', `0 0 ${width} ${sign.viewBox.baseVal.height}`);
+        });
+      }
+    </script>
+  </body>
+</html>
