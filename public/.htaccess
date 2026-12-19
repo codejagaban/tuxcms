@@ -57,6 +57,13 @@ ErrorDocument 404 /404.html
     RewriteCond %{REQUEST_FILENAME} !-f
     RewriteRule ^(api|up)(/|$) index.php [L]
 
+    # TuxCMS Cloud's API address (api.tuxcms.com) drops the /api prefix, so
+    # there Laravel owns /v1 too. See App\Http\Middleware\ServeCloudHosts.
+    RewriteCond %{HTTP_HOST} ^api\. [NC]
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteRule ^v1(/|$) index.php [L]
+
     # Everything else on this host is static, so a request matching no real file
     # is simply a missing page. Return a real 404 — which ErrorDocument renders
     # as the generated 404.html — rather than booting PHP to say the same thing.
