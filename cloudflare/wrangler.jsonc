@@ -9,7 +9,7 @@
   "routes": [{ "pattern": "api.tuxcms.com/*", "zone_name": "tuxcms.com" }],
   // Each site's cache version, written by the app when the site changes.
   // Replace the id with the namespace's, from `npx wrangler kv namespace create VERSIONS`.
-  "kv_namespaces": [{ "binding": "VERSIONS", "id": "REPLACE_WITH_KV_NAMESPACE_ID" }],
+  "kv_namespaces": [{ "binding": "VERSIONS", "id": "288d72fb293a4310b7899a3e5500968f" }],
   "vars": {
     // How long a public answer is kept when nothing changes, in seconds.
     "CACHE_SECONDS": "300"
