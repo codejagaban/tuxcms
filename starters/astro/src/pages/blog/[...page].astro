@@ -1,0 +1,47 @@
+---
+import type { GetStaticPaths, Page as Paged } from 'astro';
+import Arrow from '../../components/Arrow.astro';
+import BlogTags from '../../components/BlogTags.astro';
+import PostRows from '../../components/PostRows.astro';
+import Layout from '../../layouts/Layout.astro';
+import { getPosts, getSite } from '../../lib/tuxcms';
+import type { Post } from '../../lib/types';
+
+// /blog/, then /blog/page/2/ and so on. A site with no posts gets no blog.
+export const getStaticPaths = (async () => {
+  // How many posts a page of the blog lists.
+  const PER_PAGE = 10;
+  const posts = await getPosts();
+  const count = Math.ceil(posts.length / PER_PAGE);
+  return Array.from({ length: count }, (_, index) => ({
+    params: { page: index === 0 ? undefined : `page/${index + 1}` },
+    props: {
+      posts: posts.slice(index * PER_PAGE, (index + 1) * PER_PAGE),
+      number: index + 1,
+      newer: index === 0 ? null : index === 1 ? '/blog/' : `/blog/page/${index}/`,
+      older: index + 1 < count ? `/blog/page/${index + 2}/` : null,
+    },
+  }));
+}) satisfies GetStaticPaths;
+
+const { posts, number, newer, older } = Astro.props as { posts: Post[]; number: number; newer: string | null; older: string | null };
+const site = await getSite();
+const path = number === 1 ? '/blog/' : `/blog/page/${number}/`;
+---
+<Layout head={{ title: number === 1 ? 'Blog' : `Blog, page ${number}`, description: `News and writing from ${site.name}.`, path }}>
+  <header class="page-head">
+    <div class="wrap"><h1>Blog</h1></div>
+  </header>
+  <section class="piece-body">
+    <div class="wrap">
+      <BlogTags />
+      <PostRows posts={posts} />
+      {(newer || older) && (
+        <nav class="pager" aria-label="More posts">
+          <span>{newer && <a class="go" href={newer}>Newer posts</a>}</span>
+          <span>{older && <a class="go" href={older}>Older posts<Arrow /></a>}</span>
+        </nav>
+      )}
+    </div>
+  </section>
+</Layout>

@@ -1,0 +1,24 @@
+---
+import { day } from '../lib/head';
+import { getSite } from '../lib/tuxcms';
+import type { Post } from '../lib/types';
+import Picture from './Picture.astro';
+
+const { posts } = Astro.props as { posts: Post[] };
+const site = await getSite();
+---
+<ul class="rows">
+  {posts.map((post) => (
+    <li class:list={['row cut', !post.cover && 'row--plain']}>
+      {post.cover && <div class="row-pic"><Picture image={post.cover} sizes="210px" /></div>}
+      <div class="row-copy">
+        <ul class="meta">
+          {post.published_at && <li><time datetime={post.published_at}>{day(post.published_at, site.locale)}</time></li>}
+          <li>{post.reading_minutes} min read</li>
+        </ul>
+        <h2><a href={post.path}>{post.title}</a></h2>
+        {post.excerpt && <p>{post.excerpt}</p>}
+      </div>
+    </li>
+  ))}
+</ul>

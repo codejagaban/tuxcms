@@ -1,0 +1,29 @@
+---
+import { day } from '../lib/head';
+import { getSite, withFullAddresses } from '../lib/tuxcms';
+import type { Post } from '../lib/types';
+import Picture from './Picture.astro';
+
+const { post } = Astro.props as { post: Post };
+const site = await getSite();
+---
+<article>
+  <header class="piece-head">
+    <div class="wrap">
+      <h1>{post.title}</h1>
+      <ul class="meta">
+        {post.published_at && <li><time datetime={post.published_at}>{day(post.published_at, site.locale)}</time></li>}
+        {post.author && <li>{post.author.name}</li>}
+        <li>{post.reading_minutes} min read</li>
+        {post.tags.map((tag) => <li><a href={`/blog/tag/${tag.slug}/`}>{tag.name}</a></li>)}
+      </ul>
+      {post.cover && <div class="piece-pic cut"><Picture image={post.cover} sizes="100vw" eager /></div>}
+    </div>
+  </header>
+  <div class="piece-body">
+    <div class="wrap">
+      {/* The body is HTML that TuxCMS cleans before it saves it. */}
+      <div class="prose" set:html={withFullAddresses(post.body)} />
+    </div>
+  </div>
+</article>

@@ -1,0 +1,18 @@
+---
+import PostView from '../../components/PostView.astro';
+import Layout from '../../layouts/Layout.astro';
+import { postHead } from '../../lib/head';
+import { getPost, getPosts, getSite } from '../../lib/tuxcms';
+
+export async function getStaticPaths() {
+  const posts = await getPosts();
+  return posts.map((post) => ({ params: { slug: post.slug } }));
+}
+
+// The list leaves bodies out, so each post is read in full here.
+const post = await getPost(Astro.params.slug!);
+const site = await getSite();
+---
+<Layout head={postHead(post, site)}>
+  <PostView post={post} />
+</Layout>

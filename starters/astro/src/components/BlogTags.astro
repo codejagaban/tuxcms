@@ -1,0 +1,12 @@
+---
+import { getTags } from '../lib/tuxcms';
+
+const { current } = Astro.props as { current?: string };
+const tags = await getTags();
+---
+{tags.length > 0 && (
+  <ul class="tags">
+    <li><a href="/blog/" aria-current={current ? undefined : 'page'}>Everything</a></li>
+    {tags.map((tag) => <li><a href={`/blog/tag/${tag.slug}/`} aria-current={tag.slug === current ? 'page' : undefined}>{tag.name}</a></li>)}
+  </ul>
+)}

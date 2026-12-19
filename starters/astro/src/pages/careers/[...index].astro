@@ -1,0 +1,39 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import { getJobs, getSite } from '../../lib/tuxcms';
+import type { Job } from '../../lib/types';
+
+// /careers/, built only when the site has an open vacancy.
+export async function getStaticPaths() {
+  const jobs = await getJobs();
+  return jobs.length > 0 ? [{ params: { index: undefined }, props: { jobs } }] : [];
+}
+
+const { jobs } = Astro.props as { jobs: Job[] };
+const site = await getSite();
+---
+<Layout head={{ title: 'Careers', description: `Open roles at ${site.name}.`, path: '/careers/' }}>
+  <header class="page-head">
+    <div class="wrap">
+      <h1>Careers</h1>
+      <p>{jobs.length === 1 ? 'One role is open.' : `${jobs.length} roles are open.`}</p>
+    </div>
+  </header>
+  <section class="piece-body">
+    <div class="wrap">
+      <ul class="rows">
+        {jobs.map((job) => (
+          <li class="row row--plain cut">
+            <div class="row-copy">
+              <ul class="meta">
+                {[job.location, job.job_type, job.salary].filter(Boolean).map((fact) => <li>{fact}</li>)}
+              </ul>
+              <h2><a href={job.path}>{job.title}</a></h2>
+              {job.summary && <p>{job.summary}</p>}
+            </div>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+</Layout>

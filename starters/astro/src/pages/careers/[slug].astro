@@ -1,0 +1,72 @@
+---
+import Field from '../../components/Field.astro';
+import Form from '../../components/Form.astro';
+import Layout from '../../layouts/Layout.astro';
+import { day, jobHead } from '../../lib/head';
+import { getJob, getJobs, getSite } from '../../lib/tuxcms';
+
+export async function getStaticPaths() {
+  const jobs = await getJobs();
+  return jobs.map((job) => ({ params: { slug: job.slug } }));
+}
+
+const job = await getJob(Astro.params.slug!);
+const site = await getSite();
+const facts = [
+  ['Location', job.location],
+  ['Type', job.job_type],
+  ['Hours', job.hours],
+  ['Salary', job.salary],
+  ['Apply by', day(job.closes_at, site.locale)],
+].filter(([, value]) => value);
+const lists = [
+  ['What you will do', job.responsibilities],
+  ['What you need', job.essential],
+  ['Good to have', job.desirable],
+  ['What you get', job.benefits],
+].filter(([, items]) => (items as string[] | undefined)?.length) as [string, string[]][];
+---
+<Layout head={jobHead(job, site)}>
+  <article>
+    <header class="piece-head">
+      <div class="wrap">
+        <h1>{job.title}</h1>
+        <dl class="facts">
+          {facts.map(([label, value]) => <div><dt>{label}</dt><dd>{value}</dd></div>)}
+        </dl>
+      </div>
+    </header>
+
+    <div class="piece-body">
+      <div class="wrap listed">
+        <div class="prose">
+          {job.summary && <p>{job.summary}</p>}
+          {job.description && <p class="lines">{job.description}</p>}
+        </div>
+        {lists.map(([title, items]) => (
+          <>
+            <h2>{title}</h2>
+            <ul>{items.map((item) => <li>{item}</li>)}</ul>
+          </>
+        ))}
+      </div>
+    </div>
+  </article>
+
+  <section class="part" id="apply">
+    <div class="wrap split">
+      <div class="stick">
+        <h2>Apply for this role</h2>
+        <p class="intro">Your application goes to the hiring team at {site.name}.</p>
+      </div>
+      <Form to="job-applications" button="Send application" consent={false}>
+        <input type="hidden" name="job" value={job.slug} />
+        <Field name="name" label="Full name" required />
+        <Field name="email" label="Email" type="email" required />
+        <Field name="phone" label="Phone" type="tel" />
+        <Field name="cover_letter" label="Why this role?" type="textarea" required />
+        <Field name="cv" label="Your CV" type="file" accept=".pdf,.doc,.docx" required hint="PDF or Word, up to 5 MB." />
+      </Form>
+    </div>
+  </section>
+</Layout>
