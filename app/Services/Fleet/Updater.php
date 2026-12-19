@@ -4,6 +4,7 @@ namespace App\Services\Fleet;
 
 use App\Models\Setting;
 use App\Support\ChildProcess;
+use App\Support\CurrentSite;
 use App\Support\Fleet;
 use App\Support\ThemePackages;
 use Illuminate\Support\Facades\Cache;
@@ -93,7 +94,7 @@ class Updater
     /** Asks for an update; the next `tuxcms:update --queued` carries it out. */
     public function request(): void
     {
-        Setting::set(self::REQUEST, now()->toAtomString(), 'system');
+        $this->write(self::REQUEST, now()->toAtomString());
         $this->record('queued', 'Waiting for the site\'s daily scheduled run.');
     }
 
@@ -133,13 +134,13 @@ class Updater
 
     public function requested(): bool
     {
-        return filled(Setting::getString(self::REQUEST));
+        return filled($this->read(self::REQUEST));
     }
 
     /** @return array{status: string, message: string, at: string, from?: string, to?: string}|null */
     public function state(): ?array
     {
-        $state = json_decode((string) Setting::getString(self::STATE), true);
+        $state = json_decode((string) $this->read(self::STATE), true);
 
         return is_array($state) ? $state : null;
     }
@@ -160,7 +161,7 @@ class Updater
         }
 
         try {
-            Setting::set(self::REQUEST, '', 'system');
+            $this->write(self::REQUEST, '');
 
             return $this->update();
         } finally {
@@ -216,6 +217,7 @@ class Updater
 
         // The swap. From here this process runs code that has moved, so it
         // only uses what it has already loaded: rename, ChildProcess and Setting.
+        $cloud = CurrentSite::cloud();
         File::deleteDirectory($previous);
         rename($base, $previous);
         rename($next, $base);
@@ -224,7 +226,12 @@ class Updater
             @unlink("{$base}/public/storage");
             $this->artisan($base, ['optimize:clear']);
             $this->linkStorage($base);
-            foreach ([['migrate', '--force'], ['config:cache'], ['route:cache'], ['view:cache'], ['site:build', '--quiet-progress']] as $command) {
+            $commands = [['migrate', '--force'], ['config:cache'], ['route:cache'], ['view:cache']];
+            // TuxCMS Cloud builds no sites: each is built elsewhere, from the API.
+            if (! $cloud) {
+                $commands[] = ['site:build', '--quiet-progress'];
+            }
+            foreach ($commands as $command) {
                 $this->artisan($base, $command);
             }
         } catch (Throwable $e) {
@@ -299,8 +306,33 @@ class Updater
     private function record(string $status, string $message, ?string $from = null, ?string $to = null): array
     {
         $state = array_filter(['status' => $status, 'message' => $message, 'from' => $from, 'to' => $to, 'at' => now()->toAtomString()]);
-        Setting::set(self::STATE, json_encode($state), 'system');
+        $this->write(self::STATE, json_encode($state));
 
         return $state;
+    }
+
+    /**
+     * Where the request and the state are kept. A site of its own keeps them
+     * with its settings. TuxCMS Cloud is one install of many sites, with none
+     * chosen while it updates, so there they are kept for the install.
+     */
+    private function read(string $key): ?string
+    {
+        if (CurrentSite::cloud()) {
+            return Cache::get('tuxcms:'.$key);
+        }
+
+        return Setting::getString($key);
+    }
+
+    private function write(string $key, string $value): void
+    {
+        if (CurrentSite::cloud()) {
+            Cache::forever('tuxcms:'.$key, $value);
+
+            return;
+        }
+
+        Setting::set($key, $value, 'system');
     }
 }

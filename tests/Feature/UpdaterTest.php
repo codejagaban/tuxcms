@@ -93,6 +93,25 @@ class UpdaterTest extends TestCase
         $this->assertFalse($updater->requested());
     }
 
+    public function test_tuxcms_cloud_updates_with_no_site_chosen_and_builds_no_site(): void
+    {
+        config(['tuxcms.cloud' => true]);
+        $this->release();
+        Process::fake();
+        $updater = app(Updater::class);
+        $updater->request();
+        $this->assertTrue($updater->requested());
+
+        $state = $updater->run(onlyIfRequested: true);
+
+        $this->assertSame('done', $state['status'], $state['message']);
+        $this->assertSame("new22222 2026-11-29\n", file_get_contents($this->site.'/RELEASE'));
+        $this->assertSame('done', $updater->state()['status']);
+        $this->assertFalse($updater->requested());
+        Process::assertRan(fn (PendingProcess $process) => $process->command === ['php', '-q', 'artisan', 'migrate', '--force']);
+        Process::assertDidntRun(fn (PendingProcess $process) => in_array('site:build', (array) $process->command, true));
+    }
+
     public function test_a_download_that_fails_its_checksum_changes_nothing(): void
     {
         $this->release(sum: str_repeat('0', 64));
