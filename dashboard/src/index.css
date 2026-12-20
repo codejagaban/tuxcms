@@ -213,6 +213,15 @@ textarea.field-control { min-height: 6rem; resize: vertical; border-radius: 1.25
 .enter-up { animation: enter-up .42s cubic-bezier(.2, .8, .2, 1) both; }
 .enter-drop { transform-origin: top right; animation: enter-drop .2s cubic-bezier(.2, .8, .2, 1) both; }
 .enter-fade { animation: enter-fade .2s ease-out both; }
+/* Changing tab. The newly opened panel slides a short way in from the side
+   the tab sits on, following the underline. It starts readable and has no
+   fill mode, so a panel is whole even if the animation never runs. */
+@keyframes tab-in { from { opacity: .35; transform: translateX(var(--tab-shift)); } }
+[data-slot="tabs-content"][data-activation-direction="right"]:not([data-ending-style]) { --tab-shift: 16px; animation: tab-in .3s cubic-bezier(.2, .8, .2, 1); }
+[data-slot="tabs-content"][data-activation-direction="left"]:not([data-ending-style]) { --tab-shift: -16px; animation: tab-in .3s cubic-bezier(.2, .8, .2, 1); }
+/* The panel being left goes at once, so two panels are never stacked. */
+[data-slot="tabs-content"][data-ending-style] { display: none; }
+@media (prefers-reduced-motion: reduce) { [data-slot="tabs-content"] { animation: none !important; } }
 /* A side sheet slides in from the right edge. Only its position moves, so it
    is readable from the first frame. */
 @keyframes enter-side { from { transform: translateX(28px); } to { transform: none; } }
