@@ -20,6 +20,13 @@ class PageObserver
 {
     public function saving(Page $page): void
     {
+        // A site with no homepage builds with no front page. The homepage
+        // only moves when another page is made the homepage, which clears
+        // this one below without coming back through here.
+        if ($page->exists && ! $page->is_homepage && $page->getOriginal('is_homepage')) {
+            $page->is_homepage = true;
+        }
+
         // Only one page can be the homepage. Safe here — doesn't need the slug.
         if ($page->is_homepage && $page->isDirty('is_homepage')) {
             Page::where('id', '!=', $page->id ?? 0)

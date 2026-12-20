@@ -247,4 +247,15 @@ class PageApiTest extends TestCase
         $this->assertStringContainsString('Doors open at ten', $response->getContent());
         $this->assertStringContainsString('<html data-tuxcms-preview', $response->getContent());
     }
+
+    /** Unticking the homepage in the editor once left a live site with no front page. */
+    public function test_saving_the_homepage_with_the_flag_off_keeps_it_the_homepage(): void
+    {
+        $home = Page::factory()->homepage()->create(['title' => 'Home']);
+        Sanctum::actingAs($this->editor());
+
+        $response = $this->putJson("/api/v1/pages/{$home->id}", ['title' => 'Home', 'is_homepage' => false]);
+
+        $response->assertOk()->assertJsonPath('data.is_homepage', true)->assertJsonPath('data.path', '/');
+    }
 }

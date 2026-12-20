@@ -102,4 +102,26 @@ class PagePathTest extends TestCase
         $this->assertSame('/services/design', $one->fresh()->path);
         $this->assertSame('/about/design', $two->fresh()->path);
     }
+
+    public function test_the_homepage_cannot_be_switched_off_leaving_the_site_without_one(): void
+    {
+        $home = Page::factory()->homepage()->create(['slug' => 'home']);
+
+        $home->update(['is_homepage' => false]);
+
+        $this->assertTrue($home->fresh()->is_homepage);
+        $this->assertSame('/', $home->fresh()->path);
+    }
+
+    public function test_the_homepage_still_moves_when_another_page_takes_its_place(): void
+    {
+        $home = Page::factory()->homepage()->create(['slug' => 'home']);
+        $next = Page::factory()->create(['slug' => 'welcome']);
+
+        $next->update(['is_homepage' => true]);
+
+        $this->assertFalse($home->fresh()->is_homepage);
+        $this->assertTrue($next->fresh()->is_homepage);
+        $this->assertSame('/', $next->fresh()->path);
+    }
 }
