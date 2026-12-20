@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import IconTile from '../components/ui/IconTile';
 import { Link } from 'react-router-dom';
 import { ArrowUpRight, IconBlog, IconPages, IconPublished, IconDrafts, IconMedia, IconJobs, IconEnquiries, IconApplications } from '../lib/icons';
 import { useAuth } from '../lib/auth';
@@ -165,7 +166,7 @@ const Dashboard = () => {
             className={`px-4 py-4 sm:px-5 ${index % 2 ? 'border-l border-[var(--color-rule-2)]' : ''} ${index > 1 ? 'border-t border-[var(--color-rule-2)] lg:border-t-0' : ''} ${index > 0 ? 'lg:border-l' : ''}`}
           >
             <p className="flex items-center gap-2 text-xs font-medium text-[var(--color-muted)]">
-              <Icon className="h-[18px] w-[18px] shrink-0" style={{ color: tone }} />
+              <IconTile icon={Icon} tone={tone} size="sm" />
               {label}
             </p>
             <p className="mt-2 flex items-baseline gap-2">

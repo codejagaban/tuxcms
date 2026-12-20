@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import IconTile from './ui/IconTile';
 import { Link } from 'react-router-dom';
 import { ArrowUpRight, CaretRight, IconDeployments, IconDrafts, IconEnquiries, IconUpdate, IconUsers } from '../lib/icons';
 import { deploymentAPI } from '../lib/api';
@@ -121,7 +122,7 @@ export default function FleetOverview({ firstName }) {
         {metrics.map(({ label: name, value, note, warn, icon: Icon, tone }, index) => (
           <div key={name} className={`px-4 py-4 sm:px-5 ${index > 0 ? 'border-l border-[var(--color-rule-2)]' : ''} ${index > 1 ? 'border-t border-[var(--color-rule-2)] sm:border-t-0' : ''}`}>
             <p className="flex items-center gap-2 text-xs font-medium text-[var(--color-muted)]">
-              <Icon className="h-[18px] w-[18px] shrink-0" style={{ color: tone }} />
+              <IconTile icon={Icon} tone={tone} size="sm" />
               {name}
             </p>
             <p className="mt-2 flex items-baseline gap-2">

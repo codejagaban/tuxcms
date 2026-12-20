@@ -1,9 +1,10 @@
 import { useId } from 'react';
+import IconTile from '../ui/IconTile';
 
 /**
  * One group of settings: what it is on the left, its fields on the right, and
  * its own Save along the bottom. Below 64rem the two halves stack. An icon,
- * if given, sits bare before the title at the heading's size, in the
+ * if given, sits before the title on a soft tile of the
  * section's own colour (`tone`, one of the --tone-* tokens).
  */
 export default function SettingsCard({ title, icon: Icon, tone = 'blue', description, children, footer, status }) {
@@ -13,8 +14,8 @@ export default function SettingsCard({ title, icon: Icon, tone = 'blue', descrip
     <section aria-labelledby={headingId} className="work-surface">
       <div className="grid gap-x-12 gap-y-5 px-5 py-5 sm:px-6 sm:py-6 lg:grid-cols-[minmax(0,16rem)_minmax(0,1fr)]">
         <header>
-          <h2 id={headingId} className="flex items-center gap-2 text-base font-semibold tracking-[-0.01em] text-[var(--color-ink)]">
-            {Icon && <Icon className="size-5 shrink-0" style={{ color: `var(--tone-${tone})` }} />}
+          <h2 id={headingId} className="flex items-center gap-2.5 text-base font-semibold tracking-[-0.01em] text-[var(--color-ink)]">
+            {Icon && <IconTile icon={Icon} tone={`var(--tone-${tone})`} />}
             {title}
           </h2>
           {description && <p className="mt-1.5 max-w-[46ch] text-sm leading-6 text-[var(--color-muted)]">{description}</p>}
