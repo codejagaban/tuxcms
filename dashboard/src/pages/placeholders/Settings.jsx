@@ -4,7 +4,7 @@ import { Input as InputControl } from '@/components/shadcn/input';
 import { InputGroup, InputGroupAddon, InputGroupInput } from '@/components/shadcn/input-group';
 import { useState, useEffect, useId, useRef } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { ContactBook, FloppyDisk, FormEdit, GlobeHemisphereWest, ImageSquare, LayoutBottom, MagnifyingGlass, Plus, Scale, Share, Stack, Trash } from '../../lib/icons';
+import { ContactBook, FloppyDisk, FormEdit, GlobeHemisphereWest, ImageSquare, LayoutBottom, MagnifyingGlass, Plus, Scale, Share, Stack, Trash, Whatsapp } from '../../lib/icons';
 import MediaPicker from '../../components/editor/MediaPicker';
 import { toast } from '@/components/shadcn/toast';
 import { Button } from '@/components/shadcn/button';
@@ -280,15 +280,22 @@ const Settings = () => {
         ...enquiryKinds.map((kind) => ({ key: kind.setting, label: `${kind.plural} go to`, placeholder: 'Defaults to the enquiries address', type: 'email' })),
         { key: 'contact_phone', label: 'Contact phone', placeholder: '+44 20 7946 0000', half: true },
         { key: 'contact_phone_2', label: 'Second phone', placeholder: 'Optional', half: true },
-        {
-          key: 'whatsapp_number',
-          label: 'WhatsApp number',
-          placeholder: '07000 000000',
-          help: 'The number behind the WhatsApp button, on themes that show one. It must be registered on WhatsApp. Leave blank to hide the button.',
-        },
-        { key: 'whatsapp_message', label: 'WhatsApp opening message', placeholder: 'Optional. The message already typed when a visitor opens the chat.' },
         { key: 'contact_address', label: 'Address', placeholder: '1 Example St, London' },
         { key: 'company_number', label: 'Company number', placeholder: 'Shown in the footer when set' },
+      ],
+    },
+    // The chat button gets a card of its own: it is a feature of the site, not
+    // a line in the footer.
+    {
+      tab: 'contact',
+      name: 'WhatsApp',
+      title: 'WhatsApp',
+      icon: Whatsapp,
+      tone: 'emerald',
+      description: 'A button that opens a chat with you, on websites that show one. Leave the number blank to hide it.',
+      fields: [
+        { key: 'whatsapp_number', label: 'Number', placeholder: '07000 000000', help: 'It must be registered on WhatsApp.', terms: 'whatsapp chat phone' },
+        { key: 'whatsapp_message', label: 'Opening message', placeholder: 'Optional. The message already typed when a visitor opens the chat.', terms: 'whatsapp chat' },
       ],
     },
     // The mailbox form emails go out from (admins only). It saves on its own.

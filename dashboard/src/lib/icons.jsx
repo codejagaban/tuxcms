@@ -106,6 +106,7 @@ import {
   ViewOffSlashIcon,
   WorkIcon,
   WorkHistoryIcon,
+  WhatsappIcon,
 } from '@hugeicons/core-free-icons';
 
 const icon = (glyph) => {
@@ -202,6 +203,7 @@ export const Info = icon(InformationCircleIcon);
 export const Scale = icon(JusticeScale01Icon);
 export const Share = icon(Share08Icon);
 export const ContactBook = icon(ContactBookIcon);
+export const Whatsapp = icon(WhatsappIcon);
 export const FormEdit = icon(TaskEdit01Icon);
 export const LayoutBottom = icon(LayoutBottomIcon);
 export const MailSend = icon(MailSend01Icon);
