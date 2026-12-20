@@ -54,6 +54,8 @@ export default function PageEditor() {
   const isNew = !id;
 
   const [page, setPage] = useState(null);
+  // Whether the server holds this page as the homepage, as last loaded or saved.
+  const [savedHomepage, setSavedHomepage] = useState(false);
   const [selectedUid, setSelectedUid] = useState(null);
   // A section picked in the panel, for the preview to scroll to. Kept apart
   // from the selection, which also changes on its own (a page opening, a
@@ -147,6 +149,7 @@ export default function PageEditor() {
           if (active) {
             const sections = withUids(data.sections);
             renderedShape.current = shapeOf(sections);
+            setSavedHomepage(!!data.is_homepage);
             setPage({ ...data, seo: data.seo || {}, sections });
             setSelectedUid(sections[0]?._uid || null);
           }
@@ -295,6 +298,7 @@ export default function PageEditor() {
         }
         // Preserve which section was selected across the reload by position.
         const prevIdx = page.sections.findIndex((s) => s._uid === selectedUid);
+        setSavedHomepage(!!data.is_homepage);
         setPage({ ...data, seo: data.seo || {}, sections });
         setSelectedUid(sections[prevIdx]?._uid || sections[0]?._uid || null);
         setDirty(false);
@@ -520,6 +524,7 @@ export default function PageEditor() {
           page={page}
           selected={selected}
           sectionTypes={sectionTypes}
+          savedHomepage={savedHomepage}
           updatePage={updatePage}
           updateSeo={updateSeo}
           updateSection={updateSection}

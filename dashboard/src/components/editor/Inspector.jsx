@@ -23,7 +23,7 @@ import { Textarea } from '@/components/shadcn/textarea';
  *  - SEO:     search / social metadata
  */
 export default function Inspector({
-  page, selected, sectionTypes,
+  page, selected, sectionTypes, savedHomepage,
   updatePage, updateSeo, updateSection, updateData,
   addSection, removeSection, moveSection, selectSection,
 }) {
@@ -53,6 +53,7 @@ export default function Inspector({
           <PageTab
             page={page}
             selected={selected}
+            savedHomepage={savedHomepage}
             updatePage={updatePage}
             addSection={addSection}
             removeSection={removeSection}
@@ -84,7 +85,7 @@ export default function Inspector({
 }
 
 function PageTab({
-  page, selected, updatePage, addSection, removeSection, moveSection,
+  page, selected, savedHomepage, updatePage, addSection, removeSection, moveSection,
   selectSection, updateSection, addOpen, setAddOpen, sectionTypes, labelOf,
 }) {
   // Whether a page is live is for a role that may publish to decide.
@@ -113,10 +114,22 @@ function PageTab({
             <Input className={inputCls} value={page.template || ''} onChange={(e) => updatePage({ template: e.target.value })} placeholder="default" />
           </Field>
         </div>
-        <label className="flex items-center gap-2 text-sm text-[var(--color-ink-2)]">
-          <Checkbox checked={!!page.is_homepage} onCheckedChange={(checked) => updatePage({ is_homepage: checked })} />
-          Set as homepage
-        </label>
+        {/* The homepage cannot be switched off here: a site with none builds
+            with no front page. It moves when another page is made the homepage. */}
+        {savedHomepage ? (
+          <div className="text-sm text-[var(--color-ink-2)]">
+            <label className="flex items-center gap-2">
+              <Checkbox checked disabled />
+              This is the homepage
+            </label>
+            <p className="mt-1 pl-6 text-xs text-[var(--color-muted)]">To change it, open another page and set that one as the homepage.</p>
+          </div>
+        ) : (
+          <label className="flex items-center gap-2 text-sm text-[var(--color-ink-2)]">
+            <Checkbox checked={!!page.is_homepage} onCheckedChange={(checked) => updatePage({ is_homepage: checked })} />
+            Set as homepage
+          </label>
+        )}
 
         {/* Site navigation is derived from the page tree, so these two fields
             are the nav editor — there is no separate menu builder. */}
