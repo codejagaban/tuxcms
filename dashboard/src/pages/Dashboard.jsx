@@ -11,6 +11,7 @@ import { Card } from '@/components/shadcn/card';
 import { Badge } from '@/components/shadcn/badge';
 import { ListSkeleton } from '../components/ui/Skeleton';
 import { Skeleton } from '@/components/shadcn/skeleton';
+import { jobStatus } from '@/components/ui/statusOptions';
 
 const Dashboard = () => {
   const { user, can } = useAuth();
@@ -259,7 +260,7 @@ const Dashboard = () => {
                   <p className="truncate text-xs text-[var(--color-muted)]">{[job.location, job.job_type].filter(Boolean).join(', ') || 'No details yet'}</p>
                 </div>
                 <Badge variant={job.status === 'published' ? 'published' : job.status === 'closed' ? 'closed' : 'draft'}>
-                  {job.status === 'published' ? 'Open' : job.status}
+                  {jobStatus(job.status)}
                 </Badge>
               </Link>
             ))}

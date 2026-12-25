@@ -9,8 +9,13 @@ export const PAGE_STATUS_OPTIONS = [
   { value: 'archived', label: 'Archived', dot: 'bg-[var(--color-danger)]' },
 ];
 
+// A job that is live is Open, the word that pairs with Closed; it is saved
+// as "published" all the same.
 export const JOB_STATUS_OPTIONS = [
   draft,
-  published,
+  { ...published, label: 'Open' },
   { value: 'closed', label: 'Closed', dot: 'bg-[var(--color-danger)]' },
 ];
+
+/** A job's status as the dashboard words it, wherever it is shown. */
+export const jobStatus = (status) => JOB_STATUS_OPTIONS.find((option) => option.value === status)?.label || status || 'Draft';
