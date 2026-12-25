@@ -14,10 +14,9 @@ import InboxReader from '../components/inbox/InboxReader';
 import MessageText from '../components/inbox/MessageText';
 import { Card } from '@/components/shadcn/card';
 import { ListSkeleton } from '../components/ui/Skeleton';
+import { showDateTime } from '../lib/dates';
 
-const dateTime = (value) => value
-  ? new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(value))
-  : 'Not available';
+const dateTime = (value) => showDateTime(value, 'Not available');
 
 const label = (key) => key.replace(/_/g, ' ').replace(/^./, (letter) => letter.toUpperCase());
 

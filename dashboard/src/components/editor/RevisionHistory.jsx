@@ -5,6 +5,7 @@ import { pageAPI, postAPI } from '../../lib/api';
 import { Button } from '@/components/shadcn/button';
 import { Dialog, DialogBody, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/shadcn/dialog';
 import { Spinner } from '@/components/shadcn/spinner';
+import { showDateTime } from '../../lib/dates';
 
 const KINDS = {
   page: { load: (id) => pageAPI.revisions(id), title: 'Page history', untitled: 'Untitled page' },
@@ -48,7 +49,7 @@ export default function RevisionHistory({ isOpen, kind = 'page', pageId, onClose
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-sm font-semibold text-[var(--color-ink)]">{revision.snapshot?.title || subject.untitled}</p>
                   <p className="mt-0.5 text-xs text-[var(--color-muted)]">
-                    {new Date(revision.created_at).toLocaleString()} {revision.author ? `by ${revision.author}` : ''}
+                    {showDateTime(revision.created_at)} {revision.author ? `by ${revision.author}` : ''}
                   </p>
                 </div>
                 <Button type="button" size="sm" variant="outline" onClick={() => onRestore(revision.snapshot)}>

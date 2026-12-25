@@ -17,6 +17,7 @@ import { pageAPI } from '../../lib/api';
 import PageThumb from '../../components/PageThumb';
 import ViewSwitch from '../../components/ui/ViewSwitch';
 import { useSavedView } from '../../lib/useSavedView';
+import { showDate } from '../../lib/dates';
 
 const Pages = () => {
   const [pages, setPages] = useState([]);
@@ -113,7 +114,7 @@ const Pages = () => {
     if (seconds < 3600) return `${Math.floor(seconds / 60)} min ago`;
     if (seconds < 86400) return `${Math.floor(seconds / 3600)} hr ago`;
 
-    return date.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
+    return showDate(date);
   };
 
   return (

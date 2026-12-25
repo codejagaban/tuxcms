@@ -5,6 +5,7 @@ import { useDone } from '../lib/useDone';
 import { toast } from '@/components/shadcn/toast';
 import { siteAPI } from '../lib/api';
 import { useSiteStatus } from '../lib/useSiteStatus';
+import { showDate } from '../lib/dates';
 
 /**
  * Publishes the site by regenerating the static HTML.
@@ -53,7 +54,7 @@ export default function PublishButton() {
     if (seconds < 60) return 'just now';
     if (seconds < 3600) return `${Math.floor(seconds / 60)}m ago`;
     if (seconds < 86400) return `${Math.floor(seconds / 3600)}h ago`;
-    return date.toLocaleDateString();
+    return showDate(date);
   };
 
   // Resting: everything is live, so the button steps back to a quiet grey

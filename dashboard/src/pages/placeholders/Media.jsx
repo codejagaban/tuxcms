@@ -12,6 +12,7 @@ import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, 
 import { Card, CardContent } from '@/components/shadcn/card';
 import { Pagination } from '../../components/ui/Pagination';
 import { mediaAPI } from '../../lib/api';
+import { showDate } from '../../lib/dates';
 
 const Media = () => {
   const [media, setMedia] = useState([]);
@@ -142,11 +143,7 @@ const Media = () => {
   };
 
   const formatDate = (dateString) => {
-    return new Date(dateString).toLocaleDateString('en-US', {
-      year: 'numeric',
-      month: 'short',
-      day: 'numeric',
-    });
+    return showDate(dateString);
   };
 
   const getMediaIcon = (mimeType) => {

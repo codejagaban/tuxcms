@@ -14,6 +14,7 @@ import { Sheet, SheetBody, SheetContent, SheetDescription, SheetFooter, SheetHea
 import { Dialog, DialogBody, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/shadcn/dialog';
 import { ActionIcon, ActionLabel, DoneNote } from '../components/ui/Done';
 import { useDone } from '../lib/useDone';
+import { showDate } from '../lib/dates';
 
 const blank = { name: '', url: '', key: '' };
 
@@ -26,7 +27,7 @@ const ago = (iso) => {
   if (hours < 24) return `${hours} h ago`;
   const days = Math.round(hours / 24);
   if (days < 14) return `${days} ${days === 1 ? 'day' : 'days'} ago`;
-  return new Date(iso).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
+  return showDate(iso);
 };
 
 const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;

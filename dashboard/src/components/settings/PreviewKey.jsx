@@ -8,6 +8,7 @@ import { useDone } from '../../lib/useDone';
 import { useConfirm } from '../../lib/confirm';
 import { apiErrorMessage, apiKeysAPI } from '../../lib/api';
 import { Check, Copy, Eye, FloppyDisk, Plus, Refresh, Trash } from '../../lib/icons';
+import { showDate } from '../../lib/dates';
 
 // "today", "yesterday" or the date, which is all a key's history needs.
 const day = (iso) => {
@@ -15,7 +16,7 @@ const day = (iso) => {
   const days = Math.round((new Date().setHours(0, 0, 0, 0) - new Date(iso).setHours(0, 0, 0, 0)) / 86400000);
   if (days === 0) return 'today';
   if (days === 1) return 'yesterday';
-  return `on ${date.toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' })}`;
+  return `on ${showDate(date)}`;
 };
 
 /**

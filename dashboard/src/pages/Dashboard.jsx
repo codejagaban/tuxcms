@@ -11,6 +11,7 @@ import { Card } from '@/components/shadcn/card';
 import { Badge } from '@/components/shadcn/badge';
 import { ListSkeleton } from '../components/ui/Skeleton';
 import { Skeleton } from '@/components/shadcn/skeleton';
+import { showDate, showShortDate } from '../lib/dates';
 import { jobStatus } from '@/components/ui/statusOptions';
 
 const Dashboard = () => {
@@ -208,7 +209,7 @@ const Dashboard = () => {
                     <p className="font-data mt-0.5 truncate text-xs text-[var(--color-muted)]">{page.is_homepage ? '/' : page.path || `/${page.slug}`}</p>
                     <div className="mt-2.5 flex items-center gap-2.5">
                       <Badge variant={page.status === 'published' ? 'published' : 'draft'}>{page.status || 'draft'}</Badge>
-                      <span className="tabular-nums text-xs text-[var(--color-muted)]">{new Date(page.updated_at).toLocaleDateString()}</span>
+                      <span className="tabular-nums text-xs text-[var(--color-muted)]">{showDate(page.updated_at)}</span>
                     </div>
                   </div>
                 </Link>
@@ -313,7 +314,7 @@ const Dashboard = () => {
   );
 };
 
-const shortDay = (iso) => (iso ? new Date(iso).toLocaleDateString(undefined, { day: 'numeric', month: 'short' }) : '');
+const shortDay = (iso) => showShortDate(iso);
 
 const deliveryTone = { sent: 'success', failed: 'danger', spam: 'warning' };
 const deliveryLabel = { sent: 'Sent', failed: 'Not delivered', spam: 'Held as spam' };

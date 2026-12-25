@@ -18,6 +18,7 @@ import ViewSwitch from '../components/ui/ViewSwitch';
 import TagManager from '../components/editor/TagManager';
 import AuthorManager from '../components/editor/AuthorManager';
 import { useSavedView } from '../lib/useSavedView';
+import { showDate } from '../lib/dates';
 
 const FILTERS = [
   { value: '', label: 'All' },
@@ -25,7 +26,7 @@ const FILTERS = [
   { value: 'draft', label: 'Drafts' },
 ];
 
-const day = (iso) => (iso ? new Date(iso).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' }) : '');
+const day = (iso) => showDate(iso);
 
 const statusOf = (post) => {
   if (post.status === 'published') return { variant: 'published', label: 'Published', when: day(post.published_at) };

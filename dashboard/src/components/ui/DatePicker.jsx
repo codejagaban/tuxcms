@@ -5,7 +5,7 @@ import { enGB } from 'react-day-picker/locale';
 import { CalendarBlank, CaretLeft, CaretRight } from '../../lib/icons';
 import { fromDay, toDay } from '../../lib/days';
 
-const spelled = (day) => fromDay(day)?.toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' });
+const spelled = (day) => fromDay(day)?.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
 
 const classNames = {
   root: 'date-picker__calendar',

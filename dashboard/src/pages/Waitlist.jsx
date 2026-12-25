@@ -14,10 +14,9 @@ import { Card } from '@/components/shadcn/card';
 import { ListSkeleton } from '../components/ui/Skeleton';
 import { Table, TableHeader, TableBody, TableRow, TableCell, TableHead } from '@/components/shadcn/table';
 import { Pagination } from '../components/ui/Pagination';
+import { showDateTime } from '../lib/dates';
 
-const dateTime = (value) => (value
-  ? new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(value))
-  : '');
+const dateTime = (value) => showDateTime(value);
 
 const people = (count) => `${count} ${count === 1 ? 'address' : 'addresses'}`;
 

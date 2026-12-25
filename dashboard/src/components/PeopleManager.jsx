@@ -16,6 +16,7 @@ import { Card } from '@/components/shadcn/card';
 import { ListSkeleton } from './ui/Skeleton';
 import { Dialog, DialogBody, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/shadcn/dialog';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/shadcn/table';
+import { showShortDate } from '../lib/dates';
 
 const label = (role) => role.charAt(0).toUpperCase() + role.slice(1);
 const blank = { name: '', email: '', password: '', role: 'editor' };
@@ -249,7 +250,7 @@ export default function PeopleManager({ api, meId = null, heading, deck, invites
                   <TableCell className="min-w-56 font-medium text-[var(--color-ink)]">{item.email}</TableCell>
                   <TableCell className="text-sm text-[var(--color-ink-2)]">{label(item.role)}</TableCell>
                   <TableCell className="whitespace-nowrap text-sm text-[var(--color-muted)]">
-                    {new Date(item.expires_at).toLocaleDateString(undefined, { day: 'numeric', month: 'short' })}
+                    {showShortDate(item.expires_at)}
                   </TableCell>
                   <TableCell className="text-right">
                     <Button variant="destructive-ghost" size="icon" aria-label={`Withdraw the invitation to ${item.email}`} onClick={() => withdraw(item)}>

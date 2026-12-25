@@ -6,6 +6,7 @@ import { deploymentAPI } from '../lib/api';
 import Count from './Count';
 import { Card } from '@/components/shadcn/card';
 import { Skeleton } from '@/components/shadcn/skeleton';
+import { showShortDate } from '../lib/dates';
 
 const host = (url) => (url || '').replace(/^https?:\/\//, '');
 const label = (role) => role.charAt(0).toUpperCase() + role.slice(1);
@@ -19,7 +20,7 @@ const ago = (iso) => {
   const hours = Math.round(minutes / 60);
   if (hours < 24) return `${hours} h ago`;
   const days = Math.round(hours / 24);
-  return days < 14 ? `${days} ${days === 1 ? 'day' : 'days'} ago` : new Date(iso).toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
+  return days < 14 ? `${days} ${days === 1 ? 'day' : 'days'} ago` : showShortDate(iso);
 };
 
 // A site's state in a word, and its tone.

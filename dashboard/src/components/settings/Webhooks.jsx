@@ -14,6 +14,7 @@ import { useConfirm } from '../../lib/confirm';
 import { ActionLabel, DoneNote } from '../ui/Done';
 import { useDone } from '../../lib/useDone';
 import CodeSample from '../ui/CodeSample';
+import { showDate } from '../../lib/dates';
 
 const AREAS = [
   { value: 'pages', label: 'Pages and the menu' },
@@ -39,7 +40,7 @@ const ago = (iso) => {
   if (hours < 24) return `${hours} h ago`;
   const days = Math.round(hours / 24);
   if (days < 14) return `${days} ${days === 1 ? 'day' : 'days'} ago`;
-  return new Date(iso).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
+  return showDate(iso);
 };
 
 const when = (areas) => {

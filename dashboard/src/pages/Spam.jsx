@@ -13,10 +13,9 @@ import { ListSkeleton } from '../components/ui/Skeleton';
 import InboxList from '../components/inbox/InboxList';
 import InboxReader from '../components/inbox/InboxReader';
 import MessageText from '../components/inbox/MessageText';
+import { showDateTime } from '../lib/dates';
 
-const dateTime = (value) => (value
-  ? new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(value))
-  : '');
+const dateTime = (value) => showDateTime(value);
 
 const host = (url) => (url || '').replace(/^https?:\/\//, '').replace(/\/$/, '');
 
