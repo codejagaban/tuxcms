@@ -229,33 +229,38 @@ const Pages = () => {
             <TableHeader>
               <TableRow>
                 <TableHead>Title</TableHead>
-                <TableHead>Path</TableHead>
-                <TableHead>Template</TableHead>
+                <TableHead className="hidden md:table-cell">Path</TableHead>
+                <TableHead className="hidden lg:table-cell">Template</TableHead>
                 <TableHead>Status</TableHead>
-                <TableHead>Author</TableHead>
-                <TableHead>Updated</TableHead>
+                <TableHead className="hidden lg:table-cell">Author</TableHead>
+                <TableHead className="hidden md:table-cell">Updated</TableHead>
                 <TableHead className="text-right">Actions</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {pages.map((page) => (
                 <TableRow key={page.id}>
-                  <TableCell className="font-medium">
+                  <TableCell className="w-full max-w-0 font-medium md:w-auto md:max-w-none">
                     <Link
                       to={`/dashboard/pages/${page.id}/edit`}
-                      className="text-[var(--color-ink)] hover:underline"
+                      className="block truncate text-[var(--color-ink)] hover:underline"
                     >
                       {page.title}
                     </Link>
+                    {/* On a phone the path sits under the title and the cell
+                        cuts long text, so the row fits the screen with its
+                        status and delete button in view. The title opens the
+                        page, so the pencil is left out there. */}
+                    <div className="font-data mt-0.5 truncate font-normal text-[var(--color-muted)] md:hidden">{pathOf(page)}</div>
                   </TableCell>
-                  <TableCell className="font-data text-[var(--color-muted)]">{pathOf(page)}</TableCell>
-                  <TableCell className="text-[var(--color-muted)] capitalize">{page.template || 'default'}</TableCell>
+                  <TableCell className="font-data hidden text-[var(--color-muted)] md:table-cell">{pathOf(page)}</TableCell>
+                  <TableCell className="hidden text-[var(--color-muted)] capitalize lg:table-cell">{page.template || 'default'}</TableCell>
                   <TableCell>{statusOf(page)}</TableCell>
-                  <TableCell className="text-[var(--color-muted)]">{page.author?.name || '—'}</TableCell>
-                  <TableCell className="text-[var(--color-muted)]">{formatDate(page.updated_at)}</TableCell>
+                  <TableCell className="hidden text-[var(--color-muted)] lg:table-cell">{page.author?.name || '—'}</TableCell>
+                  <TableCell className="hidden text-[var(--color-muted)] md:table-cell">{formatDate(page.updated_at)}</TableCell>
                   <TableCell>
                     <div className="flex items-center justify-end gap-1">
-                      <Link to={`/dashboard/pages/${page.id}/edit`}>
+                      <Link to={`/dashboard/pages/${page.id}/edit`} className="hidden md:block">
                         <Button variant="ghost" size="icon" aria-label={`Edit ${page.title}`} title="Edit">
                           <PencilSimple className="h-4 w-4" weight="bold" />
                         </Button>

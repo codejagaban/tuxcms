@@ -3,7 +3,8 @@ import { cn } from "cn"
 
 // shadcn's table, dressed as the dashboard's: one flat sheet with no tinted
 // heading band and no fill behind the rows, only a hairline between them.
-// Cells sit 20px from the sides; rows are 56px tall and headings 44px.
+// Cells sit 20px from the sides (12px on a phone, where every pixel of a
+// row counts); rows are 56px tall and headings 44px.
 function Table({
   className,
   ...props
@@ -78,7 +79,7 @@ function TableHead({
   return (
     <th
       data-slot="table-head"
-      className={cn("h-11 px-5 font-normal", className)}
+      className={cn("h-11 px-3 font-normal sm:px-5", className)}
       {...props}
     />
   )
@@ -91,7 +92,7 @@ function TableCell({
   return (
     <td
       data-slot="table-cell"
-      className={cn("h-14 px-5 py-3", className)}
+      className={cn("h-14 px-3 py-3 sm:px-5", className)}
       {...props}
     />
   )

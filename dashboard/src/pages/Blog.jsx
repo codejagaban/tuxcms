@@ -177,9 +177,9 @@ export default function Blog() {
             <TableHeader>
               <TableRow>
                 <TableHead>Post</TableHead>
-                <TableHead>Tags</TableHead>
+                <TableHead className="hidden md:table-cell">Tags</TableHead>
                 <TableHead>Status</TableHead>
-                <TableHead>Date</TableHead>
+                <TableHead className="hidden md:table-cell">Date</TableHead>
                 <TableHead className="text-right">Actions</TableHead>
               </TableRow>
             </TableHeader>
@@ -188,16 +188,18 @@ export default function Blog() {
                 const state = statusOf(post);
                 return (
                   <TableRow key={post.id}>
-                    <TableCell>
-                      <button className="text-left font-semibold hover:underline" onClick={() => navigate(`/dashboard/blog/${post.id}/edit`)}>{post.title}</button>
-                      <div className="font-data mt-1 text-[var(--color-muted)]">{post.path}</div>
+                    {/* On a phone this cell takes the room that is left and
+                        cuts long text, so status and delete stay in view. */}
+                    <TableCell className="w-full max-w-0 md:w-auto md:max-w-none">
+                      <button className="block max-w-full truncate text-left font-semibold hover:underline" onClick={() => navigate(`/dashboard/blog/${post.id}/edit`)}>{post.title}</button>
+                      <div className="font-data mt-1 truncate text-[var(--color-muted)]">{post.path}</div>
                     </TableCell>
-                    <TableCell className="text-[var(--color-ink-2)]">{post.tags?.length ? post.tags.map((item) => item.name).join(', ') : <span className="text-[var(--color-muted)]">None</span>}</TableCell>
+                    <TableCell className="hidden text-[var(--color-ink-2)] md:table-cell">{post.tags?.length ? post.tags.map((item) => item.name).join(', ') : <span className="text-[var(--color-muted)]">None</span>}</TableCell>
                     <TableCell><Badge variant={state.variant}>{state.label}</Badge></TableCell>
-                    <TableCell className="whitespace-nowrap text-[var(--color-ink-2)]">{state.when}</TableCell>
+                    <TableCell className="hidden whitespace-nowrap text-[var(--color-ink-2)] md:table-cell">{state.when}</TableCell>
                     <TableCell>
                       <div className="flex justify-end gap-1">
-                        <Button variant="ghost" size="icon" aria-label={`Edit ${post.title}`} title="Edit" onClick={() => navigate(`/dashboard/blog/${post.id}/edit`)}><PencilSimple className="h-4 w-4" /></Button>
+                        <Button className="hidden md:inline-flex" variant="ghost" size="icon" aria-label={`Edit ${post.title}`} title="Edit" onClick={() => navigate(`/dashboard/blog/${post.id}/edit`)}><PencilSimple className="h-4 w-4" /></Button>
                         <Button variant="destructive-ghost" size="icon" aria-label={`Delete ${post.title}`} title="Delete" onClick={() => setDeleting(post)}><Trash className="h-4 w-4" /></Button>
                       </div>
                     </TableCell>
