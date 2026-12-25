@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Check, CircleNotch } from '../../lib/icons';
 
 /*
@@ -88,26 +88,24 @@ export function StableLabel({ words, current }) {
  *     <ActionLabel label="Save" busy={saving} busyLabel="Saving…" done={done} doneWords={['Saved']} onAccent />
  *   </Button>
  */
-// A local save can take a few milliseconds; the spinner always shows this
-// long so the work reads as happening before the tick.
-const MIN_BUSY = 600;
+// A spinner only shows for work that takes long enough to notice. A save that
+// comes back at once goes straight from the word to the tick, so nothing is
+// held back and a spinner never flickers past.
+const SPINNER_AFTER = 150;
 
 export function ActionLabel({ icon: Icon, label, busy: working = false, busyLabel, done, doneWords, onAccent = false }) {
-  // Keep the spinner up for MIN_BUSY after the work began, even if it ended sooner.
   const [wasWorking, setWasWorking] = useState(working);
-  const [holding, setHolding] = useState(false);
+  const [slow, setSlow] = useState(false);
   if (working !== wasWorking) {
     setWasWorking(working);
-    if (!working) setHolding(true);
+    if (!working) setSlow(false);
   }
-  const startedAt = useRef(0);
-  useEffect(() => { if (working) startedAt.current = Date.now(); }, [working]);
   useEffect(() => {
-    if (!holding) return undefined;
-    const timer = setTimeout(() => setHolding(false), Math.max(0, MIN_BUSY - (Date.now() - startedAt.current)));
+    if (!working) return undefined;
+    const timer = setTimeout(() => setSlow(true), SPINNER_AFTER);
     return () => clearTimeout(timer);
-  }, [holding]);
-  const busy = working || holding;
+  }, [working]);
+  const busy = working && slow;
 
   const tick = onAccent ? 'text-[var(--color-success-on-accent)]' : 'text-[var(--color-success)]';
   const words = doneWords || (done ? [done] : []);
@@ -116,7 +114,8 @@ export function ActionLabel({ icon: Icon, label, busy: working = false, busyLabe
     {
       key: 'busy',
       on: busy,
-      mark: <CircleNotch className="size-4 shrink-0 animate-spin" />,
+      // It turns only while it shows, so no hidden spinner runs on every screen.
+      mark: <CircleNotch className={`size-4 shrink-0 ${busy ? 'animate-spin' : ''}`} />,
       word: Icon ? label : <span className="sr-only">{busyLabel || label}</span>,
     },
     ...words.map((word) => ({
