@@ -397,7 +397,8 @@ export default function SitePreview({ revision = 0, html, mobile = false, sectio
       srcDoc={html}
       onLoad={preparePreview}
       className="block w-full border-0 bg-white"
-      style={{ height: '100%', minWidth: mobile ? 390 : 960 }}
+      // On a phone the frame is the screen's own width, never wider than it.
+      style={{ height: '100%', minWidth: mobile ? 'min(390px, 100%)' : 960 }}
     />
   );
 }
