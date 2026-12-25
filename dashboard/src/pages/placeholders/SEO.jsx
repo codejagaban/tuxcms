@@ -200,7 +200,7 @@ const SEO = () => {
         <div>
           <Card className="sticky top-20">
             <CardHeader>
-              <CardTitle className="text-lg">Pages</CardTitle>
+              <CardTitle>Pages</CardTitle>
               <CardDescription className="mt-0.5">{needing === 0
                 ? 'Every public page has its search details.'
                 : `${needing} public ${needing === 1 ? 'page still needs' : 'pages still need'} search details.`}</CardDescription>
@@ -219,14 +219,14 @@ const SEO = () => {
               {/* Basic Meta Tags */}
               <Card>
                 <CardHeader>
-                  <CardTitle className="text-lg">Meta Tags</CardTitle>
+                  <CardTitle>Meta tags</CardTitle>
                   <CardDescription>
                     These tags appear in search engine results
                   </CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-4">
                   <Input
-                    label="Meta Title"
+                    label="Meta title"
                     placeholder="SEO page title (50-60 characters)"
                     value={seoData.meta_title}
                     onChange={(e) =>
@@ -237,7 +237,7 @@ const SEO = () => {
 
                   <div>
                     <label className="mb-2 text-sm font-medium text-[var(--color-ink-2)] block">
-                      Meta Description
+                      Meta description
                     </label>
                     <Textarea
                       placeholder="Page description (150-160 characters)"
@@ -256,7 +256,7 @@ const SEO = () => {
                   </div>
 
                   <Input
-                    label="Meta Keywords"
+                    label="Meta keywords"
                     placeholder="keyword1, keyword2, keyword3"
                     value={seoData.meta_keywords}
                     onChange={(e) =>
@@ -270,7 +270,7 @@ const SEO = () => {
               {/* Search Preview */}
               <Card>
                 <CardHeader>
-                  <CardTitle className="text-lg">Google Search Preview</CardTitle>
+                  <CardTitle>Google search preview</CardTitle>
                 </CardHeader>
                 <CardContent>
                   <div className="border border-[var(--color-rule)] rounded-lg p-4 bg-[var(--color-paper-2)]">
@@ -290,14 +290,14 @@ const SEO = () => {
               {/* Open Graph */}
               <Card>
                 <CardHeader>
-                  <CardTitle className="text-lg">Open Graph (Social Media)</CardTitle>
+                  <CardTitle>Open Graph (social media)</CardTitle>
                   <CardDescription>
                     Control how your page appears when shared on social media
                   </CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-4">
                   <Input
-                    label="OG Title"
+                    label="OG title"
                     placeholder="Social media title"
                     value={seoData.og_title}
                     onChange={(e) =>
@@ -308,7 +308,7 @@ const SEO = () => {
 
                   <div>
                     <label className="mb-2 text-sm font-medium text-[var(--color-ink-2)] block">
-                      OG Description
+                      OG description
                     </label>
                     <Textarea
                       placeholder="Social media description"
@@ -324,7 +324,7 @@ const SEO = () => {
                   </div>
 
                   <Input
-                    label="OG Image URL"
+                    label="OG image URL"
                     placeholder="https://example.com/image.jpg"
                     value={seoData.og_image}
                     onChange={(e) =>
@@ -351,7 +351,7 @@ const SEO = () => {
               {/* Social Preview */}
               <Card>
                 <CardHeader>
-                  <CardTitle className="text-lg">Social Media Preview</CardTitle>
+                  <CardTitle>Social media preview</CardTitle>
                 </CardHeader>
                 <CardContent>
                   <div className="border border-[var(--color-rule)] rounded-lg overflow-hidden">
@@ -380,12 +380,12 @@ const SEO = () => {
               {/* Twitter Card */}
               <Card>
                 <CardHeader>
-                  <CardTitle className="text-lg">Twitter Card</CardTitle>
+                  <CardTitle>Twitter card</CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-4">
                   <div>
                     <label htmlFor="twitter-card" className="mb-2 text-sm font-medium text-[var(--color-ink-2)] block">
-                      Card Type
+                      Card type
                     </label>
                     <SelectField
                       id="twitter-card"
@@ -401,7 +401,7 @@ const SEO = () => {
                   </div>
 
                   <Input
-                    label="Twitter Title"
+                    label="Twitter title"
                     placeholder="Twitter title"
                     value={seoData.twitter_title}
                     onChange={(e) =>
@@ -412,7 +412,7 @@ const SEO = () => {
 
                   <div>
                     <label className="mb-2 text-sm font-medium text-[var(--color-ink-2)] block">
-                      Twitter Description
+                      Twitter description
                     </label>
                     <Textarea
                       placeholder="Twitter description"
@@ -432,7 +432,7 @@ const SEO = () => {
               {/* Advanced SEO */}
               <Card>
                 <CardHeader>
-                  <CardTitle className="text-lg">Advanced SEO</CardTitle>
+                  <CardTitle>Advanced SEO</CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-4">
                   <Input
@@ -457,7 +457,7 @@ const SEO = () => {
 
                   <div>
                     <label className="mb-2 text-sm font-medium text-[var(--color-ink-2)] block">
-                      Schema Markup (JSON-LD)
+                      Schema markup (JSON-LD)
                     </label>
                     <Textarea
                       placeholder='{"@context": "https://schema.org"}'
@@ -478,7 +478,7 @@ const SEO = () => {
                   onClick={handleSave}
                   className="w-full" disabled={isSaving}
                 >
-                  <ActionLabel icon={FloppyDisk} label="Save SEO Changes" busyLabel="Saving…" busy={isSaving} done={saved} doneWords={['Saved']} onAccent />
+                  <ActionLabel icon={FloppyDisk} label="Save SEO changes" busyLabel="Saving…" busy={isSaving} done={saved} doneWords={['Saved']} onAccent />
                 </Button>
               </div>
             </>

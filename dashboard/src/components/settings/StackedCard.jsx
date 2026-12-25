@@ -10,7 +10,7 @@ export default function StackedCard({ title, icon: Icon, tone = 'blue', descript
 
   return (
     <section aria-labelledby={headingId} className="work-surface px-5 py-5 sm:px-7 sm:py-6">
-      <h2 id={headingId} className="flex items-center gap-2.5 text-lg font-semibold tracking-[-0.015em] text-[var(--color-ink)]">
+      <h2 id={headingId} className="flex items-center gap-2.5 text-base font-semibold tracking-[-0.01em] text-[var(--color-ink)]">
         {Icon && <IconTile icon={Icon} tone={`var(--tone-${tone})`} />}
         {title}
       </h2>
