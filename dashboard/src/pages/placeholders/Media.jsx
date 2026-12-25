@@ -347,12 +347,12 @@ const MediaDetailsModal = ({ isOpen, media, onClose, onCopyUrl, copied, onDelete
 
         <div className="space-y-3 border-t pt-4">
           <div>
-            <p className="text-xs font-medium text-[var(--color-muted)] uppercase">Filename</p>
+            <p className="text-xs font-medium text-[var(--color-muted)]">Filename</p>
             <p className="text-sm text-[var(--color-ink)] mt-1 break-words">{media.file_name}</p>
           </div>
 
           <div>
-            <p className="text-xs font-medium text-[var(--color-muted)] uppercase">URL</p>
+            <p className="text-xs font-medium text-[var(--color-muted)]">URL</p>
             <div className="flex items-center gap-2 mt-1">
               <Input
                 type="text"
@@ -368,15 +368,15 @@ const MediaDetailsModal = ({ isOpen, media, onClose, onCopyUrl, copied, onDelete
 
           <div className="grid grid-cols-3 gap-4 p-4 bg-[var(--color-paper-2)] rounded-lg">
             <div>
-              <p className="text-xs font-medium text-[var(--color-muted)] uppercase">Size</p>
+              <p className="text-xs font-medium text-[var(--color-muted)]">Size</p>
               <p className="text-sm text-[var(--color-ink)] mt-1">{formatFileSize(media.size)}</p>
             </div>
             <div>
-              <p className="text-xs font-medium text-[var(--color-muted)] uppercase">Type</p>
+              <p className="text-xs font-medium text-[var(--color-muted)]">Type</p>
               <p className="text-sm text-[var(--color-ink)] mt-1">{media.mime_type}</p>
             </div>
             <div>
-              <p className="text-xs font-medium text-[var(--color-muted)] uppercase">Uploaded</p>
+              <p className="text-xs font-medium text-[var(--color-muted)]">Uploaded</p>
               <p className="text-sm text-[var(--color-ink)] mt-1">{formatDate(media.created_at)}</p>
             </div>
           </div>

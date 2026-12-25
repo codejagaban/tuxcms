@@ -210,7 +210,7 @@ function ListField({ field, value, onChange, name, nested, context }) {
   return (
     <div className="min-w-0">
       <div className="mb-2 flex items-center justify-between gap-2">
-        <Heading className="min-w-0 text-xs font-semibold uppercase tracking-wide text-[var(--color-muted)]">
+        <Heading className="min-w-0 text-xs font-semibold text-[var(--color-muted)]">
           {field.label} items ({items.length})
         </Heading>
         <button

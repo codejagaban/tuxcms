@@ -158,7 +158,7 @@ function PageTab({
 
       <div>
         <div className="flex items-center justify-between mb-2">
-          <h3 className="text-xs font-semibold uppercase tracking-wide text-[var(--color-muted)]">Sections</h3>
+          <h3 className="text-xs font-semibold text-[var(--color-muted)]">Sections</h3>
           <div className="relative">
             <button
               type="button"
