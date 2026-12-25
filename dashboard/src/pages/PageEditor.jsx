@@ -391,9 +391,11 @@ export default function PageEditor() {
 
         <div className="min-w-0">
           <div className="flex items-center gap-2">
-            <span className="font-semibold text-[var(--color-ink)] truncate">{page.title || 'Untitled'}</span>
-            <Badge variant={page.status === 'published' ? 'published' : 'draft'}>{page.status || 'draft'}</Badge>
-            {dirty && <span className="h-2 w-2 rounded-full bg-[var(--color-warn)]" title="Unsaved changes" />}
+            <span className="min-w-0 truncate font-semibold text-[var(--color-ink)]">{page.title || 'Untitled'}</span>
+            {/* On a phone the badge would leave the title one letter of room,
+                so the status moves to the line below. */}
+            <Badge className="hidden sm:inline-flex" variant={page.status === 'published' ? 'published' : 'draft'}>{page.status || 'draft'}</Badge>
+            {dirty && <span className="h-2 w-2 shrink-0 rounded-full bg-[var(--color-warn)]" title="Unsaved changes" />}
           </div>
           <div className="text-xs text-[var(--color-muted)] truncate">
             {publishing
@@ -402,7 +404,7 @@ export default function PageEditor() {
                 ? 'Saving changes…'
                 : lastSavedAt
                   ? `Saved ${lastSavedAt.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`
-                  : `/${page.slug || '…'}`}
+                  : <><span className="capitalize sm:hidden">{page.status || 'draft'} · </span>{`/${page.slug || '…'}`}</>}
           </div>
         </div>
 
