@@ -163,8 +163,8 @@ export default function PeopleManager({ api, meId = null, heading, deck, invites
 
   return (
     // Two short columns read badly stretched across a wide screen, so the
-    // whole screen is held to a comfortable width.
-    <div className="mx-auto max-w-[58rem] space-y-6">
+    // whole screen is held to the same width as Settings and API.
+    <div className="mx-auto max-w-[68rem] space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           {heading}
