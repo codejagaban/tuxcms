@@ -33,6 +33,11 @@
   /* Tailwind v4 leaves buttons on the arrow; anything clickable takes the hand. */
   button:not(:disabled), [role="button"]:not([aria-disabled="true"]), [role="tab"], summary, label[for], input[type="checkbox"], input[type="radio"] { cursor: pointer; }
   button:disabled { cursor: not-allowed; }
+  /* Pressing. Every control answers the instant it is touched, before the
+     click lands: it dims while held and comes back on release. No transition,
+     so nothing lags the finger. A control that holds the pressed one (a row
+     link around a delete button) stays as it is, so only one thing dims. */
+  :where(button, a[href], summary, [role="button"], [role="tab"], [role="option"], [role="menuitem"], [role="menuitemradio"], [role="menuitemcheckbox"], [role="checkbox"], [role="switch"], [role="radio"], label:has(input:not(:disabled))):active:not(:disabled, [aria-disabled="true"], :has(:is(button, a[href], input, select, textarea, [role]):active)) { opacity: .68; }
   button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
   ::selection { background: var(--color-ink); color: var(--color-paper); }
   /* shadcn components draw their borders and rings from these. */
