@@ -369,6 +369,10 @@ export default function PageEditor() {
 
   const selected = page.sections.find((s) => s._uid === selectedUid) || null;
   const canvasWidth = device === 'mobile' ? 'max-w-[420px]' : 'max-w-[1100px]';
+  // Resting: this page is live and nothing is waiting, so Publish steps back
+  // to a quiet grey. It is not dimmed, which would read as broken.
+  const resting = publisher && !dirty && nothingToPublish && page.status === 'published' && !done && !saving && !publishing;
+
   return (
     <div className="flex h-dvh flex-col bg-[var(--color-paper)]">
       {/* Top bar */}
@@ -450,6 +454,8 @@ export default function PageEditor() {
           <DoneNote className="max-w-[22rem]">{note}</DoneNote>
           <Button
             size="sm"
+            variant={resting ? 'secondary' : 'default'}
+            className={resting ? 'cursor-default text-[var(--color-ink-2)] disabled:opacity-100' : 'disabled:cursor-progress disabled:opacity-100'}
             onClick={() => save({ publish: publisher })}
             title={
               !publisher
@@ -457,8 +463,9 @@ export default function PageEditor() {
                 : page.status === 'published'
                   ? 'Save and update the live site'
                   : 'Save, publish this page, and update the live site'
-            } disabled={saving || publishing || (publisher && !dirty && nothingToPublish && page.status === 'published' && !done)}
->
+            }
+            disabled={saving || publishing || resting}
+          >
             <ActionLabel
               icon={publisher ? GlobeHemisphereWest : FloppyDisk}
               label={publisher ? 'Publish' : 'Save'}
@@ -466,7 +473,7 @@ export default function PageEditor() {
               busyLabel={publisher ? 'Publish' : 'Saving…'}
               done={done}
               doneWords={publisher ? ['Published', 'Saved'] : ['Saved']}
-              onAccent
+              onAccent={!resting}
             />
           </Button>
         </div>

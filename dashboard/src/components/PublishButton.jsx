@@ -14,7 +14,7 @@ import { useSiteStatus } from '../lib/useSiteStatus';
  * The button reports its own result: its globe turns into a spinner while it
  * works, then it reads Published with a green tick for a moment. Only a
  * failure needs a message of its own. With nothing waiting to go live it
- * rests, and wakes when a change is saved.
+ * rests as a quiet grey pill, and turns black again when a change is saved.
  */
 export default function PublishButton() {
   const { status, refresh, nothingToPublish } = useSiteStatus();
@@ -56,6 +56,10 @@ export default function PublishButton() {
     return date.toLocaleDateString();
   };
 
+  // Resting: everything is live, so the button steps back to a quiet grey
+  // until a change is saved. It is not dimmed, which would read as broken.
+  const resting = nothingToPublish && !failed && !done && !publishing;
+
   let detail = null;
 
   if (failed) {
@@ -85,11 +89,15 @@ export default function PublishButton() {
 
       <button
         onClick={publish}
-        disabled={publishing || (nothingToPublish && !failed && !done)}
-        title={done || (nothingToPublish && !failed ? 'Everything is live. Publish wakes up when something changes.' : undefined)}
-        className="inline-flex min-h-9 items-center gap-2 whitespace-nowrap rounded-full bg-[var(--color-accent)] px-4 py-1.5 text-sm font-medium text-[var(--color-accent-ink)] transition-colors hover:bg-[var(--color-accent-strong)] active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60"
+        disabled={publishing || resting}
+        title={done || (resting ? 'Everything is live. Publish wakes up when something changes.' : undefined)}
+        className={`inline-flex min-h-9 items-center gap-2 whitespace-nowrap rounded-full px-4 py-1.5 text-sm font-medium [transition:color_150ms,background-color_150ms,scale_100ms_ease-out] motion-safe:enabled:active:scale-[0.97] ${
+          resting
+            ? 'cursor-default bg-[var(--color-paper-3)] text-[var(--color-ink-2)]'
+            : 'bg-[var(--color-accent)] text-[var(--color-accent-ink)] hover:bg-[var(--color-accent-strong)] disabled:cursor-progress'
+        }`}
       >
-        <ActionLabel icon={GlobeHemisphereWest} label="Publish" busy={publishing} done={done && 'Published'} doneWords={['Published']} onAccent />
+        <ActionLabel icon={GlobeHemisphereWest} label="Publish" busy={publishing} done={done && 'Published'} doneWords={['Published']} onAccent={!resting} />
       </button>
     </div>
   );
