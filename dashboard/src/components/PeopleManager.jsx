@@ -170,8 +170,10 @@ export default function PeopleManager({ api, meId = null, heading, deck, invites
           {heading}
           {deck && <p className="page-deck">{deck}</p>}
         </div>
-        <div className="flex min-w-0 items-center gap-3">
-          <DoneNote>{done}</DoneNote>
+        <div className="flex min-w-0 items-center">
+          {/* The gap belongs to the note, so the button is not pushed in
+              from the edge while the note is empty. */}
+          <DoneNote className="mr-3 empty:mr-0">{done}</DoneNote>
           <Button onClick={() => (invites ? setInviting(true) : setAdding(true))}>
             <Plus className="h-4 w-4" weight="bold" />
             {invites ? 'Invite person' : 'Add person'}
@@ -186,35 +188,37 @@ export default function PeopleManager({ api, meId = null, heading, deck, invites
           <Table>
             <TableHeader><TableRow>
               <TableHead>Person</TableHead>
-              <TableHead>Role</TableHead>
+              <TableHead className="hidden md:table-cell">Role</TableHead>
               <TableHead className="text-right"><span className="sr-only">Password and remove</span></TableHead>
             </TableRow></TableHeader>
             <TableBody>{people.map((person) => {
               const locked = person.is_owner || person.id === meId;
+              // Shown in its own column, and under the name on a phone, where
+              // a third column would push the row off the screen.
+              const role = locked ? (
+                <span className="text-sm text-[var(--color-ink-2)]">{label(person.role)}</span>
+              ) : (
+                <SelectField
+                  className="max-w-44"
+                  value={person.role}
+                  disabled={saving === person.id}
+                  aria-label={`Role for ${person.name}`}
+                  onValueChange={(next) => changeRole(person, next)}
+                  options={roles.map((item) => ({ value: item.name, label: label(item.name) }))}
+                />
+              );
               return (
                 <TableRow key={person.id}>
-                  <TableCell className="min-w-64">
+                  <TableCell className="w-full max-w-0 md:w-auto md:max-w-none md:min-w-64">
                     <div className="flex items-center gap-2 font-medium text-[var(--color-ink)]">
-                      {person.name}
+                      <span className="min-w-0 truncate">{person.name}</span>
                       {person.is_owner && <Badge variant="primary">Overall admin</Badge>}
                       {person.id === meId && !person.is_owner && <Badge>You</Badge>}
                     </div>
-                    <div className="mt-1 text-xs text-[var(--color-muted)]">{person.email}</div>
+                    <div className="mt-1 truncate text-xs text-[var(--color-muted)]">{person.email}</div>
+                    <div className="mt-2 md:hidden">{role}</div>
                   </TableCell>
-                  <TableCell className="min-w-48">
-                    {locked ? (
-                      <span className="text-sm text-[var(--color-ink-2)]">{label(person.role)}</span>
-                    ) : (
-                      <SelectField
-                        className="max-w-44"
-                        value={person.role}
-                        disabled={saving === person.id}
-                        aria-label={`Role for ${person.name}`}
-                        onValueChange={(role) => changeRole(person, role)}
-                        options={roles.map((role) => ({ value: role.name, label: label(role.name) }))}
-                      />
-                    )}
-                  </TableCell>
+                  <TableCell className="hidden min-w-48 md:table-cell">{role}</TableCell>
                   <TableCell className="whitespace-nowrap text-right">
                     {maySetPassword(person) && (
                       <Button variant="ghost" size="icon" aria-label={`Set a password for ${person.name}`} title="Set password" onClick={() => setSettingPassword(person)}>
@@ -241,15 +245,18 @@ export default function PeopleManager({ api, meId = null, heading, deck, invites
             <Table>
               <TableHeader><TableRow>
                 <TableHead>Email</TableHead>
-                <TableHead>Role</TableHead>
-                <TableHead>Link works until</TableHead>
+                <TableHead className="hidden md:table-cell">Role</TableHead>
+                <TableHead className="hidden md:table-cell">Link works until</TableHead>
                 <TableHead className="text-right"><span className="sr-only">Withdraw</span></TableHead>
               </TableRow></TableHeader>
               <TableBody>{pending.map((item) => (
                 <TableRow key={item.id}>
-                  <TableCell className="min-w-56 font-medium text-[var(--color-ink)]">{item.email}</TableCell>
-                  <TableCell className="text-sm text-[var(--color-ink-2)]">{label(item.role)}</TableCell>
-                  <TableCell className="whitespace-nowrap text-sm text-[var(--color-muted)]">
+                  <TableCell className="w-full max-w-0 font-medium text-[var(--color-ink)] md:w-auto md:max-w-none md:min-w-56">
+                    <div className="truncate">{item.email}</div>
+                    <div className="mt-1 truncate text-xs font-normal text-[var(--color-muted)] md:hidden">{label(item.role)}, link works until {showShortDate(item.expires_at)}</div>
+                  </TableCell>
+                  <TableCell className="hidden text-sm text-[var(--color-ink-2)] md:table-cell">{label(item.role)}</TableCell>
+                  <TableCell className="hidden whitespace-nowrap text-sm text-[var(--color-muted)] md:table-cell">
                     {showShortDate(item.expires_at)}
                   </TableCell>
                   <TableCell className="text-right">
