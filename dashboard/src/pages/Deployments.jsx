@@ -63,7 +63,7 @@ const Fact = ({ label, children }) => (
 
 const Group = ({ title, children }) => (
   <section className="py-4">
-    <h3 className="mb-1.5 text-[13px] font-semibold text-[var(--color-ink)]">{title}</h3>
+    <h3 className="mb-1.5 text-[0.8125rem] font-semibold text-[var(--color-ink)]">{title}</h3>
     <dl>{children}</dl>
   </section>
 );
@@ -454,7 +454,7 @@ export default function Deployments() {
       ) : (
         <Card className="overflow-hidden">
           {/* The same columns as each line, named once. */}
-          <div aria-hidden="true" className="hidden grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)_1rem] gap-x-6 border-b border-[var(--color-rule-2)] bg-[var(--surface-head)] px-5 py-2.5 text-[13px] font-medium text-[var(--color-muted)] sm:grid">
+          <div aria-hidden="true" className="hidden grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)_1rem] gap-x-6 border-b border-[var(--color-rule-2)] bg-[var(--surface-head)] px-5 py-2.5 text-[0.8125rem] font-medium text-[var(--color-muted)] sm:grid">
             <span>Site</span>
             <span>Status</span>
             <span>Release</span>
@@ -567,7 +567,7 @@ export default function Deployments() {
 
                   <section className="py-4">
                     <div className="mb-1.5 flex items-baseline justify-between gap-3">
-                      <h3 className="text-[13px] font-semibold text-[var(--color-ink)]">People</h3>
+                      <h3 className="text-[0.8125rem] font-semibold text-[var(--color-ink)]">People</h3>
                       {peopleReady && !people.error && (
                         <span className="text-xs text-[var(--color-muted)]">{people.list.length === 1 ? '1 person signs in' : `${people.list.length} people sign in`}</span>
                       )}

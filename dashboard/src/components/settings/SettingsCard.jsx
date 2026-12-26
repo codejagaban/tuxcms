@@ -24,7 +24,7 @@ export default function SettingsCard({ title, icon: Icon, tone = 'blue', descrip
       </div>
       {footer && (
         <div className="flex flex-wrap items-center justify-end gap-x-4 gap-y-2 border-t border-[var(--color-rule-2)] px-5 py-3 sm:px-6">
-          {status && <p className="mr-auto text-[13px] text-[var(--color-muted)]">{status}</p>}
+          {status && <p className="mr-auto text-[0.8125rem] text-[var(--color-muted)]">{status}</p>}
           {footer}
         </div>
       )}

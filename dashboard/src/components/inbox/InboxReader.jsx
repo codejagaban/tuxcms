@@ -12,12 +12,12 @@ const InboxReader = forwardRef(({ title, lines, actions, note, children }, ref) 
         <div className="min-w-0">
           <h2 className="truncate text-lg font-semibold text-[var(--color-ink)]">{title}</h2>
           {lines.filter(Boolean).map((line, index) => (
-            <p key={index} className="mt-0.5 text-[13px] text-[var(--color-muted)]">{line}</p>
+            <p key={index} className="mt-0.5 text-[0.8125rem] text-[var(--color-muted)]">{line}</p>
           ))}
         </div>
         <div className="flex flex-wrap gap-2">{actions}</div>
       </div>
-      {note && <p className="mt-4 text-[13px] text-[var(--color-muted)]">{note}</p>}
+      {note && <p className="mt-4 text-[0.8125rem] text-[var(--color-muted)]">{note}</p>}
       <div className="mt-5 max-w-[68ch]">{children}</div>
     </Card>
   </section>

@@ -32,7 +32,7 @@ const buttonVariants = cva(
       },
       size: {
         default: "min-h-9 gap-2 px-4 py-1.5 text-sm pointer-coarse:min-h-11",
-        sm: "min-h-8 gap-2 px-3 py-1 text-[13px] pointer-coarse:min-h-11",
+        sm: "min-h-8 gap-2 px-3 py-1 text-[0.8125rem] pointer-coarse:min-h-11",
         lg: "min-h-11 gap-2.5 px-5 py-2.5 text-base",
         icon: "size-8 pointer-coarse:size-11",
       },

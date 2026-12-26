@@ -8,7 +8,7 @@ export default function MessageText({ text, empty = 'No message.' }) {
   }
 
   return (
-    <div className="space-y-3 text-[15px] leading-[1.65] text-[var(--color-ink)]">
+    <div className="space-y-3 text-[0.9375rem] leading-[1.65] text-[var(--color-ink)]">
       {paragraphs.map((paragraph, index) => (
         <p key={index} className="whitespace-pre-line break-words">{paragraph.trim()}</p>
       ))}

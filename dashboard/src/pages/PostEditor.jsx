@@ -37,7 +37,7 @@ const fromServer = (post) => ({
 });
 
 const fieldLabel = 'text-sm font-medium text-[var(--color-ink-2)]';
-const help = 'mt-1.5 text-[13px] leading-5 text-[var(--color-muted)]';
+const help = 'mt-1.5 text-[0.8125rem] leading-5 text-[var(--color-muted)]';
 
 export default function PostEditor() {
   const confirm = useConfirm();

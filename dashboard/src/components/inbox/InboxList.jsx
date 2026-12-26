@@ -88,7 +88,7 @@ export default function InboxList({
                   </span>
                   <span className="shrink-0 text-xs text-[var(--color-muted)]">{shortDate(item.created_at)}</span>
                 </span>
-                <span className={`mt-0.5 block truncate text-[13px] ${item.unread ? 'text-[var(--color-ink-2)]' : 'text-[var(--color-muted)]'}`}>{preview}</span>
+                <span className={`mt-0.5 block truncate text-[0.8125rem] ${item.unread ? 'text-[var(--color-ink-2)]' : 'text-[var(--color-muted)]'}`}>{preview}</span>
                 {flag && <span className="mt-1 block text-xs font-medium text-[var(--color-ink-2)]">{flag}</span>}
               </button>
             </li>

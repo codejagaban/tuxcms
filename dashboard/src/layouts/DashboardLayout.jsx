@@ -68,7 +68,7 @@ const isMac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigat
 
 // One key of the shortcut shown in the jump field.
 const Key = ({ children }) => (
-  <kbd className="grid h-5 min-w-5 place-items-center rounded-md bg-[var(--color-paper)] px-1 font-sans text-[11px] leading-none text-[var(--color-muted)] shadow-[0_0_0_1px_var(--color-rule-2),0_1px_0_var(--color-rule-2)]">
+  <kbd className="grid h-5 min-w-5 place-items-center rounded-md bg-[var(--color-paper)] px-1 font-sans text-[0.6875rem] leading-none text-[var(--color-muted)] shadow-[0_0_0_1px_var(--color-rule-2),0_1px_0_var(--color-rule-2)]">
     {children}
   </kbd>
 );
@@ -86,7 +86,7 @@ const NewCount = ({ count }) => (
     initial={{ y: -3 }}
     animate={{ y: 0 }}
     transition={{ type: 'spring', stiffness: 600, damping: 30 }}
-    className="relative ml-auto grid h-4 min-w-4 place-items-center rounded-full bg-[var(--color-danger)] px-1 font-[system-ui,-apple-system,sans-serif] tabular-nums text-[10px] font-medium leading-none text-[var(--color-paper)]"
+    className="relative ml-auto grid h-4 min-w-4 place-items-center rounded-full bg-[var(--color-danger)] px-1 font-[system-ui,-apple-system,sans-serif] tabular-nums text-[0.625rem] font-medium leading-none text-[var(--color-paper)]"
     aria-hidden="true"
   >
     {count > 99 ? '99+' : count}
@@ -228,7 +228,7 @@ const DashboardLayout = () => {
         <div className="flex h-full flex-col overflow-hidden rounded-3xl p-3">
           <div className={`flex h-12 shrink-0 items-center ${rail ? 'justify-center' : 'justify-between px-2'}`}>
             <Link to="/dashboard" className="flex items-baseline gap-2 whitespace-nowrap" aria-label="TuxCMS dashboard">
-              <span className={`font-bold tracking-[-0.06em] ${rail ? 'text-[17px]' : 'text-xl'}`}>TUX</span>
+              <span className={`font-bold tracking-[-0.06em] ${rail ? 'text-[1.0625rem]' : 'text-xl'}`}>TUX</span>
               {!rail && <span className="text-xs font-medium text-[var(--color-muted)]">CMS</span>}
             </Link>
             <button
@@ -368,7 +368,7 @@ const DashboardLayout = () => {
             }`}
             aria-label="Open account menu"
           >
-            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-[var(--color-paper-3)] text-[15px] font-semibold leading-none text-[var(--color-ink)]">
+            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-[var(--color-paper-3)] text-[0.9375rem] font-semibold leading-none text-[var(--color-ink)]">
               {user?.name?.charAt(0).toUpperCase() || 'U'}
             </span>
             {!rail && (
@@ -398,7 +398,7 @@ const DashboardLayout = () => {
                   <DropdownMenuRadioItem
                     key={value}
                     value={value}
-                    className="min-h-8 justify-center rounded-full p-0 text-[13px] pointer-coarse:min-h-11 text-[var(--color-muted)] transition-colors duration-150 focus:bg-transparent focus:text-[var(--color-ink)] data-checked:bg-[var(--color-paper)] data-checked:font-medium data-checked:text-[var(--color-ink)] data-checked:shadow-[var(--glass-chip-edge)] [&_[data-slot=dropdown-menu-radio-item-indicator]]:hidden"
+                    className="min-h-8 justify-center rounded-full p-0 text-[0.8125rem] pointer-coarse:min-h-11 text-[var(--color-muted)] transition-colors duration-150 focus:bg-transparent focus:text-[var(--color-ink)] data-checked:bg-[var(--color-paper)] data-checked:font-medium data-checked:text-[var(--color-ink)] data-checked:shadow-[var(--glass-chip-edge)] [&_[data-slot=dropdown-menu-radio-item-indicator]]:hidden"
                   >
                     {label}
                   </DropdownMenuRadioItem>
@@ -428,7 +428,7 @@ const DashboardLayout = () => {
         {rail && tip && !userDropdownOpen && (
           <span
             role="presentation"
-            className="pointer-events-none absolute left-full z-10 ml-3 -translate-y-1/2 whitespace-nowrap rounded-lg bg-[var(--color-ink)] px-2.5 py-1.5 text-[13px] font-medium leading-none text-[var(--color-paper)]"
+            className="pointer-events-none absolute left-full z-10 ml-3 -translate-y-1/2 whitespace-nowrap rounded-lg bg-[var(--color-ink)] px-2.5 py-1.5 text-[0.8125rem] font-medium leading-none text-[var(--color-paper)]"
             style={{ top: tip.top }}
           >
             {tip.label}
@@ -449,7 +449,7 @@ const DashboardLayout = () => {
               >
                 <List className="h-5 w-5" weight="bold" />
                 {totalNew > 0 && (
-                  <span className="absolute left-[1.625rem] top-2 grid h-3.5 min-w-3.5 place-items-center rounded-full bg-[var(--color-danger)] px-[3px] font-[system-ui,-apple-system,sans-serif] tabular-nums text-[9px] font-medium leading-none text-[var(--color-paper)] ring-2 ring-[var(--color-paper)]" aria-hidden="true">
+                  <span className="absolute left-[1.625rem] top-2 grid h-3.5 min-w-3.5 place-items-center rounded-full bg-[var(--color-danger)] px-[3px] font-[system-ui,-apple-system,sans-serif] tabular-nums text-[0.5625rem] font-medium leading-none text-[var(--color-paper)] ring-2 ring-[var(--color-paper)]" aria-hidden="true">
                     {totalNew > 99 ? '99+' : totalNew}
                   </span>
                 )}

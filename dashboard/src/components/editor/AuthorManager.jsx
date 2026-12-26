@@ -100,7 +100,7 @@ export default function AuthorManager({ isOpen, onClose, onChanged }) {
                 ) : (
                   <>
                     <span className="min-w-0 flex-1 truncate text-sm font-medium text-[var(--color-ink)]">{author.name}</span>
-                    <span className="shrink-0 text-[13px] text-[var(--color-muted)]">{author.posts_count} {author.posts_count === 1 ? 'post' : 'posts'}</span>
+                    <span className="shrink-0 text-[0.8125rem] text-[var(--color-muted)]">{author.posts_count} {author.posts_count === 1 ? 'post' : 'posts'}</span>
                     <Button variant="ghost" size="icon" aria-label={`Rename ${author.name}`} title="Rename" disabled={busy} onClick={() => setRenaming({ id: author.id, name: author.name })}>
                       <PencilSimple className="h-4 w-4" />
                     </Button>

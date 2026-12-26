@@ -62,7 +62,7 @@ export default function SiteSwitcher({ rail = false, onTip, onTipEnd }) {
           aria-label={`Site: ${site.name}. Change site`}
         >
           {rail ? (
-            <span className="text-[15px] font-semibold leading-none">{site.name.charAt(0).toUpperCase()}</span>
+            <span className="text-[0.9375rem] font-semibold leading-none">{site.name.charAt(0).toUpperCase()}</span>
           ) : (
             <>
               <span className="min-w-0 flex-1 truncate text-sm font-medium">{site.name}</span>

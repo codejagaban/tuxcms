@@ -204,7 +204,7 @@ export default function RichTextEditor({ value, onChange, placeholder = 'Start w
 
       {linking && !inMarkdown && (
         <form onSubmit={applyLink} className="rich-text-link">
-          <label htmlFor="rich-text-link-address" className="text-[13px] font-medium text-[var(--color-ink-2)]">Link to</label>
+          <label htmlFor="rich-text-link-address" className="text-[0.8125rem] font-medium text-[var(--color-ink-2)]">Link to</label>
           <Input
             id="rich-text-link-address"
             ref={linkInput}

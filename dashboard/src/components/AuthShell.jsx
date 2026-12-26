@@ -26,7 +26,7 @@ export default function AuthShell({ kicker, title, deck, children }) {
         <div className="w-full max-w-md">
           <div className="mb-12 flex items-baseline gap-2 lg:hidden">
             <span className="text-2xl font-black tracking-[-0.08em]">TUX</span>
-            <span className="text-[10px] tracking-[0.24em] text-[var(--color-muted)]">CMS</span>
+            <span className="text-[0.625rem] tracking-[0.24em] text-[var(--color-muted)]">CMS</span>
           </div>
 
           <div className="mb-9">

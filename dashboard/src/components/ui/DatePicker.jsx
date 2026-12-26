@@ -16,7 +16,7 @@ const classNames = {
   button_next: 'date-picker__step',
   month_grid: 'mt-1 w-full border-collapse',
   weekdays: '',
-  weekday: 'h-8 w-9 text-center text-[11px] font-medium text-[var(--color-muted)]',
+  weekday: 'h-8 w-9 text-center text-[0.6875rem] font-medium text-[var(--color-muted)]',
   week: '',
   day: 'date-picker__day p-0 text-center',
   day_button: 'date-picker__day-button',

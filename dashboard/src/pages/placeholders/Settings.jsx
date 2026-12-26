@@ -522,7 +522,7 @@ const Settings = () => {
                   className="settings-result"
                 >
                   <span className="font-medium text-[var(--color-ink)]">{entry.label}</span>
-                  {entry.place && <span className="text-[13px] text-[var(--color-muted)]">{entry.place}</span>}
+                  {entry.place && <span className="text-[0.8125rem] text-[var(--color-muted)]">{entry.place}</span>}
                 </li>
               ))}
             </ul>
@@ -715,7 +715,7 @@ const Fields = ({ fields, settings, errors, onChange }) => (
               value={value}
               onChange={onChange}
               aria-invalid={error ? 'true' : undefined}
-              className="font-mono text-[13px]"
+              className="font-mono text-[0.8125rem]"
             />
             {field.help && <p className="mt-1 text-xs leading-5 text-[var(--color-muted)]">{field.help}</p>}
             <ErrorText error={error} />

@@ -214,7 +214,7 @@ export default function Spam() {
             >
               <MessageText text={current.message} />
               {Object.keys(current.details || {}).length > 0 && (
-                <dl className="mt-5 grid gap-x-6 gap-y-1.5 text-[13px] sm:grid-cols-[auto_1fr]">
+                <dl className="mt-5 grid gap-x-6 gap-y-1.5 text-[0.8125rem] sm:grid-cols-[auto_1fr]">
                   {Object.entries(current.details).map(([key, value]) => (
                     <div key={key} className="contents">
                       <dt className="font-medium text-[var(--color-ink-2)]">{label(key)}</dt>

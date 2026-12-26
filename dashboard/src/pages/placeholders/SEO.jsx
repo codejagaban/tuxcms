@@ -465,7 +465,7 @@ const SEO = () => {
                       onChange={(e) =>
                         setSeoData({ ...seoData, schema_markup: e.target.value })
                       }
-                      className="font-mono text-[13px]"
+                      className="font-mono text-[0.8125rem]"
                       rows="6"
                     />
                   </div>

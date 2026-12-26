@@ -24,7 +24,7 @@ export default function AddRow({ children, onClick, tone = 'neutral' }) {
     <button
       type="button"
       onClick={onClick}
-      className={`group flex min-h-14 w-full items-center justify-center gap-3 rounded-2xl border border-dashed px-4 text-[15px] transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-focus)] ${colours.row}`}
+      className={`group flex min-h-14 w-full items-center justify-center gap-3 rounded-2xl border border-dashed px-4 text-[0.9375rem] transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-focus)] ${colours.row}`}
     >
       <span aria-hidden="true" className={`grid h-7 w-7 place-items-center rounded-lg transition-colors duration-150 ${colours.plus}`}>
         <Plus className="h-4 w-4" />

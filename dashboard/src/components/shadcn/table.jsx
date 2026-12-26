@@ -28,7 +28,7 @@ function TableHeader({
     <thead
       data-slot="table-header"
       className={cn(
-        "border-b border-[var(--color-rule-2)] text-[13px] text-[var(--color-muted)] [&_tr:hover]:bg-transparent",
+        "border-b border-[var(--color-rule-2)] text-[0.8125rem] text-[var(--color-muted)] [&_tr:hover]:bg-transparent",
         className
       )}
       {...props}

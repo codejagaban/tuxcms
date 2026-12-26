@@ -296,7 +296,7 @@ const MediaCard = ({ media, isImageMedia, onDelete, onViewDetails, onCopyUrl, co
       <div className="space-y-2.5 p-3">
         <div>
           <p className="truncate text-sm font-medium text-[var(--color-ink)]">{media.file_name}</p>
-          <p className="mt-0.5 text-[11px] text-[var(--color-muted)]">{media.mime_type}</p>
+          <p className="mt-0.5 text-[0.6875rem] text-[var(--color-muted)]">{media.mime_type}</p>
         </div>
 
         <div className="flex items-center gap-2">

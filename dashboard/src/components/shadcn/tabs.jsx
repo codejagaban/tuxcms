@@ -38,7 +38,7 @@ function TabsTrigger({ className, ...props }) {
     <TabsPrimitive.Tab
       data-slot="tabs-trigger"
       className={cn(
-        "relative inline-flex min-h-11 flex-none items-center justify-center gap-1.5 rounded-sm px-0 pt-1 pb-2 text-[15px] font-medium whitespace-nowrap text-muted-foreground outline-2 -outline-offset-2 outline-transparent transition-colors duration-150 hover:text-[var(--color-ink-2)] focus-visible:outline-ring data-active:text-foreground data-active:hover:text-foreground disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+        "relative inline-flex min-h-11 flex-none items-center justify-center gap-1.5 rounded-sm px-0 pt-1 pb-2 text-[0.9375rem] font-medium whitespace-nowrap text-muted-foreground outline-2 -outline-offset-2 outline-transparent transition-colors duration-150 hover:text-[var(--color-ink-2)] focus-visible:outline-ring data-active:text-foreground data-active:hover:text-foreground disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
         className
       )}
       {...props}

@@ -229,7 +229,7 @@ export default function Webhooks() {
                     <span className="shrink-0 text-xs font-medium text-[var(--color-blue-ink)]">{when(hook.areas)}</span>
                   </p>
                   <p className="mt-0.5 truncate font-mono text-xs text-[var(--color-muted)]">{hook.url}</p>
-                  <p className="mt-1 text-[13px]"><Outcome hook={hook} /></p>
+                  <p className="mt-1 text-[0.8125rem]"><Outcome hook={hook} /></p>
                 </div>
                 <Button variant="outline" size="sm" onClick={() => test(hook)} disabled={busy === `test-${hook.id}`}>
                   <ActionLabel icon={PaperPlane} label="Test" busy={busy === `test-${hook.id}`} done={tested === hook.id ? 'Sent' : null} doneWords={['Sent']} />

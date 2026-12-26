@@ -50,7 +50,7 @@ function CardDescription({
   return (
     <p
       data-slot="card-description"
-      className={cn("text-[13px] leading-5 text-[var(--color-muted)]", className)}
+      className={cn("text-[0.8125rem] leading-5 text-[var(--color-muted)]", className)}
       {...props}
     />
   )
