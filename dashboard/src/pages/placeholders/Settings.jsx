@@ -299,8 +299,8 @@ const Settings = () => {
       ],
     },
     // The mailbox form emails go out from (admins only). It saves on its own.
-    // In the cloud every site sends through TuxCMS, so there is none to set.
-    ...(can('manage settings') && !user?.cloud ? [{
+    // In the cloud a site without one sends through TuxCMS.
+    ...(can('manage settings') ? [{
       tab: 'email',
       name: 'Email',
       title: 'Email sending',

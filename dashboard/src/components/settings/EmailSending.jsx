@@ -159,6 +159,8 @@ export default function EmailSending() {
   const chosen = PROVIDERS.find((item) => item.value === provider);
   const status = mailbox
     ? `Sending from ${mailbox.from_address || mailbox.username} through ${mailbox.host}.`
+    : state.server?.sends && user?.cloud
+      ? 'Form emails are sent by TuxCMS for now. Save a mailbox here to send them from your own address instead.'
     : state.server?.sends
       ? `Using this server's own mail setup${state.server.host ? ` (${state.server.host})` : ''}. Save a mailbox here to use your own instead.`
       : 'Not set up yet. Form messages are kept in Enquiries, but nobody is emailed about them.';
