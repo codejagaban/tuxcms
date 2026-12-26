@@ -64,13 +64,7 @@ const Login = () => {
           placeholder="••••••••"
           autoComplete="current-password"
           error={errors.password?.message}
-          {...register('password', {
-            required: 'Password is required',
-            minLength: {
-              value: 6,
-              message: 'Password must be at least 6 characters',
-            },
-          })}
+          {...register('password', { required: 'Password is required' })}
         />
 
         <Button type="submit" className="mt-2 w-full py-3" disabled={isLoading}>
