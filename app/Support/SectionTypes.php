@@ -5,8 +5,9 @@ namespace App\Support;
 use Illuminate\Validation\Rule;
 
 /**
- * The section types a page may hold: the built-in ones, plus the ones
- * declared in theme.json by the theme that renders the page.
+ * The section types a page may hold: the built-in ones, the ones declared in
+ * theme.json by the theme that renders the page, and the site's own (see
+ * SiteSchema), for a site whose pages are drawn elsewhere.
  */
 class SectionTypes
 {
@@ -45,8 +46,12 @@ class SectionTypes
         foreach (self::baseSchema() as $type => $definition) {
             $types[] = ['type' => $type, 'source' => 'base', ...$definition];
         }
-        foreach (ThemeManifest::sections($theme) as $type => $definition) {
+        $themes = ThemeManifest::sections($theme);
+        foreach ($themes as $type => $definition) {
             $types[] = ['type' => $type, 'source' => 'theme', ...$definition];
+        }
+        foreach (array_diff_key(SiteSchema::sections(), $themes) as $type => $definition) {
+            $types[] = ['type' => $type, 'source' => 'site', ...$definition];
         }
 
         return $types;
@@ -55,7 +60,19 @@ class SectionTypes
     /** @return array<int, string> every type a page drawn by this theme (or by the base views) may hold */
     public static function allowed(?string $theme): array
     {
-        return [...self::base(), ...array_keys(ThemeManifest::sections($theme))];
+        return [...self::base(), ...array_keys(self::declared($theme))];
+    }
+
+    /**
+     * The types declared beyond the built-in ones, each with its field
+     * schema: the theme's, then the site's own. A theme's type wins a name
+     * both use, since the theme is what draws it.
+     *
+     * @return array<string, array{label: string, blurb: string, fields: array, defaults: array}>
+     */
+    public static function declared(?string $theme): array
+    {
+        return ThemeManifest::sections($theme) + SiteSchema::sections();
     }
 
     /**

@@ -5,13 +5,13 @@ namespace App\Http\Requests\Concerns;
 use App\Models\Page;
 use App\Support\SectionTypes;
 use App\Support\Site;
-use App\Support\ThemeManifest;
 use Illuminate\Validation\Validator;
 
 /**
  * A page may hold the built-in section types and the ones declared by the
- * theme that renders it (its template's theme, else SITE_THEME). A section of
- * a theme's own type is also checked against that theme's field schema.
+ * theme that renders it (its template's theme, else SITE_THEME), and the
+ * site's own types. A section of a declared type is also checked against
+ * that type's field schema.
  */
 trait ValidatesSectionTypes
 {
@@ -28,7 +28,7 @@ trait ValidatesSectionTypes
     {
         $theme = $this->sectionTheme();
         $allowed = SectionTypes::allowed($theme);
-        $declared = ThemeManifest::sections($theme);
+        $declared = SectionTypes::declared($theme);
 
         $rules = [
             'sections.*.type' => ['required_with:sections', 'string', function (string $attribute, mixed $value, \Closure $fail) use ($allowed, $theme) {
@@ -53,7 +53,7 @@ trait ValidatesSectionTypes
 
     public function attributes(): array
     {
-        $declared = ThemeManifest::sections($this->sectionTheme());
+        $declared = SectionTypes::declared($this->sectionTheme());
         $names = [];
         foreach ((array) $this->input('sections', []) as $index => $section) {
             $type = is_array($section) ? ($section['type'] ?? null) : null;

@@ -36,7 +36,8 @@ class EnquiryKinds
             $kinds = array_replace($kinds, ThemeManifest::enquiries($theme));
         }
 
-        return $kinds;
+        // A site built elsewhere names its own forms; see SiteSchema.
+        return array_replace($kinds, SiteSchema::enquiries());
     }
 
     /**

@@ -21,6 +21,7 @@ class AppServiceProvider extends ServiceProvider
         // Which site this request or job works on. Scoped, so each queued job
         // starts without the previous one's site.
         $this->app->scoped(CurrentSite::class);
+        $this->app->scoped(\App\Support\SiteSchema::class);
 
         // Send through the mailbox saved in the dashboard, when there is one.
         $this->app->afterResolving('mail.manager', fn () => OutgoingMail::apply());
