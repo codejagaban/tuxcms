@@ -33,73 +33,71 @@ const Dashboard = () => {
   const [media, setMedia] = useState([]);
 
   useEffect(() => {
+    // Each panel loads on its own and all of them at once, so the page waits
+    // for the slowest request and not for the sum of them. One that fails
+    // leaves its panel empty and the rest still show.
+    const loadPages = async () => {
+      const pagesResponse = await pageAPI.list({ per_page: 100 });
+      const pages = pagesResponse.data.data || [];
+      setStats((prev) => ({
+        ...prev,
+        totalPages: pagesResponse.data.meta?.total || pages.length,
+        publishedPages: pages.filter((page) => page.status === 'published').length,
+        draftPages: pages.filter((page) => page.status === 'draft').length,
+      }));
+      // Most recently touched first, whatever order the list came in.
+      setRecentPages([...pages].sort((a, b) => new Date(b.updated_at) - new Date(a.updated_at)).slice(0, 4));
+    };
+
+    const loadMedia = async () => {
+      const mediaResponse = await mediaAPI.list({ per_page: 100 });
+      const mediaFiles = mediaResponse.data.data || [];
+      setStats((prev) => ({ ...prev, mediaFiles: mediaResponse.data.meta?.total || mediaFiles.length }));
+      setMedia(mediaFiles.filter((file) => file.mime_type?.startsWith('image/')).slice(0, 8));
+    };
+
+    const loadInbox = async () => {
+      const [enquiries, applications] = await Promise.all([
+        enquiryAPI.list({ per_page: 4 }),
+        usesJobs ? jobApplicationAPI.list({ per_page: 4 }) : { data: { data: [] } },
+      ]);
+      // One inbox: messages and applications together, newest first.
+      setInbox([
+        ...(enquiries.data.data || []).map((item) => ({
+          key: `enquiry-${item.id}`, to: '/dashboard/enquiries', kind: item.type_label || 'Enquiry',
+          name: item.name, detail: item.message || item.organisation || '', status: item.delivery_status, at: item.created_at,
+        })),
+        ...(applications.data.data || []).map((item) => ({
+          key: `application-${item.id}`, to: '/dashboard/applications', kind: 'Application',
+          name: item.name, detail: item.job?.title || '', status: item.delivery_status, at: item.created_at,
+        })),
+      ].sort((a, b) => new Date(b.at) - new Date(a.at)).slice(0, 5));
+      setHeld({
+        enquiries: enquiries.data.meta?.held || 0,
+        applications: applications.data.meta?.held || 0,
+      });
+    };
+
+    const loadJobs = async () => {
+      const jobsResponse = await jobAPI.list({ per_page: 5 });
+      setJobs(jobsResponse.data.data || []);
+    };
+
+    const loadDrafts = async () => {
+      const drafts = await postAPI.list({ status: 'draft', per_page: 5 });
+      setWaiting(drafts.data.data || []);
+    };
+
     const fetchData = async () => {
-      try {
-        setIsLoading(true);
-        try {
-          const pagesResponse = await pageAPI.list({ per_page: 100 });
-          const pages = pagesResponse.data.data || [];
-          setStats((prev) => ({
-            ...prev,
-            totalPages: pagesResponse.data.meta?.total || pages.length,
-            publishedPages: pages.filter((page) => page.status === 'published').length,
-            draftPages: pages.filter((page) => page.status === 'draft').length,
-          }));
-          // Most recently touched first, whatever order the list came in.
-          setRecentPages([...pages].sort((a, b) => new Date(b.updated_at) - new Date(a.updated_at)).slice(0, 4));
-        } catch (error) {
-          console.error('Error fetching pages:', error);
-        }
-
-        try {
-          const mediaResponse = await mediaAPI.list({ per_page: 100 });
-          const mediaFiles = mediaResponse.data.data || [];
-          setStats((prev) => ({ ...prev, mediaFiles: mediaResponse.data.meta?.total || mediaFiles.length }));
-          setMedia(mediaFiles.filter((file) => file.mime_type?.startsWith('image/')).slice(0, 8));
-        } catch (error) {
-          console.error('Error fetching media:', error);
-        }
-
-        if (readsInbox) try {
-          const [enquiries, applications] = await Promise.all([
-            enquiryAPI.list({ per_page: 4 }),
-            usesJobs ? jobApplicationAPI.list({ per_page: 4 }) : { data: { data: [] } },
-          ]);
-          // One inbox: messages and applications together, newest first.
-          setInbox([
-            ...(enquiries.data.data || []).map((item) => ({
-              key: `enquiry-${item.id}`, to: '/dashboard/enquiries', kind: item.type_label || 'Enquiry',
-              name: item.name, detail: item.message || item.organisation || '', status: item.delivery_status, at: item.created_at,
-            })),
-            ...(applications.data.data || []).map((item) => ({
-              key: `application-${item.id}`, to: '/dashboard/applications', kind: 'Application',
-              name: item.name, detail: item.job?.title || '', status: item.delivery_status, at: item.created_at,
-            })),
-          ].sort((a, b) => new Date(b.at) - new Date(a.at)).slice(0, 5));
-          setHeld({
-            enquiries: enquiries.data.meta?.held || 0,
-            applications: applications.data.meta?.held || 0,
-          });
-        } catch (error) {
-          console.error('Error fetching held submissions:', error);
-        }
-
-        if (usesJobs) try {
-          const jobsResponse = await jobAPI.list({ per_page: 5 });
-          setJobs(jobsResponse.data.data || []);
-        } catch (error) {
-          console.error('Error fetching vacancies:', error);
-        }
-
-        if (usesBlog) try {
-          const drafts = await postAPI.list({ status: 'draft', per_page: 5 });
-          setWaiting(drafts.data.data || []);
-        } catch (error) {
-          console.error('Error fetching posts:', error);
-        }
-      } finally {
-        setIsLoading(false);
-      }
+      setIsLoading(true);
+      const loads = [['pages', loadPages], ['media', loadMedia]];
+      if (readsInbox) loads.push(['inbox', loadInbox]);
+      if (usesJobs) loads.push(['vacancies', loadJobs]);
+      if (usesBlog) loads.push(['posts', loadDrafts]);
+      await Promise.all(loads.map(([name, load]) => load().catch((error) => {
+        console.error(`Error fetching ${name}:`, error);
+      })));
+      setIsLoading(false);
     };
 
     fetchData();
