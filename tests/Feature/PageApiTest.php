@@ -258,4 +258,17 @@ class PageApiTest extends TestCase
 
         $response->assertOk()->assertJsonPath('data.is_homepage', true)->assertJsonPath('data.path', '/');
     }
+
+    public function test_the_homepage_cannot_be_deleted_while_other_pages_exist(): void
+    {
+        $home = Page::factory()->homepage()->create(['title' => 'Home']);
+        $about = Page::factory()->create(['title' => 'About']);
+        Sanctum::actingAs($this->editor());
+
+        $this->deleteJson("/api/v1/pages/{$home->id}")->assertStatus(422);
+        $this->assertDatabaseHas('pages', ['id' => $home->id]);
+
+        $this->deleteJson("/api/v1/pages/{$about->id}")->assertOk();
+        $this->deleteJson("/api/v1/pages/{$home->id}")->assertOk();
+    }
 }

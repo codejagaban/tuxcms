@@ -372,6 +372,14 @@ class PageController extends Controller
      */
     public function destroy(Page $page): JsonResponse
     {
+        // A site always needs a front page. While there are other pages, the
+        // homepage can only go once another page has taken its place.
+        if ($page->is_homepage && Page::whereKeyNot($page->id)->exists()) {
+            return response()->json([
+                'message' => 'This is the homepage. Make another page the homepage first, then delete this one.',
+            ], 422);
+        }
+
         $page->delete();
         PublishState::markChanged('pages');
 
