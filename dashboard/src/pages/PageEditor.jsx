@@ -404,7 +404,7 @@ export default function PageEditor() {
                 ? 'Saving changes…'
                 : lastSavedAt
                   ? `Saved ${lastSavedAt.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`
-                  : <><span className="capitalize sm:hidden">{page.status || 'draft'} · </span>{`/${page.slug || '…'}`}</>}
+                  : <><span className="capitalize sm:hidden">{page.status || 'draft'} · </span>{page.is_homepage ? '/' : `/${page.slug || '…'}`}</>}
           </div>
         </div>
 
