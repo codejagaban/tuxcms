@@ -318,3 +318,16 @@ textarea.field-control { min-height: 6rem; resize: vertical; border-radius: 1.25
   --sidebar-border: var(--color-rule);
   --sidebar-ring: var(--color-focus);
 }
+
+/* The reader's own display settings. With "reduce transparency" on, the
+   frosted bars and panels turn solid. With "increase contrast" on, they turn
+   solid too, and the quiet greys for secondary text and edges step closer to
+   the ink so both are easier to make out. */
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  .glass-bar::before, .glass-panel, .glass-rail { background: var(--color-paper); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .glass-veil { background: oklch(0% 0 0 / .7); -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+@media (prefers-contrast: more) {
+  :root, [data-theme="light"] { --color-muted: oklch(40% 0 0); --color-rule: oklch(58% 0 0); --color-rule-2: oklch(72% 0 0); --color-hairline: oklch(0% 0 0 / .32); --surface-edge: oklch(0% 0 0 / .4); }
+  [data-theme="dark"] { --color-muted: oklch(86% 0 0); --color-rule: oklch(66% 0 0); --color-rule-2: oklch(50% 0 0); --color-hairline: oklch(100% 0 0 / .34); --surface-edge: oklch(100% 0 0 / .42); }
+}
