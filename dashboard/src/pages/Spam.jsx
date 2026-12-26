@@ -35,6 +35,8 @@ export default function Spam() {
   const [items, setItems] = useState([]);
   const [sites, setSites] = useState([]);
   const [loading, setLoading] = useState(true);
+  // The spam could not be gathered at all, so nothing is known about any site.
+  const [failed, setFailed] = useState(false);
   const [site, setSite] = useState('all');
   const [selected, setSelected] = useState([]);
   const [openKey, setOpenKey] = useState(null);
@@ -43,12 +45,14 @@ export default function Spam() {
 
   const load = useCallback(async () => {
     setLoading(true);
+    setFailed(false);
     try {
       const response = await deploymentAPI.spam();
       setItems((response.data.data || []).map((item) => ({ ...item, key: keyOf(item) })));
       setSites(response.data.sites || []);
       setSelected([]);
     } catch (error) {
+      setFailed(true);
       toast.add({ type: 'error', title: apiErrorMessage(error, 'Could not gather the spam from your sites') });
     } finally {
       setLoading(false);
@@ -152,11 +156,23 @@ export default function Spam() {
 
       {loading ? (
         <ListSkeleton rows={5} />
+      ) : failed ? (
+        // Nothing came back, so this must not read as "all clear".
+        <Card className="p-12 text-center">
+          <IconSpam className="mx-auto h-9 w-9 text-[var(--color-muted)]" />
+          <h2 className="mt-3 text-base font-semibold">Could not check for spam</h2>
+          <p className="mt-2 text-sm text-[var(--color-muted)]">Your sites did not answer, so what they are holding is not known.</p>
+          <Button className="mt-5" variant="outline" onClick={load}>Try again</Button>
+        </Card>
       ) : shown.length === 0 ? (
         <Card className="p-12 text-center">
           <IconSpam className="mx-auto h-9 w-9 text-[var(--color-muted)]" />
           <h2 className="mt-3 text-base font-semibold">No spam held</h2>
-          <p className="mt-2 text-sm text-[var(--color-muted)]">{chosenSite ? `${chosenSite.name} is clear.` : 'Every site is clear.'}</p>
+          <p className="mt-2 text-sm text-[var(--color-muted)]">
+            {chosenSite
+              ? `${chosenSite.name} is clear.`
+              : unreachable.length > 0 ? 'The sites that answered are clear.' : 'Every site is clear.'}
+          </p>
         </Card>
       ) : (
         <div className="grid items-start gap-4 lg:grid-cols-[minmax(18rem,24rem)_minmax(0,1fr)]">
