@@ -141,6 +141,8 @@ export const pageAPI = {
   delete: (pageId) => api.delete(`/pages/${pageId}`),
   revisions: (pageId) => api.get(`/pages/${pageId}/revisions`),
   preview: (pageId) => api.get(`/pages/${pageId}/preview`, { responseType: 'text' }),
+  // The hour-long address that shows the saved page on a site built elsewhere.
+  previewLink: (pageId, site) => api.post(`/pages/${pageId}/preview-link`, { site }),
 };
 
 // The section types a page may hold, with their fields, for its template:

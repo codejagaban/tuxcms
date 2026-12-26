@@ -15,6 +15,7 @@ import { Spinner } from '@/components/shadcn/spinner';
 import { Badge } from '@/components/shadcn/badge';
 import Inspector from '../components/editor/Inspector';
 import SitePreview from '../components/editor/SitePreview';
+import RemotePreview from '../components/editor/RemotePreview';
 import MediaPicker from '../components/editor/MediaPicker';
 import RevisionHistory from '../components/editor/RevisionHistory';
 import { useConfirm } from '../lib/confirm';
@@ -48,7 +49,8 @@ export default function PageEditor() {
   const confirm = useConfirm();
   // Only a role that may publish makes a page live; anyone else saves it for
   // an editor or admin to publish.
-  const publisher = useAuth().can('publish site');
+  const { user, can } = useAuth();
+  const publisher = can('publish site');
   const { id } = useParams();
   const navigate = useNavigate();
   const isNew = !id;
@@ -61,6 +63,9 @@ export default function PageEditor() {
   // from the selection, which also changes on its own (a page opening, a
   // section removed) without the preview having to move.
   const [scrollTarget, setScrollTarget] = useState(null);
+  // The field the page asked for with a click, for the panel to open.
+  const [fieldFocus, setFieldFocus] = useState(null);
+  const [previewRetry, setPreviewRetry] = useState(0);
   const pickSection = (uid) => {
     setSelectedUid(uid);
     setScrollTarget({ uid, at: Date.now() });
@@ -92,22 +97,32 @@ export default function PageEditor() {
   // editor. That render carries the field markers that say exactly which
   // element shows which field, and it exists for drafts, which have no
   // built page.
+  //
+  // In the cloud the site is built by the customer's own front end, so the
+  // page is shown there instead: the saved page, framed from the site's
+  // address (API & webhooks), through an hour-long preview link.
   const previewId = page?.id;
+  const ownSite = user?.cloud ? (user.preview_sites?.[0] || null) : null;
+  // The customer's page follows every change by message, so a save does not
+  // load it again; the built-in render is fetched afresh each time.
+  const previewAgain = ownSite ? previewRetry : previewRevision;
   // The section shape the preview was last rendered from.
   const renderedShape = useRef('');
   useEffect(() => {
-    if (!previewId) return undefined;
+    if (!previewId || (user?.cloud && !ownSite)) return undefined;
     let current = true;
-    pageAPI.preview(previewId)
-      .then((res) => res.data)
-      .catch(() => null)
-      .then((html) => {
+    const asked = ownSite
+      ? pageAPI.previewLink(previewId, ownSite).then((res) => ({ url: res.data.data.url }))
+      : pageAPI.preview(previewId).then((res) => ({ html: res.data }));
+    asked
+      .catch(() => ({}))
+      .then(({ html, url }) => {
         if (!current) return;
-        const ok = typeof html === 'string' && html !== '';
-        setPreview({ id: previewId, html: ok ? html : null, failed: !ok });
+        const ok = ownSite ? typeof url === 'string' : typeof html === 'string' && html !== '';
+        setPreview({ id: previewId, html: ok ? html : null, url: ok ? url : null, failed: !ok });
       });
     return () => { current = false; };
-  }, [previewId, previewRevision]);
+  }, [previewId, previewAgain, ownSite, user?.cloud]);
 
   // Which types a page may hold depends on the theme that draws it, so the
   // list is fetched again when the template changes. The template is typed
@@ -500,6 +515,13 @@ export default function PageEditor() {
                   <p className="max-w-sm text-sm text-[var(--color-muted)]">Give it a title in the panel, then save it to start editing it on the site.</p>
                   <Button onClick={() => saveRef.current()} disabled={saving}>{saving && <Spinner data-icon="inline-start" />}Save page</Button>
                 </div>
+              ) : user?.cloud && !ownSite ? (
+                // Nothing here can draw the customer's own site without its address.
+                <div className="flex h-full min-h-64 flex-col items-center justify-center gap-3 p-8 text-center">
+                  <p className="font-medium text-[var(--color-ink)]">Add your site's address to see this page here.</p>
+                  <p className="max-w-sm text-sm text-[var(--color-muted)]">TuxCMS shows the page on your own site. Save its address under API &amp; webhooks, and give the site its preview key.</p>
+                  <Button variant="outline" onClick={() => navigate('/dashboard/api')}>Open API &amp; webhooks</Button>
+                </div>
               ) : preview.id !== page.id
                 // Still fetching this page's render.
                 ? <div className="flex h-full min-h-64 items-center justify-center"><Spinner className="size-6 text-[var(--color-muted)]" /></div>
@@ -507,8 +529,23 @@ export default function PageEditor() {
                   <div role="alert" className="flex h-full min-h-64 flex-col items-center justify-center gap-3 p-8 text-center">
                     <p className="font-medium text-[var(--color-ink)]">The page could not be shown.</p>
                     <p className="max-w-sm text-sm text-[var(--color-muted)]">Your changes are safe. The panel still edits everything on the page.</p>
-                    <Button variant="outline" onClick={() => setPreviewRevision(Date.now())}>Try again</Button>
+                    <Button variant="outline" onClick={() => { setPreviewRevision(Date.now()); setPreviewRetry(Date.now()); }}>Try again</Button>
                   </div>
+                ) : ownSite ? (
+                  <RemotePreview
+                    url={preview.url}
+                    site={ownSite}
+                    title={page.title}
+                    sections={page.sections}
+                    mobile={device === 'mobile'}
+                    revision={previewRevision}
+                    scrollTarget={scrollTarget}
+                    onSelect={setSelectedUid}
+                    onFocusField={(uid, path) => {
+                      setSelectedUid(uid);
+                      setFieldFocus({ path, at: Date.now() });
+                    }}
+                  />
                 ) : <SitePreview
                     revision={previewRevision}
                     html={preview.html}
@@ -542,6 +579,8 @@ export default function PageEditor() {
           removeSection={removeSection}
           moveSection={moveSection}
           selectSection={pickSection}
+          fieldFocus={fieldFocus}
+          site={ownSite}
         />
       </div>
 

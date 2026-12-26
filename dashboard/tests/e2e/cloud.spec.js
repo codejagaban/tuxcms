@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
 
 const me = (over = {}) => ({
@@ -142,4 +143,79 @@ test('a suspended site says so and offers their other sites', async ({ page }) =
   await expect(page.getByRole('heading', { name: 'This site is suspended.' })).toBeVisible();
   await page.getByRole('button', { name: 'Open Harbour Notes' }).click();
   await expect.poll(() => chosen).toEqual({ site_id: 9 });
+});
+
+// A site built elsewhere, as it shows a page to the editor: it loads the
+// preview script, draws what the editor sends and marks what it draws.
+const sitePage = (editor) => `<!doctype html><html><body style="margin:0">
+<section data-tuxcms-section="10"><h1 data-tuxcms-field="10:title">Saved heading</h1><a href="/elsewhere">A link</a></section>
+<section data-tuxcms-section="11" style="margin-top:3000px"><p data-tuxcms-field="11:data.items.1.name">Second item</p></section>
+<script>
+  window.TUXCMS_EDITOR_ORIGIN = ${JSON.stringify(editor)};
+  window.addEventListener('tuxcms:page', (event) => {
+    document.querySelector('h1').textContent = event.detail.sections[0].title;
+  });
+</script>
+<script>${readFileSync(new URL('../../../public/tuxcms-preview.js', import.meta.url), 'utf8').replaceAll('</script', '<\\/script')}</script>
+</body></html>`;
+
+test('a cloud site is edited on its own page: it follows the panel, and a click on it opens the field', async ({ page, baseURL }) => {
+  const record = {
+    id: 1, title: 'Home', slug: 'home', path: '/', status: 'published', template: 'default', is_homepage: true, seo: {},
+    sections: [
+      { id: 10, key: null, type: 'intro', title: 'Saved heading', content: null, data: {}, order: 0, is_visible: true },
+      { id: 11, key: null, type: 'offers', title: 'Offers', content: null, data: { items: [{ name: 'First item' }, { name: 'Second item' }] }, order: 1, is_visible: true },
+    ],
+  };
+  const types = [
+    { type: 'intro', source: 'site', label: 'Intro', blurb: '', fields: { title: { type: 'text', label: 'Heading' } }, defaults: { title: '', content: '', data: {} } },
+    { type: 'offers', source: 'site', label: 'Offers', blurb: '', fields: { 'data.items': { type: 'list', label: 'Offer', item: { name: { type: 'text', label: 'Name' } } } }, defaults: { title: '', content: '', data: {} } },
+  ];
+  let asked;
+  await page.route('https://site.example/**', (route) => route.fulfill({ contentType: 'text/html', body: sitePage(new URL(baseURL).origin) }));
+  await api(page, me({ permissions: ['edit pages', 'publish site'], preview_sites: ['https://site.example'] }), (path, request, route) => {
+    if (path === '/section-types') return route.fulfill({ json: { data: { theme: null, types } } });
+    if (path === '/pages/1/preview-link') {
+      asked = request.postDataJSON();
+      return route.fulfill({ json: { data: { url: 'https://site.example/api/draft?path=%2F&token=signed' } } });
+    }
+    if (path === '/pages/1' && request.method() === 'GET') return route.fulfill({ json: { data: record } });
+    if (path === '/pages/1') return route.fulfill({ json: { data: { ...record, ...request.postDataJSON() } } });
+    return null;
+  });
+
+  await page.goto('/dashboard/pages/1/edit');
+  const site = page.frameLocator('iframe[title="Home on site.example"]');
+  await expect(site.getByRole('heading', { name: 'Saved heading' })).toBeVisible();
+  expect(asked).toEqual({ site: 'https://site.example' });
+
+  // A click on the page opens that field in the panel, and typing there shows on the page.
+  await site.getByRole('heading').click();
+  const heading = page.getByLabel('Heading');
+  await expect(heading).toBeFocused();
+  await heading.fill('Typed in the panel');
+  await expect(site.getByRole('heading', { name: 'Typed in the panel' })).toBeVisible();
+
+  // A link on the page goes nowhere, and something inside a list opens its item.
+  await site.getByRole('link', { name: 'A link' }).click();
+  await expect(site.getByRole('heading')).toBeVisible();
+  await site.getByText('Second item').dispatchEvent('click');
+  await expect(page.getByLabel('Name')).toHaveValue('Second item');
+  await expect(page.getByLabel('Name')).toBeFocused();
+
+  // Picking a section in the panel scrolls the page to it.
+  await page.getByRole('tab', { name: 'Page' }).click();
+  await page.getByRole('button', { name: /Saved heading|Typed in the panel/ }).first().click();
+  await expect(site.getByRole('heading')).toBeInViewport();
+});
+
+test('a cloud site with no address saved says where to add it, and shows no made-up page', async ({ page }) => {
+  await api(page, me({ permissions: ['edit pages'], preview_sites: [] }), (path, request, route) => {
+    if (path === '/section-types') return route.fulfill({ json: { data: { theme: null, types: [] } } });
+    if (path === '/pages/1') return route.fulfill({ json: { data: { id: 1, title: 'Home', slug: 'home', path: '/', status: 'draft', template: 'default', seo: {}, sections: [] } } });
+    return null;
+  });
+  await page.goto('/dashboard/pages/1/edit');
+  await expect(page.getByText("Add your site's address to see this page here.")).toBeVisible();
+  await expect(page.locator('iframe')).toHaveCount(0);
 });
