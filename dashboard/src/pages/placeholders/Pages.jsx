@@ -14,7 +14,7 @@ import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, 
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/shadcn/card';
 import { Table, TableHeader, TableBody, TableRow, TableCell, TableHead } from '@/components/shadcn/table';
 import { Pagination } from '../../components/ui/Pagination';
-import { pageAPI } from '../../lib/api';
+import { apiErrorMessage, pageAPI } from '../../lib/api';
 import PageThumb from '../../components/PageThumb';
 import ViewSwitch from '../../components/ui/ViewSwitch';
 import { useSavedView } from '../../lib/useSavedView';
@@ -85,7 +85,9 @@ const Pages = () => {
       fetchPages();
     } catch (error) {
       console.error('Error deleting page:', error);
-      toast.add({ type: 'error', title: 'Failed to delete page' });
+      // The server says why, such as the homepage needing a replacement first.
+      toast.add({ type: 'error', title: apiErrorMessage(error, 'Could not delete the page'), timeout: 8000 });
+      setDeleteModal({ isOpen: false, pageId: null, pageTitle: '' });
     } finally {
       setIsDeleting(false);
     }
