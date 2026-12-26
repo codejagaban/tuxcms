@@ -204,7 +204,7 @@ function PageTab({
                 layout="position"
                 transition={{ type: 'spring', stiffness: 480, damping: 42 }}
                 className={`group relative flex items-center rounded-lg border px-2.5 py-2 cursor-pointer ${
-                  isSel ? 'border-[var(--color-blue-ink)] bg-[var(--color-blue-soft)]' : 'border-[var(--color-rule-2)] hover:border-[var(--color-rule)]'
+                  isSel ? 'border-[var(--color-rule)] bg-[var(--color-paper-3)]' : 'border-[var(--color-rule-2)] hover:border-[var(--color-rule)]'
                 }`}
               >
                 <button
@@ -214,14 +214,14 @@ function PageTab({
                   className="flex min-h-11 min-w-0 flex-1 items-center gap-2 text-left"
                 >
                   {/* On the blue of a chosen row, the small grey turns blue so it stays readable. */}
-                  <span className={`w-5 shrink-0 text-center text-xs font-medium ${isSel ? 'text-[var(--color-blue-ink)]' : 'text-[var(--color-muted)]'}`}>{i + 1}</span>
+                  <span className={`w-5 shrink-0 text-center text-xs font-medium ${isSel ? 'text-[var(--color-ink)]' : 'text-[var(--color-muted)]'}`}>{i + 1}</span>
                   {/* While the row's actions show, the name ends just short of
                       them with an ellipsis instead of running underneath. */}
                   <div className="min-w-0 flex-1 group-hover:pr-[9.5rem] group-focus-within:pr-[9.5rem]">
                     <div className="truncate text-sm font-medium text-[var(--color-ink)]" title={s.title || labelOf(s.type)}>
                       {s.title || labelOf(s.type)}
                     </div>
-                    <div className={`text-xs ${isSel ? 'text-[var(--color-blue-ink)]' : 'text-[var(--color-muted)]'}`}>{labelOf(s.type)}</div>
+                    <div className={`text-xs ${isSel ? 'text-[var(--color-ink-2)]' : 'text-[var(--color-muted)]'}`}>{labelOf(s.type)}</div>
                   </div>
                 </button>
                 {/* The row actions are hidden until the row is hovered or focused, so
@@ -229,7 +229,7 @@ function PageTab({
                     open. The name then gets the whole row to itself. */}
                 <div
                   className={`pointer-events-none absolute inset-y-px right-px flex items-center gap-0.5 rounded-r-lg pl-1 pr-2 opacity-0 transition-opacity motion-reduce:transition-none group-hover:pointer-events-auto group-hover:opacity-100 group-focus-within:pointer-events-auto group-focus-within:opacity-100 ${
-                    isSel ? 'bg-[var(--color-blue-soft)]' : 'bg-[var(--color-paper)]'
+                    isSel ? 'bg-[var(--color-paper-3)]' : 'bg-[var(--color-paper)]'
                   }`}
                 >
                   <IconBtn title={s.is_visible ? 'Hide' : 'Show'} onClick={(e) => { e.stopPropagation(); updateSection(s._uid, { is_visible: !s.is_visible }); }}>
