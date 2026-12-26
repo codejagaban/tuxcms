@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { PAGE_STATUS_OPTIONS } from '@/components/ui/statusOptions';
 import SelectField from '@/components/ui/SelectField';
 import { Checkbox } from '@/components/shadcn/checkbox';
@@ -26,18 +26,43 @@ export default function Inspector({
   page, selected, sectionTypes, savedHomepage,
   updatePage, updateSeo, updateSection, updateData,
   addSection, removeSection, moveSection, selectSection,
+  fieldFocus = null, site = null,
 }) {
   // A page opens on its Page tab: its settings and its list of sections,
   // where most pages are worked on. A section's own options are one click on.
   const [tab, setTab] = useState('page');
   const [addOpen, setAddOpen] = useState(false);
   const [panelWidth, setPanelWidth] = usePanelWidth();
+  const panelRef = useRef(null);
+
+  // A click on the page asks for a field: open the section's tab, then put
+  // the caret in that field, or in the nearest thing above it that is shown.
+  const askedAt = fieldFocus?.at;
+  useEffect(() => {
+    if (!fieldFocus) return undefined;
+    setTab('section');
+    // Once the tab and any list item it sits in have opened.
+    const timer = window.setTimeout(() => {
+      const parts = fieldFocus.path.split('.');
+      let row = null;
+      while (parts.length && !row) {
+        row = panelRef.current?.querySelector(`[data-field-path="${CSS.escape(parts.join('.'))}"]`);
+        parts.pop();
+      }
+      if (!row) return;
+      row.scrollIntoView({ block: 'center', behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+      row.querySelector('input:not([type="hidden"]), textarea, [contenteditable="true"], select, button')?.focus({ preventScroll: true });
+    }, 80);
+    return () => window.clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [askedAt]);
   // The types this page may hold, from the server: null until they arrive.
   const types = useMemo(() => new Map((sectionTypes || []).map((type) => [type.type, type])), [sectionTypes]);
   const labelOf = (type) => types.get(type)?.label || type;
 
   return (
     <aside
+      ref={panelRef}
       style={panelWidth ? { '--panel-w': `${panelWidth}px` } : undefined}
       className="relative flex h-full w-[var(--panel-w,clamp(22rem,30vw,28rem))] shrink-0 flex-col border-l border-[var(--color-rule-2)] bg-[var(--color-paper)] max-[767px]:fixed max-[767px]:inset-x-0 max-[767px]:bottom-0 max-[767px]:z-30 max-[767px]:h-[46dvh] max-[767px]:w-full max-[767px]:border-l-0 max-[767px]:border-t">
       <ResizeHandle width={panelWidth} onResize={setPanelWidth} />
@@ -75,6 +100,8 @@ export default function Inspector({
             updateSection={updateSection}
             updateData={updateData}
             goToPage={() => setTab('page')}
+            site={site}
+            fieldFocus={fieldFocus}
           />
         </TabsContent>
         <TabsContent value="seo"><SeoTab seo={page.seo || {}} updateSeo={updateSeo} /></TabsContent>
@@ -254,7 +281,9 @@ function PageTab({
   );
 }
 
-function SectionTab({ selected, schema, loaded, labelOf, updateSection, updateData, goToPage }) {
+function SectionTab({ selected, schema, loaded, labelOf, updateSection, updateData, goToPage, site, fieldFocus }) {
+  // A site served elsewhere: nothing is typed on its page, so every field is here.
+  const remote = !!site;
   if (!selected) {
     return (
       <div className="text-center py-10">
@@ -275,7 +304,7 @@ function SectionTab({ selected, schema, loaded, labelOf, updateSection, updateDa
       updateData(selected._uid, setPath(selected.data || {}, path.replace(/^data\./, ''), value));
     }
   };
-  const hasPanelFields = schema && Object.values(schema.fields).some(shownInPanel);
+  const hasPanelFields = schema && (remote ? Object.keys(schema.fields).length > 0 : Object.values(schema.fields).some(shownInPanel));
 
   return (
     <div className="space-y-5">
@@ -288,10 +317,12 @@ function SectionTab({ selected, schema, loaded, labelOf, updateSection, updateDa
       </div>
 
       <p className="text-xs text-[var(--color-muted)] -mt-2">
-        Text is edited directly on the preview. Structural options are here.
+        {remote
+          ? 'Click anything on the page to open its field here. The page follows as you type.'
+          : 'Text is edited directly on the preview. Structural options are here.'}
       </p>
 
-      {schema && <SchemaFields fields={schema.fields} read={read} write={write} />}
+      {schema && <SchemaFields fields={schema.fields} read={read} write={write} all={remote} focus={fieldFocus} site={site} />}
 
       {schema && !hasPanelFields && (
         <p className="text-sm text-[var(--color-muted)]">This section has no extra options — edit its text on the preview.</p>

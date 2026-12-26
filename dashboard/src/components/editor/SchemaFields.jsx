@@ -1,4 +1,4 @@
-import { useId, useState } from 'react';
+import { createContext, useContext, useEffect, useId, useMemo, useState } from 'react';
 import SelectField from '@/components/ui/SelectField';
 import { Checkbox } from '@/components/shadcn/checkbox';
 import { Input } from '@/components/shadcn/input';
@@ -39,6 +39,7 @@ const summaryOf = (item, label, index) => {
  */
 function Control({ field, value, onChange, name, compact }) {
   const [picking, setPicking] = useState(false);
+  const { site } = useContext(PanelContext);
   const placeholder = field.placeholder ?? (compact ? field.label : undefined);
 
   switch (field.type) {
@@ -84,12 +85,14 @@ function Control({ field, value, onChange, name, compact }) {
           options={field.options.map((option) => ({ value: String(option.value), label: option.label }))}
         />
       );
-    case 'image':
+    case 'image': {
+      // A path that is not an upload is a file of the site's own.
+      const shown = site && /^\/(?!storage\/)/.test(value || '') ? `${site.replace(/\/$/, '')}${value}` : value;
       return (
         <div className="flex items-center gap-2">
           {value && (
             // What the address points at, so a path is never the only clue.
-            <img src={value} alt="" className="h-10 w-10 shrink-0 rounded-md object-cover" />
+            <img src={shown} alt="" className="h-10 w-10 shrink-0 rounded-md object-cover" />
           )}
           <Input
             className={`${inputCls} min-w-0 flex-1`}
@@ -115,6 +118,7 @@ function Control({ field, value, onChange, name, compact }) {
           />
         </div>
       );
+    }
     default:
       // text and url: a url may be a path on the site, so it is not type="url".
       return (
@@ -130,10 +134,22 @@ function Control({ field, value, onChange, name, compact }) {
   }
 }
 
-/** A field with its label, or a whole list. */
-function FieldRow({ field, value, onChange, name, compact, context }) {
+/**
+ * What the panel is asked to do beyond drawing its fields: show the ones a
+ * theme keeps for the preview (`all`, where nothing is typed on the page),
+ * open the field a click on the page asked for (`focus`), and know the
+ * address of a site that is served elsewhere (`site`), where its own files are.
+ */
+const PanelContext = createContext({ all: false, focus: null, site: null });
+
+/** A field with its label, or a whole list, findable by its path. */
+function FieldRow({ path, ...row }) {
+  return <div data-field-path={path} className="min-w-0"><FieldBody path={path} {...row} /></div>;
+}
+
+function FieldBody({ field, value, onChange, name, compact, context, path }) {
   if (field.type === 'list') {
-    return <ListField field={field} value={value} onChange={onChange} name={name} nested={compact} context={context} />;
+    return <ListField field={field} value={value} onChange={onChange} name={name} nested={compact} context={context} path={path} />;
   }
   if (field.type === 'boolean') {
     return (
@@ -164,10 +180,11 @@ function FieldRow({ field, value, onChange, name, compact, context }) {
  * An item with fields of its own folds away to a single row, so a long list
  * reads as a list: open the one being edited, and a new item opens at once.
  */
-function ListField({ field, value, onChange, name, nested, context }) {
+function ListField({ field, value, onChange, name, nested, context, path }) {
+  const { all, focus } = useContext(PanelContext);
   const items = Array.isArray(value) ? value : [];
   const scalar = typeof field.item === 'string';
-  const itemFields = scalar ? [] : Object.entries(field.item).filter(([, child]) => shownInPanel(child));
+  const itemFields = scalar ? [] : Object.entries(field.item).filter(([, child]) => all || shownInPanel(child));
   const folds = itemFields.length > 0;
   const baseId = useId();
 
@@ -178,6 +195,14 @@ function ListField({ field, value, onChange, name, nested, context }) {
     if (next.has(index)) next.delete(index); else next.add(index);
     return next;
   });
+
+  // The page asked for something inside one of these items: open it.
+  const asked = focus?.path?.startsWith(`${path}.`) ? Number.parseInt(focus.path.slice(path.length + 1), 10) : null;
+  const askedAt = focus?.at;
+  useEffect(() => {
+    if (Number.isInteger(asked)) setOpen((now) => new Set(now).add(asked));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [askedAt]);
 
   const set = (next) => onChange(next);
   const move = (from, to) => {
@@ -230,6 +255,7 @@ function ListField({ field, value, onChange, name, nested, context }) {
           return (
             <li
               key={index}
+              data-field-path={`${path}.${index}`}
               className={`min-w-0 rounded-lg border ${isOpen ? 'border-[var(--color-rule)]' : 'border-[var(--color-rule-2)]'} ${nested ? 'bg-[var(--color-paper-2)]' : 'bg-[var(--color-paper)]'}`}
             >
               {/* While the item is open its row stays in view, so the fields
@@ -287,6 +313,7 @@ function ListField({ field, value, onChange, name, nested, context }) {
                   {itemFields.map(([key, child]) => (
                     <FieldRow
                       key={key}
+                      path={`${path}.${index}.${key}`}
                       field={child}
                       value={item?.[key]}
                       name={`${itemName} ${child.label}`}
@@ -336,10 +363,16 @@ function RowButton({ children, onClick, title, disabled }) {
  * @param read     (path) => the section's value at that path
  * @param write    (path, value) => store a value at that path
  */
-export default function SchemaFields({ fields, read, write }) {
-  return Object.entries(fields)
-    .filter(([, field]) => shownInPanel(field))
-    .map(([path, field]) => (
-      <FieldRow key={path} field={field} value={read(path)} onChange={(value) => write(path, value)} name={field.label} />
-    ));
+export default function SchemaFields({ fields, read, write, all = false, focus = null, site = null }) {
+  const asked = useMemo(() => ({ all, focus, site }), [all, focus, site]);
+
+  return (
+    <PanelContext.Provider value={asked}>
+      {Object.entries(fields)
+        .filter(([, field]) => all || shownInPanel(field))
+        .map(([path, field]) => (
+          <FieldRow key={path} path={path} field={field} value={read(path)} onChange={(value) => write(path, value)} name={field.label} />
+        ))}
+    </PanelContext.Provider>
+  );
 }
