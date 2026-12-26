@@ -22,6 +22,7 @@ use App\Http\Controllers\Api\V1\SectionTypeController;
 use App\Http\Controllers\Api\V1\SeoController;
 use App\Http\Controllers\Api\V1\SettingController;
 use App\Http\Controllers\Api\V1\SiteBuildController;
+use App\Http\Controllers\Api\V1\SiteSchemaController;
 use App\Http\Controllers\Api\V1\UserController;
 use App\Http\Controllers\Api\V1\WaitlistController;
 use App\Http\Controllers\Api\V1\WebhookController;
@@ -240,7 +241,11 @@ Route::prefix('v1')->group(function () {
         Route::post('pages/{page}/preview-link', [PreviewLinkController::class, 'page']);
         Route::post('posts/{post}/preview-link', [PreviewLinkController::class, 'post']);
 
+        // The site's own section types and enquiry kinds; see App\Support\SiteSchema.
+        Route::get('site/schema', [SiteSchemaController::class, 'show']);
+
         Route::middleware('can:manage settings')->group(function () {
+            Route::put('site/schema', [SiteSchemaController::class, 'update']);
             Route::put('settings', [SettingController::class, 'updateMany']);
             Route::post('settings', [SettingController::class, 'store']);
             Route::put('settings/{key}', [SettingController::class, 'update']);
