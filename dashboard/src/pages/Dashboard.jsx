@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import IconTile from '../components/ui/IconTile';
 import { Link } from 'react-router-dom';
-import { ArrowUpRight, IconBlog, IconPages, IconPublished, IconDrafts, IconMedia, IconJobs, IconEnquiries, IconApplications } from '../lib/icons';
+import { IconBlog, IconPages, IconPublished, IconDrafts, IconMedia, IconJobs, IconEnquiries, IconApplications } from '../lib/icons';
 import { useAuth } from '../lib/auth';
 import { pageAPI, mediaAPI, enquiryAPI, jobApplicationAPI, jobAPI, postAPI } from '../lib/api';
 import PageThumb from '../components/PageThumb';
@@ -134,14 +134,10 @@ const Dashboard = () => {
     <div className="space-y-6">
       {fleet && <FleetOverview firstName={user?.name?.split(' ')[0]} />}
 
-      <section className={`grid gap-3 lg:grid-cols-[minmax(0,1fr)_18rem] lg:items-end ${fleet ? 'border-t border-[var(--color-rule-2)] pt-8' : ''}`}>
-        <div>
-          {!fleet && <p className="mb-1 text-sm text-[var(--color-muted)]">Good to see you, {user?.name?.split(' ')[0]}.</p>}
-          <h2 className="page-heading max-w-3xl">
-            {fleet ? 'This site' : 'Website status'}
-          </h2>
-        </div>
-        <p className="max-w-sm text-sm leading-6 text-[var(--color-muted)] lg:pb-1">
+      <section className={fleet ? 'border-t border-[var(--color-rule-2)] pt-8' : ''}>
+        {!fleet && <p className="mb-1 text-sm text-[var(--color-muted)]">Good to see you, {user?.name?.split(' ')[0]}.</p>}
+        <h2 className="page-heading">{fleet ? 'This site' : 'Website status'}</h2>
+        <p className="page-deck">
           {fleet ? 'The pages, inbox and posts of the site this panel runs on.' : 'Review content, prepare changes, and publish when everything is ready.'}
         </p>
       </section>
@@ -183,9 +179,8 @@ const Dashboard = () => {
             <h2 className="font-semibold tracking-[-0.02em]" style={{ fontSize: '1.125rem' }}>Recent pages</h2>
             <p className="text-sm text-[var(--color-muted)]">The latest content in your workspace.</p>
           </div>
-          <Link to="/dashboard/pages" className="group flex shrink-0 items-center gap-2 text-sm font-semibold text-[var(--color-blue)] pointer-coarse:-my-3 pointer-coarse:py-3">
+          <Link to="/dashboard/pages" className="flex shrink-0 items-center text-sm font-semibold text-[var(--color-blue)] pointer-coarse:-my-3 pointer-coarse:py-3">
             View all
-            <ArrowUpRight className="h-4 w-4" weight="bold" />
           </Link>
         </div>
 
@@ -325,9 +320,8 @@ const SectionHead = ({ title, deck, to, level = false }) => (
       <h2 className="font-semibold tracking-[-0.02em]" style={{ fontSize: '1.125rem' }}>{title}</h2>
       <p className={`text-sm text-[var(--color-muted)] ${level ? 'min-h-10 lg:line-clamp-2' : ''}`}>{deck}</p>
     </div>
-    <Link to={to} className="flex shrink-0 items-center gap-2 text-sm font-semibold text-[var(--color-blue)] pointer-coarse:-my-3 pointer-coarse:py-3">
+    <Link to={to} className="flex shrink-0 items-center text-sm font-semibold text-[var(--color-blue)] pointer-coarse:-my-3 pointer-coarse:py-3">
       View all
-      <ArrowUpRight className="h-4 w-4" weight="bold" />
     </Link>
   </div>
 );
