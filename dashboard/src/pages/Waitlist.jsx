@@ -239,8 +239,8 @@ export default function Waitlist() {
                 />
               </TableHead>
               <TableHead>Email</TableHead>
-              <TableHead>{held ? 'Why it is held' : 'Page'}</TableHead>
-              <TableHead>Joined</TableHead>
+              <TableHead className="hidden md:table-cell">{held ? 'Why it is held' : 'Page'}</TableHead>
+              <TableHead className="hidden md:table-cell">Joined</TableHead>
               <TableHead className="text-right"><span className="sr-only">{held ? 'Add to the list or remove' : 'Remove'}</span></TableHead>
             </TableRow></TableHeader>
             <TableBody>{signups.map((signup) => (
@@ -253,18 +253,29 @@ export default function Waitlist() {
                     onCheckedChange={() => toggle(signup.id)}
                   />
                 </TableCell>
-                <TableCell className="min-w-56">
-                  <a className="font-medium text-[var(--color-ink)] hover:text-[var(--color-ink-2)]" href={`mailto:${signup.email}`}>{signup.email}</a>
-                  {signup.name && <div className="mt-0.5 text-xs text-[var(--color-muted)]">{signup.name}</div>}
+                {/* On a phone the cell cuts long text and carries what the
+                    hidden columns say, so the row fits the screen. */}
+                <TableCell className="w-full max-w-0 md:w-auto md:max-w-none md:min-w-56">
+                  <a className="block truncate font-medium text-[var(--color-ink)] hover:text-[var(--color-ink-2)]" href={`mailto:${signup.email}`}>{signup.email}</a>
+                  {signup.name && <div className="mt-0.5 truncate text-xs text-[var(--color-muted)]">{signup.name}</div>}
+                  <div className="mt-0.5 truncate text-xs text-[var(--color-muted)] md:hidden">
+                    {[held ? signup.spam_reason : signup.source, dateTime(signup.created_at)].filter(Boolean).join(', ')}
+                  </div>
+                  {held && (
+                    <Button className="mt-2 md:hidden" variant="outline" size="sm" onClick={() => release(signup)} disabled={busy === `release-${signup.id}`}>
+                      {(busy === `release-${signup.id}`) && <Spinner data-icon="inline-start" />}
+                      Not spam, add it
+                    </Button>
+                  )}
                 </TableCell>
-                <TableCell className="text-[var(--color-muted)]">
+                <TableCell className="hidden text-[var(--color-muted)] md:table-cell">
                   {held ? signup.spam_reason : (signup.source || <span className="sr-only">Not known</span>)}
                 </TableCell>
-                <TableCell className="whitespace-nowrap text-[var(--color-muted)]">{dateTime(signup.created_at)}</TableCell>
+                <TableCell className="hidden whitespace-nowrap text-[var(--color-muted)] md:table-cell">{dateTime(signup.created_at)}</TableCell>
                 <TableCell className="whitespace-nowrap text-right">
                   <div className="flex items-center justify-end gap-1">
                     {held && (
-                      <Button variant="outline" size="sm" onClick={() => release(signup)} disabled={busy === `release-${signup.id}`}>{(busy === `release-${signup.id}`) && <Spinner data-icon="inline-start" />}
+                      <Button className="hidden md:inline-flex" variant="outline" size="sm" onClick={() => release(signup)} disabled={busy === `release-${signup.id}`}>{(busy === `release-${signup.id}`) && <Spinner data-icon="inline-start" />}
                         Not spam, add it
                       </Button>
                     )}
