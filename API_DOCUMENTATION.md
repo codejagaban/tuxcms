@@ -444,6 +444,38 @@ names the path, and works for an hour. Your `/api/draft` route checks it with
 draft mode, and sends the editor to the path. Never switch on draft mode
 without checking the token: anyone could open that address.
 
+**The page editor shows your site.** In TuxCMS Cloud, the page editor frames
+the first address you set, through the same `/api/draft` link, so the editor
+works on the real page. Three things make it work:
+
+1. Let the dashboard frame your site. Send
+   `Content-Security-Policy: frame-ancestors 'self' https://app.tuxcms.com`,
+   and no `X-Frame-Options: SAMEORIGIN` or `DENY`.
+2. Do not depend on a cookie to show the draft. A browser may refuse a cookie
+   set inside a frame. Carry the token in the address your `/api/draft` route
+   sends on to, and check it again there.
+3. On the page you show the editor, load the preview script from the
+   dashboard: `<script src="https://app.tuxcms.com/tuxcms-preview.js" async></script>`.
+   Outside the editor it does nothing.
+
+With the script loaded, the editor and your page work as one screen:
+
+| What happens | What your page does |
+| --- | --- |
+| The editor changes anything | `window` gets a `tuxcms:page` event. `event.detail` is `{ title, sections }`, the page as it stands, unsaved changes included. Draw the page again from it. |
+| The page is saved | `window` gets a `tuxcms:saved` event. |
+| A section is picked in the editor | The script scrolls to the element with `data-tuxcms-section="<key>"`. |
+| Someone clicks an element with `data-tuxcms-field="<key>:<path>"` | The editor opens that field. |
+
+A section's `<key>` is its `id`, or for a section that is not saved yet, the
+`key` it carries in `tuxcms:page`. `<path>` is where the field sits in the
+section: `title`, `content`, `data.subheading`, `data.items.2.name`. If your
+page starts listening after the script has loaded, dispatch `tuxcms:listening`
+on `window` and the page is sent again.
+
+Only mark your elements on the page you show the editor, never on the public
+pages.
+
 ### GET /public/preview/verify?token=...
 
 `{ "data": { "path": "/about" } }` for a token from Preview on site that is
