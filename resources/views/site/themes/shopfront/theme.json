@@ -6,6 +6,20 @@
       "group": "Menu",
       "help": "Adds a Docs link to the menu and the footer. Leave it empty to hide the link.",
       "placeholder": "https://docs.example.com"
+    },
+    "signin_url": {
+      "label": "Log in link",
+      "type": "url",
+      "group": "Menu",
+      "help": "Adds a Log in link to the menu, for a site whose visitors have accounts. Leave it empty to hide the link.",
+      "placeholder": "https://app.example.com/login"
+    },
+    "signup_url": {
+      "label": "Sign up link",
+      "type": "url",
+      "group": "Menu",
+      "help": "Adds a Sign up button to the menu. Leave it empty to hide the button.",
+      "placeholder": "https://app.example.com/signup"
     }
   },
   "sections": {

@@ -228,6 +228,9 @@ a:hover > .arrow, button:hover > .arrow { transform: translate(2px, -2px); }
 .bar summary::-webkit-details-marker { display: none; }
 .bar__links > a:hover, .bar__links summary:hover { color: var(--ink); background: var(--paper-3); }
 .bar__links [aria-current="page"], .bar__links .is-here { color: var(--ink); font-weight: 650; }
+/* Signing up is the one filled item, as the phone's Menu button is. */
+.bar__links > a.bar__signup { margin-left: 0.35rem; padding: 0.55rem 1rem; background: var(--action); color: var(--action-ink); font-weight: 600; }
+.bar__links > a.bar__signup:hover { background: var(--action-hot); color: var(--action-ink); }
 .caret { width: 0.7rem; height: 0.7rem; transition: transform 0.25s var(--ease); }
 details[open] > summary .caret { transform: rotate(180deg); }
 .bar__group, .bar__menu { position: relative; }
@@ -257,7 +260,7 @@ details[open] > .bar__drop, details[open] > nav { animation: enter-drop 0.2s var
   background: var(--action); color: var(--action-ink);
   font-weight: 600; cursor: pointer; list-style: none;
 }
-.bar__menu nav { width: min(18rem, calc(100vw - 2 * var(--gutter))); }
+.bar__menu nav { width: min(18rem, calc(100vw - 2 * var(--gutter))); max-height: calc(100dvh - 6rem); overflow-y: auto; overscroll-behavior: contain; }
 .bar__menu nav a.is-child { padding-left: 1.5rem; color: var(--muted); }
 @media (max-width: 52rem) {
   .bar__links { display: none; }

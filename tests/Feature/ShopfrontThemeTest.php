@@ -273,4 +273,21 @@ class ShopfrontThemeTest extends TestCase
 
         $this->assertSame(3, substr_count($this->contents('index.html'), '<a href="https://docs.example.test">Docs</a>'));
     }
+
+    public function test_the_log_in_and_sign_up_links_join_the_menu_once_set(): void
+    {
+        Page::create(['title' => 'Home', 'status' => 'published', 'is_homepage' => true]);
+
+        app(SiteBuilder::class)->build();
+        $this->assertStringNotContainsString('>Log in</a>', $this->contents('index.html'));
+        $this->assertStringNotContainsString('>Sign up</a>', $this->contents('index.html'));
+
+        \App\Models\Setting::set('signin_url', 'https://app.example.test/login', 'general');
+        \App\Models\Setting::set('signup_url', 'https://app.example.test/signup', 'general');
+        app(SiteBuilder::class)->build();
+
+        // Once in the wide menu and once in the phone's.
+        $this->assertSame(2, substr_count($this->contents('index.html'), 'href="https://app.example.test/login"'));
+        $this->assertSame(2, substr_count($this->contents('index.html'), 'href="https://app.example.test/signup"'));
+    }
 }
