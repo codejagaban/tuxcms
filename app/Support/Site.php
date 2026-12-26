@@ -145,7 +145,8 @@ class Site
         $sender = trim(preg_replace('/[\s\x00-\x1F\x7F"<>]+/u', ' ', (string) $sender) ?? '');
         $name = $sender !== '' ? mb_strimwidth($sender, 0, 60, '…').' via '.self::name() : self::name();
 
-        $chosen = config('tuxcms.mail_from');
+        // A cloud site's own mailbox only sends as itself.
+        $chosen = OutgoingMail::sender() ?? config('tuxcms.mail_from');
         if ($chosen && $chosen !== 'hello@example.com') {
             return new Address($chosen, $name);
         }

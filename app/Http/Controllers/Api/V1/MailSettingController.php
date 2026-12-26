@@ -5,11 +5,13 @@ namespace App\Http\Controllers\Api\V1;
 use App\Http\Controllers\Controller;
 use App\Mail\MailboxTest;
 use App\Models\MailSetting;
+use App\Support\CurrentSite;
 use App\Support\OutgoingMail;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 use Throwable;
 
 /**
@@ -39,6 +41,10 @@ class MailSettingController extends Controller
             'host.regex' => 'The mail server is a name such as smtp.gmail.com.',
             'password.required' => 'Enter the mailbox password.',
         ]);
+
+        if (CurrentSite::cloud() && ($refusal = self::refusedInCloud($validated['host'], (int) $validated['port']))) {
+            throw ValidationException::withMessages($refusal);
+        }
 
         if (blank($validated['password'] ?? null)) {
             unset($validated['password']);
@@ -72,12 +78,38 @@ class MailSettingController extends Controller
         try {
             Mail::purge(OutgoingMail::MAILER);
             OutgoingMail::apply();
-            Mail::to($to)->send(new MailboxTest);
+            OutgoingMail::mailer()->to($to)->send(new MailboxTest);
         } catch (Throwable $error) {
             return response()->json(['message' => self::reason($error)], 422);
         }
 
         return response()->json(['message' => "Test email sent to {$to}."]);
+    }
+
+    /**
+     * TuxCMS Cloud connects to the mail server from a machine it shares with
+     * other sites, so it only reaches public mail servers on the mail ports.
+     *
+     * @return array<string, string>|null
+     */
+    private static function refusedInCloud(string $host, int $port): ?array
+    {
+        if (! in_array($port, [465, 587], true)) {
+            return ['port' => 'Use port 465 or 587.'];
+        }
+
+        $addresses = filter_var($host, FILTER_VALIDATE_IP) ? [$host] : (gethostbynamel($host) ?: []);
+        if ($addresses === []) {
+            return ['host' => 'That mail server could not be found. Check its name.'];
+        }
+
+        foreach ($addresses as $address) {
+            if (! filter_var($address, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE)) {
+                return ['host' => 'That mail server cannot be used here.'];
+            }
+        }
+
+        return null;
     }
 
     /** @return array<string, mixed> */

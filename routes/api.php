@@ -251,13 +251,11 @@ Route::prefix('v1')->group(function () {
             Route::put('settings/{key}', [SettingController::class, 'update']);
             Route::delete('settings/{key}', [SettingController::class, 'destroy']);
             // The mailbox form emails are sent through; its password never comes back out.
-            // The site's own mailbox. In the cloud every site sends from TuxCMS.
-            Route::middleware(EnsureCloud::class.':off')->group(function () {
-                Route::get('mail-settings', [MailSettingController::class, 'show']);
-                Route::put('mail-settings', [MailSettingController::class, 'update']);
-                Route::delete('mail-settings', [MailSettingController::class, 'destroy']);
-                Route::post('mail-settings/test', [MailSettingController::class, 'test'])->middleware('throttle:5,1');
-            });
+            // In the cloud a site without one sends through TuxCMS.
+            Route::get('mail-settings', [MailSettingController::class, 'show']);
+            Route::put('mail-settings', [MailSettingController::class, 'update']);
+            Route::delete('mail-settings', [MailSettingController::class, 'destroy']);
+            Route::post('mail-settings/test', [MailSettingController::class, 'test'])->middleware('throttle:5,1');
             // The keys sites built elsewhere read content with.
             Route::get('api-keys', [ApiKeyController::class, 'index']);
             // A new preview key, shown once; the one before stops working.

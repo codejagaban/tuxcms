@@ -9,6 +9,7 @@ use App\Models\JobPost;
 use App\Models\Setting;
 use App\Support\CurrentSite;
 use App\Support\InboxReads;
+use App\Support\OutgoingMail;
 use App\Support\SpamFilter;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -138,7 +139,7 @@ class JobApplicationController extends Controller
 
         $recipient = $application->jobPost?->application_email ?: Setting::getString('contact_email');
         try {
-            Mail::to($recipient)->send(new JobApplicationReceived($application));
+            OutgoingMail::mailer()->to($recipient)->send(new JobApplicationReceived($application));
             $application->update(['delivery_status' => 'sent', 'emailed_at' => now()]);
         } catch (\Throwable $error) {
             $application->update(['delivery_status' => 'failed']);

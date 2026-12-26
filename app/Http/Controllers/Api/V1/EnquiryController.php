@@ -9,6 +9,7 @@ use App\Models\Setting;
 use App\Support\EnquiryKinds;
 use App\Support\FormReply;
 use App\Support\InboxReads;
+use App\Support\OutgoingMail;
 use App\Support\SpamFilter;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -244,7 +245,7 @@ class EnquiryController extends Controller
                 throw new \RuntimeException('No enquiry recipient is configured.');
             }
 
-            Mail::to($recipient)->send(new EnquiryReceived($enquiry));
+            OutgoingMail::mailer()->to($recipient)->send(new EnquiryReceived($enquiry));
             $enquiry->update(['delivery_status' => 'sent', 'emailed_at' => now()]);
         } catch (\Throwable $error) {
             $enquiry->update(['delivery_status' => 'failed']);

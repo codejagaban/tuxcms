@@ -205,12 +205,11 @@ class CloudSignUpTest extends TestCase
         $this->get('/api/v1/site/export')->assertForbidden();
     }
 
-    public function test_publishing_and_the_sites_own_mailbox_are_not_in_the_cloud(): void
+    public function test_publishing_is_not_in_the_cloud(): void
     {
         Sanctum::actingAs(User::factory()->create());
 
         $this->getJson('/api/v1/site/status')->assertNotFound();
-        $this->getJson('/api/v1/mail-settings')->assertNotFound();
     }
 
     public function test_the_command_line_needs_the_site_in_the_cloud(): void

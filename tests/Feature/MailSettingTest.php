@@ -6,12 +6,16 @@ use App\Mail\EnquiryReceived;
 use App\Mail\MailboxTest;
 use App\Models\MailSetting;
 use App\Models\Setting;
+use App\Models\Site as SiteModel;
 use App\Models\User;
+use App\Support\CurrentSite;
 use App\Support\OutgoingMail;
 use App\Support\Site;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Mail\Transport\ArrayTransport;
 use Laravel\Sanctum\Sanctum;
+use Symfony\Component\Mailer\Transport\Smtp\EsmtpTransport;
 use Tests\TestCase;
 
 class MailSettingTest extends TestCase
@@ -164,5 +168,43 @@ class MailSettingTest extends TestCase
         ])->assertCreated();
 
         Mail::assertSent(EnquiryReceived::class, fn ($mail) => $mail->hasTo('office@example.com') && $mail->hasFrom('info@example.co.uk'));
+    }
+
+    public function test_in_the_cloud_a_sites_own_emails_go_through_its_own_mailbox(): void
+    {
+        config(['tuxcms.cloud' => true, 'mail.default' => 'array', 'tuxcms.mail_from' => 'hello@tuxcms.example']);
+        $sites = app(CurrentSite::class);
+        $first = SiteModel::first();
+        $other = SiteModel::create(['name' => 'Other']);
+        $sites->run($first, fn () => MailSetting::create($this->mailbox(['password' => 'secret-app-password', 'security' => 'ssl', 'port' => 465])));
+
+        $sites->run($first, function () use ($first) {
+            $transport = OutgoingMail::mailer()->getSymfonyTransport();
+            $this->assertInstanceOf(EsmtpTransport::class, $transport);
+            $this->assertSame('smtp.gmail.com', $transport->getStream()->getHost());
+            $this->assertSame('info@example.co.uk', $transport->getUsername());
+            $this->assertSame('secret-app-password', config('mail.mailers.site-'.$first->id.'.password'));
+            $this->assertSame('info@example.co.uk', Site::mailFrom('Jane')->address);
+        });
+
+        // Sign-up and invitation emails, and every other site, stay on TuxCMS's mailer.
+        $this->assertSame('array', config('mail.default'));
+        $sites->run($other, function () {
+            $this->assertInstanceOf(ArrayTransport::class, OutgoingMail::mailer()->getSymfonyTransport());
+            $this->assertSame('hello@tuxcms.example', Site::mailFrom('Jane')->address);
+        });
+    }
+
+    public function test_in_the_cloud_a_mailbox_is_only_a_public_mail_server_on_a_mail_port(): void
+    {
+        config(['tuxcms.cloud' => true]);
+        app(CurrentSite::class)->set(SiteModel::first());
+        Sanctum::actingAs(User::factory()->role('admin')->create());
+
+        $this->getJson('/api/v1/mail-settings')->assertOk()->assertJsonPath('data.mailbox', null);
+        $this->putJson('/api/v1/mail-settings', $this->mailbox(['host' => 'localhost']))->assertStatus(422)->assertJsonValidationErrors('host');
+        $this->putJson('/api/v1/mail-settings', $this->mailbox(['host' => '10.0.0.5']))->assertStatus(422)->assertJsonValidationErrors('host');
+        $this->putJson('/api/v1/mail-settings', $this->mailbox(['port' => 3306]))->assertStatus(422)->assertJsonValidationErrors('port');
+        $this->assertSame(0, MailSetting::count());
     }
 }
