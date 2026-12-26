@@ -1,3 +1,4 @@
+import { openOnRowClick } from '../lib/rowOpen';
 import { useCallback, useEffect, useState } from 'react';
 import SelectField from '@/components/ui/SelectField';
 import { Input } from '@/components/shadcn/input';
@@ -187,7 +188,7 @@ export default function Blog() {
               {posts.map((post) => {
                 const state = statusOf(post);
                 return (
-                  <TableRow key={post.id}>
+                  <TableRow key={post.id} {...openOnRowClick(() => navigate(`/dashboard/blog/${post.id}/edit`))}>
                     {/* On a phone this cell takes the room that is left and
                         cuts long text, so status and delete stay in view. */}
                     <TableCell className="w-full max-w-0 md:w-auto md:max-w-none">

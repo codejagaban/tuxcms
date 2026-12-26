@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Plus, PencilSimple, Trash, FileText } from '../../lib/icons';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
+import { openOnRowClick } from '../../lib/rowOpen';
 import { toast } from '@/components/shadcn/toast';
 import { DoneNote } from '../../components/ui/Done';
 import { useDone } from '../../lib/useDone';
@@ -20,6 +21,7 @@ import { useSavedView } from '../../lib/useSavedView';
 import { showDate } from '../../lib/dates';
 
 const Pages = () => {
+  const navigate = useNavigate();
   const [pages, setPages] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');
@@ -127,12 +129,10 @@ const Pages = () => {
         </div>
         <div className="flex items-center gap-3">
           <DoneNote>{done}</DoneNote>
-          <Link to="/dashboard/pages/create">
-            <Button>
+          <Button nativeButton={false} render={<Link to="/dashboard/pages/create" />}>
               <Plus className="h-4 w-4" weight="bold" />
               New page
-            </Button>
-          </Link>
+          </Button>
         </div>
       </div>
 
@@ -172,9 +172,7 @@ const Pages = () => {
                 {searchTerm ? 'Try adjusting your search' : 'Create your first page to get started'}
               </p>
               {!searchTerm && (
-                <Link to="/dashboard/pages/create" className="mt-4 inline-block">
-                  <Button>Create Page</Button>
-                </Link>
+                <Button className="mt-4" nativeButton={false} render={<Link to="/dashboard/pages/create" />}>Create page</Button>
               )}
             </div>
           </CardContent>
@@ -239,7 +237,7 @@ const Pages = () => {
             </TableHeader>
             <TableBody>
               {pages.map((page) => (
-                <TableRow key={page.id}>
+                <TableRow key={page.id} {...openOnRowClick(() => navigate(`/dashboard/pages/${page.id}/edit`))}>
                   <TableCell className="w-full max-w-0 font-medium md:w-auto md:max-w-none">
                     <Link
                       to={`/dashboard/pages/${page.id}/edit`}
@@ -260,11 +258,17 @@ const Pages = () => {
                   <TableCell className="hidden text-[var(--color-muted)] md:table-cell">{formatDate(page.updated_at)}</TableCell>
                   <TableCell>
                     <div className="flex items-center justify-end gap-1">
-                      <Link to={`/dashboard/pages/${page.id}/edit`} className="hidden md:block">
-                        <Button variant="ghost" size="icon" aria-label={`Edit ${page.title}`} title="Edit">
-                          <PencilSimple className="h-4 w-4" weight="bold" />
-                        </Button>
-                      </Link>
+                      <Button
+                        className="hidden md:inline-flex"
+                        variant="ghost"
+                        size="icon"
+                        aria-label={`Edit ${page.title}`}
+                        title="Edit"
+                        nativeButton={false}
+                        render={<Link to={`/dashboard/pages/${page.id}/edit`} />}
+                      >
+                        <PencilSimple className="h-4 w-4" weight="bold" />
+                      </Button>
                       <Button
                         variant="destructive-ghost"
                         size="icon"
