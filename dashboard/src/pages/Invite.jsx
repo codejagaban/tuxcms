@@ -43,7 +43,7 @@ export default function Invite() {
 
   if (problem) {
     return (
-      <AuthShell kicker="Invitation" title="This link no longer works." deck={problem}>
+      <AuthShell title="This link no longer works." deck={problem}>
         <AuthAside><Link to="/dashboard" className={authLinkClass}>Go to the dashboard</Link></AuthAside>
       </AuthShell>
     );
@@ -54,7 +54,6 @@ export default function Invite() {
 
   return (
     <AuthShell
-      kicker="Invitation"
       title={`Join ${invite.site}.`}
       deck={`You are invited as ${article(invite.role)} ${invite.role}, at ${invite.email}.`}
     >

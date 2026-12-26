@@ -46,7 +46,6 @@ function ConfirmEmail() {
 
   return (
     <AuthShell
-      kicker="One more step"
       title="Check your inbox."
       deck={`We sent a link to ${user?.email}. Open it to confirm your email, then come back here.`}
     >
@@ -89,7 +88,6 @@ function NameSite() {
 
   return (
     <AuthShell
-      kicker={`Signed in as ${user?.email}`}
       title="Name your site."
       deck="The website this content is for. You can rename it later, and make more sites."
     >
@@ -101,7 +99,7 @@ function NameSite() {
         </Button>
       </form>
       <AuthAside>
-        <button type="button" onClick={logout} className={authLinkClass}>Sign out</button>
+        Signed in as {user?.email}. <button type="button" onClick={logout} className={authLinkClass}>Sign out</button>
       </AuthAside>
     </AuthShell>
   );

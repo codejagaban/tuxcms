@@ -3,7 +3,7 @@
  * accepting an invitation and naming a first site. The dark panel carries
  * the brand on a wide screen; the form sits on the paper beside it.
  */
-export default function AuthShell({ kicker, title, deck, children }) {
+export default function AuthShell({ title, deck, children }) {
   return (
     <div className="dashboard-grain grid min-h-dvh bg-[var(--color-paper)] lg:grid-cols-[minmax(20rem,0.72fr)_1fr]">
       <section className="relative hidden overflow-hidden bg-[var(--color-stage)] p-12 text-white lg:flex lg:flex-col lg:justify-between">
@@ -30,7 +30,6 @@ export default function AuthShell({ kicker, title, deck, children }) {
           </div>
 
           <div className="mb-9">
-            {kicker && <p className="mb-3 text-sm text-[var(--color-muted)]">{kicker}</p>}
             <h1 className="text-4xl font-semibold tracking-[-0.035em] sm:text-5xl">{title}</h1>
             {deck && <p className="mt-4 text-sm leading-6 text-[var(--color-muted)]">{deck}</p>}
           </div>

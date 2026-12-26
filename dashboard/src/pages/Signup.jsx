@@ -43,7 +43,6 @@ export default function Signup() {
 
   return (
     <AuthShell
-      kicker="TuxCMS"
       title={invite ? 'Join your team.' : 'Start a site.'}
       deck={invite
         ? 'Make your account, and you join the site you were invited to.'

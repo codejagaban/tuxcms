@@ -28,8 +28,7 @@ export default function SiteSuspended() {
 
   return (
     <AuthShell
-      kicker={user?.site?.name}
-      title="This site is suspended."
+      title={user?.site?.name ? `${user.site.name} is suspended.` : 'This site is suspended.'}
       deck="Its content is kept, but its dashboard and API are off for now. Write to support@tuxcms.com to find out why."
     >
       {others.length > 0 && (

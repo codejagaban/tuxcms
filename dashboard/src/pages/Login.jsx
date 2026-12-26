@@ -37,7 +37,6 @@ const Login = () => {
 
   return (
     <AuthShell
-      kicker={cloud ? 'TuxCMS' : 'Private workspace'}
       title="Welcome back."
       deck={cloud ? 'Sign in to manage your sites.' : 'Sign in to manage your website.'}
     >
