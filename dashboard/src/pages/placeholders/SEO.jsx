@@ -10,11 +10,36 @@ import { FormSkeleton } from '../../components/ui/Skeleton';
 import { Skeleton } from '@/components/shadcn/skeleton';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/shadcn/card';
 import SearchPageList from '../../components/SearchPageList';
-import { needsSearchDetails } from '../../lib/searchState';
+import { needsSearchDetails, pathOf, searchStateOf } from '../../lib/searchState';
+import { SearchListing } from '../../lib/icons';
+import { useAuth } from '../../lib/auth';
 import { pageAPI, seoAPI } from '../../lib/api';
 import { Textarea } from '@/components/shadcn/textarea';
 
+// The address a search result shows for a page. A page with its own canonical
+// address shows that. Otherwise the site is where this dashboard is, except in
+// the cloud, where the site lives somewhere else and only the path is known.
+const addressOf = (page, canonical, cloud) => {
+  try {
+    if (canonical) {
+      const url = new URL(canonical);
+      return `${url.host}${url.pathname === '/' ? '' : url.pathname}`;
+    }
+  } catch { /* Not a full address yet: fall back to the page's own. */ }
+  const path = pathOf(page);
+  return `${cloud ? '' : window.location.host}${path === '/' && !cloud ? '' : path}`;
+};
+
+// What the marks beside each page mean, in the list's own drawing.
+const MARKS = [
+  { page: { seo: { written: { title: true, description: true } } }, words: 'Written' },
+  { page: { seo: { written: { title: true } } }, words: 'Part written' },
+  { page: { seo: {} }, words: 'Not written' },
+  { page: { seo: { robots: 'noindex' } }, words: 'Hidden' },
+];
+
 const SEO = () => {
+  const { user } = useAuth();
   const [pages, setPages] = useState([]);
   const [selectedPageId, setSelectedPageId] = useState(null);
   const [selectedPage, setSelectedPage] = useState(null);
@@ -198,16 +223,39 @@ const SEO = () => {
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Page Selector */}
         <div>
-          <Card className="sticky top-20">
+          <Card className="lg:sticky lg:top-20">
             <CardHeader>
               <CardTitle>Pages</CardTitle>
               <CardDescription className="mt-0.5">{needing === 0
                 ? 'Every public page has its search details.'
                 : `${needing} public ${needing === 1 ? 'page still needs' : 'pages still need'} search details.`}</CardDescription>
             </CardHeader>
-            {/* Padded on every side so a row's focus ring is never cut by the scroll edge. */}
-            <div className="max-h-[calc(100vh-11.5rem)] overflow-y-auto p-2">
+            {/* What each mark means, so the list can be read without hovering. */}
+            <ul className="hidden flex-wrap gap-x-4 gap-y-1 px-5 pb-3 text-xs text-[var(--color-muted)] lg:flex" aria-label="What the marks mean">
+              {MARKS.map(({ page, words }) => {
+                const state = searchStateOf(page);
+                return (
+                  <li key={words} className="flex items-center gap-1.5">
+                    <span style={{ color: state.tone }}><SearchListing title={state.title} description={state.description} hidden={state.hidden} className="h-4 w-4" /></span>
+                    {words}
+                  </li>
+                );
+              })}
+            </ul>
+            {/* Beside the form the list scrolls on its own and stays in view.
+                On a phone it would be a scrolling box inside the scrolling
+                page, so there the pages are a dropdown instead. Padded on
+                every side so a row's focus ring is never cut by the scroll edge. */}
+            <div className="hidden max-h-[calc(100vh-14rem)] overflow-y-auto p-2 lg:block">
               <SearchPageList pages={pages} selectedId={selectedPageId} onSelect={handlePageSelect} />
+            </div>
+            <div className="px-5 pb-5 lg:hidden">
+              <SelectField
+                aria-label="Page"
+                value={selectedPageId}
+                onValueChange={handlePageSelect}
+                options={pages.map((page) => ({ value: page.id, label: `${page.title} (${searchStateOf(page).short})` }))}
+              />
             </div>
           </Card>
         </div>
@@ -254,16 +302,6 @@ const SEO = () => {
                       {seoData.meta_description.length} characters
                     </p>
                   </div>
-
-                  <Input
-                    label="Meta keywords"
-                    placeholder="keyword1, keyword2, keyword3"
-                    value={seoData.meta_keywords}
-                    onChange={(e) =>
-                      setSeoData({ ...seoData, meta_keywords: e.target.value })
-                    }
-                    containerClassName="w-full"
-                  />
                 </CardContent>
               </Card>
 
@@ -278,7 +316,7 @@ const SEO = () => {
                       {seoData.meta_title || selectedPage.title}
                     </div>
                     <div className="text-[var(--color-ink)] text-xs mt-1">
-                      example.com/{selectedPage.slug}
+                      {addressOf(selectedPage, seoData.canonical_url, user?.cloud)}
                     </div>
                     <div className="text-[var(--color-ink-2)] text-sm mt-2 line-clamp-2">
                       {seoData.meta_description || selectedPage.excerpt}
