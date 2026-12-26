@@ -1,3 +1,4 @@
+import { cn } from 'cn';
 import { useState, useEffect } from 'react';
 import { Plus, PencilSimple, Trash, FileText } from '../../lib/icons';
 import { Link, useNavigate } from 'react-router-dom';
@@ -251,7 +252,7 @@ const Pages = () => {
                     <div className="flex items-center justify-end gap-1">
                       <Link
                         to={`/dashboard/pages/${page.id}/edit`}
-                        className={buttonVariants({ variant: 'ghost', size: 'icon', className: 'hidden md:inline-flex' })}
+                        className={cn(buttonVariants({ variant: 'ghost', size: 'icon' }), 'hidden md:inline-flex')}
                         aria-label={`Edit ${page.title}`}
                         title="Edit"
                       >
