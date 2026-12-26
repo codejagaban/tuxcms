@@ -566,8 +566,16 @@ const Settings = () => {
                 description={group.description}
                 status={dirty ? 'Unsaved changes' : null}
                 footer={(
-                  <Button onClick={() => saveGroup(group.name, group.keys)} disabled={savingGroups[group.name]}>
-                    <ActionLabel icon={FloppyDisk} label="Save changes" busyLabel="Saving…" busy={savingGroups[group.name]} done={savedGroup === group.name && 'Saved'} doneWords={['Saved']} onAccent />
+                  // A card with nothing changed has a quiet grey button that
+                  // cannot be pressed, so only the card being edited asks to
+                  // be saved and a tab is not a column of black buttons.
+                  <Button
+                    variant={dirty ? 'default' : 'secondary'}
+                    className="disabled:opacity-100"
+                    onClick={() => saveGroup(group.name, group.keys)}
+                    disabled={savingGroups[group.name] || !dirty}
+                  >
+                    <ActionLabel icon={FloppyDisk} label="Save changes" busyLabel="Saving…" busy={savingGroups[group.name]} done={savedGroup === group.name && 'Saved'} doneWords={['Saved']} onAccent={dirty} />
                   </Button>
                 )}
               >
