@@ -47,7 +47,12 @@ class SiteImport
             throw new RuntimeException('This site already has pages or posts. Import into an empty site.');
         }
 
-        // Uploads first: they are files, and the content needs their new addresses.
+        // The schema first: a broken one stops the import before anything is written.
+        if (is_array($export['schema'] ?? null)) {
+            SiteSchema::save($site, $export['schema']);
+        }
+
+        // Uploads next: they are files, and the content needs their new addresses.
         $import->uploads();
 
         DB::transaction(fn () => $import->rows());

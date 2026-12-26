@@ -74,6 +74,8 @@ class Sites
 
         return [
             'site' => ['id' => $site->id, 'name' => $site->name, 'created_at' => $site->created_at?->toIso8601String()],
+            // Its own section types and enquiry kinds; see SiteSchema.
+            'schema' => $site->schema,
             'exported_at' => now()->toIso8601String(),
             'people' => $people,
             'uploads' => $uploads,

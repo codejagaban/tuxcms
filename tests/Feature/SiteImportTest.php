@@ -12,6 +12,7 @@ use App\Models\Setting;
 use App\Models\Site;
 use App\Support\CurrentSite;
 use App\Support\SiteImport;
+use App\Support\SiteSchema;
 use App\Support\Sites;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
@@ -78,6 +79,19 @@ class SiteImportTest extends TestCase
             $this->assertSame($address, $section->data['image']);
             $this->assertSame($address, Post::where('slug', 'hello')->value('cover_image'));
         });
+    }
+
+    public function test_the_sites_own_section_types_come_along(): void
+    {
+        SiteSchema::save($this->first, ['sections' => ['offers' => [
+            'label' => 'Offers', 'fields' => ['data.note' => ['type' => 'text', 'label' => 'Note']], 'defaults' => [],
+        ]]]);
+        $export = $this->exportOfASite();
+
+        SiteImport::run($this->other, $export);
+
+        $this->assertSame('Offers', $this->other->fresh()->schema['sections']['offers']['label']);
+        $this->assertSame(['offers'], array_keys(SiteSchema::for($this->other->fresh())['sections']));
     }
 
     public function test_a_site_that_already_has_content_is_left_alone(): void
