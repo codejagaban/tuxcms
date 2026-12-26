@@ -5,7 +5,7 @@ import { openOnRowClick } from '../../lib/rowOpen';
 import { toast } from '@/components/shadcn/toast';
 import { DoneNote } from '../../components/ui/Done';
 import { useDone } from '../../lib/useDone';
-import { Button } from '@/components/shadcn/button';
+import { Button, buttonVariants } from '@/components/shadcn/button';
 import { Spinner } from '@/components/shadcn/spinner';
 import Input from '../../components/ui/Input';
 import { Badge } from '@/components/shadcn/badge';
@@ -120,10 +120,10 @@ const Pages = () => {
         </div>
         <div className="flex items-center gap-3">
           <DoneNote>{done}</DoneNote>
-          <Button nativeButton={false} render={<Link to="/dashboard/pages/create" />}>
-              <Plus className="h-4 w-4" weight="bold" />
-              New page
-          </Button>
+          <Link to="/dashboard/pages/create" className={buttonVariants()}>
+            <Plus className="h-4 w-4" weight="bold" />
+            New page
+          </Link>
         </div>
       </div>
 
@@ -163,7 +163,7 @@ const Pages = () => {
                 {searchTerm ? 'Try adjusting your search' : 'Create your first page to get started'}
               </p>
               {!searchTerm && (
-                <Button className="mt-4" nativeButton={false} render={<Link to="/dashboard/pages/create" />}>Create page</Button>
+                <Link to="/dashboard/pages/create" className={buttonVariants({ className: 'mt-4' })}>Create page</Link>
               )}
             </div>
           </CardContent>
@@ -249,17 +249,14 @@ const Pages = () => {
                   <TableCell className="hidden text-[var(--color-muted)] md:table-cell">{formatDate(page.updated_at)}</TableCell>
                   <TableCell>
                     <div className="flex items-center justify-end gap-1">
-                      <Button
-                        className="hidden md:inline-flex"
-                        variant="ghost"
-                        size="icon"
+                      <Link
+                        to={`/dashboard/pages/${page.id}/edit`}
+                        className={buttonVariants({ variant: 'ghost', size: 'icon', className: 'hidden md:inline-flex' })}
                         aria-label={`Edit ${page.title}`}
                         title="Edit"
-                        nativeButton={false}
-                        render={<Link to={`/dashboard/pages/${page.id}/edit`} />}
                       >
                         <PencilSimple className="h-4 w-4" weight="bold" />
-                      </Button>
+                      </Link>
                       <Button
                         variant="destructive-ghost"
                         size="icon"
