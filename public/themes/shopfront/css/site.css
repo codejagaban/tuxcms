@@ -216,6 +216,7 @@ a:hover > .arrow, button:hover > .arrow { transform: translate(2px, -2px); }
 .bar__mark { font: 700 1.45rem/1 var(--display); letter-spacing: -0.07em; text-transform: uppercase; }
 .bar__tail { font: 500 0.75rem/1 var(--body); letter-spacing: 0.06em; color: var(--muted); }
 .bar__name img { height: 2rem; width: auto; }
+.bar__logo { display: block; align-self: center; height: 1.375rem; width: auto; color: var(--ink); }
 .bar__links { display: flex; align-items: center; gap: 0.15rem; }
 .bar__links > a, .bar__links summary {
   display: inline-flex; align-items: center; gap: 0.3rem;
@@ -1086,6 +1087,7 @@ a.post__tag:hover { background: var(--action); border-color: var(--action); colo
 .foot__grid { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: 64px 32px; padding: clamp(64px, 10vw, 156px) 0 48px; }
 .foot__lead { display: grid; gap: 16px; justify-items: start; max-width: 306px; }
 .foot__name .bar__mark { font-size: 1.9rem; }
+.foot__name .bar__logo { height: 1.75rem; }
 .foot__line { color: color-mix(in oklch, var(--ink) 60%, transparent); font-size: 16px; line-height: 24px; }
 .foot__social { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 12px; }
 .foot__social a { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--paper); color: var(--ink-2); transition: background-color 0.2s ease, color 0.2s ease; }
