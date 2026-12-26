@@ -213,7 +213,7 @@ function PageTab({
                   aria-pressed={!!isSel}
                   className="flex min-h-11 min-w-0 flex-1 items-center gap-2 text-left"
                 >
-                  {/* On the blue of a chosen row, the small grey turns blue so it stays readable. */}
+                  {/* On the grey of a chosen row, the small grey text darkens so it stays readable. */}
                   <span className={`w-5 shrink-0 text-center text-xs font-medium ${isSel ? 'text-[var(--color-ink)]' : 'text-[var(--color-muted)]'}`}>{i + 1}</span>
                   {/* While the row's actions show, the name ends just short of
                       them with an ellipsis instead of running underneath. */}

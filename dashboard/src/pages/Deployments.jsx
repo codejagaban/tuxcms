@@ -14,21 +14,11 @@ import { Sheet, SheetBody, SheetContent, SheetDescription, SheetFooter, SheetHea
 import { Dialog, DialogBody, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/shadcn/dialog';
 import { ActionIcon, ActionLabel, DoneNote } from '../components/ui/Done';
 import { useDone } from '../lib/useDone';
-import { showDate } from '../lib/dates';
+import { showAgo } from '../lib/dates';
 
 const blank = { name: '', url: '', key: '' };
 
-const ago = (iso) => {
-  if (!iso) return null;
-  const minutes = Math.round((Date.now() - new Date(iso).getTime()) / 60000);
-  if (minutes < 1) return 'just now';
-  if (minutes < 60) return `${minutes} min ago`;
-  const hours = Math.round(minutes / 60);
-  if (hours < 24) return `${hours} h ago`;
-  const days = Math.round(hours / 24);
-  if (days < 14) return `${days} ${days === 1 ? 'day' : 'days'} ago`;
-  return showDate(iso);
-};
+const ago = (iso) => showAgo(iso, null);
 
 const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
 const host = (url) => url.replace(/^https?:\/\//, '');

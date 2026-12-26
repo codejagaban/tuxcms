@@ -5,7 +5,7 @@ import { useDone } from '../lib/useDone';
 import { toast } from '@/components/shadcn/toast';
 import { siteAPI } from '../lib/api';
 import { useSiteStatus } from '../lib/useSiteStatus';
-import { showDate } from '../lib/dates';
+import { showAgo } from '../lib/dates';
 
 /**
  * Publishes the site by regenerating the static HTML.
@@ -49,13 +49,7 @@ export default function PublishButton() {
     ? new Date(status.last_published_at)
     : null;
 
-  const relativeTime = (date) => {
-    const seconds = Math.floor((Date.now() - date.getTime()) / 1000);
-    if (seconds < 60) return 'just now';
-    if (seconds < 3600) return `${Math.floor(seconds / 60)}m ago`;
-    if (seconds < 86400) return `${Math.floor(seconds / 3600)}h ago`;
-    return showDate(date);
-  };
+  const relativeTime = (date) => showAgo(date);
 
   // Resting: everything is live, so the button steps back to a quiet grey
   // until a change is saved. It is not dimmed, which would read as broken.

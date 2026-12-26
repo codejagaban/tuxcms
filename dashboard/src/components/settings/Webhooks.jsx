@@ -14,7 +14,7 @@ import { useConfirm } from '../../lib/confirm';
 import { ActionLabel, DoneNote } from '../ui/Done';
 import { useDone } from '../../lib/useDone';
 import CodeSample from '../ui/CodeSample';
-import { showDate } from '../../lib/dates';
+import { showAgo } from '../../lib/dates';
 
 const AREAS = [
   { value: 'pages', label: 'Pages and the menu' },
@@ -32,16 +32,7 @@ const PAYLOAD = `{
   "changed": ["posts"]
 }`;
 
-const ago = (iso) => {
-  const minutes = Math.round((Date.now() - new Date(iso).getTime()) / 60000);
-  if (minutes < 1) return 'just now';
-  if (minutes < 60) return `${minutes} min ago`;
-  const hours = Math.round(minutes / 60);
-  if (hours < 24) return `${hours} h ago`;
-  const days = Math.round(hours / 24);
-  if (days < 14) return `${days} ${days === 1 ? 'day' : 'days'} ago`;
-  return showDate(iso);
-};
+const ago = (iso) => showAgo(iso);
 
 const when = (areas) => {
   if (!areas?.length) return 'Every publish';

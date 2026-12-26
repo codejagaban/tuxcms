@@ -18,7 +18,7 @@ import { pageAPI } from '../../lib/api';
 import PageThumb from '../../components/PageThumb';
 import ViewSwitch from '../../components/ui/ViewSwitch';
 import { useSavedView } from '../../lib/useSavedView';
-import { showDate } from '../../lib/dates';
+import { showAgo } from '../../lib/dates';
 
 const Pages = () => {
   const navigate = useNavigate();
@@ -106,18 +106,7 @@ const Pages = () => {
 
   // A date alone hides same-day edits, which makes it look like a save didn't
   // land. Show recency for anything from the last day.
-  const formatDate = (dateString) => {
-    if (!dateString) return '—';
-
-    const date = new Date(dateString);
-    const seconds = Math.floor((Date.now() - date.getTime()) / 1000);
-
-    if (seconds < 60) return 'just now';
-    if (seconds < 3600) return `${Math.floor(seconds / 60)} min ago`;
-    if (seconds < 86400) return `${Math.floor(seconds / 3600)} hr ago`;
-
-    return showDate(date);
-  };
+  const formatDate = (dateString) => showAgo(dateString, '—');
 
   return (
     <div className="space-y-6">

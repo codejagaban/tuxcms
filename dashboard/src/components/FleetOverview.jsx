@@ -6,22 +6,14 @@ import { deploymentAPI } from '../lib/api';
 import Count from './Count';
 import { Card } from '@/components/shadcn/card';
 import { Skeleton } from '@/components/shadcn/skeleton';
-import { showShortDate } from '../lib/dates';
+import { showAgo } from '../lib/dates';
 
 const host = (url) => (url || '').replace(/^https?:\/\//, '');
 const label = (role) => role.charAt(0).toUpperCase() + role.slice(1);
 const commitOf = (release) => (release || '').split(' ')[0];
 const updating = (update) => ['queued', 'running'].includes(update?.status);
 
-const ago = (iso) => {
-  if (!iso) return null;
-  const minutes = Math.round((Date.now() - new Date(iso).getTime()) / 60000);
-  if (minutes < 60) return minutes < 1 ? 'just now' : `${minutes} min ago`;
-  const hours = Math.round(minutes / 60);
-  if (hours < 24) return `${hours} h ago`;
-  const days = Math.round(hours / 24);
-  return days < 14 ? `${days} ${days === 1 ? 'day' : 'days'} ago` : showShortDate(iso);
-};
+const ago = (iso) => showAgo(iso, null);
 
 // A site's state in a word, and its tone.
 const condition = (site) => {
