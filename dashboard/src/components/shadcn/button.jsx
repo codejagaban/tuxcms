@@ -5,9 +5,11 @@ import { cn } from "cn"
 // shadcn's button, styled as the dashboard's: a pill, black for the main
 // action, outlined for the rest, a red outline for deleting. On a touch
 // screen every size is at least 44px tall, the smallest a thumb hits
-// reliably; with a mouse they keep their compact sizes.
+// reliably; with a mouse they keep their compact sizes. A button that is
+// switched off fades only after a quarter of a second, so one that is off
+// just while a quick save runs does not flicker.
 const buttonVariants = cva(
-  "group/button inline-flex shrink-0 items-center justify-center rounded-full border border-transparent bg-clip-padding font-medium whitespace-nowrap [transition:color_150ms,background-color_150ms,border-color_150ms,scale_100ms_ease-out] outline-none select-none focus-visible:ring-3 focus-visible:ring-ring/50 motion-safe:active:not-aria-[haspopup]:scale-[0.97] disabled:pointer-events-none disabled:opacity-40 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+  "group/button inline-flex shrink-0 items-center justify-center rounded-full border border-transparent bg-clip-padding font-medium whitespace-nowrap [transition:color_150ms,background-color_150ms,border-color_150ms,scale_100ms_ease-out] outline-none select-none focus-visible:ring-3 focus-visible:ring-ring/50 motion-safe:active:not-aria-[haspopup]:scale-[0.97] disabled:pointer-events-none disabled:opacity-40 disabled:[transition:opacity_150ms_ease-out_250ms] aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
   {
     variants: {
       variant: {
