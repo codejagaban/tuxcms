@@ -208,7 +208,7 @@ export default function RichTextEditor({ value, onChange, placeholder = 'Start w
           <Input
             id="rich-text-link-address"
             ref={linkInput}
-            className="min-h-9 flex-1"
+            className="min-h-9 flex-1 pointer-coarse:min-h-11"
             value={href}
             onChange={(event) => setHref(event.target.value)}
             onKeyDown={(event) => {

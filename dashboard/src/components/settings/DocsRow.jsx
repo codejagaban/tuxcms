@@ -19,7 +19,7 @@ export default function DocsRow({ title, subtitle, children }) {
         aria-expanded={open}
         aria-controls={panelId}
         onClick={() => setOpen((current) => !current)}
-        className="group flex w-full items-center gap-4 rounded-xl text-left focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--color-focus)]"
+        className="group flex w-full items-center gap-4 rounded-xl text-left pointer-coarse:min-h-11 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--color-focus)]"
       >
         <span
           aria-hidden="true"

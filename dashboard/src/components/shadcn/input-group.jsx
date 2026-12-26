@@ -61,7 +61,7 @@ const inputGroupButtonVariants = cva(
   {
     variants: {
       size: {
-        "icon-sm": "size-8",
+        "icon-sm": "size-8 pointer-coarse:size-10",
       },
     },
     defaultVariants: {

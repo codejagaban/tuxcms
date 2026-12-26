@@ -50,6 +50,8 @@
   .page-deck { margin-top: .25rem; max-width: 62ch; color: var(--color-muted); font-size: .875rem; line-height: 1.55; }
   /* A field is a soft grey well with no drawn edge, a pill on one line. */
   .field-control { min-height: var(--control-height); width: 100%; border: 1px solid transparent; border-radius: 999px; outline: 2px solid transparent; outline-offset: 1px; background-color: var(--color-field); color: var(--color-ink); padding: .5rem 1rem; font-size: .875rem; transition: background-color 120ms ease, border-color 200ms ease, box-shadow 200ms ease; }
+  /* On a touch screen a field is 44px tall, the smallest a thumb hits reliably. */
+  @media (pointer: coarse) { .field-control { min-height: 2.75rem; } }
   .field-control::placeholder { color: var(--color-muted); }
   /* A field in use turns white with a light edge and a soft grey halo, the
      sidebar's Jump to box, never blue. */

@@ -97,7 +97,7 @@ export default function TagManager({ isOpen, onClose, onChanged }) {
                       onChange={(event) => setRenaming({ ...renaming, name: event.target.value })}
                       onKeyDown={(event) => { if (event.key === 'Escape') { event.stopPropagation(); setRenaming(null); } }}
                       aria-label={`New name for ${tag.name}`}
-                      className="min-h-9 flex-1"
+                      className="min-h-9 flex-1 pointer-coarse:min-h-11"
                     />
                     <Button type="submit" size="sm" disabled={busy}>Save</Button>
                     <Button type="button" size="sm" variant="outline" onClick={() => setRenaming(null)}>Cancel</Button>

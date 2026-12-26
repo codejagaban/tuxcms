@@ -78,7 +78,7 @@ export default function InboxList({
                 type="button"
                 aria-current={active ? 'true' : undefined}
                 onClick={() => onOpen(item.id)}
-                className="relative min-w-0 flex-1 text-left"
+                className="relative min-w-0 flex-1 text-left pointer-coarse:min-h-11"
               >
                 {item.unread && <span className="sr-only">Unread. </span>}
                 <span className="flex items-baseline justify-between gap-3">

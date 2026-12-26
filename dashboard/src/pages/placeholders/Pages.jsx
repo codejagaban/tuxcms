@@ -243,7 +243,7 @@ const Pages = () => {
                   <TableCell className="w-full max-w-0 font-medium md:w-auto md:max-w-none">
                     <Link
                       to={`/dashboard/pages/${page.id}/edit`}
-                      className="block truncate text-[var(--color-ink)] hover:underline"
+                      className="block truncate text-[var(--color-ink)] hover:underline pointer-coarse:-my-3 pointer-coarse:py-3"
                     >
                       {page.title}
                     </Link>

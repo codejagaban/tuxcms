@@ -16,8 +16,8 @@ const toggleVariants = cva(
           "text-[var(--color-muted)] hover:text-[var(--color-ink)] data-[pressed]:text-[var(--color-ink)] [&_svg]:size-[18px]",
       },
       size: {
-        default: "min-h-8 px-3.5 text-[13px]",
-        icon: "h-10 w-11",
+        default: "min-h-8 px-3.5 text-[13px] pointer-coarse:min-h-11",
+        icon: "h-10 w-11 pointer-coarse:h-11",
       },
     },
     defaultVariants: {

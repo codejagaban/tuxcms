@@ -112,7 +112,7 @@ export default function Blog() {
         />
         {tags.length > 0 && (
           <SelectField
-            className="min-h-9 w-full sm:ml-auto sm:w-48"
+            className="min-h-9 w-full pointer-coarse:min-h-11 sm:ml-auto sm:w-48"
             value={tag}
             onValueChange={(chosen) => { setTag(chosen); setPage(1); }}
             aria-label="Filter by tag"
@@ -124,7 +124,7 @@ export default function Blog() {
         )}
         <Input
           type="search"
-          className={`min-h-9 w-full sm:w-72 ${tags.length > 0 ? '' : 'sm:ml-auto'}`}
+          className={`min-h-9 w-full pointer-coarse:min-h-11 sm:w-72 ${tags.length > 0 ? '' : 'sm:ml-auto'}`}
           value={search}
           onChange={(event) => { setSearch(event.target.value); setPage(1); }}
           placeholder="Search posts"
@@ -191,7 +191,7 @@ export default function Blog() {
                     {/* On a phone this cell takes the room that is left and
                         cuts long text, so status and delete stay in view. */}
                     <TableCell className="w-full max-w-0 md:w-auto md:max-w-none">
-                      <button className="block max-w-full truncate text-left font-semibold hover:underline" onClick={() => navigate(`/dashboard/blog/${post.id}/edit`)}>{post.title}</button>
+                      <button className="block max-w-full truncate text-left font-semibold hover:underline pointer-coarse:-my-3 pointer-coarse:py-3" onClick={() => navigate(`/dashboard/blog/${post.id}/edit`)}>{post.title}</button>
                       <div className="font-data mt-1 truncate text-[var(--color-muted)]">{post.path}</div>
                     </TableCell>
                     <TableCell className="hidden text-[var(--color-ink-2)] md:table-cell">{post.tags?.length ? post.tags.map((item) => item.name).join(', ') : <span className="text-[var(--color-muted)]">None</span>}</TableCell>

@@ -299,7 +299,7 @@ function ListField({ field, value, onChange, name, nested, context }) {
                   <button
                     type="button"
                     onClick={() => toggle(index)}
-                    className="flex min-h-9 items-center gap-1.5 justify-self-start text-xs text-[var(--color-muted)] hover:text-[var(--color-ink)]"
+                    className="flex min-h-9 items-center gap-1.5 justify-self-start pointer-coarse:min-h-11 text-xs text-[var(--color-muted)] hover:text-[var(--color-ink)]"
                   >
                     <CaretUp className="h-3.5 w-3.5" weight="bold" />
                     <span className="max-w-[16rem] truncate">Close {summaryOf(item, field.label, index)}</span>

@@ -417,7 +417,7 @@ export default function PageEditor() {
           <div className="hidden items-center rounded-md border border-[var(--color-rule-2)] p-0.5 sm:flex">
             <button
               onClick={() => setDevice('desktop')}
-              className={`icon-button relative min-h-9 min-w-9 ${device === 'desktop' ? 'text-[var(--color-ink)]' : 'text-[var(--color-muted)]'}`}
+              className={`icon-button relative min-h-9 min-w-9 pointer-coarse:min-h-11 pointer-coarse:min-w-11 ${device === 'desktop' ? 'text-[var(--color-ink)]' : 'text-[var(--color-muted)]'}`}
               title="Desktop"
               aria-label="Preview on desktop"
               aria-pressed={device === 'desktop'}
@@ -433,7 +433,7 @@ export default function PageEditor() {
             </button>
             <button
               onClick={() => setDevice('mobile')}
-              className={`icon-button relative min-h-9 min-w-9 ${device === 'mobile' ? 'text-[var(--color-ink)]' : 'text-[var(--color-muted)]'}`}
+              className={`icon-button relative min-h-9 min-w-9 pointer-coarse:min-h-11 pointer-coarse:min-w-11 ${device === 'mobile' ? 'text-[var(--color-ink)]' : 'text-[var(--color-muted)]'}`}
               title="Mobile"
               aria-label="Preview on mobile"
               aria-pressed={device === 'mobile'}

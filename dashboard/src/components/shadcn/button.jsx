@@ -3,7 +3,9 @@ import { cva } from "class-variance-authority";
 import { cn } from "cn"
 
 // shadcn's button, styled as the dashboard's: a pill, black for the main
-// action, outlined for the rest, a red outline for deleting.
+// action, outlined for the rest, a red outline for deleting. On a touch
+// screen every size is at least 44px tall, the smallest a thumb hits
+// reliably; with a mouse they keep their compact sizes.
 const buttonVariants = cva(
   "group/button inline-flex shrink-0 items-center justify-center rounded-full border border-transparent bg-clip-padding font-medium whitespace-nowrap [transition:color_150ms,background-color_150ms,border-color_150ms,scale_100ms_ease-out] outline-none select-none focus-visible:ring-3 focus-visible:ring-ring/50 motion-safe:active:not-aria-[haspopup]:scale-[0.97] disabled:pointer-events-none disabled:opacity-40 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
   {
@@ -29,10 +31,10 @@ const buttonVariants = cva(
         link: "text-primary underline-offset-4 hover:underline",
       },
       size: {
-        default: "min-h-9 gap-2 px-4 py-1.5 text-sm",
-        sm: "min-h-8 gap-2 px-3 py-1 text-[13px]",
+        default: "min-h-9 gap-2 px-4 py-1.5 text-sm pointer-coarse:min-h-11",
+        sm: "min-h-8 gap-2 px-3 py-1 text-[13px] pointer-coarse:min-h-11",
         lg: "min-h-11 gap-2.5 px-5 py-2.5 text-base",
-        icon: "size-8",
+        icon: "size-8 pointer-coarse:size-11",
       },
     },
     defaultVariants: {

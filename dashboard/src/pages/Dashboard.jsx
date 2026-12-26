@@ -185,7 +185,7 @@ const Dashboard = () => {
             <h2 className="font-semibold tracking-[-0.02em]" style={{ fontSize: '1.125rem' }}>Recent pages</h2>
             <p className="text-sm text-[var(--color-muted)]">The latest content in your workspace.</p>
           </div>
-          <Link to="/dashboard/pages" className="group flex shrink-0 items-center gap-2 text-sm font-semibold text-[var(--color-blue)]">
+          <Link to="/dashboard/pages" className="group flex shrink-0 items-center gap-2 text-sm font-semibold text-[var(--color-blue)] pointer-coarse:-my-3 pointer-coarse:py-3">
             View all
             <ArrowUpRight className="h-4 w-4" weight="bold" />
           </Link>
@@ -327,7 +327,7 @@ const SectionHead = ({ title, deck, to, level = false }) => (
       <h2 className="font-semibold tracking-[-0.02em]" style={{ fontSize: '1.125rem' }}>{title}</h2>
       <p className={`text-sm text-[var(--color-muted)] ${level ? 'min-h-10 lg:line-clamp-2' : ''}`}>{deck}</p>
     </div>
-    <Link to={to} className="flex shrink-0 items-center gap-2 text-sm font-semibold text-[var(--color-blue)]">
+    <Link to={to} className="flex shrink-0 items-center gap-2 text-sm font-semibold text-[var(--color-blue)] pointer-coarse:-my-3 pointer-coarse:py-3">
       View all
       <ArrowUpRight className="h-4 w-4" weight="bold" />
     </Link>

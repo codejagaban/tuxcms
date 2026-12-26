@@ -92,7 +92,7 @@ export default function PublishButton() {
         onClick={publish}
         disabled={publishing || resting}
         title={done || (resting ? 'Everything is live. Publish wakes up when something changes.' : undefined)}
-        className={`inline-flex min-h-9 items-center gap-2 whitespace-nowrap rounded-full px-4 py-1.5 text-sm font-medium [transition:color_150ms,background-color_150ms,scale_100ms_ease-out] motion-safe:enabled:active:scale-[0.97] ${
+        className={`inline-flex min-h-9 items-center pointer-coarse:min-h-11 gap-2 whitespace-nowrap rounded-full px-4 py-1.5 text-sm font-medium [transition:color_150ms,background-color_150ms,scale_100ms_ease-out] motion-safe:enabled:active:scale-[0.97] ${
           resting
             ? 'cursor-default bg-[var(--color-paper-3)] text-[var(--color-ink-2)]'
             : 'bg-[var(--color-accent)] text-[var(--color-accent-ink)] hover:bg-[var(--color-accent-strong)] disabled:cursor-progress'

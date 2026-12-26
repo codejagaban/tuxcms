@@ -313,7 +313,7 @@ const DashboardLayout = () => {
                       onFocus={(event) => { setHoveredPath(item.path); showTip(event, item.label); }}
                       onBlur={() => { setHoveredPath(null); setTip(null); }}
                       aria-current={active ? 'page' : undefined}
-                      className={`relative mb-px flex h-9 items-center whitespace-nowrap rounded-[0.625rem] text-sm transition-colors duration-200 ${
+                      className={`relative mb-px flex h-9 items-center pointer-coarse:h-11 whitespace-nowrap rounded-[0.625rem] text-sm transition-colors duration-200 ${
                         rail ? 'mx-auto w-9 justify-center' : 'gap-2.5 px-3'
                       } ${
                         active || fresh > 0 ? 'font-medium text-[var(--color-ink)]' : 'text-[var(--color-muted)] hover:text-[var(--color-ink)]'
@@ -398,7 +398,7 @@ const DashboardLayout = () => {
                   <DropdownMenuRadioItem
                     key={value}
                     value={value}
-                    className="min-h-8 justify-center rounded-full p-0 text-[13px] text-[var(--color-muted)] transition-colors duration-150 focus:bg-transparent focus:text-[var(--color-ink)] data-checked:bg-[var(--color-paper)] data-checked:font-medium data-checked:text-[var(--color-ink)] data-checked:shadow-[var(--glass-chip-edge)] [&_[data-slot=dropdown-menu-radio-item-indicator]]:hidden"
+                    className="min-h-8 justify-center rounded-full p-0 text-[13px] pointer-coarse:min-h-11 text-[var(--color-muted)] transition-colors duration-150 focus:bg-transparent focus:text-[var(--color-ink)] data-checked:bg-[var(--color-paper)] data-checked:font-medium data-checked:text-[var(--color-ink)] data-checked:shadow-[var(--glass-chip-edge)] [&_[data-slot=dropdown-menu-radio-item-indicator]]:hidden"
                   >
                     {label}
                   </DropdownMenuRadioItem>
