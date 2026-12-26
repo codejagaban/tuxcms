@@ -1,3 +1,4 @@
+import { LogoMark } from '../Logo';
 import { Skeleton } from '@/components/shadcn/skeleton';
 
 // Placeholders shown while a screen's data loads. They hold the shape of what
@@ -55,7 +56,7 @@ const FormSkeleton = ({ fields = 5, className = '' }) => (
 // The whole-window state while the app starts or checks the sign-in.
 const BootScreen = () => (
   <div role="status" aria-label="Loading" className="boot">
-    <div className="boot__mark">TUX</div>
+    <LogoMark className="boot__mark" />
     <div className="boot__track"><span className="boot__bar" /></div>
   </div>
 );

@@ -1,3 +1,4 @@
+import Logo, { LogoMark } from '../components/Logo';
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuTrigger } from '@/components/shadcn/dropdown-menu';
 import { Outlet, Link, useLocation, useNavigate } from 'react-router-dom';
@@ -227,9 +228,8 @@ const DashboardLayout = () => {
             button, an item's name and the account menu sit outside it. */}
         <div className="flex h-full flex-col overflow-hidden rounded-3xl p-3">
           <div className={`flex h-12 shrink-0 items-center ${rail ? 'justify-center' : 'justify-between px-2'}`}>
-            <Link to="/dashboard" className="flex items-baseline gap-2 whitespace-nowrap" aria-label="TuxCMS dashboard">
-              <span className={`font-bold tracking-[-0.06em] ${rail ? 'text-[1.0625rem]' : 'text-xl'}`}>TUX</span>
-              {!rail && <span className="text-xs font-medium text-[var(--color-muted)]">CMS</span>}
+            <Link to="/dashboard" className="flex items-center" aria-label="TuxCMS dashboard">
+              {rail ? <LogoMark small className="h-5 w-5" /> : <Logo small className="h-5 w-auto" />}
             </Link>
             <button
               type="button"

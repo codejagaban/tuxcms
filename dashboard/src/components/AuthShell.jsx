@@ -1,3 +1,5 @@
+import Logo from './Logo';
+
 /**
  * The frame of the screens before the dashboard: signing in, signing up,
  * accepting an invitation and naming a first site. The dark panel carries
@@ -7,10 +9,7 @@ export default function AuthShell({ title, deck, children }) {
   return (
     <div className="dashboard-grain grid min-h-dvh bg-[var(--color-paper)] lg:grid-cols-[minmax(20rem,0.72fr)_1fr]">
       <section className="relative hidden overflow-hidden bg-[var(--color-stage)] p-12 text-white lg:flex lg:flex-col lg:justify-between">
-        <div className="flex items-baseline gap-3">
-          <span className="text-4xl font-black tracking-[-0.09em]">TUX</span>
-          <span className="text-xs tracking-[0.28em] text-[oklch(70.8%_0_0)]">CMS</span>
-        </div>
+        <Logo className="h-8 w-auto self-start" />
         <div>
           <p className="max-w-sm text-4xl font-medium leading-[1.04] tracking-[-0.035em]">
             The quiet place behind your website.
@@ -24,10 +23,7 @@ export default function AuthShell({ title, deck, children }) {
 
       <main className="flex min-h-dvh items-center px-6 py-12 sm:px-12 lg:px-20">
         <div className="w-full max-w-md">
-          <div className="mb-12 flex items-baseline gap-2 lg:hidden">
-            <span className="text-2xl font-black tracking-[-0.08em]">TUX</span>
-            <span className="text-[0.625rem] tracking-[0.24em] text-[var(--color-muted)]">CMS</span>
-          </div>
+          <Logo small className="mb-12 h-6 w-auto lg:hidden" />
 
           <div className="mb-9">
             <h1 className="text-4xl font-semibold tracking-[-0.035em] sm:text-5xl">{title}</h1>
