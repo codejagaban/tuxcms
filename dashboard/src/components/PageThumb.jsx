@@ -12,9 +12,13 @@ const PAGE_HEIGHT = 800;
  * It is the real built page in a frame, scaled to fit. Scripts are switched
  * off inside it, so a wall of thumbnails costs little and nothing in them
  * moves. A page that is not on the site yet has no built page to show, and
- * gets its title set large instead. In the cloud the site is built by the
- * customer's own front end, somewhere else, so there is no page here to show
- * and every page gets its title.
+ * gets its title set large instead.
+ *
+ * In the cloud the site is built by the customer's own front end, somewhere
+ * else, so the frame shows the page at the site's address (API & webhooks).
+ * That page is another site's, which cannot reach into the dashboard, and
+ * most such sites draw nothing without their scripts, so they stay on.
+ * Without an address there is no page to show and every page gets its title.
  */
 export default function PageThumb({ page }) {
   const box = useRef(null);
@@ -31,8 +35,11 @@ export default function PageThumb({ page }) {
   }, []);
 
   const live = page.status === 'published';
-  const framed = live && !user?.cloud;
-  const path = page.is_homepage ? '/' : `/${String(page.path || page.slug || '').replace(/^\/+|\/+$/g, '')}/`;
+  const ownSite = user?.cloud ? (user.preview_sites?.[0] || null) : null;
+  const framed = live && (!user?.cloud || ownSite !== null);
+  const inner = String(page.path || page.slug || '').replace(/^\/+|\/+$/g, '');
+  const path = page.is_homepage ? '/' : `/${inner}/`;
+  const src = ownSite ? `${ownSite}${page.is_homepage ? '/' : `/${inner}`}` : `${path}?tuxcms_preview=thumb`;
 
   return (
     <div
@@ -46,8 +53,8 @@ export default function PageThumb({ page }) {
           aria-hidden="true"
           tabIndex={-1}
           loading="lazy"
-          sandbox="allow-same-origin"
-          src={`${path}?tuxcms_preview=thumb`}
+          sandbox={ownSite ? 'allow-scripts allow-same-origin' : 'allow-same-origin'}
+          src={src}
           className="pointer-events-none absolute left-0 top-0 origin-top-left border-0 bg-white"
           style={{ width: PAGE_WIDTH, height: PAGE_HEIGHT, transform: `scale(${scale})` }}
         />
