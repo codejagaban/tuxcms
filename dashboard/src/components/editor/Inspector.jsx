@@ -317,9 +317,7 @@ function SectionTab({ selected, schema, loaded, labelOf, updateSection, updateDa
       </div>
 
       <p className="text-xs text-[var(--color-muted)] -mt-2">
-        {remote
-          ? 'Text is edited directly on the page. Lists and other options are here.'
-          : 'Text is edited directly on the preview. Structural options are here.'}
+        Text is edited directly on the page. Lists and other options are here.
       </p>
 
       {schema && <SchemaFields fields={schema.fields} read={read} write={write} all={remote} focus={fieldFocus} site={site} />}

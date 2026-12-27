@@ -20,6 +20,8 @@ export default defineConfig(({ command }) => ({
     emptyOutDir: true,
   },
   server: {
+    // The page editor takes public/tuxcms-preview.js, one folder up, as text.
+    fs: { allow: ['..'] },
     proxy: {
       '/api': {
         target: 'http://localhost:8000',

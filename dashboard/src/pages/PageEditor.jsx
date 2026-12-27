@@ -15,7 +15,6 @@ import { Spinner } from '@/components/shadcn/spinner';
 import { Badge } from '@/components/shadcn/badge';
 import Inspector from '../components/editor/Inspector';
 import SitePreview from '../components/editor/SitePreview';
-import RemotePreview from '../components/editor/RemotePreview';
 import MediaPicker from '../components/editor/MediaPicker';
 import RevisionHistory from '../components/editor/RevisionHistory';
 import { useConfirm } from '../lib/confirm';
@@ -538,37 +537,29 @@ export default function PageEditor() {
                     <p className="max-w-sm text-sm text-[var(--color-muted)]">Your changes are safe. The panel still edits everything on the page.</p>
                     <Button variant="outline" onClick={() => { setPreviewRevision(Date.now()); setPreviewRetry(Date.now()); }}>Try again</Button>
                   </div>
-                ) : ownSite ? (
-                  <RemotePreview
-                    url={preview.url}
+                ) : (
+                  // One preview for both: the page TuxCMS rendered, or in the
+                  // cloud the page on the customer's own site.
+                  <SitePreview
+                    html={ownSite ? null : preview.html}
+                    url={ownSite ? preview.url : null}
                     site={ownSite}
                     title={page.title}
-                    sections={page.sections}
-                    mobile={device === 'mobile'}
                     revision={previewRevision}
+                    mobile={device === 'mobile'}
+                    sections={page.sections}
+                    pages={editablePages}
                     scrollTarget={scrollTarget}
                     onSelect={setSelectedUid}
                     onFocusField={(uid, path) => {
                       setSelectedUid(uid);
                       setFieldFocus({ path, at: Date.now() });
                     }}
-                    pages={editablePages}
                     onEdit={updatePreviewField}
-                    onImageEdit={(target) => setImageEdit({ target, element: null })}
+                    onImageEdit={(target) => setImageEdit({ target })}
                     onPageNavigate={openPage}
                   />
-                ) : <SitePreview
-                    revision={previewRevision}
-                    html={preview.html}
-                    mobile={device === 'mobile'}
-                    sections={page.sections}
-                    pages={editablePages}
-                    onEdit={updatePreviewField}
-                    scrollTarget={scrollTarget}
-                    onSelect={setSelectedUid}
-                    onImageEdit={(target, element) => setImageEdit({ target, element })}
-                    onPageNavigate={openPage}
-                  />}
+                )}
             </div>
           </div>
         </main>
@@ -602,11 +593,6 @@ export default function PageEditor() {
           if (!target) return;
           updatePreviewField(target.sectionUid, target.field, url);
           if (target.altField) updatePreviewField(target.sectionUid, target.altField, alt);
-          if (imageEdit.element) {
-            imageEdit.element.removeAttribute('srcset');
-            imageEdit.element.src = url;
-            imageEdit.element.alt = alt;
-          }
           setImageEdit(null);
         }}
       />
