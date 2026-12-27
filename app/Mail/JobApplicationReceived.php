@@ -3,6 +3,8 @@
 namespace App\Mail;
 
 use App\Models\JobApplication;
+use App\Support\Dashboard;
+use App\Support\MailText;
 use App\Support\Site;
 use Illuminate\Bus\Queueable;
 use Illuminate\Mail\Mailable;
@@ -30,7 +32,24 @@ class JobApplicationReceived extends Mailable
 
     public function content(): Content
     {
-        return new Content(view: 'mail.job-application');
+        $application = $this->application;
+        $job = $application->jobPost->title;
+
+        return new Content(view: 'mail.layout', text: 'mail.text', with: [
+            'heading' => $application->name.' applied for '.$job,
+            'preview' => $application->cover_letter,
+            'name' => $application->name,
+            'written' => $application->cover_letter,
+            'writtenLabel' => 'Cover letter',
+            'rows' => array_filter([
+                'Name' => [$application->name, null],
+                'Email' => [$application->email, 'mailto:'.$application->email],
+                'Phone' => $application->phone ? [$application->phone, MailText::phoneLink($application->phone)] : null,
+            ]),
+            'note' => 'Their CV is attached to this email.',
+            'reply' => MailText::replyLink($application->email, 'Your application: '.$job),
+            'inbox' => Dashboard::url('/dashboard/applications'),
+        ]);
     }
 
     public function attachments(): array
