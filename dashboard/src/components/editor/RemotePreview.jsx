@@ -16,9 +16,21 @@ const keyOf = (section) => String(section.id ?? section._uid);
  *
  *   - every change here is sent across, so the page follows before a save
  *   - picking a section scrolls the page to it
- *   - a click on the page selects that section, or opens that field
+ *   - text typed on the page, a photo picked from it and a link followed on
+ *     it come back as messages, and are handled as SitePreview handles them
+ *     for a page TuxCMS draws itself
  */
-export default function RemotePreview({ url, site, title, sections = [], mobile = false, revision = 0, scrollTarget = null, onSelect, onFocusField }) {
+// The value at a dotted path inside a section.
+const valueAt = (section, path) => path.split('.')
+  .reduce((value, key) => (value == null ? undefined : value[key]), section);
+
+// The address a page is reached at, written one way so two can be compared.
+const routeOf = (path) => {
+  const trimmed = String(path || '').replace(/^\/+|\/+$/g, '');
+  return trimmed ? `/${trimmed}/` : '/';
+};
+
+export default function RemotePreview({ url, site, title, sections = [], pages = [], mobile = false, revision = 0, scrollTarget = null, onSelect, onFocusField, onEdit, onImageEdit, onPageNavigate }) {
   const boxRef = useRef(null);
   const frameRef = useRef(null);
   const [box, setBox] = useState({ width: 0, height: 0 });
@@ -42,9 +54,9 @@ export default function RemotePreview({ url, site, title, sections = [], mobile 
   }, []);
 
   // The latest sections and handlers, for code that answers a message.
-  const latest = useRef({ sections, onSelect, onFocusField });
+  const latest = useRef({ sections, pages, onSelect, onFocusField, onEdit, onImageEdit, onPageNavigate });
   useEffect(() => {
-    latest.current = { sections, onSelect, onFocusField };
+    latest.current = { sections, pages, onSelect, onFocusField, onEdit, onImageEdit, onPageNavigate };
   });
 
   const send = (message) => {
@@ -60,10 +72,38 @@ export default function RemotePreview({ url, site, title, sections = [], mobile 
         setReady(Date.now());
         return;
       }
+      // A link to a page that is edited here opens that page in the editor.
+      if (data.type === 'navigate') {
+        const route = routeOf(data.path);
+        const destination = latest.current.pages.find((page) => (page.is_homepage ? '/' : routeOf(page.path || page.slug)) === route);
+        if (destination) latest.current.onPageNavigate?.(destination.id);
+        return;
+      }
+
       const section = latest.current.sections.find((item) => keyOf(item) === String(data.section));
       if (!section) return;
+      const path = String(data.path || '');
       if (data.type === 'select') latest.current.onSelect?.(section._uid);
-      if (data.type === 'focus') latest.current.onFocusField?.(section._uid, String(data.path || ''));
+      if (data.type === 'focus') latest.current.onFocusField?.(section._uid, path);
+      // Text typed on the page.
+      if (data.type === 'edit' && path && typeof data.value === 'string') latest.current.onEdit?.(section._uid, path, data.value);
+      // A photo clicked on the page. Its description sits beside it, image
+      // and image_alt, where the section keeps one.
+      if (data.type === 'image' && path) {
+        const parts = path.split('.');
+        const key = parts.pop();
+        const parentPath = parts.join('.');
+        const parent = parentPath ? valueAt(section, parentPath) : null;
+        const altKey = key === 'image' ? 'image_alt' : `${key}_alt`;
+        const kept = parent && typeof parent === 'object' && altKey in parent;
+        latest.current.onImageEdit?.({
+          sectionUid: section._uid,
+          field: path,
+          altField: kept ? `${parentPath}.${altKey}` : null,
+          url: valueAt(section, path) || String(data.url || ''),
+          alt: (kept && parent[altKey]) || String(data.alt || ''),
+        }, null);
+      }
     };
     window.addEventListener('message', hear);
     return () => window.removeEventListener('message', hear);

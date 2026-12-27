@@ -218,6 +218,13 @@ export default function PageEditor() {
     }));
   };
 
+  // A link on the page to another page opens that page here.
+  const openPage = async (pageId) => {
+    if (String(pageId) === String(id)) return;
+    if (dirty && !(await confirm({ title: 'Discard your changes?', message: 'Some changes are not saved yet. Leaving now loses them.', confirmLabel: 'Discard', cancelLabel: 'Keep editing', danger: true }))) return;
+    navigate(`/dashboard/pages/${pageId}/edit`);
+  };
+
   const addSection = (type) => {
     const s = createSection(type, sectionTypes);
     mutate((p) => ({ ...p, sections: [...p.sections, s] }));
@@ -545,6 +552,10 @@ export default function PageEditor() {
                       setSelectedUid(uid);
                       setFieldFocus({ path, at: Date.now() });
                     }}
+                    pages={editablePages}
+                    onEdit={updatePreviewField}
+                    onImageEdit={(target) => setImageEdit({ target, element: null })}
+                    onPageNavigate={openPage}
                   />
                 ) : <SitePreview
                     revision={previewRevision}
@@ -556,11 +567,7 @@ export default function PageEditor() {
                     scrollTarget={scrollTarget}
                     onSelect={setSelectedUid}
                     onImageEdit={(target, element) => setImageEdit({ target, element })}
-                    onPageNavigate={async (pageId) => {
-                      if (String(pageId) === String(id)) return;
-                      if (dirty && !(await confirm({ title: 'Discard your changes?', message: 'Some changes are not saved yet. Leaving now loses them.', confirmLabel: 'Discard', cancelLabel: 'Keep editing', danger: true }))) return;
-                      navigate(`/dashboard/pages/${pageId}/edit`);
-                    }}
+                    onPageNavigate={openPage}
                   />}
             </div>
           </div>
@@ -588,6 +595,7 @@ export default function PageEditor() {
         isOpen={!!imageEdit}
         currentUrl={imageEdit?.target.url}
         currentAlt={imageEdit?.target.alt}
+        site={ownSite}
         onClose={() => setImageEdit(null)}
         onSelect={(url, alt) => {
           const target = imageEdit?.target;

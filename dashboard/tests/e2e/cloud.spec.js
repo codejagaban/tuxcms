@@ -148,37 +148,46 @@ test('a suspended site says so and offers their other sites', async ({ page }) =
 // A site built elsewhere, as it shows a page to the editor: it loads the
 // preview script, draws what the editor sends and marks what it draws.
 const sitePage = (editor) => `<!doctype html><html><body style="margin:0">
-<section data-tuxcms-section="10"><h1 data-tuxcms-field="10:title">Saved heading</h1><a href="/elsewhere">A link</a></section>
-<section data-tuxcms-section="11" style="margin-top:3000px"><p data-tuxcms-field="11:data.items.1.name">Second item</p></section>
+<section data-tuxcms-section="10"><h1 data-tuxcms-field="10:title">Saved heading</h1>
+  <img data-tuxcms-field="10:data.image" src="/old.jpg" alt="" width="300" height="200" style="display:block">
+  <a href="/about">About</a> <a href="https://elsewhere.example/">Elsewhere</a></section>
+<section data-tuxcms-section="11" style="margin-top:3000px"><ul><li data-tuxcms-field="11:data.items.1"><span>Offer two</span></li></ul></section>
 <script>
   window.TUXCMS_EDITOR_ORIGIN = ${JSON.stringify(editor)};
   window.addEventListener('tuxcms:page', (event) => {
-    document.querySelector('h1').textContent = event.detail.sections[0].title;
+    const [intro] = event.detail.sections;
+    const heading = document.querySelector('h1');
+    if (document.activeElement !== heading) heading.textContent = intro.title;
+    document.querySelector('img').setAttribute('src', intro.data.image);
   });
 </script>
 <script>${readFileSync(new URL('../../../public/tuxcms-preview.js', import.meta.url), 'utf8').replaceAll('</script', '<\\/script')}</script>
 </body></html>`;
 
-test('a cloud site is edited on its own page: it follows the panel, and a click on it opens the field', async ({ page, baseURL }) => {
+test('a cloud site is edited on its own page, as a theme is: text is typed on it, a photo opens the library, a link opens its page', async ({ page, baseURL }) => {
   const record = {
     id: 1, title: 'Home', slug: 'home', path: '/', status: 'published', template: 'default', is_homepage: true, seo: {},
     sections: [
-      { id: 10, key: null, type: 'intro', title: 'Saved heading', content: null, data: {}, order: 0, is_visible: true },
+      { id: 10, key: null, type: 'intro', title: 'Saved heading', content: null, data: { image: '/old.jpg' }, order: 0, is_visible: true },
       { id: 11, key: null, type: 'offers', title: 'Offers', content: null, data: { items: [{ name: 'First item' }, { name: 'Second item' }] }, order: 1, is_visible: true },
     ],
   };
+  const about = { ...record, id: 2, title: 'About', slug: 'about', path: '/about', is_homepage: false };
   const types = [
-    { type: 'intro', source: 'site', label: 'Intro', blurb: '', fields: { title: { type: 'text', label: 'Heading' } }, defaults: { title: '', content: '', data: {} } },
+    { type: 'intro', source: 'site', label: 'Intro', blurb: '', fields: { title: { type: 'text', label: 'Heading' }, 'data.image': { type: 'image', label: 'Photo' } }, defaults: { title: '', content: '', data: {} } },
     { type: 'offers', source: 'site', label: 'Offers', blurb: '', fields: { 'data.items': { type: 'list', label: 'Offer', item: { name: { type: 'text', label: 'Name' } } } }, defaults: { title: '', content: '', data: {} } },
   ];
   let asked;
   await page.route('https://site.example/**', (route) => route.fulfill({ contentType: 'text/html', body: sitePage(new URL(baseURL).origin) }));
   await api(page, me({ permissions: ['edit pages', 'publish site'], preview_sites: ['https://site.example'] }), (path, request, route) => {
     if (path === '/section-types') return route.fulfill({ json: { data: { theme: null, types } } });
-    if (path === '/pages/1/preview-link') {
+    if (path === '/pages') return route.fulfill({ json: { data: [record, about] } });
+    if (path === '/media') return route.fulfill({ json: { data: [{ id: 5, url: 'https://media.example/new.jpg', file_name: 'new.jpg', name: 'New', mime_type: 'image/jpeg' }], meta: { last_page: 1 } } });
+    if (/^\/pages\/\d\/preview-link$/.test(path)) {
       asked = request.postDataJSON();
       return route.fulfill({ json: { data: { url: 'https://site.example/api/draft?path=%2F&token=signed' } } });
     }
+    if (path === '/pages/2') return route.fulfill({ json: { data: about } });
     if (path === '/pages/1' && request.method() === 'GET') return route.fulfill({ json: { data: record } });
     if (path === '/pages/1') return route.fulfill({ json: { data: { ...record, ...request.postDataJSON() } } });
     return null;
@@ -186,27 +195,40 @@ test('a cloud site is edited on its own page: it follows the panel, and a click 
 
   await page.goto('/dashboard/pages/1/edit');
   const site = page.frameLocator('iframe[title="Home on site.example"]');
-  await expect(site.getByRole('heading', { name: 'Saved heading' })).toBeVisible();
+  const heading = site.locator('h1');
+  await expect(heading).toHaveText('Saved heading');
   expect(asked).toEqual({ site: 'https://site.example' });
 
-  // A click on the page opens that field in the panel, and typing there shows on the page.
-  await site.getByRole('heading').click();
-  const heading = page.getByLabel('Heading');
-  await expect(heading).toBeFocused();
-  await heading.fill('Typed in the panel');
-  await expect(site.getByRole('heading', { name: 'Typed in the panel' })).toBeVisible();
+  // Text is typed where it stands, and the editor has it once it is left.
+  await expect(heading).toHaveAttribute('contenteditable', /plaintext-only|true/);
+  await heading.click();
+  await page.keyboard.press('ControlOrMeta+a');
+  await page.keyboard.type('Typed on the page');
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('button', { name: /Typed on the page/ })).toBeVisible();
 
-  // A link on the page goes nowhere, and something inside a list opens its item.
-  await site.getByRole('link', { name: 'A link' }).click();
-  await expect(site.getByRole('heading')).toBeVisible();
-  await site.getByText('Second item').dispatchEvent('click');
+  // Something inside a list opens its item in the panel, and typing there shows on the page.
+  await site.getByText('Offer two').dispatchEvent('click');
   await expect(page.getByLabel('Name')).toHaveValue('Second item');
-  await expect(page.getByLabel('Name')).toBeFocused();
-
-  // Picking a section in the panel scrolls the page to it.
   await page.getByRole('tab', { name: 'Page' }).click();
-  await page.getByRole('button', { name: /Saved heading|Typed in the panel/ }).first().click();
-  await expect(site.getByRole('heading')).toBeInViewport();
+  await page.getByRole('button', { name: /Typed on the page/ }).first().click();
+  await page.getByRole('tab', { name: 'Section' }).click();
+  await page.getByLabel('Heading').fill('Typed in the panel');
+  await expect(heading).toHaveText('Typed in the panel');
+
+  // A photo has a button, which opens the library; the pick shows on the page.
+  await site.getByRole('button', { name: 'Change photo' }).click();
+  const library = page.getByRole('dialog');
+  await library.getByRole('button', { name: /new\.jpg/ }).click();
+  await library.getByRole('button', { name: 'Use image', exact: true }).click();
+  await expect(site.locator('img')).toHaveAttribute('src', 'https://media.example/new.jpg');
+
+  // A link that leaves the site goes nowhere; one to another page opens it here.
+  await site.getByRole('link', { name: 'Elsewhere' }).dispatchEvent('click');
+  await expect(heading).toBeVisible();
+  await site.getByRole('link', { name: 'About' }).dispatchEvent('click');
+  await page.getByRole('button', { name: 'Discard' }).click();
+  await expect(page).toHaveURL(/\/dashboard\/pages\/2\/edit$/);
 });
 
 test('a cloud site with no address saved says where to add it, and shows no made-up page', async ({ page }) => {

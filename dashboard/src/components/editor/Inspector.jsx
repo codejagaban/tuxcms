@@ -318,7 +318,7 @@ function SectionTab({ selected, schema, loaded, labelOf, updateSection, updateDa
 
       <p className="text-xs text-[var(--color-muted)] -mt-2">
         {remote
-          ? 'Click anything on the page to open its field here. The page follows as you type.'
+          ? 'Text is edited directly on the page. Lists and other options are here.'
           : 'Text is edited directly on the preview. Structural options are here.'}
       </p>
 
