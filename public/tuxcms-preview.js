@@ -24,6 +24,10 @@
  * can draw a section afresh after it was typed into: 'tuxcms:edited' names the
  * section, in e.detail.section, just before the new page arrives.
  *
+ * A TuxCMS theme is edited by this same script: the editor puts it into the
+ * page it renders, and says the page is "fixed", one that does not draw itself
+ * again, so the script keeps its words and photos in step with the editor.
+ *
  * Load it from the dashboard's own address, which is also the only address it
  * listens to:  <script src="https://app.tuxcms.com/tuxcms-preview.js" async></script>
  * Opened outside the editor it does nothing.
@@ -35,7 +39,10 @@
   var editor = window.TUXCMS_EDITOR_ORIGIN || (script && script.src ? new URL(script.src).origin : null);
   if (!editor) return;
 
-  var state = { page: null };
+  var state = { page: null, fixed: false };
+  // Where this page's own links lead. A page the editor wrote into the frame
+  // has no address of its own, so the one its links resolve from is used.
+  var home = new URL(document.baseURI).origin;
   window.__tuxcmsPreview = state;
 
   var tell = function (type, more) {
@@ -116,13 +123,13 @@
     return null;
   };
 
-  var scrollTo = function (key) {
+  var scrollTo = function (key, instant) {
     var element = document.querySelector('[data-tuxcms-section="' + css(key) + '"]');
     var box = element && drawn(element);
     if (!box) return;
     var padding = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
     var calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    window.scrollTo({ top: Math.max(0, box.top + window.scrollY - padding), behavior: calm ? 'auto' : 'smooth' });
+    window.scrollTo({ top: Math.max(0, box.top + window.scrollY - padding), behavior: calm || instant ? 'auto' : 'smooth' });
   };
 
   // ── The lines that show what can be edited ────────────────
@@ -206,6 +213,7 @@
     var before = read();
 
     element.setAttribute('data-tuxcms-editable', 'true');
+    element.setAttribute('data-tuxcms-field-key', 'marker:' + key + ':' + path);
     if (multiline) element.setAttribute('data-tuxcms-multiline', 'true');
     // Plain text only, so pasting cannot carry styling into the site; the
     // older value where a browser does not know it.
@@ -282,7 +290,42 @@
     });
   };
   window.addEventListener('resize', placePhotoButtons);
-  window.addEventListener('load', placePhotoButtons);
+  if (window.ResizeObserver && document.body) new ResizeObserver(placePhotoButtons).observe(document.body);
+
+  // ── A page that does not draw itself again ────────────────
+  // A site built elsewhere draws the page again from 'tuxcms:page'. A page
+  // TuxCMS rendered stays as it was written, so what changed in the editor
+  // (the panel, a photo picked, a revision restored) is put into it here.
+  var follow = function () {
+    if (!state.fixed) return;
+    document.querySelectorAll('[data-tuxcms-field][data-tuxcms-editable]').forEach(function (element) {
+      var marker = parseMarker(element.getAttribute('data-tuxcms-field'));
+      var section = marker && sectionOf(marker[0]);
+      var value = section ? valueAt(section, marker[1]) : undefined;
+      if (typeof value !== 'string' || element === document.activeElement) return;
+      if (element.getAttribute('data-tuxcms-multiline')) {
+        if (tidyLines(element.innerText) !== tidyLines(value)) element.innerText = value;
+      } else if (normalise(element.textContent) !== normalise(value)) {
+        element.textContent = value;
+      }
+    });
+    document.querySelectorAll('[data-tuxcms-image-editable]').forEach(function (element) {
+      var marker = parseMarker(photoMarker(element));
+      var section = marker && sectionOf(marker[0]);
+      var picture = element.matches('img') ? element : element.querySelector('img');
+      var value = section ? valueAt(section, marker[1]) : undefined;
+      if (!picture || typeof value !== 'string' || !value) return;
+      if (picture.getAttribute('src') !== value) {
+        picture.removeAttribute('srcset');
+        picture.setAttribute('src', value);
+      }
+      var parts = marker[1].split('.');
+      var name = parts.pop();
+      var parent = parts.length ? valueAt(section, parts.join('.')) : null;
+      var alt = parent && parent[name === 'image' ? 'image_alt' : name + '_alt'];
+      if (typeof alt === 'string' && picture.getAttribute('alt') !== alt) picture.setAttribute('alt', alt);
+    });
+  };
 
   // ── Marking the page ──────────────────────────────────────
   var watcher = null;
@@ -299,10 +342,13 @@
       var marker = parseMarker(element.getAttribute('data-tuxcms-field'));
       var section = marker && sectionOf(marker[0]);
       var value = section ? valueAt(section, marker[1]) : undefined;
-      // Only where the element shows the field's own words. A link marked
-      // with its address, say, shows other words, and typing over those
-      // would save them as the address.
-      if (isPlainText(value) && squash(element.textContent) === squash(value)) makeEditable(element, marker[0], marker[1], value);
+      if (!section) return;
+      // A page TuxCMS rendered marks exactly the element that shows a field.
+      // On a site built elsewhere a marker is trusted only where the element
+      // shows the field's own plain words: a link marked with its address,
+      // say, shows other words, and typing over those would save them as the
+      // address.
+      if (state.fixed || (isPlainText(value) && squash(element.textContent) === squash(value))) makeEditable(element, marker[0], marker[1], value);
     });
 
     photoButtons.forEach(function (pair) { pair.button.remove(); });
@@ -334,9 +380,17 @@
     });
     placePhotoButtons();
 
-    document.querySelectorAll('[data-tuxcms-editable], [data-tuxcms-image-editable]').forEach(judge);
+    judgeAll();
     watch();
   };
+  var judgeAll = function () {
+    document.querySelectorAll('[data-tuxcms-editable], [data-tuxcms-image-editable]').forEach(judge);
+  };
+  // Again once the page's photos and fonts have settled.
+  window.addEventListener('load', function () {
+    placePhotoButtons();
+    judgeAll();
+  });
 
   // A site that draws itself again (after each change the editor sends, or as
   // its own parts load) is marked again once it has settled.
@@ -352,13 +406,17 @@
     if (event.origin !== editor || event.source !== window.parent || !data || data.tuxcms !== 'editor') return;
 
     if (data.type === 'page') {
+      var first = !state.page;
       state.page = data.page;
+      state.fixed = !!data.page.fixed;
       announce('tuxcms:page', data.page);
+      if (first) install();
+      follow();
       settle();
     } else if (data.type === 'saved') {
       announce('tuxcms:saved', null);
     } else if (data.type === 'scroll') {
-      scrollTo(data.section);
+      scrollTo(data.section, !!data.instant);
     }
   });
 
@@ -398,7 +456,7 @@
       }
       try {
         var url = new URL(link.href, document.baseURI);
-        if (url.origin === window.location.origin) {
+        if (url.origin === home) {
           tell('navigate', { path: url.pathname });
           return;
         }
