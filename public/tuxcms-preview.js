@@ -257,16 +257,56 @@
     return !normalise(element.textContent) && element.querySelector('img, video') ? marker : null;
   };
 
+  // The picture or film a marked element is, or holds.
+  var mediaIn = function (element) {
+    return element.matches('img, video') ? element : element.querySelector('video, img');
+  };
+
+  // Whether the site can show a film here: it says so, or it shows one now.
+  // A page TuxCMS rendered has a fixed element for each photo, so never there.
+  var takesVideo = function (element) {
+    var media = mediaIn(element);
+    return !state.fixed && (element.getAttribute('data-tuxcms-accepts') === 'video' || !!(media && media.matches('video')));
+  };
+
+  // Some picture files move: a GIF, or an AVIF that holds many frames, which
+  // only the file's first bytes tell. Each file is looked at once: true or
+  // false when known, and null while it is being found out, which calls `then`.
+  var moving = {};
+  var moves = function (media, then) {
+    if (!media) return false;
+    if (media.matches('video')) return true;
+    var src = media.currentSrc || media.src || '';
+    if (/\.gif([?#]|$)/i.test(src)) return true;
+    if (!/\.avif([?#]|$)/i.test(src) || !window.fetch) return false;
+    if (src in moving) return moving[src];
+    moving[src] = null;
+    fetch(src, { headers: { Range: 'bytes=0-15' } }).then(function (answer) {
+      if (!answer.ok || !answer.body) return false;
+      var reader = answer.body.getReader();
+      return reader.read().then(function (part) {
+        // The rest is not wanted, should the server send the whole file.
+        reader.cancel().catch(function () {});
+        return !!part.value && String.fromCharCode.apply(null, part.value.slice(4, 12)) === 'ftypavis';
+      });
+    }).catch(function () { return false; }).then(function (film) {
+      moving[src] = film;
+      if (film) then();
+    });
+    return null;
+  };
+
   var askForPhoto = function (element) {
     var marker = parseMarker(photoMarker(element));
     if (!marker) return;
-    var picture = element.matches('img') ? element : element.querySelector('img');
+    var picture = mediaIn(element);
     tell('select', { section: marker[0] });
     tell('image', {
       section: marker[0],
       path: marker[1],
       url: (picture && picture.getAttribute('src')) || '',
       alt: (picture && picture.getAttribute('alt')) || '',
+      video: takesVideo(element),
     });
   };
 
@@ -369,7 +409,10 @@
       var button = document.createElement('button');
       button.type = 'button';
       button.className = 'tuxcms-photo-button';
-      button.textContent = 'Change photo';
+      // Marked again once a file is found to move, by then with its answer.
+      var film = moves(mediaIn(element), install);
+      button.textContent = film ? 'Change video' : 'Change photo';
+      if (film) element.title = 'Click to replace video';
       button.addEventListener('click', function (event) {
         event.preventDefault();
         event.stopPropagation();

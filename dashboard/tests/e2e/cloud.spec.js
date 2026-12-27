@@ -1,3 +1,4 @@
+import { Buffer } from 'node:buffer';
 import { readFileSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
 
@@ -229,6 +230,65 @@ test('a cloud site is edited on its own page, as a theme is: text is typed on it
   await site.getByRole('link', { name: 'About' }).dispatchEvent('click');
   await page.getByRole('button', { name: 'Discard' }).click();
   await expect(page).toHaveURL(/\/dashboard\/pages\/2\/edit$/);
+});
+
+test('a moving hero says video, and the library offers videos only where the site can play one', async ({ page, baseURL }) => {
+  const record = {
+    id: 1, title: 'Home', slug: 'home', path: '/', status: 'published', template: 'default', is_homepage: true, seo: {},
+    sections: [{ id: 10, key: null, type: 'intro', title: 'Hello', content: null, data: { hero: '/hero.avif', still: '/still.avif' }, order: 0, is_visible: true }],
+  };
+  const file = (brand) => Buffer.concat([Buffer.from([0, 0, 0, 24]), Buffer.from(`ftyp${brand}`), Buffer.alloc(12)]);
+  await page.route('https://site.example/**', (route) => {
+    const path = new URL(route.request().url()).pathname;
+    if (path === '/hero.avif') return route.fulfill({ contentType: 'image/avif', body: file('avis') });
+    if (path === '/still.avif') return route.fulfill({ contentType: 'image/avif', body: file('avif') });
+    return route.fulfill({ contentType: 'text/html', body: `<!doctype html><html><body>
+      <div id="hero"></div><img src="/still.avif" data-tuxcms-field="10:data.still" style="display:block;width:300px;height:200px">
+      <script>
+        window.TUXCMS_EDITOR_ORIGIN = ${JSON.stringify(new URL(baseURL).origin)};
+        window.addEventListener('tuxcms:page', (event) => {
+          const src = event.detail.sections[0].data.hero;
+          const mark = 'data-tuxcms-field="10:data.hero" data-tuxcms-accepts="video" style="display:block;width:300px;height:200px"';
+          const html = src.endsWith('.mp4') ? '<video ' + mark + ' src="' + src + '"></video>' : '<img ' + mark + ' src="' + src + '">';
+          const box = document.getElementById('hero');
+          if (box.dataset.src !== src) { box.dataset.src = src; box.innerHTML = html; }
+        });
+      </script>
+      <script>${readFileSync(new URL('../../../public/tuxcms-preview.js', import.meta.url), 'utf8').replaceAll('</script', '<\\/script')}</script></body></html>` });
+  });
+  await api(page, me({ permissions: ['edit pages'], preview_sites: ['https://site.example'] }), (path, request, route) => {
+    if (path === '/section-types') return route.fulfill({ json: { data: { theme: null, types: [{ type: 'intro', source: 'site', label: 'Intro', blurb: '', fields: { 'data.hero': { type: 'image', label: 'Hero' } }, defaults: { title: '', content: '', data: {} } }] } } });
+    if (path === '/pages') return route.fulfill({ json: { data: [record] } });
+    if (path === '/media') return route.fulfill({ json: { data: [
+      { id: 5, url: 'https://media.example/new.jpg', file_name: 'new.jpg', name: 'New', mime_type: 'image/jpeg' },
+      { id: 6, url: 'https://media.example/film.mp4', file_name: 'film.mp4', name: 'Film', mime_type: 'video/mp4' },
+    ], meta: { last_page: 1 } } });
+    if (/^\/pages\/1\/preview-link$/.test(path)) return route.fulfill({ json: { data: { url: 'https://site.example/api/draft?path=%2F&token=signed' } } });
+    if (path === '/pages/1') return route.fulfill({ json: { data: request.method() === 'GET' ? record : { ...record, ...request.postDataJSON() } } });
+    return null;
+  });
+  await page.goto('/dashboard/pages/1/edit');
+  const site = page.frameLocator('iframe[title="Home on site.example"]');
+  const library = page.getByRole('dialog');
+
+  // The still picture beside it stays a photo, and is offered no videos.
+  await site.getByRole('button', { name: 'Change photo' }).dispatchEvent('click');
+  await expect(library.getByRole('button', { name: /new\.jpg/ })).toBeVisible();
+  await expect(library.getByRole('button', { name: /film\.mp4/ })).toHaveCount(0);
+  await library.getByRole('button', { name: 'Cancel' }).click();
+
+  // Telling them apart settles: the page is not marked over and over.
+  const button = site.getByRole('button', { name: 'Change video' });
+  await expect(button).toHaveCount(1);
+  await button.evaluate((node) => { node.dataset.same = 'yes'; });
+  await page.waitForTimeout(700);
+  await expect(button).toHaveAttribute('data-same', 'yes');
+
+  await button.dispatchEvent('click');
+  await library.getByRole('button', { name: /film\.mp4/ }).click();
+  await library.getByRole('button', { name: 'Use video', exact: true }).click();
+  await expect(site.locator('video')).toHaveAttribute('src', 'https://media.example/film.mp4');
+  await expect(site.getByRole('button', { name: 'Change video' })).toHaveCount(1);
 });
 
 test('a cloud site with no address saved says where to add it, and shows no made-up page', async ({ page }) => {

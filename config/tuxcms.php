@@ -81,7 +81,7 @@ return [
 
     'media' => [
         'max_file_size' => 10240, // in KB
-        'allowed_extensions' => ['jpg', 'jpeg', 'png', 'gif', 'pdf', 'doc', 'docx'],
+        'allowed_extensions' => ['jpg', 'jpeg', 'png', 'gif', 'pdf', 'doc', 'docx', 'mp4', 'webm'],
         'collections' => [
             'featured_image',
             'gallery',

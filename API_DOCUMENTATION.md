@@ -467,7 +467,7 @@ page itself:
 | The page is saved | `window` gets a `tuxcms:saved` event. |
 | A section is picked in the editor | The script scrolls to the element with `data-tuxcms-section="<key>"`. |
 | Someone clicks text marked `data-tuxcms-field="<key>:<path>"` | The text is typed into where it stands, shown by a dashed line. When it is left, the editor has the new text and sends the page again. `window` gets `tuxcms:edited` first, with `event.detail.section`. |
-| Someone clicks a marked photo, or its Change photo button | The editor opens the media library, and the pick comes back in `tuxcms:page`. Mark an `img` with `data-tuxcms-field`, or any element with `data-tuxcms-image="<key>:<path>"`. |
+| Someone clicks a marked photo, or its Change photo button | The editor opens the media library, and the pick comes back in `tuxcms:page`. Mark an `img` with `data-tuxcms-field`, or any element with `data-tuxcms-image="<key>:<path>"`. If your page can also play a video there, add `data-tuxcms-accepts="video"`: the library then offers MP4 and WebM files too, and the field may hold the address of one. |
 | Someone clicks a link to another page of the site | The editor opens that page. Other links go nowhere. |
 | Someone clicks anything else that is marked (a list item, formatted text) | The editor opens that field in its side panel. |
 

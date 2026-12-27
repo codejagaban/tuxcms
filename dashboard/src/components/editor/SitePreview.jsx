@@ -115,6 +115,8 @@ export default function SitePreview({ html = null, url = null, site = null, titl
           altField: kept ? `${parentPath}.${altKey}` : null,
           url: valueAt(section, path) || String(data.url || ''),
           alt: (parent && parent[altKey]) || String(data.alt || ''),
+          // The site says it can play a video here.
+          video: data.video === true,
         });
       }
     };

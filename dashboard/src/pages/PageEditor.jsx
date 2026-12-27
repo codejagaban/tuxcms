@@ -587,6 +587,7 @@ export default function PageEditor() {
         currentUrl={imageEdit?.target.url}
         currentAlt={imageEdit?.target.alt}
         site={ownSite}
+        video={!!imageEdit?.target.video}
         onClose={() => setImageEdit(null)}
         onSelect={(url, alt) => {
           const target = imageEdit?.target;

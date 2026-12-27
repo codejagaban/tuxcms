@@ -4,6 +4,8 @@ import { Checkbox } from '@/components/shadcn/checkbox';
 import { Input } from '@/components/shadcn/input';
 import { Plus, CaretUp, CaretDown, CaretRight, X, ImageSquare } from '../../lib/icons';
 import MediaPicker from './MediaPicker';
+import MediaThumb from './MediaThumb';
+import { isFilm } from '../../lib/film';
 import { newValue, shownInPanel } from '../../lib/editorSchema';
 import { Textarea } from '@/components/shadcn/textarea';
 
@@ -92,7 +94,7 @@ function Control({ field, value, onChange, name, compact }) {
         <div className="flex items-center gap-2">
           {value && (
             // What the address points at, so a path is never the only clue.
-            <img src={shown} alt="" className="h-10 w-10 shrink-0 rounded-md object-cover" />
+            <MediaThumb src={shown} className="h-10 w-10 shrink-0 rounded-md object-cover" />
           )}
           <Input
             className={`${inputCls} min-w-0 flex-1`}
@@ -113,6 +115,8 @@ function Control({ field, value, onChange, name, compact }) {
           <MediaPicker
             isOpen={picking}
             currentUrl={value ?? ''}
+            site={site}
+            video={isFilm(value)}
             onClose={() => setPicking(false)}
             onSelect={(url) => { onChange(url); setPicking(false); }}
           />

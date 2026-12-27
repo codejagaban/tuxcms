@@ -7,6 +7,8 @@ import { Button } from '@/components/shadcn/button';
 import { Dialog, DialogBody, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/shadcn/dialog';
 import { Spinner } from '@/components/shadcn/spinner';
 import { ActionLabel } from '../ui/Done';
+import MediaThumb from './MediaThumb';
+import { isFilm } from '../../lib/film';
 import { useDone } from '../../lib/useDone';
 
 // The page stores an image as a full address or as a path; the library
@@ -35,15 +37,18 @@ async function loadLibrary() {
     if (page >= (response.data.meta?.last_page ?? 1)) break;
   }
   return all
-    .filter((item) => item.mime_type?.startsWith('image/'))
+    .filter((item) => item.mime_type?.startsWith('image/') || isFilm(item.url))
     .sort((a, b) => (Number(b.id) || 0) - (Number(a.id) || 0));
 }
 
-export default function MediaPicker({ isOpen, currentUrl = '', currentAlt = '', site = null, onClose, onSelect }) {
+export default function MediaPicker({ isOpen, currentUrl = '', currentAlt = '', site = null, video = false, onClose, onSelect }) {
   // A photo kept as a path on the customer's own site (a cloud site that
   // ships some of its pictures itself) is shown from that site.
   const shown = (url) => (site && /^\/(?!storage\/)/.test(url || '') ? `${site.replace(/\/$/, '')}${url}` : url);
-  const [images, setImages] = useState([]);
+  const [library, setImages] = useState([]);
+  // Videos are offered only where the page can play one.
+  const images = useMemo(() => (video ? library : library.filter((item) => !isFilm(item.url))), [library, video]);
+  const things = video ? 'images or videos' : 'images';
   const [loading, setLoading] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [uploaded, flashUploaded] = useDone();
@@ -86,7 +91,7 @@ export default function MediaPicker({ isOpen, currentUrl = '', currentAlt = '', 
       if (!altText) setAltText(file.name.replace(/\.[^.]+$/, '').replace(/[-_]+/g, ' '));
       flashUploaded('Uploaded');
     } catch (error) {
-      toast.add({ type: 'error', title: apiErrorMessage(error, 'Image upload failed') });
+      toast.add({ type: 'error', title: apiErrorMessage(error, 'Upload failed') });
     } finally {
       setUploading(false);
     }
@@ -113,15 +118,15 @@ export default function MediaPicker({ isOpen, currentUrl = '', currentAlt = '', 
     <Dialog open={isOpen} onOpenChange={(open) => { if (!open) onClose(); }}><DialogContent className="max-w-4xl">
       <DialogHeader>
         <div>
-          <DialogTitle>Choose image</DialogTitle>
-          <DialogDescription>Upload a new image or reuse one from the library.</DialogDescription>
+          <DialogTitle>{video ? 'Choose image or video' : 'Choose image'}</DialogTitle>
+          <DialogDescription>{video ? 'Upload a new image or video (MP4 or WebM, up to 10 MB), or reuse one from the library.' : 'Upload a new image or reuse one from the library.'}</DialogDescription>
         </div>
       </DialogHeader>
 
       <DialogBody className="space-y-5">
         {current && (
           <div className="flex items-center gap-3">
-            <img src={shown(current.url)} alt="" className="h-14 w-20 shrink-0 rounded-md object-cover" />
+            <MediaThumb src={shown(current.url)} className="h-14 w-20 shrink-0 rounded-md object-cover" />
             <div className="min-w-0">
               <p className="text-xs font-medium text-[var(--color-muted)]">In use now</p>
               <p className="truncate text-sm text-[var(--color-ink)]">{current.file_name}</p>
@@ -136,12 +141,12 @@ export default function MediaPicker({ isOpen, currentUrl = '', currentAlt = '', 
               className="text-sm"
               value={altText}
               onChange={(event) => setAltText(event.target.value)}
-              placeholder="Describe the image for screen readers"
+              placeholder={video ? 'Describe it for screen readers' : 'Describe the image for screen readers'}
             />
           </label>
-          <input ref={inputRef} type="file" accept="image/*" className="hidden" onChange={upload} />
+          <input ref={inputRef} type="file" accept={video ? 'image/*,video/mp4,video/webm' : 'image/*'} className="hidden" onChange={upload} />
           <Button variant="outline" onClick={() => inputRef.current?.click()} disabled={uploading}>
-            <ActionLabel icon={UploadSimple} label="Upload image" busy={uploading} busyLabel="Uploading…" done={uploaded} doneWords={['Uploaded']} />
+            <ActionLabel icon={UploadSimple} label={video ? 'Upload image or video' : 'Upload image'} busy={uploading} busyLabel="Uploading…" done={uploaded} doneWords={['Uploaded']} />
           </Button>
         </div>
 
@@ -153,14 +158,14 @@ export default function MediaPicker({ isOpen, currentUrl = '', currentAlt = '', 
             className="pl-9 text-sm"
             value={query}
             onChange={(event) => setQuery(event.target.value)}
-            placeholder={`Search ${images.length} ${images.length === 1 ? 'image' : 'images'} by name`}
+            placeholder={video ? 'Search images and videos by name' : `Search ${images.length} ${images.length === 1 ? 'image' : 'images'} by name`}
           />
         </label>
 
         {loading ? (
           <div className="flex min-h-48 items-center justify-center"><Spinner className="size-6 text-[var(--color-muted)]" /></div>
         ) : query.trim() && !availableImages.length ? (
-          <p className="py-10 text-center text-sm text-[var(--color-muted)]">No image matches “{query.trim()}”.</p>
+          <p className="py-10 text-center text-sm text-[var(--color-muted)]">{video ? 'Nothing' : 'No image'} matches “{query.trim()}”.</p>
         ) : availableImages.length ? (
           <div className="grid max-h-[52dvh] grid-cols-2 gap-3 overflow-y-auto p-1 sm:grid-cols-3 md:grid-cols-4">
             {availableImages.map((image) => {
@@ -178,7 +183,7 @@ export default function MediaPicker({ isOpen, currentUrl = '', currentAlt = '', 
                   className={`overflow-hidden rounded-md bg-[var(--color-paper-2)] text-left ${active ? 'ring-2 ring-[var(--color-ink)]' : 'ring-1 ring-[var(--color-rule-2)] hover:ring-[var(--color-rule)]'}`}
                   aria-pressed={active}
                 >
-                  <img src={shown(image.url)} alt="" className="aspect-[4/3] w-full object-cover" />
+                  <MediaThumb src={shown(image.url)} className="aspect-[4/3] w-full object-cover" />
                   <span className="block truncate px-2.5 pt-2 text-xs text-[var(--color-ink)]">{image.file_name}</span>
                   <span className={`block px-2.5 pb-2 text-xs ${inUse ? 'font-medium text-[var(--color-ink-2)]' : 'text-transparent'}`} aria-hidden={!inUse}>
                     {inUse ? 'In use' : '·'}
@@ -194,8 +199,8 @@ export default function MediaPicker({ isOpen, currentUrl = '', currentAlt = '', 
             className="flex min-h-48 w-full flex-col items-center justify-center rounded-md border border-dashed border-[var(--color-rule)] text-[var(--color-muted)]"
           >
             <ImageSquare className="mb-3 h-8 w-8" />
-            <span className="font-medium text-[var(--color-ink)]">No library images yet</span>
-            <span className="mt-1 text-sm">Upload the first image</span>
+            <span className="font-medium text-[var(--color-ink)]">No {things} in the library yet</span>
+            <span className="mt-1 text-sm">Upload the first one</span>
           </button>
         )}
       </DialogBody>
@@ -203,7 +208,7 @@ export default function MediaPicker({ isOpen, currentUrl = '', currentAlt = '', 
       <DialogFooter>
         <Button variant="outline" onClick={onClose}>Cancel</Button>
         <Button disabled={!selected?.url || uploading} onClick={() => onSelect(selected.url, altText)}>
-          Use image
+          {isFilm(selected?.url) ? 'Use video' : 'Use image'}
         </Button>
       </DialogFooter>
     </DialogContent></Dialog>

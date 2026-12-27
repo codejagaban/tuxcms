@@ -97,6 +97,17 @@ class SettingsAndMediaTest extends TestCase
         $this->assertSame(1, MediaLibrary::count(), 'The library owner should be created once.');
     }
 
+    public function test_a_video_for_the_web_can_be_uploaded_and_other_videos_cannot(): void
+    {
+        Sanctum::actingAs($this->editor());
+
+        $this->postJson('/api/v1/media', ['file' => UploadedFile::fake()->create('hero.mp4', 500, 'video/mp4')])
+            ->assertCreated()
+            ->assertJsonPath('data.file_name', 'hero.mp4');
+        $this->postJson('/api/v1/media', ['file' => UploadedFile::fake()->create('hero.avi', 500, 'video/x-msvideo')])
+            ->assertUnprocessable();
+    }
+
     public function test_upload_can_attach_to_a_page(): void
     {
         Sanctum::actingAs($this->editor());
