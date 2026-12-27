@@ -121,3 +121,17 @@ the same, through the script:
 - a marked photo opens the media library, from the photo or a Change photo button
 - a link to another page opens that page in the editor
 - lists, cards and formatted text still open their field in the side panel
+
+## Round three: one script for both
+
+Round two left the on-page editing written twice: in `SitePreview.jsx` for a
+theme, and in `public/tuxcms-preview.js` for a cloud site. They are now one:
+
+- `public/tuxcms-preview.js` is the only code that makes a page editable. A
+  cloud site loads it from the dashboard; for a theme, the editor puts the same
+  file into the page it renders.
+- `SitePreview.jsx` is the only preview component. Given `html` it writes the
+  rendered page into the frame; given `url` it frames the customer's site. The
+  messages it handles are the same for both. `RemotePreview.jsx` is gone.
+- A theme's page does not draw itself again, so the editor marks it `fixed`
+  and the script keeps its words and photos in step with the editor.
