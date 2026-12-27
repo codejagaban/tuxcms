@@ -109,3 +109,15 @@ Locally first, against a throwaway cloud, then on app.tuxcms.com:
   typing happens there.
 - Screenshots in place of live frames in the gallery.
 - Uploads addressed from the customer's domain when `site_url` is set in the cloud.
+
+## Round two: the same editing as a theme gets
+
+The first round opened a clicked field in the side panel. A self-hosted theme
+is edited on the page itself (`SitePreview.jsx`), so the cloud preview now does
+the same, through the script:
+
+- marked text is typed into on the page, with the same dashed lines, and saved
+  when it is left
+- a marked photo opens the media library, from the photo or a Change photo button
+- a link to another page opens that page in the editor
+- lists, cards and formatted text still open their field in the side panel

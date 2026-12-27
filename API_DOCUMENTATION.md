@@ -458,14 +458,23 @@ works on the real page. Three things make it work:
    dashboard: `<script src="https://app.tuxcms.com/tuxcms-preview.js" async></script>`.
    Outside the editor it does nothing.
 
-With the script loaded, the editor and your page work as one screen:
+With the script loaded, your page is edited the way a TuxCMS theme is, on the
+page itself:
 
 | What happens | What your page does |
 | --- | --- |
 | The editor changes anything | `window` gets a `tuxcms:page` event. `event.detail` is `{ title, sections }`, the page as it stands, unsaved changes included. Draw the page again from it. |
 | The page is saved | `window` gets a `tuxcms:saved` event. |
 | A section is picked in the editor | The script scrolls to the element with `data-tuxcms-section="<key>"`. |
-| Someone clicks an element with `data-tuxcms-field="<key>:<path>"` | The editor opens that field. |
+| Someone clicks text marked `data-tuxcms-field="<key>:<path>"` | The text is typed into where it stands, shown by a dashed line. When it is left, the editor has the new text and sends the page again. `window` gets `tuxcms:edited` first, with `event.detail.section`. |
+| Someone clicks a marked photo, or its Change photo button | The editor opens the media library, and the pick comes back in `tuxcms:page`. Mark an `img` with `data-tuxcms-field`, or any element with `data-tuxcms-image="<key>:<path>"`. |
+| Someone clicks a link to another page of the site | The editor opens that page. Other links go nowhere. |
+| Someone clicks anything else that is marked (a list item, formatted text) | The editor opens that field in its side panel. |
+
+Text is typed on the page only where the element shows the field's own plain
+text. If your page is drawn by a library that owns its elements, such as React,
+draw a section afresh when it was typed into: remember the section from
+`tuxcms:edited` and give it a new `key` when the next `tuxcms:page` arrives.
 
 A section's `<key>` is its `id`, or for a section that is not saved yet, the
 `key` it carries in `tuxcms:page`. `<path>` is where the field sits in the
