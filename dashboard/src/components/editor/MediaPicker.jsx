@@ -39,7 +39,10 @@ async function loadLibrary() {
     .sort((a, b) => (Number(b.id) || 0) - (Number(a.id) || 0));
 }
 
-export default function MediaPicker({ isOpen, currentUrl = '', currentAlt = '', onClose, onSelect }) {
+export default function MediaPicker({ isOpen, currentUrl = '', currentAlt = '', site = null, onClose, onSelect }) {
+  // A photo kept as a path on the customer's own site (a cloud site that
+  // ships some of its pictures itself) is shown from that site.
+  const shown = (url) => (site && /^\/(?!storage\/)/.test(url || '') ? `${site.replace(/\/$/, '')}${url}` : url);
   const [images, setImages] = useState([]);
   const [loading, setLoading] = useState(false);
   const [uploading, setUploading] = useState(false);
@@ -118,7 +121,7 @@ export default function MediaPicker({ isOpen, currentUrl = '', currentAlt = '', 
       <DialogBody className="space-y-5">
         {current && (
           <div className="flex items-center gap-3">
-            <img src={current.url} alt="" className="h-14 w-20 shrink-0 rounded-md object-cover" />
+            <img src={shown(current.url)} alt="" className="h-14 w-20 shrink-0 rounded-md object-cover" />
             <div className="min-w-0">
               <p className="text-xs font-medium text-[var(--color-muted)]">In use now</p>
               <p className="truncate text-sm text-[var(--color-ink)]">{current.file_name}</p>
@@ -175,7 +178,7 @@ export default function MediaPicker({ isOpen, currentUrl = '', currentAlt = '', 
                   className={`overflow-hidden rounded-md bg-[var(--color-paper-2)] text-left ${active ? 'ring-2 ring-[var(--color-ink)]' : 'ring-1 ring-[var(--color-rule-2)] hover:ring-[var(--color-rule)]'}`}
                   aria-pressed={active}
                 >
-                  <img src={image.url} alt="" className="aspect-[4/3] w-full object-cover" />
+                  <img src={shown(image.url)} alt="" className="aspect-[4/3] w-full object-cover" />
                   <span className="block truncate px-2.5 pt-2 text-xs text-[var(--color-ink)]">{image.file_name}</span>
                   <span className={`block px-2.5 pb-2 text-xs ${inUse ? 'font-medium text-[var(--color-ink-2)]' : 'text-transparent'}`} aria-hidden={!inUse}>
                     {inUse ? 'In use' : '·'}
