@@ -5,7 +5,8 @@ namespace App\Support;
 /**
  * Decides whether a form submission is an unsolicited sales pitch or other
  * junk. It judges intent, not single words: a message is only held when it
- * both names something being sold and shows the sender is selling it.
+ * both names something being sold and shows the sender is selling it, or
+ * when it twice offers the business something and asks leave to send more.
  *
  * Nothing is rejected. A held submission is still saved with the reason, so
  * a wrong call can be seen and recovered from the dashboard; it is simply not
@@ -65,6 +66,30 @@ class SpamFilter
         'pricing', 'discuss your requirement', 'discuss your requirements', 'grow your', 'boost your',
         'increase your', 'more traffic', 'more customers', 'online presence', 'are you interested',
         'if you are interested', 'reply to this', 'let me know if', 'unsubscribe',
+    ];
+
+    /**
+     * Cold outreach: a short, polite note that names nothing from the lists
+     * above, in which the sender offers to do something for the business and
+     * asks leave to send more. A customer asks for help; these offer it.
+     */
+    private const OFFERS = [
+        'i can set up', 'i can set this up', 'we can set up', 'i can explain how', 'i can show you how', 'i can walk you through',
+        'can i send you', 'may i send you', 'shall i send', 'could i send you', 'happy to send you',
+        'send you the details', 'send over the details', 'send you more details',
+        'a quick experiment', 'a quick note for the owner', 'quick question for the owner',
+        'if so, i can', 'if so, we can', 'if so i can', 'if so we can', 'if so, i could', 'if so, we could',
+        'we can start the conversations', 'send the interested ones', 'send them your way', 'ones your way',
+    ];
+
+    /** What cold outreach dangles. Only counts beside an offer above. */
+    private const BAIT = [
+        'room for more clients', 'room for more customers', 'room for new clients', 'take on more clients',
+        'take on new clients', 'take on more customers', 'looking for more clients', 'businesses that need what you do',
+        'bring them to you', 'bring you more', 'get you more', 'how we\'d bring', 'how we would bring',
+        'more phone calls', 'call tracking', 'your ads', 'ad budget', 'ad spend', 'move budget',
+        'free for 30 days', 'free for 14 days', 'free for 7 days', 'free for a month', 'free trial', 'at no cost to you',
+        'call me back in the next', 'call you back in the next',
     ];
 
     /**
@@ -144,8 +169,26 @@ class SpamFilter
             return self::result(self::SPAM, 'Sales pitch for '.$topics[0].' ("'.$selling[0].'")');
         }
 
+        // Or it names nothing, and simply offers something and asks leave to
+        // send more.
+        $offers = self::found(self::OFFERS, $text);
+        $bait = self::found(self::BAIT, $text);
+
+        // A customer writes "you". Outreach is mail-merged with the business's
+        // name: "does Horeb have room", "on Horeb's ads".
+        $business = mb_strtolower((string) strtok(Site::name(), ' '));
+        $named = mb_strlen($business) >= 4 && self::found([$business, $business."'s", $business.'’s'], $text);
+
+        if ($offers && ($bait || $named || $topics || $selling || count($offers) >= 2)) {
+            return self::result(self::SPAM, 'Cold sales outreach ("'.$offers[0].'")');
+        }
+
         if ($topics && ($selling || count($nudges) >= 2)) {
             return self::result(self::REVIEW, 'Possible sales pitch: mentions '.$topics[0]);
+        }
+
+        if ($offers || count($bait) >= 2) {
+            return self::result(self::REVIEW, 'Possible sales outreach: "'.($offers[0] ?? $bait[0]).'"');
         }
 
         if ($links >= 2) {

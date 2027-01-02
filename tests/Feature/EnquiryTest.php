@@ -125,6 +125,54 @@ class EnquiryTest extends TestCase
         Mail::assertNothingSent();
     }
 
+    /** As they reached a live site, through the real form page. */
+    public static function coldOutreach(): array
+    {
+        return [
+            'clients' => ["Hi, does Horeb have room for more clients this year? If so, I can explain how we'd bring them to you. Thanks, Michael"],
+            'conversations' => ['Hi, is Horeb looking to take on more clients in the new year? If so, we can start the conversations with businesses that need what you do and send the interested ones your way. Thanks, James'],
+            'named only' => ['Hi, a thought for Acme. If so, we can handle the follow-ups for Acme each week. Thanks, Sam'],
+            'call tracking' => ["Hi, I can set up call tracking on Horeb's ads free for 30 days, so you can see which ads bring in phone calls and move budget away from the ones that don't. Can I send you the details? Thanks, Jack"],
+        ];
+    }
+
+    #[\PHPUnit\Framework\Attributes\DataProvider('coldOutreach')]
+    public function test_cold_sales_outreach_is_held_and_not_emailed(string $message): void
+    {
+        Mail::fake();
+        Setting::updateOrCreate(['key' => 'site_name'], ['value' => 'Acme Care', 'group' => 'general']);
+        Setting::updateOrCreate(['key' => 'contact_email'], ['value' => 'office@example.com', 'group' => 'contact']);
+
+        $this->postJson('/api/v1/enquiries', $this->payload(['type' => 'contact', 'message' => $message]))->assertCreated();
+
+        $this->assertSame('spam', Enquiry::sole()->delivery_status);
+        $this->assertStringContainsString('Cold sales outreach', Enquiry::sole()->spam_reason);
+        Mail::assertNothingSent();
+    }
+
+    public static function genuineEnquiries(): array
+    {
+        return [
+            ['I need help on innovation funder visa, I also have a registered care agency business but still dormant because we have not been able to get a client'],
+            ['I would like to know the cost implications for this. Thank you.'],
+            ['Hello, good evening. I came across your Instagram advertisement regarding the care business setup. Can I send you my documents for review?'],
+            ['I run a cleaning business and want more leads and more phone calls. Can you help me with a business plan?'],
+            ['Are you taking on new clients this year? I need to consult with Henry on the Innovator Founder visa.'],
+        ];
+    }
+
+    #[\PHPUnit\Framework\Attributes\DataProvider('genuineEnquiries')]
+    public function test_a_customer_asking_for_help_is_never_held_as_outreach(string $message): void
+    {
+        Mail::fake();
+        Setting::updateOrCreate(['key' => 'contact_email'], ['value' => 'office@example.com', 'group' => 'contact']);
+
+        $this->postJson('/api/v1/enquiries', $this->payload(['type' => 'contact', 'message' => $message]))->assertCreated();
+
+        $this->assertSame('sent', Enquiry::sole()->delivery_status);
+        Mail::assertSent(EnquiryReceived::class);
+    }
+
     public function test_an_owner_asking_about_prices_is_not_spam(): void
     {
         Mail::fake();
